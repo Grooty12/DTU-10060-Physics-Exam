@@ -69,6 +69,8 @@ function runSearch() {
   const q = $('globalSearch').value.trim().toLowerCase();
   const box = $('searchResults');
   if (!q) { box.classList.remove('open'); return; }
+  // A pasted whole question (≥ 7 words) goes to the offline question router (03-question-router.js)
+  if (QRUI.isQuestion(q)) { QRUI.render($('globalSearch').value, box); return; }
   const terms = q.split(/\s+/);
   const hits = SEARCH_INDEX.filter(it => {
     const hay = (it.title + ' ' + it.tags + ' ' + it.cat).toLowerCase();
