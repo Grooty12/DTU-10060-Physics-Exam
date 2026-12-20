@@ -135,15 +135,21 @@
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">Circular Motion &amp; 2D Relative Velocity</h2>
+            <span class="card-sub">Enter any 2 of r, v, T (or rpm), a_c — e.g. centrifuge radius from rpm &amp; "8500 g"</span>
           </div>
           <div class="form-grid">
             <div class="field"><label>Radius r <span class="unit">m</span></label><input id="circR" type="number" step="any" value="2" /></div>
             <div class="field"><label>Speed v <span class="unit">m/s</span></label><input id="circV" type="number" step="any" value="6" /></div>
-            <div class="field"><label>OR Period T <span class="unit">s</span></label><input id="circT" type="number" step="any" placeholder="optional" /></div>
+            <div class="field"><label>Period T <span class="unit">s</span></label><input id="circT" type="number" step="any" placeholder="blank" /></div>
+            <div class="field"><label>OR rotation rate <span class="unit">rpm</span></label><input id="circRpm" type="number" step="any" placeholder="blank" /></div>
+            <div class="field"><label>Centripetal a_c</label>
+              <div class="input-unit-row"><input id="circAc" type="number" step="any" placeholder="blank" /><select id="circAcU"><option value="1" selected>m/s²</option><option value="g">× g</option></select></div>
+            </div>
             <div class="field"><label>Tangential a_t <span class="unit">m/s²</span></label><input id="circAt" type="number" step="any" value="0" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="calcCircular()">Compute Circular</button>
+            <button class="btn btn-sm" onclick="presetJune25Q7()">June 2025 Q7 (centrifuge 10000 rpm, 8500 g)</button>
           </div>
           <div class="out-box" id="circOut"></div>
 

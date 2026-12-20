@@ -112,6 +112,54 @@
         </div>
       </div>
 
+      <div class="grid-2" style="margin-top:16px">
+        <!-- Stacked Blocks with Friction -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Stacked Blocks with Friction (Stick or Slip?)</h2>
+            <span class="card-sub">Push/pull the top or bottom block — June 2025 Q8</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Force F acts on</label>
+              <select id="stkWhich" onchange="calcStacked()"><option value="top" selected>Top block</option><option value="bottom">Bottom block</option></select>
+            </div>
+            <div class="field"><label>Force F <span class="unit">N</span></label><input id="stkF" type="number" step="any" value="20" /></div>
+            <div class="field"><label>m_top <span class="unit">kg</span></label><input id="stkMt" type="number" step="any" value="1" /></div>
+            <div class="field"><label>m_bottom <span class="unit">kg</span></label><input id="stkMb" type="number" step="any" value="1" /></div>
+            <div class="field"><label>μ_s between blocks</label><input id="stkMus" type="number" step="any" value="0.8" /></div>
+            <div class="field"><label>μ_k between blocks</label><input id="stkMuk" type="number" step="any" value="0.5" /></div>
+            <div class="field"><label>μ floor (0 = smooth)</label><input id="stkMuf" type="number" step="any" value="0" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcStacked()">Solve</button>
+            <button class="btn btn-sm" onclick="presetJune25Q8()">June 2025 Q8 (F = 20 N)</button>
+          </div>
+          <div class="out-box" id="stkOut"></div>
+        </div>
+
+        <!-- Two boxes + movable pulley -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Two Boxes on Tables + Movable Pulley with Hanging Mass</h2>
+            <span class="card-sub">Rope over two fixed pulleys, m hangs from a movable pulley between them — Training 2025 Q9</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Solve for</label>
+              <select id="mpMode" onchange="calcMovPulley()"><option value="a" selected>Acceleration a (given μ)</option><option value="mu">Friction μ (given a; 0 = constant v)</option></select>
+            </div>
+            <div class="field"><label>Each box M <span class="unit">kg</span></label><input id="mpM" type="number" step="any" value="10" /></div>
+            <div class="field"><label>Hanging mass m <span class="unit">kg</span></label><input id="mpm" type="number" step="any" value="2" /></div>
+            <div class="field"><label>μ_k (tables)</label><input id="mpMu" type="number" step="any" value="0.05" /></div>
+            <div class="field"><label>a of hanging mass (↓ +) <span class="unit">m/s²</span></label><input id="mpA" type="number" step="any" value="0" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcMovPulley()">Solve</button>
+            <button class="btn btn-sm" onclick="presetTrain25Q9()">Training 2025 Q9 (constant v ⇒ μ)</button>
+          </div>
+          <div class="out-box" id="mpOut"></div>
+        </div>
+      </div>
+
       <details class="note-block">
         <summary>Complete Notes &amp; Exam Traps — Forces &amp; Newton's Laws</summary>
         <div class="note-body">
