@@ -46,12 +46,18 @@
           </div>
           <div class="form-grid">
             <div class="field"><label>Mass m₁ <span class="unit">kg</span></label><input id="colM1" type="number" step="any" value="7500" /></div>
-            <div class="field"><label>Initial velocity v₁ (+ = right)</label>
+            <div class="field"><label>Initial speed of m₁</label>
               <div class="input-unit-row"><input id="colV1" type="number" step="any" value="10" /><select id="colV1u"><option value="1" selected>m/s</option><option value="0.2777777778">km/h</option></select></div>
             </div>
+            <div class="field"><label>m₁ is moving</label>
+              <select id="colV1d" onchange="calcCollision()"><option value="1" selected>→ Right</option><option value="-1">← Left</option></select>
+            </div>
             <div class="field"><label>Mass m₂ <span class="unit">kg</span></label><input id="colM2" type="number" step="any" value="30000" /></div>
-            <div class="field"><label>Initial velocity v₂ (+ = right, 0 = at rest)</label>
+            <div class="field"><label>Initial speed of m₂ (0 = at rest)</label>
               <div class="input-unit-row"><input id="colV2" type="number" step="any" value="0" /><select id="colV2u"><option value="1" selected>m/s</option><option value="0.2777777778">km/h</option></select></div>
+            </div>
+            <div class="field"><label>m₂ is moving</label>
+              <select id="colV2d" onchange="calcCollision()"><option value="1">→ Right</option><option value="-1" selected>← Left</option></select>
             </div>
             <div class="field"><label>Restitution e (0 = stick, 1 = elastic)</label><input id="colE" type="number" step="any" value="0" /></div>
           </div>
@@ -59,6 +65,7 @@
             <button class="btn btn-primary" onclick="calcCollision()">Solve Collision</button>
             <button class="btn btn-sm" onclick="presetColQ8()">Dec 2024 Q8 (Docking)</button>
             <button class="btn btn-sm" onclick="presetColCars()">Cars 1000 kg rear-end, lock together</button>
+            <button class="btn btn-sm" onclick="presetColHeadOn()">Head-on: 2 kg → 3 m/s, 1 kg ← 3 m/s</button>
             <button class="btn btn-sm" onclick="document.getElementById('colE').value=1; calcCollision();">Set Elastic (e=1)</button>
           </div>
           <div class="out-box" id="colOut"></div>
