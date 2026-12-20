@@ -50,7 +50,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // Pre-compute defaults so every module opens with immediate live results
   calcSuvat(); calcGraphIntegral(); calcMeet1D(); calcProjectile(); calcCircular(); calcRelative();
   calcErrorProp(); calcStats(); calcCompare(); calcMultiInst(); calcCurveFit(); calcDimCheck(); calcNaturalScale();
-  calcIncline(); calcPulley(); calcDrag(); calcConical(); calcSpring(); calcStacked(); calcMovPulley();
+  calcIncline(); calcPulley(); calcDrag(); calcConical(); calcSpring(); calcStacked(); calcMovPulley(); calcBanked();
+  $('globalG').addEventListener('change', calcBanked);
+  $('globalGCustom').addEventListener('input', calcBanked);
   runOde1D(); calcOscillator(); runDragProj();
   calcEnergy(); calcCollision(); calcDoubleBlock(); calcLJ(); calcPendLaunch(); calcSpringRelease();
   presetMoiHole(); calcRolling(); calcAngCons(); calcAngParticles(); calcFlywheel(); calcHangRot(); calcWhirlStress();

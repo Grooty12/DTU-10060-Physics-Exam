@@ -1,10 +1,43 @@
 // ---------- MODULE 03: FORCES ----------
 function calcIncline() {
-  const m = num('incM'), ang = num('incAng'), mus = num('incMus'), muk = num('incMuk'), Fapp = num('incF') || 0, g = PHYS.g;
+  const m = num('incM'), ang = num('incAng'), mus = num('incMus'), muk = num('incMuk'), FappIn = num('incF'), targetA = num('incTargetA'), g = PHYS.g;
+  if (!isNum(m) || m <= 0 || !isNum(ang)) { setOut('incOut', 'Enter positive mass m and angle θ.', 'err'); return; }
   const rad = ang * Math.PI / 180;
   const N = m * g * Math.cos(rad);
-  const Fg_par = m * g * Math.sin(rad); // downhill
-  const fsMax = mus * N, fk = muk * N;
+  const Fg_par = m * g * Math.sin(rad); // downhill magnitude
+
+  // Inverse mode: Target acceleration a (+ uphill) is provided
+  if (isNum(targetA)) {
+    const dir = $('incDir') ? $('incDir').value : 'down';
+    const fricSign = dir === 'down' ? 1 : -1; // friction acts uphill (+1) if sliding downhill, downhill (-1) if sliding uphill
+    if (!isNum(FappIn) && isNum(muk)) {
+      const fk = muk * N;
+      const Freq = m * targetA + Fg_par - fricSign * fk;
+      setOut('incOut', resGrid([
+        ['Required Applied/Drag Force F_up (+ uphill)', `${fmt(Freq, 5)} N`, true],
+        ['Normal Force N / Kinetic Friction f_k', `N = ${fmt(N, 4)} N | f_k = ${fmt(fk, 4)} N`],
+        ['Gravity along slope mg·sinθ', `${fmt(Fg_par, 4)} N`],
+        ['Motion & Target a', `Sliding ${dir}hill at a = ${fmt(targetA, 4)} m/s² (+ uphill)`]
+      ]), 'ok');
+      return;
+    }
+    if (!isNum(muk) && isNum(FappIn)) {
+      if (N <= 0) { setOut('incOut', 'Normal force N must be > 0 to solve for μ_k.', 'err'); return; }
+      const fk = fricSign * (m * targetA + Fg_par - FappIn);
+      const solvedMu = fk / N;
+      if (solvedMu < 0) { setOut('incOut', `Solved μ_k = ${fmt(solvedMu, 4)} < 0 — check motion direction or sign of a/F.`, 'err'); return; }
+      setOut('incOut', resGrid([
+        ['Required Kinetic Friction μ_k', `${fmt(solvedMu, 5)} (f_k = ${fmt(fk, 4)} N)`, true],
+        ['Normal Force N / mg·sinθ', `N = ${fmt(N, 4)} N | mg·sinθ = ${fmt(Fg_par, 4)} N`]
+      ]), 'ok');
+      return;
+    }
+    setOut('incOut', 'In inverse mode (Target a set), leave EITHER F_up OR μ_k blank to solve for it.', 'err');
+    return;
+  }
+
+  const Fapp = isNum(FappIn) ? FappIn : 0;
+  const fsMax = (mus || 0) * N, fk = (muk || 0) * N;
   const FnetNoFric = Fapp - Fg_par; // positive = uphill
   let status, a;
   if (Math.abs(FnetNoFric) <= fsMax) {
@@ -22,8 +55,13 @@ function calcIncline() {
     ['Gravity along slope mg·sinθ', `${fmt(Fg_par)} N`],
     ['Max Static f_s,max / Kinetic f_k', `${fmt(fsMax)} / ${fmt(fk)} N`],
     ['State & Acceleration (+ uphill)', status, true],
-    ['Critical slip angle atan(μ_s)', `${fmt(Math.atan(mus) * 180 / Math.PI)}°`]
+    ['Critical slip angle atan(μ_s)', `${fmt(Math.atan(mus || 0) * 180 / Math.PI)}°`]
   ]), 'ok');
+}
+function presetTrain25Q8() {
+  $('incM').value = '100'; $('incAng').value = '21.3'; $('incMus').value = '0.100'; $('incMuk').value = '0.100';
+  $('incF').value = ''; $('incTargetA').value = '0'; $('incDir').value = 'down';
+  calcIncline();
 }
 
 function calcPulley() {
@@ -80,10 +118,29 @@ function presetElevatorSlowUp() {
 }
 
 function calcDrag() {
-  const m = num('drgM'), rho = num('drgRho'), Cd = num('drgCd'), A = num('drgA'), ang = num('drgAng'), v = num('drgV'), g = PHYS.g;
-  const D = 0.5 * rho * Cd * A;
-  const Fd = D * v * v;
+  const mode = $('drgMode') ? $('drgMode').value : 'quad';
+  const m = num('drgM'), ang = num('drgAng'), v = num('drgV') || 0, g = PHYS.g;
+  if (!isNum(m) || m <= 0 || !isNum(ang)) { setOut('drgOut', 'Enter positive mass m and slope angle θ.', 'err'); return; }
   const Fdrive = m * g * Math.sin(ang * Math.PI / 180);
+  if (mode === 'stokes') {
+    const eta = num('drgEta'), r = num('drgRad');
+    if (!isNum(eta) || !isNum(r) || eta <= 0 || r <= 0) { setOut('drgOut', 'Enter positive viscosity η and sphere radius r.', 'err'); return; }
+    const ks = 6 * Math.PI * eta * r;
+    const Fs = ks * v;
+    const vt = Fdrive / ks;
+    const tau = m / ks;
+    setOut('drgOut', resGrid([
+      ['Stokes Coefficient k = 6πηr', `${fmt(ks, 5)} kg/s`],
+      [`Stokes Drag Force at v=${v} m/s`, `${fmt(Fs, 5)} N`],
+      ['Terminal Speed v_t = mg sinθ / (6πηr)', `${fmt(vt, 5)} m/s (${fmt(vt * 3.6, 4)} km/h)`, true],
+      ['Net Accel at v / Time Const τ = m/k', `${fmt((Fdrive - Fs) / m, 4)} m/s² | τ = ${fmt(tau, 4)} s`]
+    ]), 'ok');
+    return;
+  }
+  const rho = num('drgRho'), Cd = num('drgCd'), A = num('drgA');
+  const D = 0.5 * rho * Cd * A;
+  if (!isNum(D) || D <= 0 || Fdrive < 0) { setOut('drgOut', 'Enter positive ρ, C_D, A and θ ∈ [0°, 180°].', 'err'); return; }
+  const Fd = D * v * v;
   const vt = Math.sqrt(Fdrive / D);
   setOut('drgOut', resGrid([
     ['Drag Coefficient D = ½ρC_D A', `${fmt(D)} kg/m`],
@@ -91,6 +148,36 @@ function calcDrag() {
     ['Terminal Speed v_t', `${fmt(vt)} m/s (${fmt(vt * 3.6)} km/h)`, true],
     ['Net Accel at v', `${fmt((Fdrive - Fd) / m)} m/s²`]
   ]), 'ok');
+}
+
+function calcBanked() {
+  const R = num('bnkR'), angIn = num('bnkAng'), vRaw = num('bnkV'), vU = parseFloat($('bnkVu').value), mu = num('bnkMu') || 0, g = PHYS.g;
+  if (!isNum(R) || R <= 0 || mu < 0) { setOut('bnkOut', 'Enter positive turn radius R and μ_s ≥ 0.', 'err'); return; }
+  const vIn = isNum(vRaw) ? vRaw * vU : NaN;
+  let ang = angIn;
+  if (!isNum(ang) && isNum(vIn) && vIn > 0) {
+    ang = Math.atan((vIn * vIn) / (R * g)) * 180 / Math.PI;
+  }
+  if (!isNum(ang) || ang < 0 || ang >= 90) { setOut('bnkOut', 'Enter bank angle θ ∈ [0°, 90°) OR leave θ blank and enter speed v.', 'err'); return; }
+  const rad = ang * Math.PI / 180;
+  const s = Math.sin(rad), c = Math.cos(rad);
+  const vIdeal = Math.sqrt(R * g * Math.tan(rad));
+  const items = [
+    ['Bank Angle θ (ideal for v_ideal)', `${fmt(ang, 4)}°`, !isNum(angIn)],
+    ['Ideal (No-Friction) Speed v_ideal', `${fmt(vIdeal, 5)} m/s (${fmt(vIdeal * 3.6, 4)} km/h)`, !isNum(vRaw)]
+  ];
+  if (mu > 0) {
+    const denMax = c - mu * s;
+    const vMaxStr = denMax <= 0 ? '∞ (no upper slip limit — μ_s·tanθ ≥ 1)' : `${fmt(Math.sqrt(R * g * (s + mu * c) / denMax), 5)} m/s (${fmt(Math.sqrt(R * g * (s + mu * c) / denMax) * 3.6, 4)} km/h)`;
+    const numMin = s - mu * c;
+    const vMinStr = numMin <= 0 ? '0 m/s (holds at rest on bank)' : `${fmt(Math.sqrt(R * g * numMin / (c + mu * s)), 5)} m/s (${fmt(Math.sqrt(R * g * numMin / (c + mu * s)) * 3.6, 4)} km/h)`;
+    items.push(['Max Safe Speed v_max (with μ_s)', vMaxStr, true]);
+    items.push(['Min Safe Speed v_min (with μ_s)', vMinStr, true]);
+  }
+  if (isNum(vIn) && vIn >= 0) {
+    items.push(['At Entered v: Ideal Bank Angle', `${fmt(Math.atan((vIn * vIn) / (R * g)) * 180 / Math.PI, 4)}°`]);
+  }
+  setOut('bnkOut', resGrid(items), 'ok');
 }
 
 function calcConical() {
