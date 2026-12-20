@@ -52,6 +52,7 @@ Adding a new module, diagram pane, or exam dataset does **not** require editing 
 
 1. **Verify Against `Slides/`**
    - Treat the PDFs/PPTX in `Slides/` (especially `Slides/202412 - Exam.pdf` and the relevant lecture slides) as the authoritative source for course definitions, sign conventions, and notation.
+   - Read them through a cheap subagent, not directly — see [§6](#6-reading-pdfs--binary-files-via-subagents).
 2. **Independent Numerical Verification**
    - Before adding or modifying a physics solver or worked exam solution, independently check the math and edge cases (e.g., with `python3` or `node`) to ensure formulas, signs, and units are exact.
 3. **Constants & Gravity (`g`)**
@@ -83,3 +84,17 @@ After editing files in `src/`:
 - Keep commits focused and scoped to the relevant `src/` files.
 - Never commit `dist/`, temporary check scripts, browser dumps, or unrelated scratch files.
 - Never rewrite history or force-push to `main` unless explicitly instructed.
+
+---
+
+## 6. Reading PDFs & Binary Files via Subagents
+
+PDFs, PPTX, images, and other binary files (everything in `Slides/`, exam PDFs, screenshots) are large and expensive to load into the main agent's context. **Do not read them directly in the main agent.**
+
+1. **Spawn a cheap subagent** — use **Claude Haiku 5.5** (`claude-haiku-5-5`), or the cheapest model your harness offers — for every PDF/binary read. One subagent per file (or small group of related files); run independent reads in parallel.
+2. **Give it a focused question**, not "summarize this file" — e.g. *"In `Slides/202412 - Exam.pdf`, extract Q7 verbatim with all given values, units, and answer options."*
+3. **The subagent must return what it found to the main agent**, as plain text:
+   - The extracted content (problem statements, formulas, definitions, numeric values with units) — **verbatim** where wording, notation, or sign conventions matter.
+   - The source for each item: file path + page/slide number.
+   - Anything unreadable, ambiguous, or not found, stated explicitly — never guessed.
+4. **The main agent works only from that report.** It does the reasoning, physics verification (§3.2), and code edits; it re-spawns a subagent if it needs more detail instead of opening the file itself.
