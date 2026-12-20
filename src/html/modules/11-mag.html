@@ -255,6 +255,76 @@
         </div>
       </div>
 
+      <div class="grid-2" style="margin-top:16px">
+        <!-- Generic Lorentz/Wire Force & Magnetic Dipole Solver -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Generic Magnetic Force (qvB sinθ / ILB sinθ) &amp; Magnetic Dipole (μ, τ, U)</h2>
+            <span class="card-sub">Solve for ANY unknown — covers Lorentz, helical arc, wire equilibrium &amp; dipole torque!</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Mode</label>
+              <select id="mfMode">
+                <option value="charge" selected>Charge: F = |q|·v·B·sinθ (+ helical r)</option>
+                <option value="wire">Wire: F = I·L·B·sinθ</option>
+                <option value="dipole">Dipole: μ = N·I·A, τ = μB sinθ, U = −μB cosθ</option>
+              </select>
+            </div>
+            <div class="field"><label>Angle θ <span class="unit">deg</span></label><input id="mfTh" type="number" step="any" value="90" /></div>
+            <div class="field"><label>Force F (N) or Torque τ (N·m)</label><input id="mfF" type="number" step="any" placeholder="blank = solve" /></div>
+            <div class="field"><label>|q| (C) / Current I (A)</label><input id="mfA" type="number" step="any" value="1.602176634e-19" placeholder="blank = solve" /></div>
+            <div class="field"><label>v (m/s) / L (m) / Area A (m²)</label><input id="mfB" type="number" step="any" value="1e6" placeholder="blank = solve" /></div>
+            <div class="field"><label>Magnetic Field B <span class="unit">T</span></label><input id="mfField" type="number" step="any" value="0.5" placeholder="blank = solve" /></div>
+            <div class="field"><label>Mass m (kg, opt) / Turns N</label><input id="mfExtra" type="number" step="any" value="1.6726219e-27" placeholder="m (charge) or N (dipole)" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcMagForceDipole()">Solve Magnetic Force / Dipole</button>
+            <button class="btn btn-sm" onclick="presetMfWire()">Wire Balance (I from F)</button>
+            <button class="btn btn-sm" onclick="presetMfDipole()">Dipole Loop (N=50)</button>
+          </div>
+          <div class="out-box" id="mfOut"></div>
+        </div>
+
+        <!-- Hall Probe / Mass Spectrometer Inverter + Arbitrary 2D Multi-Wire B(P) -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Hall Probe &amp; Mass Spectrometer Inverter + 2D Multi-Wire B(P)</h2>
+            <span class="card-sub">Solve ANY unknown in V_H = IB/(net) or m/q = B·B₀·R/E + arbitrary 2D wire superposition</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Inverter Mode</label>
+              <select id="hsMode">
+                <option value="hall" selected>Hall Probe: V_H = I·B / (n·e·t)</option>
+                <option value="mass">Mass Spec: m/q = B_sel·B₀·R / E</option>
+              </select>
+            </div>
+            <div class="field"><label>V_H (V) or m/q (kg/C)</label><input id="hsY" type="number" step="any" placeholder="blank = solve" /></div>
+            <div class="field"><label>I (A) or E (V/m)</label><input id="hs1" type="number" step="any" value="10" placeholder="blank = solve" /></div>
+            <div class="field"><label>B (T) or B_sel (T)</label><input id="hs2" type="number" step="any" value="0.5" placeholder="blank = solve" /></div>
+            <div class="field"><label>n (m⁻³) or B₀ (T)</label><input id="hs3" type="number" step="any" value="8.5e28" placeholder="blank = solve" /></div>
+            <div class="field"><label>Thickness t (m) or Radius R (m)</label><input id="hs4" type="number" step="any" value="1e-3" placeholder="blank = solve" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm btn-primary" onclick="calcHallSpec()">Solve Hall / Mass Spec</button>
+            <button class="btn btn-sm" onclick="presetHsMass()">Mass Spec Example</button>
+          </div>
+          <div class="out-box" id="hsOut"></div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Arbitrary 2D Long Straight Wires: B_net(P) = Σ (μ₀Iᵢ / 2πRᵢ) φ̂ᵢ</div>
+          <div class="field">
+            <label>Wires (one per line: <code>I (A, +=⊙ out, −=⊗ into), x (m), y (m)</code>)</label>
+            <textarea id="mwList" rows="3">10, -0.05, 0
+-10, 0.05, 0</textarea>
+          </div>
+          <div class="form-grid" style="margin-top:6px">
+            <div class="field"><label>Probe Point P (x, y) <span class="unit">m</span></label><input id="mwP" type="text" value="0, 0.05" /></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcMultiWireB()">Compute 2D B_net(P)</button></div>
+          <div class="out-box" id="mwOut"></div>
+        </div>
+      </div>
+
       <details class="note-block">
         <summary>Complete Notes — Right-Hand Rules, Lenz's Law, Motors &amp; Maxwell's Equations</summary>
         <div class="note-body">
