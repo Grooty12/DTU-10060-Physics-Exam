@@ -234,3 +234,207 @@ function calcLoopWire() {
   ]), 'ok');
 }
 
+function calcMagForceDipole() {
+  const mode = $('mfMode').value;
+  const thDeg = num('mfTh');
+  let F = num('mfF'), A = num('mfA'), B_in = num('mfB'), Bfield = num('mfField'), extra = num('mfExtra');
+  if (!isNum(thDeg)) { setOut('mfOut', 'Enter angle θ in degrees.', 'err'); return; }
+  const th = thDeg * Math.PI / 180;
+  const sinT = Math.sin(th), cosT = Math.cos(th);
+
+  if (mode === 'charge' || mode === 'wire') {
+    const blanks = [F, A, B_in, Bfield].filter(x => !isNum(x)).length;
+    if (blanks !== 1) { setOut('mfOut', 'Leave EXACTLY ONE of (F, |q|/I, v/L, B) blank to solve.', 'err'); return; }
+    if (!isNum(F)) {
+      F = Math.abs(A) * B_in * Bfield * Math.abs(sinT);
+    } else {
+      if (Math.abs(sinT) < 1e-12) { setOut('mfOut', 'Cannot back-solve when sinθ = 0 (parallel vectors give F = 0).', 'err'); return; }
+      if (!isNum(A)) A = F / (B_in * Bfield * Math.abs(sinT));
+      else if (!isNum(B_in)) B_in = F / (Math.abs(A) * Bfield * Math.abs(sinT));
+      else if (!isNum(Bfield)) Bfield = F / (Math.abs(A) * B_in * Math.abs(sinT));
+    }
+    const items = mode === 'charge' ? [
+      ['Magnetic Force |F_B| = |q|vB sinθ', `${fmt(F, 5)} N`, !isNum(num('mfF'))],
+      ['Charge |q| / Speed v / Field B', `|q|=${fmt(Math.abs(A), 4)} C | v=${fmt(B_in, 4)} m/s | B=${fmt(Bfield, 4)} T`, true]
+    ] : [
+      ['Wire Force |F| = I·L·B sinθ', `${fmt(F, 5)} N`, !isNum(num('mfF'))],
+      ['Current I / Length L / Field B', `I=${fmt(A, 5)} A | L=${fmt(B_in, 4)} m | B=${fmt(Bfield, 4)} T`, true]
+    ];
+    if (mode === 'charge' && isNum(extra) && extra > 0 && Math.abs(A) > 0 && Bfield > 0) {
+      const rHelix = extra * B_in * Math.abs(sinT) / (Math.abs(A) * Bfield);
+      const Tcyc = 2 * Math.PI * extra / (Math.abs(A) * Bfield);
+      items.push(['Helical / Cyclotron Radius r = mv sinθ/(|q|B)', `${fmt(rHelix, 5)} m (${fmt(rHelix * 1e2, 4)} cm)`]);
+      items.push(['Full Period T / 90° Arc Time', `T = ${fmt(Tcyc, 4)} s | t_90° = ${fmt(Tcyc / 4, 4)} s`]);
+    }
+    setOut('mfOut', resGrid(items), 'ok');
+    return;
+  }
+
+  // Dipole mode: mu = N*I*A, tau = mu*B*sin(th), U = -mu*B*cos(th)
+  const N = (isNum(extra) && extra > 0) ? extra : 1;
+  const blanks = [F, A, B_in, Bfield].filter(x => !isNum(x)).length;
+  if (blanks !== 1) { setOut('mfOut', 'Leave EXACTLY ONE of (τ, I, Area A, B) blank to solve.', 'err'); return; }
+  if (!isNum(F)) {
+    F = N * A * B_in * Bfield * Math.abs(sinT);
+  } else {
+    if (Math.abs(sinT) < 1e-12) { setOut('mfOut', 'Cannot back-solve from τ when sinθ = 0.', 'err'); return; }
+    if (!isNum(A)) A = F / (N * B_in * Bfield * Math.abs(sinT));
+    else if (!isNum(B_in)) B_in = F / (N * A * Bfield * Math.abs(sinT));
+    else if (!isNum(Bfield)) Bfield = F / (N * A * B_in * Math.abs(sinT));
+  }
+  const mu = N * A * B_in;
+  const U = -mu * Bfield * cosT;
+  setOut('mfOut', resGrid([
+    ['Magnetic Dipole Moment μ = NIA', `${fmt(mu, 5)} A·m² (J/T)`, true],
+    ['Torque |τ| = μB sinθ', `${fmt(F, 5)} N·m`, !isNum(num('mfF'))],
+    ['Potential Energy U = −μB cosθ', `${fmt(U, 5)} J (180° flip W = ${fmt(2 * Math.abs(mu * Bfield), 5)} J)`, true],
+    ['I / Area A / Field B (N=' + N + ')', `I=${fmt(A, 4)} A | A=${fmt(B_in, 4)} m² | B=${fmt(Bfield, 4)} T`]
+  ]), 'ok');
+}
+function onMfModeChange(skipReset) {
+  const mode = $('mfMode').value;
+  if ($('mfLblF')) {
+    if (mode === 'charge') {
+      $('mfLblF').innerHTML = 'Magnetic Force F <span class="unit">N</span>';
+      $('mfLblA').innerHTML = 'Charge |q| <span class="unit">C</span>';
+      $('mfLblB').innerHTML = 'Speed v <span class="unit">m/s</span>';
+      $('mfLblExtra').innerHTML = 'Particle Mass m <span class="unit">kg (opt, for r &amp; T)</span>';
+      if ($('mfExtraField')) $('mfExtraField').style.display = '';
+      if (!skipReset) {
+        $('mfF').value = ''; $('mfA').value = '1.602176634e-19'; $('mfB').value = '1e6'; $('mfField').value = '0.5'; $('mfExtra').value = '1.6726219e-27'; $('mfTh').value = '90';
+      }
+    } else if (mode === 'wire') {
+      $('mfLblF').innerHTML = 'Wire Force F <span class="unit">N</span>';
+      $('mfLblA').innerHTML = 'Current I <span class="unit">A</span>';
+      $('mfLblB').innerHTML = 'Wire Length L <span class="unit">m</span>';
+      if ($('mfExtraField')) $('mfExtraField').style.display = 'none';
+      if (!skipReset) {
+        $('mfF').value = ''; $('mfA').value = '5'; $('mfB').value = '0.20'; $('mfField').value = '0.5'; $('mfTh').value = '90';
+      }
+    } else {
+      $('mfLblF').innerHTML = 'Torque τ <span class="unit">N·m</span>';
+      $('mfLblA').innerHTML = 'Current I <span class="unit">A</span>';
+      $('mfLblB').innerHTML = 'Loop Area A <span class="unit">m²</span>';
+      $('mfLblExtra').innerHTML = 'Number of Turns N';
+      if ($('mfExtraField')) $('mfExtraField').style.display = '';
+      if (!skipReset) {
+        $('mfF').value = ''; $('mfA').value = '2.0'; $('mfB').value = '0.01'; $('mfField').value = '0.4'; $('mfExtra').value = '1'; $('mfTh').value = '30';
+      }
+    }
+  }
+  calcMagForceDipole();
+}
+function presetMfWire() {
+  $('mfMode').value = 'wire'; onMfModeChange(true);
+  $('mfTh').value = '90'; $('mfF').value = '0.982';
+  $('mfA').value = ''; $('mfB').value = '0.20'; $('mfField').value = '0.5'; $('mfExtra').value = '1';
+  calcMagForceDipole();
+}
+function presetMfDipole() {
+  $('mfMode').value = 'dipole'; onMfModeChange(true);
+  $('mfTh').value = '30'; $('mfF').value = '';
+  $('mfA').value = '2.0'; $('mfB').value = '0.01'; $('mfField').value = '0.4'; $('mfExtra').value = '50';
+  calcMagForceDipole();
+}
+
+function onHsModeChange(skipReset) {
+  const mode = $('hsMode').value;
+  if ($('hsLblY')) {
+    if (mode === 'hall') {
+      $('hsLblY').innerHTML = 'Hall Voltage V_H <span class="unit">V</span>';
+      $('hsLbl1').innerHTML = 'Current I <span class="unit">A</span>';
+      $('hsLbl2').innerHTML = 'Magnetic Field B <span class="unit">T</span>';
+      $('hsLbl3').innerHTML = 'Carrier Density n <span class="unit">m⁻³</span>';
+      $('hsLbl4').innerHTML = 'Slab Thickness t <span class="unit">m</span>';
+      if (!skipReset) { $('hsY').value = ''; $('hs1').value = '10'; $('hs2').value = '0.5'; $('hs3').value = '8.5e28'; $('hs4').value = '1e-3'; }
+    } else {
+      $('hsLblY').innerHTML = 'Mass/Charge m/q <span class="unit">kg/C</span>';
+      $('hsLbl1').innerHTML = 'Selector Field E <span class="unit">V/m</span>';
+      $('hsLbl2').innerHTML = 'Selector B_sel <span class="unit">T</span>';
+      $('hsLbl3').innerHTML = 'Analyzer Field B₀ <span class="unit">T</span>';
+      $('hsLbl4').innerHTML = 'Orbit Radius R <span class="unit">m</span>';
+      if (!skipReset) { $('hsY').value = ''; $('hs1').value = '5e4'; $('hs2').value = '0.2'; $('hs3').value = '0.5'; $('hs4').value = '0.12'; }
+    }
+  }
+  calcHallSpec();
+}
+
+function calcHallSpec() {
+  const mode = $('hsMode').value;
+  let Y = num('hsY'), v1 = num('hs1'), v2 = num('hs2'), v3 = num('hs3'), v4 = num('hs4');
+  const blanks = [Y, v1, v2, v3, v4].filter(x => !isNum(x)).length;
+  if (blanks !== 1) { setOut('hsOut', 'Leave EXACTLY ONE of the 5 fields blank to solve.', 'err'); return; }
+  if ([Y, v1, v2, v3, v4].filter(isNum).some(x => x <= 0)) {
+    setOut('hsOut', 'All entered quantities must be strictly positive.', 'err');
+    return;
+  }
+
+  if (mode === 'hall') {
+    // V_H = I * B / (n * e * t)
+    const e = PHYS.e;
+    if (!isNum(Y)) Y = (v1 * v2) / (v3 * e * v4);
+    else if (!isNum(v1)) v1 = (Y * v3 * e * v4) / v2;
+    else if (!isNum(v2)) v2 = (Y * v3 * e * v4) / v1;
+    else if (!isNum(v3)) v3 = (v1 * v2) / (Y * e * v4);
+    else if (!isNum(v4)) v4 = (v1 * v2) / (Y * v3 * e);
+    setOut('hsOut', resGrid([
+      ['Hall Voltage V_H', `${fmt(Y, 5)} V (${fmt(Y * 1e6, 4)} µV)`, !isNum(num('hsY'))],
+      ['Current I / Field B', `I = ${fmt(v1, 5)} A | B = ${fmt(v2, 5)} T`, !isNum(num('hs1')) || !isNum(num('hs2'))],
+      ['Carrier Density n / Thickness t', `n = ${fmt(v3, 4)} m⁻³ | t = ${fmt(v4 * 1e3, 4)} mm`, !isNum(num('hs3')) || !isNum(num('hs4'))]
+    ]), 'ok');
+  } else {
+    // Mass spec: m/q = B_sel * B0 * R / E  (Y=m/q, v1=E, v2=B_sel, v3=B0, v4=R)
+    if (!isNum(Y)) Y = (v2 * v3 * v4) / v1;
+    else if (!isNum(v1)) v1 = (v2 * v3 * v4) / Y;
+    else if (!isNum(v2)) v2 = (Y * v1) / (v3 * v4);
+    else if (!isNum(v3)) v3 = (Y * v1) / (v2 * v4);
+    else if (!isNum(v4)) v4 = (Y * v1) / (v2 * v3);
+    const vSel = v1 / v2;
+    const mSingleE = Y * PHYS.e;
+    const uKg = 1.6605390666e-27;
+    setOut('hsOut', resGrid([
+      ['Mass-to-Charge Ratio m/q', `${fmt(Y, 5)} kg/C`, !isNum(num('hsY'))],
+      ['Mass if singly ionized (q = +e)', `${fmt(mSingleE, 5)} kg (${fmt(mSingleE / uKg, 4)} u)`, true],
+      ['Selected Speed v = E / B_sel', `${fmt(vSel, 5)} m/s`],
+      ['E / B_sel / B₀ / R', `E=${fmt(v1, 4)} V/m | B_sel=${fmt(v2, 4)} T | B₀=${fmt(v3, 4)} T | R=${fmt(v4, 4)} m`, !isNum(num('hs1')) || !isNum(num('hs2')) || !isNum(num('hs3')) || !isNum(num('hs4'))]
+    ]), 'ok');
+  }
+}
+function presetHsMass() {
+  $('hsMode').value = 'mass'; onHsModeChange(true);
+  $('hsY').value = '';
+  $('hs1').value = '5e4'; $('hs2').value = '0.2'; $('hs3').value = '0.5'; $('hs4').value = '0.12';
+  calcHallSpec();
+}
+
+function calcMultiWireB() {
+  const lines = $('mwList').value.trim().split('\n').map(l => l.trim()).filter(Boolean);
+  const wires = [];
+  for (const l of lines) {
+    const p = l.split(/[,\s]+/).map(Number);
+    if (p.length >= 3 && p.every(isNum)) wires.push({ I: p[0], x: p[1], y: p[2] });
+  }
+  const P = $('mwP').value.split(/[,\s]+/).map(Number);
+  if (!wires.length || P.length < 2 || !isNum(P[0]) || !isNum(P[1])) {
+    setOut('mwOut', 'Enter at least 1 wire (I, x, y) and probe point P(x, y).', 'err');
+    return;
+  }
+  let Bx = 0, By = 0;
+  for (const w of wires) {
+    const dx = P[0] - w.x, dy = P[1] - w.y;
+    const r2 = dx * dx + dy * dy;
+    if (r2 < 1e-18) { setOut('mwOut', 'Probe point P coincides with a wire!', 'err'); return; }
+    // For I along +z (out of page), B = (mu0 I / 2pi r^2) * (-dy, dx)
+    const fac = (PHYS.mu0 * w.I) / (2 * Math.PI * r2);
+    Bx += fac * (-dy);
+    By += fac * dx;
+  }
+  const Bmag = Math.hypot(Bx, By);
+  const ang = Math.atan2(By, Bx) * 180 / Math.PI;
+  setOut('mwOut', resGrid([
+    ['Net B(P) Vector (B_x, B_y)', `(${fmt(Bx, 5)}, ${fmt(By, 5)}) T`, true],
+    ['Magnitude |B_net(P)|', `${fmt(Bmag, 5)} T (${fmt(Bmag * 1e6, 4)} µT)`, true],
+    ['Direction Angle (from +x)', `${fmt(ang, 3)}°`]
+  ]), 'ok');
+}
+

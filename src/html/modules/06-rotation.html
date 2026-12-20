@@ -74,13 +74,18 @@
           <div class="card">
             <div class="card-head">
               <h2 class="card-title">Angular Momentum Conservation (I₁ω₁ = I₂ω₂)</h2>
+              <span class="card-sub">Leave ANY ONE of (I₁, ω₁, I₂, ω₂) blank — also solves added I_add = I₂ − I₁ (Summer 2024 Q13 / Training Q12)!</span>
             </div>
             <div class="form-grid">
-              <div class="field"><label>I₁ <span class="unit">kg·m²</span></label><input id="angI1" type="number" step="any" value="4" /></div>
-              <div class="field"><label>ω₁ <span class="unit">rad/s</span></label><input id="angW1" type="number" step="any" value="2" /></div>
-              <div class="field"><label>I₂ <span class="unit">kg·m²</span></label><input id="angI2" type="number" step="any" value="1.5" /></div>
+              <div class="field"><label>I₁ <span class="unit">kg·m²</span></label><input id="angI1" type="number" step="any" value="4" placeholder="blank = solve" /></div>
+              <div class="field"><label>ω₁ <span class="unit">rad/s</span></label><input id="angW1" type="number" step="any" value="2" placeholder="blank = solve" /></div>
+              <div class="field"><label>I₂ (total final) <span class="unit">kg·m²</span></label><input id="angI2" type="number" step="any" value="1.5" placeholder="blank = solve" /></div>
+              <div class="field"><label>ω₂ (final) <span class="unit">rad/s</span></label><input id="angW2" type="number" step="any" placeholder="blank = solve" /></div>
             </div>
-            <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcAngCons()">Solve ω₂ &amp; ΔK</button></div>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-primary" onclick="calcAngCons()">Solve I₁ω₁ = I₂ω₂</button>
+              <button class="btn btn-sm" onclick="presetTrain25Q12()">Training Q12 (ω₂ = 0.6 ω₁ → I_add)</button>
+            </div>
             <div class="out-box" id="angConsOut"></div>
           </div>
         </div>
@@ -196,6 +201,65 @@ D, 1, 1, -1, 0, 1.41421356, 1.41421356, 0</textarea>
             <button class="btn btn-sm" onclick="presetSum24Q14()">Summer 2024 Q14 (carbon fibre)</button>
           </div>
           <div class="out-box" id="wsOut"></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px">
+        <!-- Generic Rotational SUVAT + Torque, Work & Power -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Rotational SUVAT, Torque (τ = Iα), Work &amp; Power</h2>
+            <span class="card-sub">Enter ANY 3 of (Δθ, ω₀, ω, α, t) + optional I, τ, R — solves all rotational kinematics &amp; energy!</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Angle Δθ</label>
+              <div class="input-unit-row"><input id="rsTh" type="number" step="any" placeholder="blank = solve" /><select id="rsThu"><option value="1" selected>rad</option><option value="6.2831853072">rev</option><option value="0.01745329252">deg</option></select></div>
+            </div>
+            <div class="field"><label>Initial ω₀</label>
+              <div class="input-unit-row"><input id="rsW0" type="number" step="any" value="0" placeholder="blank = solve" /><select id="rsW0u"><option value="1" selected>rad/s</option><option value="0.1047197551">rpm</option></select></div>
+            </div>
+            <div class="field"><label>Final ω</label>
+              <div class="input-unit-row"><input id="rsW" type="number" step="any" value="20" placeholder="blank = solve" /><select id="rsWu"><option value="1" selected>rad/s</option><option value="0.1047197551">rpm</option></select></div>
+            </div>
+            <div class="field"><label>Angular Accel α <span class="unit">rad/s²</span></label><input id="rsA" type="number" step="any" placeholder="blank = solve" /></div>
+            <div class="field"><label>Time t <span class="unit">s</span></label><input id="rsT" type="number" step="any" value="4" placeholder="blank = solve" /></div>
+            <div class="field"><label>Inertia I <span class="unit">kg·m² (opt)</span></label><input id="rsI" type="number" step="any" value="2" placeholder="optional" /></div>
+            <div class="field"><label>Torque τ <span class="unit">N·m (opt → α=τ/I)</span></label><input id="rsTau" type="number" step="any" placeholder="optional" /></div>
+            <div class="field"><label>Radius R <span class="unit">m (opt → s, v, a_t)</span></label><input id="rsR" type="number" step="any" placeholder="optional" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcRotSuvat()">Solve Rotational SUVAT</button>
+            <button class="btn btn-sm" onclick="clearInputs(['rsTh','rsW0','rsW','rsA','rsT','rsTau'])">Clear</button>
+          </div>
+          <div class="out-box" id="rsOut"></div>
+        </div>
+
+        <!-- Discrete Center of Mass & Linear-to-Rotational Collision -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">3D Center of Mass (r_CM) &amp; Particle–Rigid-Body Collision</h2>
+            <span class="card-sub">Discrete COM coordinates + bullet/particle hitting disk or pivoted rod (L11–L12!)</span>
+          </div>
+          <div class="field">
+            <label>Point masses (one per line: <code>m (kg), x, y[, z]</code>)</label>
+            <textarea id="comList" rows="3">2, 0, 0, 0
+3, 4, 0, 0
+5, 2, 3, 0</textarea>
+          </div>
+          <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcCom3D()">Compute Center of Mass</button></div>
+          <div class="out-box" id="comOut"></div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Particle (m, v) Sticking to Rigid Body (I_body, ω₀) at Lever Arm R_⊥</div>
+          <div class="form-grid">
+            <div class="field"><label>Particle m <span class="unit">kg</span></label><input id="rcM" type="number" step="any" value="0.05" /></div>
+            <div class="field"><label>Particle v <span class="unit">m/s</span></label><input id="rcV" type="number" step="any" value="200" /></div>
+            <div class="field"><label>Lever arm R_⊥ <span class="unit">m</span></label><input id="rcR" type="number" step="any" value="0.3" /></div>
+            <div class="field"><label>Body I_body <span class="unit">kg·m²</span></label><input id="rcI" type="number" step="any" value="0.5" /></div>
+            <div class="field"><label>Initial ω₀ <span class="unit">rad/s</span></label><input id="rcW0" type="number" step="any" value="0" /></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcRotColl()">Solve ω_f &amp; Energy Loss</button></div>
+          <div class="out-box" id="rcOut"></div>
         </div>
       </div>
 
