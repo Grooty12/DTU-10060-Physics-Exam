@@ -63,14 +63,44 @@ function calcRolling() {
 }
 
 function calcAngCons() {
-  const I1 = num('angI1'), w1 = num('angW1'), I2 = num('angI2');
-  const L = I1 * w1, w2 = L / I2;
+  let I1 = num('angI1'), w1 = num('angW1'), I2 = num('angI2'), w2 = num('angW2');
+  const blanks = [I1, w1, I2, w2].filter(x => !isNum(x)).length;
+  if (blanks !== 1) {
+    setOut('angConsOut', 'Leave EXACTLY ONE of (I₁, ω₁, I₂, ω₂) blank to solve.', 'err');
+    return;
+  }
+  if ((isNum(I1) && I1 <= 0) || (isNum(I2) && I2 <= 0)) {
+    setOut('angConsOut', 'Moments of inertia I₁ and I₂ must be > 0.', 'err');
+    return;
+  }
+  const solvedI1 = !isNum(I1), solvedW1 = !isNum(w1), solvedI2 = !isNum(I2), solvedW2 = !isNum(w2);
+  if (solvedW2) w2 = (I1 * w1) / I2;
+  else if (solvedI2) {
+    if (w2 === 0) { setOut('angConsOut', 'Final ω₂ must be non-zero to solve for I₂.', 'err'); return; }
+    I2 = (I1 * w1) / w2;
+  } else if (solvedW1) w1 = (I2 * w2) / I1;
+  else if (solvedI1) {
+    if (w1 === 0) { setOut('angConsOut', 'Initial ω₁ must be non-zero to solve for I₁.', 'err'); return; }
+    I1 = (I2 * w2) / w1;
+  }
+  if (I1 <= 0 || I2 <= 0) { setOut('angConsOut', 'Solved inertia is non-positive — check signs of ω₁ and ω₂.', 'err'); return; }
+  const L = I1 * w1;
   const K1 = 0.5 * I1 * w1 * w1, K2 = 0.5 * I2 * w2 * w2;
-  setOut('angConsOut', resGrid([
-    ['Conserved L = I₁ω₁', `${fmt(L)} kg·m²/s`],
-    ['Final ω₂', `${fmt(w2)} rad/s`, true],
-    ['ΔK_rot = K₂ − K₁', `${fmt(K2 - K1)} J (${K2 > K1 ? 'internal work added!' : 'energy dissipated'})`]
-  ]), 'ok');
+  const items = [
+    ['Conserved L = I₁ω₁ = I₂ω₂', `${fmt(L, 5)} kg·m²/s`],
+    ['Initial (I₁, ω₁)', `${fmt(I1, 5)} kg·m² | ${fmt(w1, 5)} rad/s`, solvedI1 || solvedW1],
+    ['Final (I₂, ω₂)', `${fmt(I2, 5)} kg·m² | ${fmt(w2, 5)} rad/s`, solvedI2 || solvedW2],
+    ['ΔK_rot = K₂ − K₁', `${fmt(K2 - K1, 5)} J (${K2 > K1 ? 'internal work added!' : 'energy dissipated'})`]
+  ];
+  if (I2 > I1) {
+    const Iadd = I2 - I1;
+    items.push(['Added Inertia I_add = I₂ − I₁', `${fmt(Iadd, 5)} kg·m² (ratio I_add/I₁ = ${fmt(Iadd / I1, 4)})`, solvedI2]);
+  }
+  setOut('angConsOut', resGrid(items), 'ok');
+}
+function presetTrain25Q12() {
+  $('angI1').value = '1'; $('angW1').value = '1'; $('angI2').value = ''; $('angW2').value = '0.6';
+  calcAngCons();
 }
 
 function calcAngParticles() {
@@ -184,4 +214,109 @@ function presetSum24Q14() {
   $('wsM').value = '50'; $('wsR').value = '1.0'; $('wsV').value = '100'; $('wsVU').value = 'ms';
   $('wsSig').value = '1600'; $('wsD').value = '';
   calcWhirlStress();
+}
+
+function calcRotSuvat() {
+  let th = isNum(num('rsTh')) ? num('rsTh') * parseFloat($('rsThu').value) : NaN;
+  let w0 = isNum(num('rsW0')) ? num('rsW0') * parseFloat($('rsW0u').value) : NaN;
+  let w = isNum(num('rsW')) ? num('rsW') * parseFloat($('rsWu').value) : NaN;
+  let a = num('rsA'), t = num('rsT');
+  const I = num('rsI'), tauIn = num('rsTau'), R = num('rsR');
+  if (!isNum(a) && isNum(I) && I > 0 && isNum(tauIn)) a = tauIn / I;
+
+  const known0 = [th, w0, w, a, t].filter(isNum).length;
+  if (known0 < 3) {
+    setOut('rsOut', 'Enter at least 3 of (Δθ, ω₀, ω, α, t) — or 2 plus (I, τ).', 'err');
+    return;
+  }
+  for (let iter = 0; iter < 5; iter++) {
+    if (!isNum(w) && isNum(w0) && isNum(a) && isNum(t)) w = w0 + a * t;
+    if (!isNum(w0) && isNum(w) && isNum(a) && isNum(t)) w0 = w - a * t;
+    if (!isNum(a) && isNum(w) && isNum(w0) && isNum(t) && t !== 0) a = (w - w0) / t;
+    if (!isNum(t) && isNum(w) && isNum(w0) && isNum(a) && a !== 0) t = (w - w0) / a;
+    if (!isNum(th) && isNum(w0) && isNum(w) && isNum(t)) th = 0.5 * (w0 + w) * t;
+    if (!isNum(th) && isNum(w0) && isNum(a) && isNum(t)) th = w0 * t + 0.5 * a * t * t;
+    if (!isNum(a) && isNum(th) && isNum(w0) && isNum(t) && t !== 0) a = 2 * (th - w0 * t) / (t * t);
+    if (!isNum(w0) && isNum(th) && isNum(a) && isNum(t) && t !== 0) w0 = (th - 0.5 * a * t * t) / t;
+    if (!isNum(w) && isNum(th) && isNum(w0) && isNum(t) && t !== 0) w = 2 * th / t - w0;
+    if (!isNum(t) && isNum(th) && isNum(w0) && isNum(w) && (w0 + w) !== 0) t = 2 * th / (w0 + w);
+    if (!isNum(a) && isNum(w) && isNum(w0) && isNum(th) && th !== 0) a = (w * w - w0 * w0) / (2 * th);
+    if (!isNum(th) && isNum(w) && isNum(w0) && isNum(a) && a !== 0) th = (w * w - w0 * w0) / (2 * a);
+    if (!isNum(w) && isNum(w0) && isNum(a) && isNum(th)) {
+      const sq = w0 * w0 + 2 * a * th;
+      if (sq < 0) { setOut('rsOut', 'No real ω (ω₀² + 2αΔθ < 0).', 'err'); return; }
+      w = Math.sqrt(sq);
+    }
+    if (!isNum(w0) && isNum(w) && isNum(a) && isNum(th)) {
+      const sq = w * w - 2 * a * th;
+      if (sq < 0) { setOut('rsOut', 'No real ω₀ (ω² − 2αΔθ < 0).', 'err'); return; }
+      w0 = Math.sqrt(sq);
+    }
+    if (!isNum(t) && isNum(w0) && isNum(a) && isNum(th) && a !== 0) {
+      const disc = w0 * w0 + 2 * a * th;
+      if (disc < 0) { setOut('rsOut', 'No real time t (ω₀² + 2αΔθ < 0).', 'err'); return; }
+      const ts = [(-w0 + Math.sqrt(disc)) / a, (-w0 - Math.sqrt(disc)) / a].filter(v => v >= 0);
+      if (ts.length) t = Math.min(...ts);
+    }
+  }
+  const items = [
+    ['Angle Δθ', `${fmt(th, 5)} rad (${fmt(th / (2 * Math.PI), 4)} rev = ${fmt(th * 180 / Math.PI, 4)}°)`, !isNum(num('rsTh'))],
+    ['Initial ω₀ / Final ω', `${fmt(w0, 4)} → ${fmt(w, 4)} rad/s (${fmt(w * 60 / (2 * Math.PI), 4)} rpm)`, !isNum(num('rsW0')) || !isNum(num('rsW'))],
+    ['Angular Accel α / Time t', `α = ${fmt(a, 5)} rad/s² | t = ${fmt(t, 5)} s`, !isNum(num('rsA')) || !isNum(num('rsT'))]
+  ];
+  if (isNum(I) && I > 0) {
+    const tau = I * a;
+    const W = tau * th;
+    const K0 = 0.5 * I * w0 * w0, Kf = 0.5 * I * w * w;
+    items.push(['Net Torque τ = Iα', `${fmt(tau, 5)} N·m`, true]);
+    items.push(['Rotational Work W = τΔθ = ΔK_rot', `${fmt(W, 5)} J (K: ${fmt(K0, 4)} → ${fmt(Kf, 4)} J)`, true]);
+    items.push(['Power P_avg / P_final = τω', `${t > 0 ? fmt(W / t, 4) + ' W' : '—'} | P_f = ${fmt(tau * w, 4)} W`]);
+  }
+  if (isNum(R) && R > 0) {
+    items.push(['Linear Rim (s, v_f, a_t)', `s=${fmt(R * th, 4)} m | v=${fmt(R * w, 4)} m/s | a_t=${fmt(R * a, 4)} m/s²`]);
+  }
+  setOut('rsOut', resGrid(items), 'ok');
+}
+
+function calcCom3D() {
+  const lines = $('comList').value.trim().split('\n').map(l => l.trim()).filter(Boolean);
+  let M = 0, sx = 0, sy = 0, sz = 0;
+  const pts = [];
+  for (const l of lines) {
+    const p = l.split(/[\s,;]+/).filter(Boolean).map(Number);
+    if (p.length >= 3 && p.every(isNum) && p[0] > 0) {
+      const m = p[0], x = p[1], y = p[2], z = p.length >= 4 ? p[3] : 0;
+      M += m; sx += m * x; sy += m * y; sz += m * z;
+      pts.push({ m, x, y, z });
+    }
+  }
+  if (!pts.length) { setOut('comOut', 'Enter at least 1 mass: m, x, y[, z] with m > 0.', 'err'); return; }
+  const cx = sx / M, cy = sy / M, cz = sz / M;
+  let Iz0 = 0, IzCm = 0;
+  for (const pt of pts) {
+    Iz0 += pt.m * (pt.x * pt.x + pt.y * pt.y);
+    IzCm += pt.m * ((pt.x - cx) ** 2 + (pt.y - cy) ** 2);
+  }
+  setOut('comOut', resGrid([
+    ['Total Mass M', `${fmt(M, 5)} kg`],
+    ['Center of Mass (x_CM, y_CM, z_CM)', `(${fmt(cx, 5)}, ${fmt(cy, 5)}, ${fmt(cz, 5)}) m`, true],
+    ['I_z (about origin / about CM)', `${fmt(Iz0, 5)} / ${fmt(IzCm, 5)} kg·m²`]
+  ]), 'ok');
+}
+
+function calcRotColl() {
+  const m = num('rcM'), v = num('rcV'), R = num('rcR'), I = num('rcI'), w0 = num('rcW0') || 0;
+  if (![m, v, R, I].every(isNum) || m < 0 || I <= 0) { setOut('rcOut', 'Enter non-negative m and positive I_body.', 'err'); return; }
+  const Li = m * v * R + I * w0;
+  const If = I + m * R * R;
+  const wf = Li / If;
+  const Ki = 0.5 * m * v * v + 0.5 * I * w0 * w0;
+  const Kf = 0.5 * If * wf * wf;
+  const lossPct = Ki > 0 ? ((Ki - Kf) / Ki) * 100 : 0;
+  setOut('rcOut', resGrid([
+    ['Conserved L = mvR_⊥ + Iω₀', `${fmt(Li, 5)} kg·m²/s`],
+    ['Final Inertia I_f = I + mR_⊥²', `${fmt(If, 5)} kg·m²`],
+    ['Final Angular Speed ω_f', `${fmt(wf, 5)} rad/s`, true],
+    ['Kinetic Energy K_i → K_f', `${fmt(Ki, 4)} → ${fmt(Kf, 4)} J (${fmt(lossPct, 3)}% lost)`, true]
+  ]), 'ok');
 }
