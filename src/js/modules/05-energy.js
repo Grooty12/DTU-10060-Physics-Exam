@@ -1,18 +1,92 @@
 // ---------- MODULE 05: WORK, ENERGY, COLLISIONS & LENNARD-JONES ----------
 function calcEnergy() {
-  const m = num('enM'), k = num('enK') || 0, v1 = num('enV1') || 0, y1 = num('enY1') || 0, x1 = num('enX1') || 0;
-  const y2 = num('enY2') || 0, x2 = num('enX2') || 0, W = num('enW') || 0, g = PHYS.g;
+  const m = num('enM'), g = PHYS.g;
+  const vU = $('enVu') ? parseFloat($('enVu').value) : 1;
+  const cSpec = num('enC');
+  let k = num('enK'), v1 = isNum(num('enV1')) ? num('enV1') * vU : NaN, y1 = num('enY1'), x1 = num('enX1');
+  let v2 = isNum(num('enV2')) ? num('enV2') * vU : NaN, y2 = num('enY2'), x2 = num('enX2'), W = num('enW');
+  if (!isNum(m) || m <= 0) { setOut('enOut', 'Mass m must be > 0.', 'err'); return; }
+
+  const vars = [k, v1, y1, x1, v2, y2, x2, W];
+  const blanks = vars.filter(v => !isNum(v)).length;
+  if (blanks !== 1) {
+    setOut('enOut', 'Leave EXACTLY ONE of (k, v₁, y₁, x₁, v₂, y₂, x₂, W_other) blank to solve.', 'err');
+    return;
+  }
+
+  let solvedLbl = '', solvedVal = '';
+  if (!isNum(v2)) {
+    const E1 = 0.5 * m * v1 * v1 + m * g * y1 + 0.5 * k * x1 * x1;
+    const K2 = E1 + W - (m * g * y2 + 0.5 * k * x2 * x2);
+    if (K2 < 0) { setOut('enOut', `Impossible! Final K₂ = ${fmt(K2)} J < 0 (not enough energy to reach state 2).`, 'err'); return; }
+    v2 = Math.sqrt(2 * K2 / m);
+    solvedLbl = 'Final Speed v₂'; solvedVal = `${fmt(v2, 5)} m/s (${fmt(v2 * 3.6, 4)} km/h)`;
+  } else if (!isNum(v1)) {
+    const E2 = 0.5 * m * v2 * v2 + m * g * y2 + 0.5 * k * x2 * x2;
+    const K1 = E2 - W - (m * g * y1 + 0.5 * k * x1 * x1);
+    if (K1 < 0) { setOut('enOut', `Impossible! Required K₁ = ${fmt(K1)} J < 0.`, 'err'); return; }
+    v1 = Math.sqrt(2 * K1 / m);
+    solvedLbl = 'Initial Speed v₁'; solvedVal = `${fmt(v1, 5)} m/s (${fmt(v1 * 3.6, 4)} km/h)`;
+  } else if (!isNum(W)) {
+    const E1 = 0.5 * m * v1 * v1 + m * g * y1 + 0.5 * k * x1 * x1;
+    const E2 = 0.5 * m * v2 * v2 + m * g * y2 + 0.5 * k * x2 * x2;
+    W = E2 - E1;
+    solvedLbl = 'Non-Conservative Work W_other = E₂ − E₁'; solvedVal = `${fmt(W, 5)} J (${fmt(W / 1e3, 4)} kJ)`;
+  } else if (!isNum(y2)) {
+    const E1 = 0.5 * m * v1 * v1 + m * g * y1 + 0.5 * k * x1 * x1;
+    y2 = (E1 + W - 0.5 * m * v2 * v2 - 0.5 * k * x2 * x2) / (m * g);
+    solvedLbl = 'Final Height y₂'; solvedVal = `${fmt(y2, 5)} m`;
+  } else if (!isNum(y1)) {
+    const E2 = 0.5 * m * v2 * v2 + m * g * y2 + 0.5 * k * x2 * x2;
+    y1 = (E2 - W - 0.5 * m * v1 * v1 - 0.5 * k * x1 * x1) / (m * g);
+    solvedLbl = 'Initial Height y₁'; solvedVal = `${fmt(y1, 5)} m`;
+  } else if (!isNum(x2)) {
+    if (k <= 0) { setOut('enOut', 'Spring constant k must be > 0 to solve for x₂.', 'err'); return; }
+    const E1 = 0.5 * m * v1 * v1 + m * g * y1 + 0.5 * k * x1 * x1;
+    const Us2 = E1 + W - 0.5 * m * v2 * v2 - m * g * y2;
+    if (Us2 < 0) { setOut('enOut', `Impossible! Final spring energy U_s2 = ${fmt(Us2)} J < 0.`, 'err'); return; }
+    x2 = Math.sqrt(2 * Us2 / k);
+    solvedLbl = 'Final Spring Stretch |x₂|'; solvedVal = `${fmt(x2, 5)} m`;
+  } else if (!isNum(x1)) {
+    if (k <= 0) { setOut('enOut', 'Spring constant k must be > 0 to solve for x₁.', 'err'); return; }
+    const E2 = 0.5 * m * v2 * v2 + m * g * y2 + 0.5 * k * x2 * x2;
+    const Us1 = E2 - W - 0.5 * m * v1 * v1 - m * g * y1;
+    if (Us1 < 0) { setOut('enOut', `Impossible! Initial spring energy U_s1 = ${fmt(Us1)} J < 0.`, 'err'); return; }
+    x1 = Math.sqrt(2 * Us1 / k);
+    solvedLbl = 'Initial Spring Stretch |x₁|'; solvedVal = `${fmt(x1, 5)} m`;
+  } else if (!isNum(k)) {
+    const dx2 = 0.5 * (x2 * x2 - x1 * x1);
+    if (Math.abs(dx2) < 1e-12) { setOut('enOut', 'Cannot solve for k when |x₁| = |x₂|.', 'err'); return; }
+    k = (0.5 * m * (v1 * v1 - v2 * v2) + m * g * (y1 - y2) + W) / dx2;
+    if (k < 0) { setOut('enOut', `Solved k = ${fmt(k, 4)} N/m < 0 — check energies/signs.`, 'err'); return; }
+    solvedLbl = 'Spring Constant k'; solvedVal = `${fmt(k, 5)} N/m`;
+  }
+
   const E1 = 0.5 * m * v1 * v1 + m * g * y1 + 0.5 * k * x1 * x1;
-  const U2 = m * g * y2 + 0.5 * k * x2 * x2;
-  const K2 = E1 + W - U2;
-  if (K2 < 0) { setOut('enOut', `Impossible! Final K₂ = ${fmt(K2)} J < 0 (not enough energy to reach state 2).`, 'err'); return; }
-  const v2 = Math.sqrt(2 * K2 / m);
-  setOut('enOut', resGrid([
-    ['Initial Mechanical E₁', `${fmt(E1)} J`],
-    ['Final Potential U₂', `${fmt(U2)} J`],
-    ['Final Kinetic K₂', `${fmt(K2)} J`],
-    ['Final Speed v₂', `${fmt(v2)} m/s`, true]
-  ]), 'ok');
+  const E2 = 0.5 * m * v2 * v2 + m * g * y2 + 0.5 * k * x2 * x2;
+  const items = [
+    [solvedLbl, solvedVal, true],
+    ['Mechanical Energy E₁ → E₂', `${fmt(E1, 5)} J → ${fmt(E2, 5)} J`],
+    ['Thermal Energy Generated (−W_other)', `${fmt(-W, 5)} J (${fmt(-W / 1e3, 4)} kJ)`]
+  ];
+  if (isNum(cSpec) && cSpec > 0 && W < 0) {
+    items.push(['Temperature Rise ΔT = |W_nc|/(m·c)', `${fmt(-W / (m * cSpec), 5)} K (°C)`, true]);
+  }
+  setOut('enOut', resGrid(items), 'ok');
+}
+function presetTrain25Q6() {
+  $('enM').value = '95.3'; $('enVu').value = '1'; $('enK').value = '0';
+  $('enV1').value = '0'; $('enY1').value = '130'; $('enX1').value = '0';
+  $('enV2').value = '28'; $('enY2').value = '0'; $('enX2').value = '0';
+  $('enW').value = ''; $('enC').value = '';
+  calcEnergy();
+}
+function presetDec25Q8() {
+  $('enM').value = '75'; $('enVu').value = '0.2777777778'; $('enK').value = '0';
+  $('enV1').value = '45'; $('enY1').value = '0'; $('enX1').value = '0';
+  $('enV2').value = '30'; $('enY2').value = '5'; $('enX2').value = '0';
+  $('enW').value = ''; $('enC').value = '';
+  calcEnergy();
 }
 
 function calcCollision() {
@@ -137,4 +211,115 @@ function calcSpringRelease() {
 function presetJune25Q11() {
   $('srMA').value = '2.00'; $('srMB').value = '6.00'; $('srMode').value = 'vB'; $('srV').value = '1.00';
   calcSpringRelease();
+}
+
+function calcImpulse2D() {
+  const m = num('impM'), dt = num('impDt');
+  const v1 = $('impV1').value.trim().split(/[\s,;]+/).filter(Boolean).map(Number);
+  const v2 = $('impV2').value.trim().split(/[\s,;]+/).filter(Boolean).map(Number);
+  if (!isNum(m) || m <= 0 || !isNum(dt) || dt <= 0 || v1.length < 2 || v2.length < 2 || !v1.every(isNum) || !v2.every(isNum)) {
+    setOut('impOut', 'Enter positive m, Δt and 2D vectors (vx, vy) for v₁ and v₂.', 'err');
+    return;
+  }
+  const jx = m * (v2[0] - v1[0]), jy = m * (v2[1] - v1[1]);
+  const jMag = Math.hypot(jx, jy);
+  const fx = jx / dt, fy = jy / dt, fMag = jMag / dt;
+  const ang = Math.atan2(jy, jx) * 180 / Math.PI;
+  const p1 = m * Math.hypot(v1[0], v1[1]), p2 = m * Math.hypot(v2[0], v2[1]);
+  const K1 = (p1 * p1) / (2 * m), K2 = (p2 * p2) / (2 * m);
+  setOut('impOut', resGrid([
+    ['Impulse J = Δp = (Jx, Jy)', `(${fmt(jx, 4)}, ${fmt(jy, 4)}) N·s  (|J| = ${fmt(jMag, 5)} N·s)`, true],
+    ['Average Force F_avg = J/Δt', `(${fmt(fx, 4)}, ${fmt(fy, 4)}) N  (|F| = ${fmt(fMag, 5)} N)`, true],
+    ['Direction Angle of J & F_avg', `${fmt(ang, 3)}°`],
+    ['K = p²/(2m): K₁ → K₂ (ΔK)', `${fmt(K1, 4)} → ${fmt(K2, 4)} J (ΔK = ${fmt(K2 - K1, 4)} J)`]
+  ]), 'ok');
+}
+
+function calcWorkPower() {
+  const F = num('wpF'), ang = num('wpAng'), s = num('wpS'), t = num('wpT'), v = num('wpV');
+  if (!isNum(F) || !isNum(ang)) { setOut('wpOut', 'Enter Force F and angle φ.', 'err'); return; }
+  const c = Math.cos(ang * Math.PI / 180);
+  const items = [];
+  if (isNum(s)) {
+    const W = F * s * c;
+    items.push(['Work W = F·s·cosφ', `${fmt(W, 5)} J (${fmt(W / 1e3, 4)} kJ)`, true]);
+    if (isNum(t) && t > 0) items.push(['Average Power P_avg = W/t', `${fmt(W / t, 5)} W (${fmt(W / (t * 1e3), 4)} kW)`, true]);
+  }
+  if (isNum(v)) {
+    const Pinst = F * v * c;
+    items.push(['Instantaneous Power P = F·v·cosφ', `${fmt(Pinst, 5)} W (${fmt(Pinst / 1e3, 4)} kW)`, true]);
+  }
+  if (!items.length) { setOut('wpOut', 'Enter displacement s and/or speed v.', 'err'); return; }
+  setOut('wpOut', resGrid(items), 'ok');
+}
+
+function calcGenPotWork() {
+  const mode = $('pwMode').value;
+  const expr = $('pwExpr').value.trim();
+  const xq = num('pwXq'), x1 = num('pwX1'), x2 = num('pwX2');
+  if (!expr || ![xq, x1, x2].every(isNum) || x2 <= x1) {
+    setOut('pwOut', 'Enter valid expression f(x), query x_q, and interval x₁ < x₂.', 'err');
+    return;
+  }
+  const f = x => evalMath(expr, { x });
+  try { if (!isNum(f(xq))) throw new Error('Non-numeric'); }
+  catch (e) { setOut('pwOut', `Expression error: ${e.message}`, 'err'); return; }
+
+  const pts = [];
+  const Nplot = 120;
+  for (let i = 0; i <= Nplot; i++) {
+    const xi = x1 + (x2 - x1) * i / Nplot;
+    const yi = f(xi);
+    if (isNum(yi) && Math.abs(yi) < 1e12) pts.push([xi, yi]);
+  }
+
+  if (mode === 'U') {
+    const h = Math.max(Math.abs(xq) * 1e-5, 1e-6);
+    const Uq = f(xq);
+    const dU = (f(xq + h) - f(xq - h)) / (2 * h);
+    const d2U = (f(xq + h) - 2 * Uq + f(xq - h)) / (h * h);
+    const Fq = -dU;
+    // Find equilibria dU/dx = 0 via sign change + bisection
+    const eqs = [];
+    const Ns = 200, dx = (x2 - x1) / Ns;
+    const deriv = x => { const hh = Math.max(Math.abs(x) * 1e-5, 1e-6); return (f(x + hh) - f(x - hh)) / (2 * hh); };
+    let prevX = x1, prevD = deriv(x1);
+    for (let i = 1; i <= Ns; i++) {
+      const cx = x1 + i * dx, cd = deriv(cx);
+      if (isNum(prevD) && isNum(cd) && prevD * cd <= 0) {
+        let lo = prevX, hi = cx, dlo = prevD;
+        for (let k = 0; k < 25; k++) {
+          const mid = 0.5 * (lo + hi), dm = deriv(mid);
+          if (dlo * dm <= 0) hi = mid; else { lo = mid; dlo = dm; }
+        }
+        const xr = 0.5 * (lo + hi);
+        if (!eqs.length || Math.abs(xr - eqs[eqs.length - 1].x) > 1e-3) {
+          const hh = 1e-4;
+          const curv = (f(xr + hh) - 2 * f(xr) + f(xr - hh)) / (hh * hh);
+          eqs.push({ x: xr, type: curv > 1e-6 ? 'stable' : curv < -1e-6 ? 'unstable' : 'neutral' });
+        }
+      }
+      prevX = cx; prevD = cd;
+    }
+    const eqTxt = eqs.length ? eqs.map(e => `x=${fmt(e.x, 4)} (${e.type})`).join(', ') : 'None in [x₁, x₂]';
+    setOut('pwOut', resGrid([
+      [`U(x_q=${xq})`, `${fmt(Uq, 5)} J`],
+      [`Force F = −dU/dx at x_q`, `${fmt(Fq, 5)} N`, true],
+      [`Stiffness k_eff = d²U/dx²`, `${fmt(d2U, 4)} N/m (${d2U > 0 ? 'concave up' : d2U < 0 ? 'concave down' : 'inflection'})`],
+      ['Equilibria (dU/dx = 0) in [x₁, x₂]', eqTxt, true]
+    ]), 'ok');
+    drawPlot('pwCanvas', [{ name: 'U(x) [J]', pts }], { xlabel: 'x (m)', ylabel: 'U(x) [J]' });
+  } else {
+    // Simpson's rule for W = ∫_{x1}^{x2} F(x) dx
+    const Nint = 400, h = (x2 - x1) / Nint;
+    let sum = f(x1) + f(x2);
+    for (let i = 1; i < Nint; i++) sum += (i % 2 === 0 ? 2 : 4) * f(x1 + i * h);
+    const W = (h / 3) * sum;
+    setOut('pwOut', resGrid([
+      [`Work W = ∫ F(x) dx on [${x1}, ${x2}]`, `${fmt(W, 5)} J`, true],
+      ['Potential Energy Change ΔU = −W', `${fmt(-W, 5)} J`, true],
+      [`Force F(x_q=${xq})`, `${fmt(f(xq), 5)} N`]
+    ]), 'ok');
+    drawPlot('pwCanvas', [{ name: 'F(x) [N]', pts, fillZero: true }], { xlabel: 'x (m)', ylabel: 'F(x) [N]' });
+  }
 }

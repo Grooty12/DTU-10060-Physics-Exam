@@ -19,6 +19,7 @@ const SEARCH_INDEX = [
   { title: 'Whirling Mass on Rod: Tension, Stress σ = F/A & Minimum Diameter', tags: 'spænding stress carbon fibre fiber diameter tension centripetal mv2/R break Summer 2024 Q14', mod: 'mod-rotation', cat: 'L13' },
   { title: 'Numerical RK4 / Euler ODE Solver & Nonlinear Physical Pendulum', tags: 'bevægelsesligninger euler solve_ivp pendul svingninger resonans Q4', mod: 'mod-ode', cat: 'L7' },
   { title: 'Work, Energy Conservation, Lennard-Jones Potential & 1D Collisions', tags: 'arbejde energi impuls stød kollision elastisk uelastisk docking wind cyclist 2024 Q8 2025 Q8', mod: 'mod-energy', cat: 'L8–L10' },
+  { title: '2D Vector Impulse–Momentum, Mechanical Power (Fv cosφ) & General 1D Potential U(x) / ∫F(x)dx', tags: 'impulse 2D average force power work integral variable force potential energy equilibrium stability thermal ski jumper cyclist Dec 2025 Q8 Training 2025 Q6', mod: 'mod-energy', cat: 'L8–L10' },
   { title: 'Composite Moment of Inertia, Parallel-Axis Theorem & Hole Subtraction', tags: 'inertimoment parallelaksesætningen cylinder hul rotation', mod: 'mod-rotation', cat: 'L11' },
   { title: 'Rolling Without Slipping, Torque, Angular Momentum & Flywheel Stress', tags: 'rulning kraftmoment impulsmoment flywheel svinghjul stress 2024 Q10 2025 Q9', mod: 'mod-rotation', cat: 'L11–L13' },
   { title: 'Rotational SUVAT, Torque/Work/Power (τ=Iα), 3D Center of Mass & Particle–Rigid-Body Collision', tags: 'rotational suvat angular acceleration torque work power center of mass massecenter rotational collision bullet disk rod added inertia Summer 2024 Q13 Training 2025 Q12', mod: 'mod-rotation', cat: 'L11–L12' },
@@ -57,7 +58,7 @@ function switchMod(modId) {
 function redrawVisibleCanvases(modId) {
   if (modId === 'mod-kinematics') { calcSuvat(); calcGraphIntegral(); calcProjectile(); }
   else if (modId === 'mod-ode') { runOde1D(); runDragProj(); }
-  else if (modId === 'mod-energy') { calcLJ(); }
+  else if (modId === 'mod-energy') { calcLJ(); calcGenPotWork(); }
   else if (modId === 'mod-thermo2') { calcPvBuilder(); calcPvCycle(); }
   else if (modId === 'mod-grav') { calcElliptical(); }
   else if (modId === 'mod-rotation') { calcHangRot(); }

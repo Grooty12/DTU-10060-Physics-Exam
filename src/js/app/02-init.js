@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
   runOde1D(); calcOscillator(); calcPhysPend(); runDragProj();
   $('globalG').addEventListener('change', calcPhysPend);
   $('globalGCustom').addEventListener('input', calcPhysPend);
-  calcEnergy(); calcCollision(); calcDoubleBlock(); calcLJ(); calcPendLaunch(); calcSpringRelease();
+  calcEnergy(); calcCollision(); calcDoubleBlock(); calcLJ(); calcPendLaunch(); calcSpringRelease(); calcImpulse2D(); calcWorkPower(); calcGenPotWork();
   presetMoiHole(); calcRolling(); calcAngCons(); calcAngParticles(); calcFlywheel(); calcHangRot(); calcWhirlStress(); calcRotSuvat(); calcCom3D(); calcRotColl();
   calcIdealGas(); calcCombinedGas(); calcKineticGas(); calcWaterHeating(); calcExpansion(); calcHeatTransfer(); calcGenCal(); calcThermalMix(); calcMfp();
   calcPvBuilder(); calcThermoProcess(); calcPvCycle(); calcEngines(); calcCascaded(); calcEntropy();
