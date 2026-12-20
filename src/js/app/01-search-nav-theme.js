@@ -33,6 +33,7 @@ const SEARCH_INDEX = [
   { title: '3D Right-Hand Rule, Lorentz Force, Velocity Selector, Cyclotron & Hall Probe', tags: 'højrehåndsregel lorentz magnetfelt hall massespektrometer 2024 Q21 Q23 Q24 Q25 2025 Q21 Q22', mod: 'mod-mag', cat: 'E9–E10' },
   { title: '4-Wire Square Zero-B Solver, Loop Near Wire, Biot-Savart, Core χ & Dipole Flip', tags: 'biot savart 4 wires square loop near wire spole solenoide toroide 2024 Q22 2025 Q20', mod: 'mod-mag', cat: 'E10–E11' },
   { title: 'Interactive Lenz Law, Faraday Linear B(t) Induction, Motional EMF, Generators & Motors', tags: 'induktion faraday linear lenz generator elektromotor kommutator maxwell 2024 Q26 2025 Q23 Q24', mod: 'mod-mag', cat: 'E11–E12' },
+  { title: 'Generic Lorentz/Wire Force (qvB, ILB), Magnetic Dipole (μ, τ, U), Hall/Mass Spec Inverter & 2D Multi-Wire B(P)', tags: 'lorentz qvB ILB sin theta magnetic dipole torque NIA hall probe inverter mass spectrometer m/q multi wire superposition 2D B field', mod: 'mod-mag', cat: 'E9–E10' },
   ...EXAM_2025.map(q => ({ title: `Dec 2025 Q${q.q}: ${q.title}`, tags: `2025 exam Q${q.q} ${q.ans} ${q.steps}`, mod: 'mod-exam', cat: `2025 Q${q.q}`, action: q.load })),
   ...EXAM_QS.map(q => ({ title: `Dec 2024 Q${q.q}: ${q.title}`, tags: `2024 exam Q${q.q} ${q.ans} ${q.steps}`, mod: 'mod-exam', cat: `2024 Q${q.q}`, action: q.load })),
   ...EXAM_PATTERNS.map(q => ({ title: `Pattern ${q.q}: ${q.title}`, tags: `pattern training 2026 2025 ${q.ans} ${q.steps}`, mod: 'mod-exam', cat: `Pattern ${q.q}`, action: q.load }))
