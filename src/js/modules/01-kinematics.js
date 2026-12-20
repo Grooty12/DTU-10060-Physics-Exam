@@ -15,9 +15,18 @@ function calcSuvat() {
   let a = num('suvA'); a = isNum(a) ? a * uA : NaN;
   let t = num('suvT'); t = isNum(t) ? t * uT : NaN;
 
+  // Optional Newton's 2nd law link: F_net = m·a (constant force ⇒ constant a)
+  const uF = parseFloat($('suvFu')?.value || '1');
+  const uM = parseFloat($('suvMu')?.value || '1');
+  let F = num('suvF'); F = isNum(F) ? F * uF : NaN;
+  let m = num('suvM'); m = isNum(m) ? m * uM : NaN;
+  if (isNum(m) && m <= 0) { setOut('suvOut', 'Mass m must be positive.', 'err'); return; }
+  let aFromForce = false;
+  if (isNum(F) && isNum(m)) { a = F / m; aFromForce = true; }
+
   let dx = isNum(x) ? x - x0 : NaN;
   const known = [dx, v0, v, a, t].filter(isNum).length;
-  if (known < 3) { setOut('suvOut', 'Please enter at least 3 of (x, v₀, v, a, t).', 'err'); return; }
+  if (known < 3) { setOut('suvOut', 'Please enter at least 3 of (x, v₀, v, a, t) — F<sub>net</sub> &amp; m together count as a.', 'err'); return; }
 
   for (let iter = 0; iter < 5; iter++) {
     if (!isNum(v) && isNum(v0) && isNum(a) && isNum(t)) v = v0 + a * t;
@@ -52,14 +61,31 @@ function calcSuvat() {
   x = x0 + dx;
   if (![x, v0, v, a, t].every(isNum)) { setOut('suvOut', 'No real solution found for these inputs (check signs!).', 'err'); return; }
 
-  setOut('suvOut', resGrid([
+  // Back out the missing force-law quantity once a is known
+  if (!aFromForce) {
+    if (isNum(m) && !isNum(F)) F = m * a;
+    else if (isNum(F) && !isNum(m)) {
+      if (a === 0) { setOut('suvOut', 'a = 0, so m = F/a is undefined (a nonzero F would accelerate it).', 'err'); return; }
+      m = F / a;
+      if (m <= 0) { setOut('suvOut', `Computed m = ${fmt(m)} kg ≤ 0 — F and a must have the same sign (check signs!).`, 'err'); return; }
+    }
+  }
+
+  const rows = [
     ['Displacement Δx', `${fmt(dx)} m (${fmt(dx / 1e3, 4)} km)`, true],
     ['Final x', `${fmt(x)} m`],
     ['v₀', `${fmt(v0)} m/s (${fmt(v0 * 3.6, 4)} km/h)`],
     ['v (final)', `${fmt(v)} m/s (${fmt(v * 3.6, 4)} km/h)`, true],
-    ['Acceleration a', `${fmt(a)} m/s² (${fmt(a / PHYS.g, 3)} g)`],
+    [aFromForce ? 'Acceleration a = F/m' : 'Acceleration a', `${fmt(a)} m/s² (${fmt(a / PHYS.g, 3)} g)`],
     ['Time t', `${fmt(t)} s (${fmt(t / 60, 3)} min)`, true]
-  ]), 'ok');
+  ];
+  if (isNum(F) && isNum(m)) {
+    rows.push(['Net force F = ma', `${fmt(F)} N (${fmt(F / 1e3, 4)} kN)`]);
+    rows.push(['Mass m', `${fmt(m)} kg`]);
+    rows.push(['Work W = F·Δx = ΔK', `${fmt(F * dx)} J`]);
+  }
+  if (aFromForce && isNum(num('suvA'))) rows.push(['Note', 'a field ignored — used a = F/m']);
+  setOut('suvOut', resGrid(rows), 'ok');
 
   const ptsX = [], ptsV = [];
   const tmax = Math.max(Math.abs(t), 0.1);
@@ -78,8 +104,10 @@ function preset2025Q7() {
   $('suvX').value = ''; $('suvXu').value = '1';
   $('suvV0').value = '0'; $('suvV0u').value = '1';
   $('suvV').value = '280'; $('suvVu').value = '0.2777777778';
-  $('suvA').value = (400000 / 242000).toFixed(6); $('suvAu').value = '1';
+  $('suvA').value = ''; $('suvAu').value = '1';
   $('suvT').value = ''; $('suvTu').value = '1';
+  $('suvF').value = '400'; $('suvFu').value = '1e3';   // 2 engines × 200 kN
+  $('suvM').value = '242'; $('suvMu').value = '1e3';   // 242 t
   calcSuvat();
 }
 function preset2025Q16() {
@@ -89,6 +117,19 @@ function preset2025Q16() {
   $('suvV').value = ''; $('suvVu').value = '1';
   $('suvA').value = ''; $('suvAu').value = '1';
   $('suvT').value = '0.65'; $('suvTu').value = '1';
+  $('suvF').value = ''; $('suvM').value = '';
+  calcSuvat();
+}
+function presetForceCar() {
+  // 1200 kg car pushed from rest by constant 3000 N: distance to reach 20 m/s?
+  $('suvX0').value = '0'; $('suvX0u').value = '1';
+  $('suvX').value = ''; $('suvXu').value = '1';
+  $('suvV0').value = '0'; $('suvV0u').value = '1';
+  $('suvV').value = '20'; $('suvVu').value = '1';
+  $('suvA').value = ''; $('suvAu').value = '1';
+  $('suvT').value = ''; $('suvTu').value = '1';
+  $('suvF').value = '3000'; $('suvFu').value = '1';
+  $('suvM').value = '1200'; $('suvMu').value = '1';
   calcSuvat();
 }
 

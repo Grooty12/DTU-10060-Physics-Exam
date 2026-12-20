@@ -12,8 +12,8 @@
         <!-- SUVAT 1D WITH UNITS -->
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title">1D Constant Acceleration (SUVAT) Solver (Unit-Aware)</h2>
-            <span class="card-sub">Leave unknowns blank — enter any 3 of (Δx, v₀, v, a, t) in any units!</span>
+            <h2 class="card-title">1D Constant Acceleration (SUVAT + F = ma) Solver (Unit-Aware)</h2>
+            <span class="card-sub">Leave unknowns blank — enter any 3 of (Δx, v₀, v, a, t) in any units! Constant force? Enter F<sub>net</sub> &amp; m instead of a.</span>
           </div>
           <div class="form-grid">
             <div class="field"><label>x₀</label>
@@ -34,12 +34,19 @@
             <div class="field"><label>t</label>
               <div class="input-unit-row"><input id="suvT" type="number" step="any" placeholder="blank" /><select id="suvTu"><option value="1" selected>s</option><option value="60">min</option><option value="3600">h</option><option value="1e-3">ms</option></select></div>
             </div>
+            <div class="field"><label>F<sub>net</sub> (optional)</label>
+              <div class="input-unit-row"><input id="suvF" type="number" step="any" placeholder="blank" /><select id="suvFu"><option value="1" selected>N</option><option value="1e3">kN</option><option value="1e6">MN</option></select></div>
+            </div>
+            <div class="field"><label>m (optional)</label>
+              <div class="input-unit-row"><input id="suvM" type="number" step="any" placeholder="blank" /><select id="suvMu"><option value="1" selected>kg</option><option value="1e3">t</option><option value="1e-3">g</option></select></div>
+            </div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="calcSuvat()">Solve SUVAT</button>
             <button class="btn btn-sm" onclick="preset2025Q7()">Dec 2025 Q7 (280 km/h)</button>
             <button class="btn btn-sm" onclick="preset2025Q16()">Dec 2025 Q16 (20 cm)</button>
-            <button class="btn btn-sm" onclick="clearInputs(['suvX','suvV0','suvV','suvA','suvT']); document.getElementById('suvX0').value=0;">Clear</button>
+            <button class="btn btn-sm" onclick="presetForceCar()">Car 1200 kg, 3000 N → 20 m/s</button>
+            <button class="btn btn-sm" onclick="clearInputs(['suvX','suvV0','suvV','suvA','suvT','suvF','suvM']); document.getElementById('suvX0').value=0;">Clear</button>
           </div>
           <div class="out-box" id="suvOut"></div>
           <canvas id="suvCanvas" class="plot"></canvas>
