@@ -28,6 +28,7 @@ function calcIncline() {
 
 function calcPulley() {
   const type = $('pulType').value, m1 = num('pulM1'), m2 = num('pulM2'), p3 = num('pulMu') || 0, g = PHYS.g;
+  if ($('pulElevOpts')) $('pulElevOpts').style.display = type === 'elevator' ? '' : 'none';
   if (type === 'table') {
     const fk = p3 * m1 * g;
     const a_away = -(m2 * g + fk) / (m1 + m2);
@@ -48,13 +49,34 @@ function calcPulley() {
       ['String Tension T', `${fmt(T)} N`, true]
     ]), 'ok');
   } else {
-    const T1 = (m1 + m2) * (g + p3), T2 = (m1 + 2 * m2) * (g + p3);
-    setOut('pulOut', resGrid([
-      ['Tension w/ 1 person T₁', `${fmt(T1)} N`],
+    // Sign of a (+ = up) from direction of travel and speeding up / slowing down:
+    // speeding up ⇒ a along v; slowing down ⇒ a opposite v.
+    const dir = $('pulElevDir').value, sense = $('pulElevSense').value;
+    const aMag = Math.abs(p3);
+    const vSign = dir === 'up' ? 1 : -1;
+    const a = sense === 'const' ? 0 : (sense === 'speed' ? vSign : -vSign) * aMag;
+    if (!isNum(m1) || !isNum(m2) || m1 < 0 || m2 < 0) { setOut('pulOut', 'Enter non-negative masses M_cab and m_person.', 'err'); return; }
+    const T1 = (m1 + m2) * (g + a), T2 = (m1 + 2 * m2) * (g + a), N = m2 * (g + a);
+    const aDir = a > 0 ? 'upward' : a < 0 ? 'downward' : 'zero';
+    const rows = [
+      ['Acceleration a (+ up)', `${fmt(a)} m/s² (${aDir}${p3 < 0 ? '; |a| used' : ''})`],
+      ['Cable tension T = (M + m)(g + a)', `${fmt(T1)} N`, true],
+      ['Normal force on person = m(g + a)', `${fmt(N)} N (scale reads ${fmt(N / g, 4)} kg)`],
       ['Tension w/ 2 people T₂', `${fmt(T2)} N`],
-      ['Difference T₂ − T₁ = m(g + a) (Q6!)', `${fmt(T2 - T1)} N`, true]
-    ]), 'ok');
+      ['Difference T₂ − T₁ = m(g + a) (Q6!)', `${fmt(T2 - T1)} N`],
+      ['g used', `${fmt(g, 6)} m/s²`]
+    ];
+    if (g + a < 0) rows.unshift(['⚠ Non-physical', 'Downward a > g: the cable would have to push (slack cable ⇒ free fall).']);
+    setOut('pulOut', resGrid(rows), g + a < 0 ? 'err' : 'ok');
   }
+}
+function presetElevatorSlowUp() {
+  // 400 kg cab + 100 kg person, moving up but slowing at 2 m/s², g = 10 m/s²
+  $('globalG').value = 'custom'; $('globalGCustom').value = '10';
+  $('pulType').value = 'elevator';
+  $('pulM1').value = '400'; $('pulM2').value = '100'; $('pulMu').value = '2';
+  $('pulElevDir').value = 'up'; $('pulElevSense').value = 'slow';
+  updateGravity();   // refreshes badge + all g-dependent solvers (incl. calcPulley)
 }
 
 function calcDrag() {

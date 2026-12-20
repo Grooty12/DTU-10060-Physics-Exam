@@ -1,4 +1,18 @@
 // ---------- INITIALIZATION ----------
+// Global gravity selector (incl. custom g): update badge and re-run every g-dependent solver
+function updateGravity() {
+  const custom = $('globalG').value === 'custom';
+  const inp = $('globalGCustom');
+  inp.style.display = custom ? '' : 'none';
+  const raw = parseFloat(inp.value);
+  const bad = custom && !(Number.isFinite(raw) && raw > 0);
+  inp.classList.toggle('invalid', bad);
+  $('gBadge').textContent = bad ? 'invalid → 9.82 m/s²' : `${fmt(PHYS.g, 6)} m/s²`;
+  [calcSuvat, calcProjectile, calcCircular, calcIncline, calcPulley, calcDrag, calcConical,
+   runDragProj, calcEnergy, calcRolling, calcEFieldFall].forEach(fn => fn());
+  // Diagram sketchpads (e.g. pulley) redraw with the new g when their pane is opened
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   renderConstants();
   populateUnits();
@@ -17,9 +31,8 @@ document.addEventListener('DOMContentLoaded', () => {
   $('ucFrom').addEventListener('change', updateUnitConv);
   $('ucTo').addEventListener('change', updateUnitConv);
 
-  $('globalG').addEventListener('change', () => {
-    $('gBadge').textContent = `${$('globalG').value} m/s²`;
-  });
+  $('globalG').addEventListener('change', updateGravity);
+  $('globalGCustom').addEventListener('input', updateGravity);
 
   $('globalSearch').addEventListener('input', runSearch);
   document.addEventListener('click', e => {

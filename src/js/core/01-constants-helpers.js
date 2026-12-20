@@ -4,7 +4,14 @@
 
 // ---------- CONSTANTS & HELPERS ----------
 const PHYS = {
-  get g() { return parseFloat(document.getElementById('globalG')?.value || '9.82'); },
+  get g() {
+    const sel = document.getElementById('globalG');
+    if (sel?.value === 'custom') {
+      const v = parseFloat(document.getElementById('globalGCustom')?.value);
+      return Number.isFinite(v) && v > 0 ? v : 9.82;   // invalid custom → DTU default (flagged in sidebar)
+    }
+    return parseFloat(sel?.value || '9.82');
+  },
   g0: 9.80665,
   G: 6.67430e-11,
   c: 299792458,
