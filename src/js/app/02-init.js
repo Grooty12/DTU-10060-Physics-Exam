@@ -48,17 +48,25 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Pre-compute defaults so every module opens with immediate live results
-  calcSuvat(); calcGraphIntegral(); calcMeet1D(); calcProjectile(); calcCircular(); calcRelative();
+  calcSuvat(); calcGraphIntegral(); calcMeet1D(); calcProjectile(); calcCircular(); calcRelative(); calcInvProj(); calcRiverRel(); calcVec3D();
+  $('globalG').addEventListener('change', calcInvProj);
+  $('globalGCustom').addEventListener('input', calcInvProj);
   calcErrorProp(); calcStats(); calcCompare(); calcMultiInst(); calcCurveFit(); calcDimCheck(); calcNaturalScale();
-  calcIncline(); calcPulley(); calcDrag(); calcConical(); calcSpring(); calcStacked(); calcMovPulley();
-  runOde1D(); calcOscillator(); runDragProj();
+  calcIncline(); calcPulley(); calcDrag(); calcConical(); calcSpring(); calcStacked(); calcMovPulley(); calcBanked();
+  $('globalG').addEventListener('change', calcBanked);
+  $('globalGCustom').addEventListener('input', calcBanked);
+  runOde1D(); calcOscillator(); calcPhysPend(); runDragProj();
+  $('globalG').addEventListener('change', calcPhysPend);
+  $('globalGCustom').addEventListener('input', calcPhysPend);
   calcEnergy(); calcCollision(); calcDoubleBlock(); calcLJ(); calcPendLaunch(); calcSpringRelease();
   presetMoiHole(); calcRolling(); calcAngCons(); calcAngParticles(); calcFlywheel(); calcHangRot(); calcWhirlStress(); calcRotSuvat(); calcCom3D(); calcRotColl();
-  calcIdealGas(); calcCombinedGas(); calcKineticGas(); calcWaterHeating(); calcExpansion(); calcHeatTransfer();
+  calcIdealGas(); calcCombinedGas(); calcKineticGas(); calcWaterHeating(); calcExpansion(); calcHeatTransfer(); calcGenCal(); calcThermalMix(); calcMfp();
   calcPvBuilder(); calcThermoProcess(); calcPvCycle(); calcEngines(); calcCascaded(); calcEntropy();
-  calcGrav(); calcElliptical();
-  calcCharges(); calcFieldDist(); calcEFieldFall(); calcResRatio(); calcWire(); calcOhm(); calcResNet();
-  calcRHR(); calcVelSelector(); calcBField(); calcLenz(); calcFaraday(); calcFourWires(); calcLoopWire();
+  calcGrav(); calcElliptical(); calcOrbInv(); calcGravEnergy();
+  calcCharges(); calcFieldDist(); calcEFieldFall(); calcResRatio(); calcWire(); calcOhm(); calcResNet(); calcEFieldMotion(); calcElecDipole();
+  $('globalG').addEventListener('change', calcEFieldMotion);
+  $('globalGCustom').addEventListener('input', calcEFieldMotion);
+  calcRHR(); calcVelSelector(); calcBField(); calcLenz(); calcFaraday(); calcFourWires(); calcLoopWire(); calcMagForceDipole(); calcHallSpec(); calcMultiWireB();
   calcEmW1(); calcHvdc(); calcMetalN(); calcEmW3(); calcEmW5(); calcEmW6();
   drawDgElec();
 

@@ -365,3 +365,101 @@ function calcRelative() {
   ]), 'ok');
 }
 
+function calcInvProj() {
+  const mode = $('ipMode').value;
+  const x = num('ipX'), y = num('ipY'), k = num('ipK'), g = PHYS.g;
+  if (!isNum(x) || !isNum(y) || x <= 0) { setOut('ipOut', 'Enter positive R/x and numeric h_max/y.', 'err'); return; }
+  if (mode === 'rh') {
+    if (y <= 0) { setOut('ipOut', 'Max height h_max must be > 0.', 'err'); return; }
+    const rad = Math.atan((4 * y) / x);
+    const deg = rad * 180 / Math.PI;
+    const v0 = Math.sqrt(2 * g * y) / Math.sin(rad);
+    const T = 2 * v0 * Math.sin(rad) / g;
+    setOut('ipOut', resGrid([
+      ['Launch Speed v₀', `${fmt(v0, 5)} m/s`, true],
+      ['Launch Angle θ₀ = atan(4h/R)', `${fmt(deg, 4)}°`, true],
+      ['Time of Flight T', `${fmt(T, 5)} s`],
+      ['Components (v₀x, v₀y)', `(${fmt(v0 * Math.cos(rad), 4)}, ${fmt(v0 * Math.sin(rad), 4)}) m/s`]
+    ]), 'ok');
+  } else if (mode === 'xy_ang') {
+    if (!isNum(k) || k <= -89.9 || k >= 89.9) { setOut('ipOut', 'Enter launch angle θ₀ between −89° and 89°.', 'err'); return; }
+    const rad = k * Math.PI / 180;
+    const drop = x * Math.tan(rad) - y;
+    if (drop <= 0) { setOut('ipOut', 'Target (x, y) lies above the launch line at angle θ₀ — increase θ₀.', 'err'); return; }
+    const v0 = (x / Math.cos(rad)) * Math.sqrt(g / (2 * drop));
+    const t = x / (v0 * Math.cos(rad));
+    setOut('ipOut', resGrid([
+      ['Required Launch Speed v₀', `${fmt(v0, 5)} m/s`, true],
+      ['Time to Target (x, y)', `${fmt(t, 5)} s`, true],
+      ['v₀x / v₀y', `${fmt(v0 * Math.cos(rad), 4)} / ${fmt(v0 * Math.sin(rad), 4)} m/s`]
+    ]), 'ok');
+  } else {
+    if (!isNum(k) || k <= 0) { setOut('ipOut', 'Enter positive launch speed v₀.', 'err'); return; }
+    const A = (g * x * x) / (2 * k * k);
+    const disc = x * x - 4 * A * (y + A);
+    if (disc < 0) { setOut('ipOut', `Target (${x}, ${y}) m is out of range for v₀ = ${k} m/s.`, 'err'); return; }
+    const u1 = (x - Math.sqrt(disc)) / (2 * A);
+    const u2 = (x + Math.sqrt(disc)) / (2 * A);
+    const th1 = Math.atan(u1) * 180 / Math.PI;
+    const th2 = Math.atan(u2) * 180 / Math.PI;
+    const t1 = x / (k * Math.cos(Math.atan(u1)));
+    const t2 = x / (k * Math.cos(Math.atan(u2)));
+    setOut('ipOut', resGrid([
+      ['Low-Arc Angle θ₁ (faster)', `${fmt(th1, 4)}°  (t = ${fmt(t1, 4)} s)`, true],
+      ['High-Arc Angle θ₂ (lob)', `${fmt(th2, 4)}°  (t = ${fmt(t2, 4)} s)`, true]
+    ]), 'ok');
+  }
+}
+
+function calcRiverRel() {
+  const mode = $('rvMode').value;
+  const a = num('rvA'), b = num('rvB');
+  if (mode === 'ratio') {
+    if (!isNum(a) || a <= 1) { setOut('rvOut', 'Time ratio k = t_up / t_down must be > 1.', 'err'); return; }
+    const ratio = (a + 1) / (a - 1);
+    const items = [
+      ['Speed Ratio v_boat / v_current', `${fmt(ratio, 5)}  (exact: (${a}+1)/(${a}−1))`, true],
+      ['Upstream / Downstream Speeds', `v_up = ${fmt(ratio - 1, 4)}·v₀ | v_down = ${fmt(ratio + 1, 4)}·v₀`]
+    ];
+    if (isNum(b) && b > 0) items.push([`For v₀ = ${b} m/s → v_boat`, `${fmt(ratio * b, 5)} m/s`, true]);
+    setOut('rvOut', resGrid(items), 'ok');
+  } else {
+    if (!isNum(a) || !isNum(b) || a <= 0 || b < 0) { setOut('rvOut', 'Enter positive craft speed and non-negative cross-flow speed.', 'err'); return; }
+    if (b >= a) { setOut('rvOut', 'Cross-flow ≥ craft speed — cannot travel straight across!', 'err'); return; }
+    const beta = Math.asin(b / a) * 180 / Math.PI;
+    const vNet = Math.sqrt(a * a - b * b);
+    setOut('rvOut', resGrid([
+      ['Upstream Compensation Angle β', `${fmt(beta, 4)}° into the current/wind`, true],
+      ['Net Straight-Across Speed v_net', `${fmt(vNet, 5)} m/s`, true]
+    ]), 'ok');
+  }
+}
+function presetJune25Q5() {
+  $('rvMode').value = 'ratio'; $('rvA').value = '2'; $('rvB').value = '';
+  calcRiverRel();
+}
+
+function calcVec3D() {
+  const parseV = id => {
+    const arr = $(id).value.trim().split(/[\s,;]+/).filter(Boolean).map(Number);
+    if (arr.length < 2 || arr.length > 3 || !arr.every(isNum)) return null;
+    return [arr[0], arr[1], arr.length === 3 ? arr[2] : 0];
+  };
+  const A = parseV('v3A'), B = parseV('v3B');
+  if (!A || !B) { setOut('v3Out', 'Enter 2 or 3 numbers for both A and B (e.g. "2, -1, 3").', 'err'); return; }
+  const magA = Math.hypot(A[0], A[1], A[2]), magB = Math.hypot(B[0], B[1], B[2]);
+  const dot = A[0] * B[0] + A[1] * B[1] + A[2] * B[2];
+  const cx = A[1] * B[2] - A[2] * B[1], cy = A[2] * B[0] - A[0] * B[2], cz = A[0] * B[1] - A[1] * B[0];
+  const magC = Math.hypot(cx, cy, cz);
+  const cosT = (magA > 0 && magB > 0) ? Math.max(-1, Math.min(1, dot / (magA * magB))) : NaN;
+  const ang = isNum(cosT) ? Math.acos(cosT) * 180 / Math.PI : NaN;
+  setOut('v3Out', resGrid([
+    ['Magnitudes |A| / |B|', `|A| = ${fmt(magA, 5)} | |B| = ${fmt(magB, 5)}`],
+    ['Dot Product A · B', `${fmt(dot, 5)}  (angle θ = ${isNum(ang) ? fmt(ang, 4) + '°' : '—'})`, true],
+    ['Cross Product A × B', `(${fmt(cx, 5)}, ${fmt(cy, 5)}, ${fmt(cz, 5)})`, true],
+    ['|A × B| (Parallelogram Area)', fmt(magC, 5), true],
+    ['A + B / A − B', `(${fmt(A[0] + B[0], 4)}, ${fmt(A[1] + B[1], 4)}, ${fmt(A[2] + B[2], 4)}) | (${fmt(A[0] - B[0], 4)}, ${fmt(A[1] - B[1], 4)}, ${fmt(A[2] - B[2], 4)})`],
+    ['Scalar Proj of A onto B', magB > 0 ? fmt(dot / magB, 5) : '—']
+  ]), 'ok');
+}
+

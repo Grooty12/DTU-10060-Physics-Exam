@@ -95,16 +95,83 @@ function presetOdeDriven() {
 
 function calcOscillator() {
   const m = num('oscM'), k = num('oscK'), b = num('oscB') || 0, F0 = num('oscF0') || 0, wd = num('oscWd') || 0;
+  if (!isNum(m) || !isNum(k) || m <= 0 || k <= 0 || b < 0 || F0 < 0 || wd < 0) {
+    setOut('oscOut', 'Enter positive m, k and non-negative b, F₀, ω_d.', 'err');
+    return;
+  }
   const w0 = Math.sqrt(k / m), T0 = 2 * Math.PI / w0, bCrit = 2 * Math.sqrt(k * m);
   const zeta = b / bCrit;
   const regime = b === 0 ? 'Undamped' : zeta < 1 ? 'Underdamped' : Math.abs(zeta - 1) < 1e-6 ? 'Critically damped' : 'Overdamped';
-  const amp = F0 / Math.hypot(k - m * wd * wd, b * wd);
-  setOut('oscOut', resGrid([
-    ['Natural ω₀ / Period T₀', `${fmt(w0)} rad/s | ${fmt(T0)} s`, true],
-    ['Damping Ratio ζ (Regime)', `${fmt(zeta, 3)} (${regime})`],
-    ['Critical Damping b_c', `${fmt(bCrit)} kg/s`],
-    ['Steady-State Driven Amp A(ω_d)', `${fmt(amp)} m`, true]
-  ]), 'ok');
+  const denom = Math.hypot(k - m * wd * wd, b * wd);
+  const amp = denom > 0 ? F0 / denom : Infinity;
+  const phiDeg = Math.atan2(b * wd, k - m * wd * wd) * 180 / Math.PI;
+  const items = [
+    ['Natural ω₀ / f₀ / T₀', `${fmt(w0, 4)} rad/s | ${fmt(w0 / (2 * Math.PI), 4)} Hz | ${fmt(T0, 4)} s`, true],
+    ['Damping Ratio ζ (Regime)', `${fmt(zeta, 4)} (${regime})`],
+    ['Critical Damping b_c / Q-Factor', `${fmt(bCrit, 4)} kg/s | Q = ${b > 0 ? fmt(Math.sqrt(k * m) / b, 4) : '∞'}`]
+  ];
+  if (zeta > 0 && zeta < 1) {
+    const wDamp = w0 * Math.sqrt(1 - zeta * zeta);
+    items.push(['Damped ω_damped / T_damped', `${fmt(wDamp, 4)} rad/s | ${fmt(2 * Math.PI / wDamp, 4)} s`]);
+  }
+  if (zeta < Math.SQRT1_2) {
+    const wRes = w0 * Math.sqrt(1 - 2 * zeta * zeta);
+    items.push(['Amplitude Resonance ω_res', `${fmt(wRes, 4)} rad/s`]);
+  }
+  items.push(['Steady-State Amp A(ω_d) & Phase φ', `${fmt(amp, 4)} m | φ = ${fmt(phiDeg, 3)}°`, true]);
+  setOut('oscOut', resGrid(items), 'ok');
+}
+
+function calcPhysPend() {
+  const g = PHYS.g;
+  let I = num('ppI'), m = num('ppM'), d = num('ppD'), T0 = num('ppT');
+  const angDeg = num('ppAng');
+  const blanks = [I, m, d, T0].filter(x => !isNum(x)).length;
+  if (blanks !== 1) {
+    setOut('ppOut', 'Leave EXACTLY ONE of (I, m, d, T₀) blank to solve.', 'err');
+    return;
+  }
+  if ((isNum(I) && I <= 0) || (isNum(m) && m <= 0) || (isNum(d) && d <= 0) || (isNum(T0) && T0 <= 0)) {
+    setOut('ppOut', 'All entered pendulum quantities (I, m, d, T₀) must be strictly positive.', 'err');
+    return;
+  }
+  const c2 = 4 * Math.PI * Math.PI;
+  const solvedI = !isNum(I), solvedM = !isNum(m), solvedD = !isNum(d), solvedT = !isNum(T0);
+  if (solvedT) T0 = 2 * Math.PI * Math.sqrt(I / (m * g * d));
+  else if (solvedI) I = (T0 * T0 * m * g * d) / c2;
+  else if (solvedM) m = (c2 * I) / (T0 * T0 * g * d);
+  else if (solvedD) d = (c2 * I) / (T0 * T0 * m * g);
+
+  const Leff = I / (m * d);
+  const w0 = 2 * Math.PI / T0;
+  const items = [
+    ['Small-Angle Period T₀ (uses g=' + fmt(g, 4) + ')', `${fmt(T0, 5)} s (ω₀ = ${fmt(w0, 4)} rad/s)`, solvedT],
+    ['Moment of Inertia I', `${fmt(I, 5)} kg·m²`, solvedI],
+    ['Mass m / Pivot–CM dist d', `${fmt(m, 5)} kg | d = ${fmt(d, 5)} m`, solvedM || solvedD],
+    ['Equivalent Simple Length L_eff = I/(md)', `${fmt(Leff, 5)} m`]
+  ];
+  if (isNum(angDeg) && Math.abs(angDeg) > 0 && Math.abs(angDeg) < 180) {
+    const th = Math.abs(angDeg) * Math.PI / 180;
+    // Exact elliptic integral K(sin(th/2)) via AGM (exact for any angle < 180°)
+    let a = 1, b = Math.cos(th / 2);
+    for (let k = 0; k < 12; k++) { const na = 0.5 * (a + b), nb = Math.sqrt(a * b); a = na; b = nb; }
+    const Texact = T0 / a;
+    const pct = (Texact / T0 - 1) * 100;
+    items.push([`Exact Large-Angle T(θ₀=${fmt(angDeg, 3)}°)`, `${fmt(Texact, 5)} s (+${fmt(pct, 3)}% vs small-angle)`, true]);
+  }
+  setOut('ppOut', resGrid(items), 'ok');
+}
+function presetPpRod() {
+  $('ppI').value = (1 / 3).toFixed(8); $('ppM').value = '1'; $('ppD').value = '0.5'; $('ppT').value = ''; $('ppAng').value = '45';
+  calcPhysPend();
+}
+function presetPpSimple() {
+  $('ppI').value = '1'; $('ppM').value = '1'; $('ppD').value = '1'; $('ppT').value = ''; $('ppAng').value = '30';
+  calcPhysPend();
+}
+function presetPpDisk() {
+  $('ppI').value = (1.5 * 1 * 0.25).toFixed(6); $('ppM').value = '1'; $('ppD').value = '0.5'; $('ppT').value = ''; $('ppAng').value = '15';
+  calcPhysPend();
 }
 
 function runDragProj() {
