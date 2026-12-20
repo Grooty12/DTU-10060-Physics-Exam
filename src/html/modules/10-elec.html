@@ -185,6 +185,69 @@
         </div>
       </div>
 
+      <div class="grid-2" style="margin-top:16px">
+        <!-- Forward 1D/2D Uniform E-Field + Gravity / Infinite Sheet Motion Solver -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Uniform E-Field Motion &amp; Deflection (1D/2D + Sheet σ + Gravity)</h2>
+            <span class="card-sub">Predicts floor vs ceiling impact, time t, 2D deflection x(t) &amp; impact K (June 2025 Q20 &amp; E08!)</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Field Source (+ = Up)</label>
+              <select id="emSrc">
+                <option value="sheet" selected>Single Sheet σ (E = σ/2ε₀)</option>
+                <option value="plates">Parallel Plates ±σ (E = σ/ε₀)</option>
+                <option value="direct">Direct Uniform E_y (V/m)</option>
+              </select>
+            </div>
+            <div class="field"><label>σ (μC/m²) or E_y (V/m)</label><input id="emField" type="number" step="any" value="5" /></div>
+            <div class="field"><label>Mass m</label>
+              <div class="input-unit-row"><input id="emM" type="number" step="any" value="50" /><select id="emMu"><option value="1e-3" selected>g</option><option value="1">kg</option><option value="9.1093837e-31">m_e</option><option value="1.6726219e-27">m_p</option></select></div>
+            </div>
+            <div class="field"><label>Charge q (signed)</label>
+              <div class="input-unit-row"><input id="emQ" type="number" step="any" value="1" /><select id="emQu"><option value="1e-6" selected>μC</option><option value="1e-3">mC</option><option value="1e-9">nC</option><option value="1">C</option><option value="1.602176634e-19">e</option></select></div>
+            </div>
+            <div class="field"><label>Include Gravity (−g)?</label>
+              <select id="emGrav"><option value="1" selected>Yes (uses global g)</option><option value="0">No (E-field only)</option></select>
+            </div>
+            <div class="field"><label>Height H / Start y₀ <span class="unit">m</span></label>
+              <div class="input-unit-row"><input id="emH" type="number" step="any" value="2.5" placeholder="H" /><input id="emY0" type="number" step="any" value="1.25" placeholder="y₀" /></div>
+            </div>
+            <div class="field"><label>v₀x / v₀y <span class="unit">m/s (2D opt)</span></label>
+              <div class="input-unit-row"><input id="emVx" type="number" step="any" value="0" placeholder="v₀x" /><input id="emVy" type="number" step="any" value="0" placeholder="v₀y" /></div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcEFieldMotion()">Solve Trajectory &amp; Impact K</button>
+            <button class="btn btn-sm" onclick="preset2025Q20()">June 2025 Q20 (Sheet σ)</button>
+            <button class="btn btn-sm" onclick="presetE2D()">2D Electron Deflection</button>
+          </div>
+          <div class="out-box" id="emOut"></div>
+        </div>
+
+        <!-- Generic Electric Dipole Solver -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Electric Dipole Solver (p = qd, V, τ = p×E, U = −p·E)</h2>
+            <span class="card-sub">Leave p blank to compute q·d (or enter p directly) — computes torque, energy &amp; far-field V</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Charge |q| <span class="unit">C (opt if p given)</span></label><input id="dpQ" type="number" step="any" value="1.602176634e-19" placeholder="blank = solve" /></div>
+            <div class="field"><label>Separation d <span class="unit">m (opt if p given)</span></label><input id="dpDist" type="number" step="any" value="1e-10" placeholder="blank = solve" /></div>
+            <div class="field"><label>Dipole Moment p <span class="unit">C·m (opt)</span></label><input id="dpP" type="number" step="any" placeholder="auto = q·d" /></div>
+            <div class="field"><label>External Field E <span class="unit">V/m</span></label><input id="dpE" type="number" step="any" value="1e5" /></div>
+            <div class="field"><label>Angle θ (p to E) <span class="unit">deg</span></label><input id="dpTh" type="number" step="any" value="30" /></div>
+            <div class="field"><label>Far-Field r / θ_r <span class="unit">m, deg (opt)</span></label>
+              <div class="input-unit-row"><input id="dpR" type="number" step="any" value="1e-8" placeholder="r (m)" /><input id="dpThr" type="number" step="any" value="0" placeholder="θ_r (°)" /></div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcElecDipole()">Solve Dipole (p, τ, U, V)</button>
+          </div>
+          <div class="out-box" id="dpDipOut"></div>
+        </div>
+      </div>
+
       <details class="note-block">
         <summary>Complete Notes &amp; Formulas — Electrostatics, Potential &amp; Ohm's Law</summary>
         <div class="note-body">
