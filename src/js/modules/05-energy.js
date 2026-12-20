@@ -90,8 +90,13 @@ function presetDec25Q8() {
 }
 
 function calcCollision() {
-  const m1 = num('colM1'), v1 = num('colV1'), m2 = num('colM2'), v2 = num('colV2'), e = num('colE');
-  if (![m1, v1, m2, v2, e].every(isNum) || (m1 + m2) <= 0) { setOut('colOut', 'Check inputs.', 'err'); return; }
+  const u1 = parseFloat($('colV1u')?.value || '1'), u2 = parseFloat($('colV2u')?.value || '1');
+  const m1 = num('colM1'), m2 = num('colM2'), e = num('colE');
+  let v1 = num('colV1'), v2 = num('colV2');
+  if (![m1, v1, m2, v2, e].every(isNum)) { setOut('colOut', 'Enter both masses, both initial velocities and e.', 'err'); return; }
+  if (m1 <= 0 || m2 <= 0) { setOut('colOut', 'Masses must be > 0 kg.', 'err'); return; }
+  if (e < 0 || e > 1) { setOut('colOut', 'Restitution e must be between 0 (stick together) and 1 (elastic).', 'err'); return; }
+  v1 *= u1; v2 *= u2;   // → m/s
   const pTot = m1 * v1 + m2 * v2;
   const v1f = (m1 * v1 + m2 * v2 + m2 * e * (v2 - v1)) / (m1 + m2);
   const v2f = (m1 * v1 + m2 * v2 + m1 * e * (v1 - v2)) / (m1 + m2);
@@ -99,16 +104,26 @@ function calcCollision() {
   const Kf = 0.5 * m1 * v1f * v1f + 0.5 * m2 * v2f * v2f;
   const dK = Kf - Ki;
   const pctLost = Ki > 0 ? (-dK / Ki) * 100 : 0;
-  setOut('colOut', resGrid([
-    ['Final v₁f', `${fmt(v1f, 5)}`, true],
-    ['Final v₂f', `${fmt(v2f, 5)}`, true],
-    ['Total Momentum p', `${fmt(pTot, 5)}`],
-    ['ΔK = K_f − K_i', `${fmt(dK, 4)} (${fmt(pctLost, 3)}% lost)`]
-  ]), 'ok');
+  const vel = v => `${fmt(v, 5)} m/s (${fmt(v * 3.6, 4)} km/h)${v > 0 ? ' → right' : v < 0 ? ' ← left' : ' at rest'}`;
+  const J = x => Math.abs(x) >= 1e4 ? `${fmt(x / 1e3, 4)} kJ` : `${fmt(x, 4)} J`;
+  const rows = e === 0
+    ? [['Common final velocity v (stuck together)', vel(v1f), true]]
+    : [['Final velocity of m₁, v₁f', vel(v1f), true], ['Final velocity of m₂, v₂f', vel(v2f), true]];
+  setOut('colOut', resGrid(rows.concat([
+    ['Total momentum p (conserved)', `${fmt(pTot, 5)} kg·m/s`],
+    ['Kinetic energy before → after', `${J(Ki)} → ${J(Kf)}`],
+    ['ΔK = K_f − K_i', `${J(dK)} (${fmt(pctLost, 3)}% lost)`]
+  ])), 'ok');
 }
 function presetColQ8() {
-  $('colM1').value = '7500'; $('colV1').value = '10';
-  $('colM2').value = '30000'; $('colV2').value = '0'; $('colE').value = '0';
+  $('colM1').value = '7500'; $('colV1').value = '10'; $('colV1u').value = '1';
+  $('colM2').value = '30000'; $('colV2').value = '0'; $('colV2u').value = '1'; $('colE').value = '0';
+  calcCollision();
+}
+function presetColCars() {
+  // 1000 kg car at 10 m/s rear-ends a stopped 1000 kg car; they lock together ⇒ v = 5 m/s
+  $('colM1').value = '1000'; $('colV1').value = '10'; $('colV1u').value = '1';
+  $('colM2').value = '1000'; $('colV2').value = '0'; $('colV2u').value = '1'; $('colE').value = '0';
   calcCollision();
 }
 

@@ -45,15 +45,20 @@
             <span class="card-sub">Solves Elastic, Completely Inelastic (Exam Q8), and Partial (e)</span>
           </div>
           <div class="form-grid">
-            <div class="field"><label>m₁ <span class="unit">kg</span></label><input id="colM1" type="number" step="any" value="7500" /></div>
-            <div class="field"><label>v₁ (initial) <span class="unit">m/s or km/h</span></label><input id="colV1" type="number" step="any" value="10" /></div>
-            <div class="field"><label>m₂ <span class="unit">kg</span></label><input id="colM2" type="number" step="any" value="30000" /></div>
-            <div class="field"><label>v₂ (initial) <span class="unit">same unit</span></label><input id="colV2" type="number" step="any" value="0" /></div>
-            <div class="field"><label>Restitution e <span class="unit">0=stick, 1=elastic</span></label><input id="colE" type="number" step="any" value="0" /></div>
+            <div class="field"><label>Mass m₁ <span class="unit">kg</span></label><input id="colM1" type="number" step="any" value="7500" /></div>
+            <div class="field"><label>Initial velocity v₁ (+ = right)</label>
+              <div class="input-unit-row"><input id="colV1" type="number" step="any" value="10" /><select id="colV1u"><option value="1" selected>m/s</option><option value="0.2777777778">km/h</option></select></div>
+            </div>
+            <div class="field"><label>Mass m₂ <span class="unit">kg</span></label><input id="colM2" type="number" step="any" value="30000" /></div>
+            <div class="field"><label>Initial velocity v₂ (+ = right, 0 = at rest)</label>
+              <div class="input-unit-row"><input id="colV2" type="number" step="any" value="0" /><select id="colV2u"><option value="1" selected>m/s</option><option value="0.2777777778">km/h</option></select></div>
+            </div>
+            <div class="field"><label>Restitution e (0 = stick, 1 = elastic)</label><input id="colE" type="number" step="any" value="0" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="calcCollision()">Solve Collision</button>
             <button class="btn btn-sm" onclick="presetColQ8()">Dec 2024 Q8 (Docking)</button>
+            <button class="btn btn-sm" onclick="presetColCars()">Cars 1000 kg rear-end, lock together</button>
             <button class="btn btn-sm" onclick="document.getElementById('colE').value=1; calcCollision();">Set Elastic (e=1)</button>
           </div>
           <div class="out-box" id="colOut"></div>
