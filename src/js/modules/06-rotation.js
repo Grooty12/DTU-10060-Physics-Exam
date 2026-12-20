@@ -122,3 +122,66 @@ function calcFlywheel() {
   ]), 'ok');
 }
 
+
+// ---------- Hanging mass driving a massive pulley OR a rolling body on an incline ----------
+// (Summer 2024 Q12, Training 2025 Q11). Shape factor c = I/(M r²).
+//  pulley : a = m g / (m + cM)
+//  incline: rope from hanging m over a light pulley to the axle of a body rolling on the incline:
+//           a = g (m − M sinθ) / (m + M(1 + c))   (+ = hanging mass moves down)
+function calcHangRot() {
+  const mode = $('hrMode').value, m = num('hrm'), M = num('hrM'), r = num('hrR'), c = parseFloat($('hrC').value);
+  const th = num('hrTh') || 0, d = num('hrD'), g = PHYS.g;
+  if ($('hrThField')) $('hrThField').style.display = mode === 'incline' ? '' : 'none';
+  if (![m, M, r, d].every(isNum) || m <= 0 || M < 0 || r <= 0 || d < 0) { setOut('hrOut', 'Enter m > 0, M ≥ 0, r > 0 and distance d ≥ 0.', 'err'); return; }
+  const s = Math.sin(th * Math.PI / 180);
+  const a = mode === 'pulley' ? m * g / (m + c * M) : g * (m - M * s) / (m + M * (1 + c));
+  const v = Math.sqrt(2 * Math.abs(a) * d), w = v / r, T = m * (g - a);
+  const rows = [
+    ['Acceleration a', `${fmt(a)} m/s²${a < 0 ? ' (hanging mass moves UP — body rolls down)' : ''}`, true],
+    [`Speed after d = ${fmt(d)} m (from rest)`, `${fmt(v)} m/s`, true],
+    [mode === 'pulley' ? 'Pulley ω after d' : 'Rolling body ω after d', `${fmt(w)} rad/s`],
+    ['Rope tension T = m(g − a)', `${fmt(T)} N`],
+    ['Formula', mode === 'pulley' ? 'a = mg/(m + cM)' : 'a = g(m − M sinθ)/(m + M(1 + c)) — independent of r'],
+    ['ω vs distance y', 'ω = √(2a·y)/r ∝ √y — concave-down, steep at y = 0 (Summer 2024 Q12 ⇒ C)']
+  ];
+  setOut('hrOut', resGrid(rows), 'ok');
+  const pts = [];
+  const ymax = Math.max(d, 1e-6);
+  for (let i = 0; i <= 60; i++) { const y = ymax * i / 60; pts.push([y, Math.sqrt(2 * Math.abs(a) * y) / r]); }
+  drawPlot('hrCanvas', [{ name: 'ω(y) [rad/s]', pts }], { xlabel: 'Distance fallen y (m)', ylabel: 'ω (rad/s)' });
+}
+function presetSum24Q12() {
+  $('hrMode').value = 'pulley'; $('hrm').value = '1'; $('hrM').value = '2'; $('hrR').value = '0.10';
+  $('hrC').value = '0.5'; $('hrD').value = '1';
+  calcHangRot();
+}
+function presetTrain25Q11() {
+  $('hrMode').value = 'incline'; $('hrm').value = '1.00'; $('hrM').value = '1.00'; $('hrR').value = '0.08';
+  $('hrC').value = '0.5'; $('hrTh').value = '30'; $('hrD').value = '0.10';
+  calcHangRot();
+}
+
+// ---------- Whirling mass on a rod/string: tension, stress σ = F/A, minimum diameter (Summer 2024 Q14) ----------
+function calcWhirlStress() {
+  const m = num('wsM'), R = num('wsR'), spd = num('wsV'), unit = $('wsVU').value, sigMPa = num('wsSig'), dmm = num('wsD');
+  if (![m, R, spd, sigMPa].every(isNum) || m <= 0 || R <= 0 || spd < 0 || sigMPa <= 0) { setOut('wsOut', 'Enter m > 0, R > 0, speed ≥ 0 and σ_max > 0.', 'err'); return; }
+  const v = unit === 'rpm' ? spd * 2 * Math.PI / 60 * R : spd;
+  const F = m * v * v / R, sig = sigMPa * 1e6, Amin = F / sig, dmin = Math.sqrt(4 * Amin / Math.PI);
+  const rows = [
+    ['Tension F = m v²/R', `${fmt(F)} N`],
+    ['Speed v', `${fmt(v)} m/s`],
+    ['Minimum area A = F/σ_max', `${fmt(Amin * 1e6)} mm²`],
+    ['Minimum diameter d = √(4A/π)', `${fmt(dmin * 1e3, 4)} mm (${fmt(dmin * 100, 3)} cm)`, true]
+  ];
+  if (isNum(dmm) && dmm > 0) {
+    const sAct = F / (Math.PI * (dmm / 1e3) ** 2 / 4);
+    rows.push([`Stress with d = ${fmt(dmm)} mm`, `${fmt(sAct / 1e6)} MPa — ${sAct > sig ? 'BREAKS' : `holds (safety factor ${fmt(sig / sAct, 3)})`}`]);
+  }
+  rows.push(['Assumption', 'Horizontal circle, gravity & rod mass neglected']);
+  setOut('wsOut', resGrid(rows), 'ok');
+}
+function presetSum24Q14() {
+  $('wsM').value = '50'; $('wsR').value = '1.0'; $('wsV').value = '100'; $('wsVU').value = 'ms';
+  $('wsSig').value = '1600'; $('wsD').value = '';
+  calcWhirlStress();
+}

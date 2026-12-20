@@ -222,7 +222,7 @@ function preset2025Q20() {
   $('emSrc').value = 'sheet'; $('emField').value = '5';
   $('emM').value = '50'; $('emMu').value = '1e-3';
   $('emQ').value = '1'; $('emQu').value = '1e-6';
-  $('emGrav').value = '1'; $('emH').value = '2'; $('emY0').value = '1';
+  $('emGrav').value = '1'; $('emH').value = '2.5'; $('emY0').value = '1.25';
   $('emVx').value = '0'; $('emVy').value = '0';
   calcEFieldMotion();
 }
