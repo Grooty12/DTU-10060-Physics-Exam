@@ -142,7 +142,8 @@ function calcGenCal() {
   const mRaw = num('gcM'), mU = parseFloat($('gcMu').value);
   const c = num('gcC'), Ti = num('gcTi'), Tf = num('gcTf');
   const L_kJ = num('gcL');
-  const L = isNum(L_kJ) ? L_kJ * 1e3 : 0; // J/kg
+  const Lsign = $('gcLsign') ? parseFloat($('gcLsign').value) : 1;
+  const L = isNum(L_kJ) ? (L_kJ < 0 ? L_kJ : Lsign * L_kJ) * 1e3 : 0; // J/kg (honors explicit minus or selector)
   const qRaw = num('gcQ'), qU = parseFloat($('gcQu').value);
 
   let m = isNum(mRaw) ? mRaw * mU : NaN;

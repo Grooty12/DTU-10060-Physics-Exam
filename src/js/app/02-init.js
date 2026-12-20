@@ -9,7 +9,8 @@ function updateGravity() {
   inp.classList.toggle('invalid', bad);
   $('gBadge').textContent = bad ? 'invalid → 9.82 m/s²' : `${fmt(PHYS.g, 6)} m/s²`;
   [calcSuvat, calcProjectile, calcCircular, calcIncline, calcPulley, calcDrag, calcConical,
-   runDragProj, calcEnergy, calcRolling, calcEFieldFall].forEach(fn => fn());
+   runDragProj, calcEnergy, calcRolling, calcEFieldFall,
+   calcStacked, calcMovPulley, calcPendLaunch, calcHangRot].forEach(fn => fn());
   // Diagram sketchpads (e.g. pulley) redraw with the new g when their pane is opened
 }
 
@@ -49,13 +50,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // Pre-compute defaults so every module opens with immediate live results
   calcSuvat(); calcGraphIntegral(); calcMeet1D(); calcProjectile(); calcCircular(); calcRelative();
   calcErrorProp(); calcStats(); calcCompare(); calcMultiInst(); calcCurveFit(); calcDimCheck(); calcNaturalScale();
-  calcIncline(); calcPulley(); calcDrag(); calcConical(); calcSpring();
+  calcIncline(); calcPulley(); calcDrag(); calcConical(); calcSpring(); calcStacked(); calcMovPulley();
   runOde1D(); calcOscillator(); runDragProj();
-  calcEnergy(); calcCollision(); calcDoubleBlock(); calcLJ();
-  presetMoiHole(); calcRolling(); calcAngCons(); calcAngParticles(); calcFlywheel();
+  calcEnergy(); calcCollision(); calcDoubleBlock(); calcLJ(); calcPendLaunch(); calcSpringRelease();
+  presetMoiHole(); calcRolling(); calcAngCons(); calcAngParticles(); calcFlywheel(); calcHangRot(); calcWhirlStress();
   calcIdealGas(); calcCombinedGas(); calcKineticGas(); calcWaterHeating(); calcExpansion(); calcHeatTransfer(); calcGenCal(); calcThermalMix(); calcMfp();
   calcPvBuilder(); calcThermoProcess(); calcPvCycle(); calcEngines(); calcCascaded(); calcEntropy();
-  calcGrav(); calcElliptical();
+  calcGrav(); calcElliptical(); calcOrbInv(); calcGravEnergy();
   calcCharges(); calcFieldDist(); calcEFieldFall(); calcResRatio(); calcWire(); calcOhm(); calcResNet();
   calcRHR(); calcVelSelector(); calcBField(); calcLenz(); calcFaraday(); calcFourWires(); calcLoopWire();
   calcEmW1(); calcHvdc(); calcMetalN(); calcEmW3(); calcEmW5(); calcEmW6();

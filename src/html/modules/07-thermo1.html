@@ -131,7 +131,9 @@
             <div class="field"><label>Specific Heat c <span class="unit">J/(kg·K)</span></label><input id="gcC" type="number" step="any" value="385" placeholder="blank = solve" /></div>
             <div class="field"><label>T_i <span class="unit">°C</span></label><input id="gcTi" type="number" step="any" value="20" placeholder="blank = solve" /></div>
             <div class="field"><label>T_f <span class="unit">°C</span></label><input id="gcTf" type="number" step="any" value="100" placeholder="blank = solve" /></div>
-            <div class="field"><label>Latent Heat L <span class="unit">kJ/kg (0=none)</span></label><input id="gcL" type="number" step="any" value="0" placeholder="±kJ/kg" /></div>
+            <div class="field"><label>Latent Heat L <span class="unit">kJ/kg (0=none)</span></label>
+              <div class="input-unit-row"><input id="gcL" type="number" step="any" value="0" placeholder="kJ/kg" /><select id="gcLsign"><option value="1" selected>+ Melt / Boil</option><option value="-1">− Freeze / Cond.</option></select></div>
+            </div>
             <div class="field"><label>Heat Q</label>
               <div class="input-unit-row"><input id="gcQ" type="number" step="any" placeholder="blank = solve" /><select id="gcQu"><option value="1">J</option><option value="1e3" selected>kJ</option><option value="1e6">MJ</option></select></div>
             </div>

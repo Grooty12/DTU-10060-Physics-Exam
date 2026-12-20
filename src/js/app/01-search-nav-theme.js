@@ -9,6 +9,12 @@ const SEARCH_INDEX = [
   { title: 'Dimensional Analysis & Natural Scales Matrix Solver', tags: 'naturlige skalaer dimensionsanalyse matrix Q3', mod: 'mod-uncertainty', cat: 'L4' },
   { title: 'Inclined Plane, Static/Kinetic Friction, Table-Pulley, Atwood & Elevator Cable Tension', tags: 'kræfter gnidning skråplan trisse newton elevator lift elevatorkabine kabel snorkraft cable tension apparent weight slowing down decelerating 2024 Q5 Q6 2025 Q6', mod: 'mod-forces', cat: 'L5–L6' },
   { title: 'Springs (Hooke Law), Air Drag, Terminal Velocity, Conical Pendulum & Rotor', tags: 'fjeder luftmodstand stokes drag terminal hastighed konisk pendul Q7', mod: 'mod-forces', cat: 'L6' },
+  { title: 'Stacked Blocks with Friction (Stick or Slip) & Two Boxes + Movable Pulley', tags: 'klodser ovenpå hinanden stacked blocks friktion slip slide top bottom centre of mass movable pulley trisse to kasser hanging mass constant velocity mu 2025 June Q8 training Q9', mod: 'mod-forces', cat: 'L5–L6' },
+  { title: 'Circular Motion: Radius from rpm & a_c (Centrifuge, "8500 g")', tags: 'centrifuge centrifuge omdrejninger rpm centripetal acceleration radius rotor cirkelbevægelse June 2025 Q7', mod: 'mod-kinematics', cat: 'L2' },
+  { title: 'Pendulum Launched with Speed v₀: Tension at Angle, Vertical Loop & Slack String', tags: 'pendul snorkraft tension string horizontal vertical circle loop slack v0 June 2025 Q10', mod: 'mod-energy', cat: 'L8–L9' },
+  { title: 'Spring Release / Explosion from Rest (Momentum Zero)', tags: 'fjeder spring release explosion blocks pushed apart impuls momentum June 2025 Q11', mod: 'mod-energy', cat: 'L10' },
+  { title: 'Hanging Mass + Massive Pulley or Rolling Cylinder on Incline (a, v, ω ∝ √y)', tags: 'trisse med masse massive pulley falling box omega graph rolling cylinder incline rope axle energy Summer 2024 Q12 training Q11', mod: 'mod-rotation', cat: 'L11–L12' },
+  { title: 'Whirling Mass on Rod: Tension, Stress σ = F/A & Minimum Diameter', tags: 'spænding stress carbon fibre fiber diameter tension centripetal mv2/R break Summer 2024 Q14', mod: 'mod-rotation', cat: 'L13' },
   { title: 'Numerical RK4 / Euler ODE Solver & Nonlinear Physical Pendulum', tags: 'bevægelsesligninger euler solve_ivp pendul svingninger resonans Q4', mod: 'mod-ode', cat: 'L7' },
   { title: 'Work, Energy Conservation, Lennard-Jones Potential & 1D Collisions', tags: 'arbejde energi impuls stød kollision elastisk uelastisk docking wind cyclist 2024 Q8 2025 Q8', mod: 'mod-energy', cat: 'L8–L10' },
   { title: 'Composite Moment of Inertia, Parallel-Axis Theorem & Hole Subtraction', tags: 'inertimoment parallelaksesætningen cylinder hul rotation', mod: 'mod-rotation', cat: 'L11' },
@@ -20,6 +26,7 @@ const SEARCH_INDEX = [
   { title: 'Polygon pV-Cycle Diagram with System Entropy Change ΔS & Work/Heat Sign Analyzer', tags: 'kredsproces cyklisk pv diagram arbejde varme entropy entropi delta S 2024 Q14 2025 Q15', mod: 'mod-thermo2', cat: 'E3–E4' },
   { title: 'Heat Engines, Cascaded Engines, Carnot, Refrigerators, Heat Pumps & Entropy', tags: 'anden hovedsætning varmemaskine kølemaskine varmepumpe carnot entropi cop 2024 Q13 Q16 Q17 Q18 2025 Q14', mod: 'mod-thermo2', cat: 'E4–E5' },
   { title: 'Gravitation, Escape Velocity, Schwarzschild Black Hole & Kepler Orbits', tags: 'gravitation kredsløb undvigelseshastighed sort hul kepler ellipse Q9', mod: 'mod-grav', cat: 'E6' },
+  { title: 'Circular Orbit Inverter (Any 2 of M, r, v, T, g) & Two-Radius Energy Transfer', tags: 'orbit inverter kepler period days star planet distance two radius energy launch fall transfer Training Q10', mod: 'mod-grav', cat: 'E6' },
   { title: 'Electrostatics (3D Superposition), Charged Ball Falling in Uniform E-Field + Gravity', tags: 'coulomb elektrisk felt potential ladning falling ball uniform E 2024 Q20 2025 Q16 Q17 Q18 Q19', mod: 'mod-elec', cat: 'E7–E8' },
   { title: 'Resistance Ratio, Resistivity R(T), Drift Velocity, Ohm Law & Power', tags: 'modstand resistivitet drifthastighed ohm effekt strøm Q19', mod: 'mod-elec', cat: 'E8' },
   { title: '3D Right-Hand Rule, Lorentz Force, Velocity Selector, Cyclotron & Hall Probe', tags: 'højrehåndsregel lorentz magnetfelt hall massespektrometer 2024 Q21 Q23 Q24 Q25 2025 Q21 Q22', mod: 'mod-mag', cat: 'E9–E10' },
@@ -48,6 +55,7 @@ function redrawVisibleCanvases(modId) {
   else if (modId === 'mod-energy') { calcLJ(); }
   else if (modId === 'mod-thermo2') { calcPvBuilder(); calcPvCycle(); }
   else if (modId === 'mod-grav') { calcElliptical(); }
+  else if (modId === 'mod-rotation') { calcHangRot(); }
   else if (modId === 'mod-diagrams') { drawActiveDiagram(); }
 }
 

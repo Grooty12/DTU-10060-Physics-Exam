@@ -118,24 +118,51 @@ D, 2, 2</textarea>
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">Heat Engines, Refrigerators, Heat Pumps &amp; Carnot</h2>
-            <span class="card-sub">Solves Exam Q13 (Freezer vs Carnot), Q16 (Combined), Q17 (K_P ↔ K_R)</span>
+            <span class="card-sub">Generic solve-for-any-unknown across (T_C, T_H, |Q_H|, |Q_C|, |W|, e, K_R, K_P) + 2nd-Law check</span>
           </div>
           <div class="form-grid">
             <div class="field"><label>T_cold <span class="unit">°C or K</span></label>
-              <div class="input-unit-row"><input id="engTc" type="number" step="any" value="-18" /><select id="engTcu"><option value="C" selected>°C</option><option value="K">K</option></select></div>
+              <div class="input-unit-row"><input id="engTc" type="number" step="any" value="-18" placeholder="blank = solve" /><select id="engTcu"><option value="C" selected>°C</option><option value="K">K</option></select></div>
             </div>
             <div class="field"><label>T_hot <span class="unit">°C or K</span></label>
-              <div class="input-unit-row"><input id="engTh" type="number" step="any" value="23" /><select id="engThu"><option value="C" selected>°C</option><option value="K">K</option></select></div>
+              <div class="input-unit-row"><input id="engTh" type="number" step="any" value="23" placeholder="blank = solve" /><select id="engThu"><option value="C" selected>°C</option><option value="K">K</option></select></div>
             </div>
-            <div class="field"><label>|Q_H| or P_hot <span class="unit">J or W</span></label><input id="engQh" type="number" step="any" placeholder="opt" /></div>
-            <div class="field"><label>|Q_C| or P_cool <span class="unit">J or W</span></label><input id="engQc" type="number" step="any" value="192" /></div>
-            <div class="field"><label>|W| or P_in <span class="unit">J or W</span></label><input id="engW" type="number" step="any" value="60" /></div>
-            <div class="field"><label>Known K_P or K_R <span class="unit">opt</span></label><input id="engKp" type="number" step="any" placeholder="e.g. 4.3" /></div>
+            <div class="field"><label>Energy / Power Unit</label>
+              <select id="engUnit">
+                <option value="W" selected>W (power)</option>
+                <option value="kW">kW (power)</option>
+                <option value="MW">MW (power)</option>
+                <option value="J">J (energy)</option>
+                <option value="kJ">kJ (energy)</option>
+                <option value="MJ">MJ (energy)</option>
+              </select>
+            </div>
+            <div class="field"><label>|Q_H| (hot side)</label><input id="engQh" type="number" step="any" placeholder="blank = solve" /></div>
+            <div class="field"><label>|Q_C| (cold side)</label><input id="engQc" type="number" step="any" value="192" placeholder="blank = solve" /></div>
+            <div class="field"><label>|W| (work / power)</label><input id="engW" type="number" step="any" value="60" placeholder="blank = solve" /></div>
+            <div class="field" style="grid-column:span 2"><label>Known Performance Metric <span class="unit">optional</span></label>
+              <div class="input-unit-row">
+                <input id="engKp" type="number" step="any" placeholder="e.g. 4.3 (blank = solve)" />
+                <select id="engMetricType">
+                  <option value="kp" selected>Heat Pump K_P</option>
+                  <option value="kr">Fridge K_R</option>
+                  <option value="e">Engine e (0–1)</option>
+                  <option value="epct">Engine e (%)</option>
+                </select>
+              </div>
+            </div>
           </div>
           <div class="btn-row">
-            <button class="btn btn-primary" onclick="calcEngines()">Solve Engine / Carnot / COP</button>
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; cursor:pointer; margin-right:6px">
+              <input type="checkbox" id="engCarnot" /> Carnot / Reversible (couples T_C, T_H ↔ e, K_R, K_P)
+            </label>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcEngines()">Solve Any Unknown</button>
+            <button class="btn btn-sm" onclick="clearEngines()">Clear</button>
             <button class="btn btn-sm" onclick="presetQ13()">Dec 2024 Q13 (Freezer)</button>
             <button class="btn btn-sm" onclick="presetQ17()">Dec 2024 Q17 (K_P=4.3)</button>
+            <button class="btn btn-sm" onclick="presetCarnotTh()">Carnot Solve T_H</button>
           </div>
           <div class="out-box" id="engOut"></div>
 
