@@ -71,6 +71,7 @@ const QR = (() => {
     [/pendul|string (?:is|becomes) (?:horizontal|vertical)|snoren er (?:vandret|lodret)|swing|gynge/, 'ph_pendulum'],
     [/physical pendulum|fysisk pendul|thin (?:homogeneous )?(?:rod|stick|bar)|tynd (?:homogen )?stang|rod|stick(?!s? together)|(?<!\d\s?)bar\b|stang|bearing|leje|pivot|omdrejningspunkt|(?:rotation|central) axis|omdrejningsakse|akse/, 'ph_rod'],
     [/angular acceleration|vinkelacceleration|alpha/, 'ph_angacc'],
+    [/conical pendulum|konisk(?:e)? pendul|horizontal circle|vandret cirkel|cone|kegle|banked (?:curve|road|turn)|rotor wall|rotating (?:cylinder|drum) wall/, 'ph_conical'],
     [/circular (?:motion|path|orbit)|cirkelbevaegelse|centripetal|centrifuge|rpm|revolutions? per|omdrejninger|rotates? .* (?:per|\/) ?min/, 'ph_circular'],
     [/roll(?:s|ing)? without slip|rolls?\b|ruller|rulning|rolling/, 'ph_rolling'],
     [/moment of inertia|inertimoment|disk|disc|cylinder|flywheel|svinghjul|wheel|hjul/, 'ph_rigid'],
@@ -268,16 +269,16 @@ const QR_PROFILES = {
   graphOut: 'ph_graph ph_vt ph_at area under curve graph velocity time acceleration time position at time distance travelled piecewise grafen arealet under kurven',
   meetOut: 'ph_meet ph_vertical two objects meet catch up same time same height ball thrown up another dropped where do they meet moedes indhenter',
   projOut: 'ph_projectile launch angle range maximum height point of impact thrown horizontally kast skraat kast vinkel nedslag u_velocity',
-  circOut: 'ph_circular ph_relative centripetal acceleration rpm revolutions period radius rotor relative velocity river boat downstream upstream flod baad',
+  circOut: 'ph_circular centripetal acceleration rpm revolutions period radius rotor centrifuge angular speed uniform circular motion',
   errOut: 'ph_uncert uncertainty error propagation independent dependent relative percent plus minus maximum force usikkerhed fejlophobning',
   multiInstOut: 'ph_instrument ph_stats instrument reference systematic random compare readings voltmeter same mass sample proeve',
   fitOut: 'ph_fit power law fit data points exponent log regression np.array curve_fit svingningstid parameter k',
   statOut: 'ph_stats mean standard deviation sdom measurement series sample repeated measurements middelvaerdi standardafvigelse',
-  dimCheckOut: 'ph_dimension natural scale dimensional analysis dimensionless units of naturlige skalaer dimensionsanalyse',
+  dimCheckOut: 'ph_dimension dimensional analysis check units consistent which expression has correct dimensions dimensionless units of dimensionsanalyse enhedsanalyse',
   incOut: 'ph_incline ph_friction ph_constvel incline slope angle friction coefficient slides down hill skier static kinetic skraaplan',
   pulOut: 'ph_elevator ph_pulley tension cable elevator cab person atwood two loads masses connected string runs over pulley released accelerate table hanging mass string tension snorkraft u_mass u_accel',
   drgOut: 'ph_drag air resistance drag terminal velocity stokes luftmodstand',
-  conOut: 'ph_spring ph_circular conical pendulum rotor wall banked curve spring constant hooke stretched compressed two people pull spring',
+  conOut: 'ph_conical ph_circular conical pendulum rotor wall banked curve string cone angle horizontal circle rotating cylinder wall friction',
   odeOut: 'ph_ode differential equation numerical solve_ivp euler oscillation damped equation of motion bevaegelsesligning',
   oscOut: 'ph_oscillation ph_pendulum ph_rod period oscillation harmonic physical pendulum small angle small oscillations rod hangs from point pivot spring mass frequency swing',
   dpOut: 'ph_drag ph_projectile projectile with air drag wind trajectory',
@@ -289,9 +290,9 @@ const QR_PROFILES = {
   angConsOut: 'ph_angmom ph_rigid ph_rod ph_collision angular momentum conservation disc dropped onto rotating disc spins skater omega bullet shot into cylinder bearing axis embeds',
   angPartsOut: 'ph_angmom angular momentum particles about origin r x p compare',
   fwOut: 'ph_rigid ph_stress flywheel energy storage maximum rotation speed material stress svinghjul',
-  igOut: 'ph_idealgas ph_kinetic ideal gas pressure volume temperature moles container sealed rigid tank heated pressure rises combined gas law constant volume kinetic theory rms speed molecules average kinetic energy u_pressure u_volume u_mol u_temp',
+  igOut: 'ph_idealgas ideal gas pressure volume temperature moles number of molecules container pv nrt how many moles u_pressure u_volume u_mol u_temp',
   calOut: 'ph_heat specific heat calorimetry melting boiling ice water heating time power phase change latent heat warms up raindrop u_temp u_power kog vand',
-  expOut: 'ph_conduction ph_expansion thermal conductivity heat flow conduction through thickness pot radiation expansion ledningsevne',
+  expOut: 'ph_expansion thermal expansion linear expansion coefficient alpha length increases rail bridge rod heated volume expansion area expansion udvidelse',
   pvbOut: 'ph_cycle ph_process pv diagram graph process curved path work area',
   tpOut: 'ph_process isothermal isobaric isochoric adiabatic compression expansion gamma piston volume temperature final',
   cycOut: 'ph_cycle pv diagram cycle work heat sign w q positive negative a b c d kredsproces',
@@ -302,16 +303,16 @@ const QR_PROFILES = {
   chgOut: 'ph_charges point charges coulomb force superposition electric field potential energy configuration square corners triangle electron proton u_charge charge charges force between two charges distance',
   edOut: 'ph_efield ph_plane ph_potential infinite plane line charge parallel plates potential difference surface charge density',
   efOut: 'ph_efield ph_plane charged ball particle falling in uniform electric field gravity charged particle room floor charge density',
-  rrOut: 'ph_circuit resistance resistivity wire length diameter ratio',
-  ohmOut: 'ph_circuit ohm law current voltage power resistor series parallel',
-  ew1Out: 'ph_charges equilibrium closest approach hvdc power line carrier density',
+  rrOut: 'ph_circuit resistance ratio two wires same material length diameter ratio resistivity r_a r_b which wire larger resistance',
+  ohmOut: 'ph_circuit ohm law current voltage power resistor dissipated u_voltage u_current u_resist u_power',
+  ew1Out: 'ph_charges equilibrium where is net force zero third charge placed between two charges on a line closest approach fired toward repelled stops',
   rhrOut: 'ph_bfield ph_wire right hand rule direction of force cross product lorentz force electron moving parallel wire direction u_bfield',
   vsOut: 'ph_bfield ph_trajectory velocity selector cyclotron radius of circular motion ion mass spectrometer charged particle in magnetic field hall u_bfield u_velocity u_charge radius of path proton electron moves perpendicular',
   bfOut: 'ph_bfield ph_wire magnetic field from current wire solenoid loop core force on loop current balance u_current u_bfield',
-  lenzOut: 'ph_induction lenz faraday induced current emf flux generator motor',
+  lenzOut: 'ph_induction lenz direction of induced current magnet moves toward away loop ring clockwise counterclockwise opposes change',
   sqWOut: 'ph_wire ph_bfield four wires square centre field zero',
   lwOut: 'ph_wire ph_bfield square loop near long straight wire force on loop current i current I distance h',
-  ew3Out: 'ph_bfield synchrotron hall strip solenoid dipole mutual induction',
+  ew3Out: 'ph_bfield ph_trajectory synchrotron kinetic energy ev electron volt proton circular path radius accelerated through potential difference electric field over distance',
   stkOut: 'ph_stacked ph_friction blocks on top of each other stacked top block bottom block static kinetic friction between blocks smooth surface pull centre of mass klodser ovenpaa hinanden',
   mpOut: 'ph_pulley ph_friction ph_constvel two boxes tables movable pulley hanging mass rope symmetric friction coefficient',
   plOut: 'ph_pendulum ph_energy pendulum string tension horizontal vertical bob initial horizontal speed loop snorkraft snoren vandret',
@@ -322,7 +323,7 @@ const QR_PROFILES = {
   dgWireOut: 'ph_wire ph_bfield wires square straight wires magnetic field direction currents into out of plane',
   dgBtOut: 'ph_trajectory ph_bfield particle curves left right regions B1 B2 trajectory direction sign of charge into plane out of plane',
   dgAngOut: 'ph_angmom angular momentum particles compare L_A L_B ranking',
-  dgTqOut: 'ph_torque ph_rod ph_angacc torque forces on disc net torque compare moment of inertia physical pendulum rod stick bearing pivot finger supports equilibrium angular acceleration angle',
+  dgTqOut: 'ph_torque ph_angacc torque forces on disc net torque compare lever arm rotation direction finger supports equilibrium disks a h angular acceleration',
   dgFbdOut: 'ph_fbd ph_friction free body diagram which forces act how many forces normal force friction direction box block pulled contact ground person runs walks static friction forward',
   dgKinOut: 'ph_graph direction of average acceleration change of velocity delta v turns car turns velocity acceleration vectors graphs x(t) v(t) a(t) bird vertical acceleration',
   dgPulOut: 'ph_pulley ph_graph ph_friction acceleration graph rough table pulled by hanging mass friction reverses breakaway force F = kt',
@@ -330,6 +331,24 @@ const QR_PROFILES = {
   dgIndOut: 'ph_induction ph_graph induced current graph B(t) loop ring current as function of time',
   dgEfOut: 'ph_efield field lines density points strength of electric field largest A B C D',
   dgThOut: 'ph_engine thermodynamic device schematic t_h t_c q_h w which statements possible second law',
+  relOut: 'ph_relative relative velocity river boat current downstream upstream crossing wind airplane heading ground speed rain falls car window relative to observer flod baad medstroems modstroems',
+  cmpOut: 'ph_instrument compare two measurements standard score agree consistent discrepancy significant difference analog digital instrument resolution reading uncertainty sammenlign',
+  dimScaleOut: 'ph_dimension natural scale combine constants form a time length mass exponents naturlige skalaer gravitational constant speed of light planck',
+  sprOut: 'ph_spring spring constant hooke stretched compressed two people pull spring ends series parallel springs extension elongation u_springk fjeder fjederkonstant',
+  blkOut: 'ph_collision bullet passes through block penetrates perforates double block two blocks bullet speed after leaving first block embeds second block skud',
+  cgOut: 'ph_idealgas ph_process combined gas law p1 v1 t1 p2 v2 t2 sealed rigid tank heated pressure rises increases constant volume bag expands snack bag balloon tyre state 1 state 2 final pressure u_temp u_pressure',
+  ktOut: 'ph_kinetic kinetic theory rms speed root mean square molecules molecular speed average translational kinetic energy maxwell boltzmann molar mass hydrogen oxygen nitrogen helium compare two gases same temperature degrees of freedom heat capacity cv cp gamma',
+  htOut: 'ph_conduction heat conduction heat flow through wall layers series thickness thermal conductivity radiation stefan boltzmann emissivity heat loss window insulation pot rate of heat transfer ledningsevne u_power',
+  casOut: 'ph_engine cascaded two engines combined two stage engine exhaust heat of first drives second overall efficiency engines in series',
+  wrOut: 'ph_circuit resistivity temperature coefficient resistance at higher temperature drift velocity electrons current density wire cross section carrier density copper wire u_current',
+  resNetOut: 'ph_circuit series parallel resistors equivalent resistance combination network resistors connected',
+  hvOut: 'ph_circuit hvdc high voltage direct current power line transmission loss cable resistance power transmitted kv km',
+  mnOut: 'conduction electrons per atom electron density metal mass density molar mass silver copper aluminium free electrons per cubic metre',
+  ew5Out: 'ph_bfield ph_wire solenoid magnetic dipole moment flip energy hall strip hall voltage semiconductor carrier density field measurement',
+  ew6Out: 'ph_induction mutual induction concentric loops inner loop outer loop dynamo bicycle magnet flux emf',
+  farOut: 'ph_induction faraday emf magnitude linear b(t) changing flux rate of change motional emf rail rod moving generator rotating coil peak emf n turns area u_voltage',
+  dgBoxOut: 'ph_bfield ph_trajectory rectangular box field region exit side radius ion enters leaves width height chlorine',
+  dgMoiOut: 'ph_rod ph_rigid ph_oscillation moment of inertia frame point masses rods cross physical pendulum period pivot small oscillations bearing stick axis',
 };
 if (typeof module !== 'undefined' && module.exports) module.exports.PROFILES = QR_PROFILES;
 
@@ -340,23 +359,51 @@ const QRUI = (() => {
   const txt = el => (el ? el.textContent : '').replace(/\s+/g, ' ').trim();
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  // One document per solver card: title ×2 + subtitle + input labels + select options + buttons + concept profile
+  // Split a card into one section per result box, so every sub-calculator is its own target.
+  //  - stacked layout: a section is everything after the previous out-box up to and including its own
+  //  - column layout (grid-3 / diag-split): the largest ancestor that contains only this out-box
+  const OUTS = '.out-box[id]';
+  const HEAD = '.card-sub[style], h3, h4, [style*="font-weight:700"], [style*="font-weight: 700"]';
+  function sections(card) {
+    const outs = [...card.querySelectorAll(OUTS)];
+    return outs.map((out, i) => {
+      let c = out;
+      while (c.parentElement !== card && c.parentElement.querySelectorAll(OUTS).length === 1) c = c.parentElement;
+      const els = [c];
+      const isOut = p => p.matches(OUTS) || p.querySelector(OUTS);
+      for (let p = c.previousElementSibling; p && !isOut(p); p = p.previousElementSibling) els.unshift(p);
+      if (i === outs.length - 1) for (let n = c.nextElementSibling; n && !isOut(n); n = n.nextElementSibling) els.push(n);   // trailing notes/presets
+      const head = els.map(e => (e.matches(HEAD) ? e : e.querySelector(HEAD))).find(Boolean);
+      const hasCardHead = els.some(e => e.matches('.card-head') || e.querySelector('.card-head'));
+      return { out, els, i, head: !hasCardHead && head ? txt(head) : null };
+    });
+  }
+  // Sections hidden behind a mode selector need to be switched on before scrolling to them
+  const REVEAL = {
+    dgTqOut: () => { $('dgTqMode').value = 'disk'; toggleDgTqMode(); drawDgTorque(); },
+    dgMoiOut: () => { $('dgTqMode').value = 'moi'; toggleDgTqMode(); drawDgTorque(); },
+  };
+
+  // One document per section: title ×2 (+ card title for sub-sections) + its labels, options, buttons + concept profile
   function build() {
     targets = [];
-    for (const key of Object.keys(QR_PROFILES)) {
-      const out = document.getElementById(key);
-      const card = out && out.closest('.card');
-      if (!card) continue;
-      const title = txt(card.querySelector('.card-title'));
-      const parts = [title, title, txt(card.querySelector('.card-sub'))];
-      card.querySelectorAll('label, option, button').forEach(el => parts.push(txt(el)));
-      parts.push(QR_PROFILES[key]);
-      const mod = card.closest('.module');
-      const pane = card.closest('.diag-pane');
+    document.querySelectorAll('.module .card, .diag-pane .card').forEach(card => {
+      const cardTitle = txt(card.querySelector('.card-title'));
+      const secs = sections(card);
+      if (!cardTitle || !secs.length) return;
+      const mod = card.closest('.module'), pane = card.closest('.diag-pane');
       const navBtn = mod && document.querySelector(`.nav-btn[data-mod="${mod.id}"] span`);
-      targets.push({ key, card, title, text: parts.join(' '), mod: mod ? mod.id : null, pane: pane ? pane.id : null,
-        modName: pane ? 'Visual Diagram Studio' : txt(navBtn) });
-    }
+      for (const s of secs) {
+        const key = s.out.id;
+        if (!(key in QR_PROFILES)) continue;
+        const title = s.head || cardTitle;
+        const parts = s.head ? [title, title, cardTitle] : [title, title, txt(card.querySelector('.card-head .card-sub'))];
+        s.els.forEach(e => e.querySelectorAll('label, option, button').forEach(el => parts.push(txt(el))));
+        parts.push(QR_PROFILES[key]);
+        targets.push({ key, cardKey: secs[0].out.id, card, els: s.els, sub: !!s.head, title, cardTitle, text: parts.join(' '),
+          mod: mod ? mod.id : null, pane: pane ? pane.id : null, modName: pane ? 'Visual Diagram Studio' : txt(navBtn) });
+      }
+    });
     router = QR.makeRouter(targets.map(t => ({ key: t.key, text: t.text })), [], { alpha: 0 });
   }
 
@@ -379,8 +426,14 @@ const QRUI = (() => {
   function go(t) {
     $('searchResults').classList.remove('open');
     if (t.pane) openDiagram(t.pane); else switchMod(t.mod);
-    t.card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    t.card.classList.remove('qr-flash'); void t.card.offsetWidth; t.card.classList.add('qr-flash');
+    if (REVEAL[t.key]) REVEAL[t.key]();
+    const anchor = t.sub ? t.els[0] : t.card;
+    anchor.style.scrollMarginTop = '72px';                     // clear the sticky top bar
+    // after switchMod's own scroll-to-top has settled; instant, since a smooth scroll can be cancelled by it
+    requestAnimationFrame(() => anchor.scrollIntoView({ behavior: 'auto', block: 'start' }));
+    const flash = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+    flash(t.card, 'qr-flash');
+    if (t.sub) t.els.forEach(el => flash(el, 'qr-sec'));
   }
 
   function render(q, box) {
@@ -395,7 +448,7 @@ const QRUI = (() => {
     html += res.map((r, i) => {
       const t = byKey.get(r.key), pct = Math.round(100 * r.score / top);
       return `<div class="sr-item qr-item" data-idx="${i}">
-        <div><div class="sr-title">${i + 1}. ${esc(t.title)}</div><div class="qr-chips">${chips(r.hits, surf)}</div></div>
+        <div><div class="sr-title">${i + 1}. ${esc(t.title)}</div>${t.sub ? `<div class="sr-meta">in: ${esc(t.cardTitle)}</div>` : ''}<div class="qr-chips">${chips(r.hits, surf)}</div></div>
         <div class="qr-right"><span class="sr-tag">${esc(t.modName)}</span><div class="qr-bar"><span style="width:${pct}%"></span></div></div>
       </div>`;
     }).join('');

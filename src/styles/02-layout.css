@@ -65,6 +65,8 @@
   .qr-bar { width: 64px; height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
   .qr-bar span { display: block; height: 100%; background: var(--accent); }
   .card.qr-flash { animation: qrFlash 1.8s ease-out; }
+  .qr-sec { animation: qrSec 2.4s ease-out; border-radius: 6px; }
+  @keyframes qrSec { 0%, 35% { background: var(--accent-soft); } 100% { background: transparent; } }
   @keyframes qrFlash { 0%, 30% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
 
   .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
