@@ -48,7 +48,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Pre-compute defaults so every module opens with immediate live results
-  calcSuvat(); calcGraphIntegral(); calcMeet1D(); calcProjectile(); calcCircular(); calcRelative();
+  calcSuvat(); calcGraphIntegral(); calcMeet1D(); calcProjectile(); calcCircular(); calcRelative(); calcInvProj(); calcRiverRel(); calcVec3D();
+  $('globalG').addEventListener('change', calcInvProj);
+  $('globalGCustom').addEventListener('input', calcInvProj);
   calcErrorProp(); calcStats(); calcCompare(); calcMultiInst(); calcCurveFit(); calcDimCheck(); calcNaturalScale();
   calcIncline(); calcPulley(); calcDrag(); calcConical(); calcSpring(); calcStacked(); calcMovPulley();
   runOde1D(); calcOscillator(); runDragProj();
