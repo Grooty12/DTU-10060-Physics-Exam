@@ -315,20 +315,42 @@ function calcProjectile() {
 }
 
 function calcCircular() {
-  const r = num('circR'), at = num('circAt') || 0;
-  let v = num('circV'), T = num('circT');
-  if (!isNum(r) || r <= 0) { setOut('circOut', 'Radius r must be > 0.', 'err'); return; }
-  if (!isNum(v) && isNum(T) && T > 0) v = 2 * Math.PI * r / T;
-  if (!isNum(T) && isNum(v) && v > 0) T = 2 * Math.PI * r / v;
-  if (!isNum(v)) { setOut('circOut', 'Enter v or T.', 'err'); return; }
-  const omega = v / r, ac = v * v / r, atot = Math.hypot(ac, at), f = 1 / T;
-  setOut('circOut', resGrid([
+  // Any 2 of (r, v, ω from T or rpm, a_c) determine the rest: v = ωr, a_c = v²/r = ω²r
+  let r = num('circR'), v = num('circV');
+  const T0 = num('circT'), rpm0 = num('circRpm'), at = num('circAt') || 0;
+  const acU = $('circAcU')?.value === 'g' ? PHYS.g : 1;
+  const acIn = isNum(num('circAc')) ? num('circAc') * acU : NaN;
+  const pos = x => isNum(x) && x > 0;
+  for (const [val, name] of [[r, 'r'], [v, 'v'], [T0, 'T'], [rpm0, 'rpm'], [acIn, 'a_c']]) {
+    if (isNum(val) && val <= 0) { setOut('circOut', `${name} must be > 0 (or left blank).`, 'err'); return; }
+  }
+  let w = pos(T0) ? 2 * Math.PI / T0 : (pos(rpm0) ? rpm0 * 2 * Math.PI / 60 : NaN);
+  if ([r, v, w, acIn].filter(pos).length < 2) { setOut('circOut', 'Enter any 2 of r, v, T (or rpm), a_c.', 'err'); return; }
+  if (pos(r) && pos(v)) w = v / r;
+  else if (pos(r) && pos(w)) v = w * r;
+  else if (pos(v) && pos(w)) r = v / w;
+  else if (pos(r) && pos(acIn)) { v = Math.sqrt(acIn * r); w = v / r; }
+  else if (pos(v) && pos(acIn)) { r = v * v / acIn; w = v / r; }
+  else { r = acIn / (w * w); v = w * r; }
+  const ac = v * v / r, T = 2 * Math.PI / w, f = 1 / T, atot = Math.hypot(ac, at);
+  const rows = [
+    ['Radius r', `${fmt(r)} m (${fmt(r * 100, 4)} cm)`, true],
     ['Speed v', `${fmt(v)} m/s`],
     ['Period T / Freq f', `${fmt(T)} s / ${fmt(f)} Hz`],
-    ['Angular speed ω', `${fmt(omega)} rad/s`],
-    ['Centripetal a_c', `${fmt(ac)} m/s² (${fmt(ac / PHYS.g, 3)} g)`, true],
+    ['Rotation rate', `${fmt(f * 60)} rpm`],
+    ['Angular speed ω', `${fmt(w)} rad/s`],
+    ['Centripetal a_c', `${fmt(ac)} m/s² (${fmt(ac / PHYS.g, 4)} g)`, true],
     ['Total |a|', `${fmt(atot)} m/s²`]
-  ]), 'ok');
+  ];
+  if (pos(T0) && pos(rpm0) && Math.abs(60 / T0 - rpm0) / rpm0 > 1e-3) rows.push(['Note', 'Both T and rpm given — used T']);
+  if (pos(acIn) && Math.abs(ac - acIn) / acIn > 1e-3) rows.push(['Note', 'Over-determined — a_c input ignored']);
+  setOut('circOut', resGrid(rows), 'ok');
+}
+function presetJune25Q7() {
+  // Centrifuge: 10000 rpm, a_c = 8500 g ⇒ r = a_c/ω² ≈ 7.6 cm (answer C)
+  $('circR').value = ''; $('circV').value = ''; $('circT').value = '';
+  $('circRpm').value = '10000'; $('circAc').value = '8500'; $('circAcU').value = 'g'; $('circAt').value = '0';
+  calcCircular();
 }
 
 function calcRelative() {
