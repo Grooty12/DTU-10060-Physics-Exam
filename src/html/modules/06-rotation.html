@@ -139,6 +139,66 @@ D, 1, 1, -1, 0, 1.41421356, 1.41421356, 0</textarea>
         </div>
       </div>
 
+      <div class="grid-2" style="margin-top:16px">
+        <!-- Hanging mass + massive pulley / rolling body -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Hanging Mass Driving a Massive Pulley or Rolling Cylinder</h2>
+            <span class="card-sub">a, speed after d, ω(y) graph — Summer 2024 Q12 &amp; Training 2025 Q11</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>System</label>
+              <select id="hrMode" onchange="calcHangRot()">
+                <option value="pulley" selected>String wound on a pulley with mass M</option>
+                <option value="incline">Rope to axle of body rolling up an incline</option>
+              </select>
+            </div>
+            <div class="field"><label>Pulley / rolling body shape (c = I/Mr²)</label>
+              <select id="hrC" onchange="calcHangRot()">
+                <option value="0.5" selected>Solid disk / cylinder (1/2)</option>
+                <option value="1">Thin hoop / ring (1)</option>
+                <option value="0.4">Solid sphere (2/5)</option>
+                <option value="0.6666667">Hollow sphere (2/3)</option>
+              </select>
+            </div>
+            <div class="field"><label>Hanging mass m <span class="unit">kg</span></label><input id="hrm" type="number" step="any" value="1" /></div>
+            <div class="field"><label>Pulley / body mass M <span class="unit">kg</span></label><input id="hrM" type="number" step="any" value="2" /></div>
+            <div class="field"><label>Radius r <span class="unit">m</span></label><input id="hrR" type="number" step="any" value="0.1" /></div>
+            <div class="field" id="hrThField" style="display:none"><label>Incline angle θ <span class="unit">deg</span></label><input id="hrTh" type="number" step="any" value="30" /></div>
+            <div class="field"><label>Distance fallen d <span class="unit">m</span></label><input id="hrD" type="number" step="any" value="1" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcHangRot()">Solve</button>
+            <button class="btn btn-sm" onclick="presetSum24Q12()">Summer 2024 Q12 (ω vs y)</button>
+            <button class="btn btn-sm" onclick="presetTrain25Q11()">Training 2025 Q11 (rolling cylinder)</button>
+          </div>
+          <div class="out-box" id="hrOut"></div>
+          <canvas id="hrCanvas" class="plot"></canvas>
+        </div>
+
+        <!-- Whirling mass stress -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Whirling Mass on a Rod — Tension, Stress σ = F/A &amp; Min Diameter</h2>
+            <span class="card-sub">Horizontal circle: F = mv²/R — Summer 2024 Q14</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Mass m <span class="unit">kg</span></label><input id="wsM" type="number" step="any" value="50" /></div>
+            <div class="field"><label>Radius / rod length R <span class="unit">m</span></label><input id="wsR" type="number" step="any" value="1" /></div>
+            <div class="field"><label>Speed</label>
+              <div class="input-unit-row"><input id="wsV" type="number" step="any" value="100" /><select id="wsVU"><option value="ms" selected>m/s</option><option value="rpm">rpm</option></select></div>
+            </div>
+            <div class="field"><label>Max stress σ_max <span class="unit">MPa</span></label><input id="wsSig" type="number" step="any" value="1600" /></div>
+            <div class="field"><label>Check a diameter d <span class="unit">mm</span></label><input id="wsD" type="number" step="any" placeholder="optional" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcWhirlStress()">Solve</button>
+            <button class="btn btn-sm" onclick="presetSum24Q14()">Summer 2024 Q14 (carbon fibre)</button>
+          </div>
+          <div class="out-box" id="wsOut"></div>
+        </div>
+      </div>
+
       <details class="note-block">
         <summary>Complete Notes &amp; Reference Table — Rotational Mechanics &amp; Moments of Inertia</summary>
         <div class="note-body">

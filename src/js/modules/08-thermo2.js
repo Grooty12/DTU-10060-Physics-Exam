@@ -362,50 +362,196 @@ function preset2025Q15() {
 
 function calcEngines() {
   const TcR = num('engTc'), ThR = num('engTh');
-  const Tc = isNum(TcR) ? ($('engTcu').value === 'C' ? TcR + 273.15 : TcR) : NaN;
-  const Th = isNum(ThR) ? ($('engThu').value === 'C' ? ThR + 273.15 : ThR) : NaN;
+  let Tc = isNum(TcR) ? ($('engTcu').value === 'C' ? TcR + 273.15 : TcR) : NaN;
+  let Th = isNum(ThR) ? ($('engThu').value === 'C' ? ThR + 273.15 : ThR) : NaN;
+  const u = $('engUnit') ? $('engUnit').value : 'W';
   let Qh = num('engQh'), Qc = num('engQc'), W = num('engW');
-  const kpIn = num('engKp');
-  const items = [];
+  const metricVal = num('engKp');
+  const metricType = $('engMetricType') ? $('engMetricType').value : 'kp';
+  const isCarnot = $('engCarnot') ? $('engCarnot').checked : false;
 
-  if (isNum(kpIn)) {
-    items.push(['If Heat Pump K_P = ' + kpIn, `Fridge K_R = K_P − 1 = ${fmt(kpIn - 1, 4)}`, true]);
-    items.push(['If Fridge K_R = ' + kpIn, `Heat Pump K_P = K_R + 1 = ${fmt(kpIn + 1, 4)}`]);
+  // 1. Validate raw inputs
+  if (isNum(Tc) && Tc <= 0) { setOut('engOut', 'T_cold must be > 0 K (−273.15 °C).', 'err'); return; }
+  if (isNum(Th) && Th <= 0) { setOut('engOut', 'T_hot must be > 0 K (−273.15 °C).', 'err'); return; }
+  if (isNum(Tc) && isNum(Th) && Th <= Tc) { setOut('engOut', 'T_hot must be strictly greater than T_cold.', 'err'); return; }
+  if (isNum(Qh) && Qh <= 0) { setOut('engOut', '|Q_H| must be > 0.', 'err'); return; }
+  if (isNum(Qc) && Qc <= 0) { setOut('engOut', '|Q_C| must be > 0.', 'err'); return; }
+  if (isNum(W) && W <= 0) { setOut('engOut', '|W| must be > 0.', 'err'); return; }
+
+  // Convert known performance metric to universal ratio r = |Q_C| / |Q_H| in (0, 1)
+  let rMetric = NaN;
+  if (isNum(metricVal)) {
+    if (metricType === 'kp') {
+      if (metricVal <= 1) { setOut('engOut', 'Heat pump K_P must be > 1 (since K_R = K_P − 1 > 0).', 'err'); return; }
+      rMetric = 1 - 1 / metricVal;
+    } else if (metricType === 'kr') {
+      if (metricVal <= 0) { setOut('engOut', 'Refrigerator K_R must be > 0.', 'err'); return; }
+      rMetric = metricVal / (metricVal + 1);
+    } else if (metricType === 'e') {
+      if (metricVal <= 0 || metricVal >= 1) { setOut('engOut', 'Engine efficiency e (fraction) must be between 0 and 1.', 'err'); return; }
+      rMetric = 1 - metricVal;
+    } else if (metricType === 'epct') {
+      if (metricVal <= 0 || metricVal >= 100) { setOut('engOut', 'Engine efficiency e (%) must be between 0% and 100%.', 'err'); return; }
+      rMetric = 1 - metricVal / 100;
+    }
   }
-  if (isNum(Tc) && isNum(Th) && Th > Tc && Tc > 0) {
-    const eC = 1 - Tc / Th;
-    const krC = Tc / (Th - Tc);
-    const kpC = Th / (Th - Tc);
+
+  // 2. Check and complete energy/power triad |Q_H| = |Q_C| + |W|
+  const relClose = (a, b) => Math.abs(a - b) <= 1e-3 * Math.max(1, Math.abs(a), Math.abs(b));
+  if (isNum(Qh) && isNum(Qc) && isNum(W)) {
+    if (!relClose(Qh, Qc + W)) {
+      setOut('engOut', `Conflicting energy/power inputs: |Q_H| (${fmt(Qh, 4)}) ≠ |Q_C| + |W| (${fmt(Qc + W, 4)}). Leave one blank to solve.`, 'err');
+      return;
+    }
+  } else if (isNum(Qc) && isNum(W)) {
+    Qh = Qc + W;
+  } else if (isNum(Qh) && isNum(W)) {
+    if (Qh <= W) { setOut('engOut', '|Q_H| must be strictly greater than |W| (since |Q_C| = |Q_H| − |W| > 0).', 'err'); return; }
+    Qc = Qh - W;
+  } else if (isNum(Qh) && isNum(Qc)) {
+    if (Qh <= Qc) { setOut('engOut', '|Q_H| must be strictly greater than |Q_C| (since |W| = |Q_H| − |Q_C| > 0).', 'err'); return; }
+    W = Qh - Qc;
+  }
+
+  let rEnergy = (isNum(Qh) && isNum(Qc)) ? Qc / Qh : NaN;
+  if (isNum(rEnergy) && isNum(rMetric) && !relClose(rEnergy, rMetric)) {
+    setOut('engOut', `Conflicting inputs: entered energy flows give |Q_C|/|Q_H| = ${fmt(rEnergy, 4)} (e = ${fmt((1 - rEnergy) * 100, 3)}%), but entered metric gives ${fmt(rMetric, 4)} (e = ${fmt((1 - rMetric) * 100, 3)}%).`, 'err');
+    return;
+  }
+
+  // 3. Determine actual ratio r and Carnot ratio rC
+  let rActual = isNum(rEnergy) ? rEnergy : rMetric;
+  let rCarnot = (isNum(Tc) && isNum(Th)) ? Tc / Th : NaN;
+
+  // In Carnot (reversible) mode, couple temperatures <-> performance ratio r
+  let solvedTc = false, solvedTh = false;
+  if (isCarnot) {
+    if (isNum(rCarnot) && isNum(rActual) && !relClose(rCarnot, rActual)) {
+      setOut('engOut', `Conflicting Carnot inputs: T_C/T_H = ${fmt(rCarnot, 4)} (e_C = ${fmt((1 - rCarnot) * 100, 3)}%), but entered flows/metric give |Q_C|/|Q_H| = ${fmt(rActual, 4)} (e = ${fmt((1 - rActual) * 100, 3)}%). Uncheck Carnot for a real (irreversible) machine.`, 'err');
+      return;
+    }
+    if (!isNum(rActual) && isNum(rCarnot)) rActual = rCarnot;
+    if (!isNum(rCarnot) && isNum(rActual)) {
+      rCarnot = rActual;
+      if (isNum(Tc) && !isNum(Th)) { Th = Tc / rCarnot; solvedTh = true; }
+      else if (isNum(Th) && !isNum(Tc)) { Tc = Th * rCarnot; solvedTc = true; }
+    }
+  }
+
+  // 4. Complete energy/power triad if 1 energy + rActual are known
+  if (isNum(rActual) && !(isNum(Qh) && isNum(Qc) && isNum(W))) {
+    if (isNum(Qh)) { Qc = rActual * Qh; W = (1 - rActual) * Qh; }
+    else if (isNum(Qc)) { Qh = Qc / rActual; W = Qc * (1 - rActual) / rActual; }
+    else if (isNum(W)) { Qh = W / (1 - rActual); Qc = W * rActual / (1 - rActual); }
+  }
+
+  // 5. Assemble outputs
+  const items = [];
+  const hasTemps = isNum(Tc) && isNum(Th);
+  const hasActual = isNum(rActual);
+  const hasEnergy = isNum(Qh) && isNum(Qc) && isNum(W);
+
+  if (!hasTemps && !hasActual) {
+    setOut('engOut', 'Enter at least: both temperatures (T_C, T_H), any 2 of (|Q_H|, |Q_C|, |W|), a performance metric (e, K_R, or K_P), or 1 temperature + metric with Carnot checked.', 'err');
+    return;
+  }
+
+  if (solvedTc) items.push(['Solved T_cold (Carnot)', `${fmt(Tc, 4)} K (${fmt(Tc - 273.15, 3)} °C)`, true]);
+  if (solvedTh) items.push(['Solved T_hot (Carnot)', `${fmt(Th, 4)} K (${fmt(Th - 273.15, 3)} °C)`, true]);
+
+  if (hasEnergy) {
+    items.push(['Hot Side |Q_H|', `${fmt(Qh, 5)} ${u}`, true]);
+    items.push(['Cold Side |Q_C|', `${fmt(Qc, 5)} ${u}`, true]);
+    items.push(['Work / Power |W|', `${fmt(W, 5)} ${u}`, true]);
+  }
+
+  let eC = NaN, krC = NaN, kpC = NaN;
+  if (hasTemps) {
+    eC = 1 - Tc / Th;
+    krC = Tc / (Th - Tc);
+    kpC = Th / (Th - Tc);
     items.push(['Carnot Engine e_carnot', `${fmt(eC * 100, 4)}% (${fmt(eC, 4)})`]);
     items.push(['Carnot Fridge K_R,carnot', fmt(krC, 4)]);
     items.push(['Carnot Heat Pump K_P,carnot', fmt(kpC, 4)]);
+  }
 
-    if (isNum(Qc) && isNum(W) && !isNum(Qh)) Qh = Qc + W;
-    if (isNum(Qh) && isNum(W) && !isNum(Qc)) Qc = Qh - W;
-    if (isNum(Qh) && isNum(Qc) && !isNum(W)) W = Qh - Qc;
-    if (isNum(Qh) && isNum(Qc) && isNum(W) && W > 0) {
-      const krReal = Qc / W, kpReal = Qh / W, eReal = W / Qh;
-      items.push(['Actual Fridge K_R = Q_C/W', `${fmt(krReal, 4)} (${fmt(krReal / krC * 100, 3)}% of Carnot!)`, true]);
-      items.push(['Actual Heat Pump K_P = Q_H/W', `${fmt(kpReal, 4)} (${fmt(kpReal / kpC * 100, 3)}% of Carnot)`]);
-      items.push(['If Engine: e = W/Q_H', `${fmt(eReal * 100, 3)}% (${fmt(eReal / eC * 100, 3)}% of Carnot)`]);
+  let secondLawMsg = '';
+  let secondLawViolation = false;
+  if (hasActual) {
+    const eReal = 1 - rActual;
+    const krReal = rActual / (1 - rActual);
+    const kpReal = 1 / (1 - rActual);
+    const pctE = hasTemps ? ` (${fmt(eReal / eC * 100, 3)}% of Carnot)` : '';
+    const pctKr = hasTemps ? ` (${fmt(krReal / krC * 100, 3)}% of Carnot)` : '';
+    const pctKp = hasTemps ? ` (${fmt(kpReal / kpC * 100, 3)}% of Carnot)` : '';
+
+    items.push(['Engine Efficiency e = |W|/|Q_H|', `${fmt(eReal * 100, 4)}% (${fmt(eReal, 4)})${pctE}`, !isCarnot]);
+    items.push(['Fridge COP K_R = |Q_C|/|W|', `${fmt(krReal, 4)}${pctKr}`, true]);
+    items.push(['Heat Pump COP K_P = |Q_H|/|W| = K_R + 1', `${fmt(kpReal, 4)}${pctKp}`, true]);
+    items.push(['Heat Ratio |Q_C| / |Q_H|', fmt(rActual, 5)]);
+
+    if (hasTemps) {
+      if (Math.abs(rActual - rCarnot) <= 1e-6) {
+        items.push(['2nd Law Check', 'At Carnot (reversible) limit (ΔS_univ = 0)']);
+      } else if (rActual < rCarnot) {
+        items.push(['2nd Law Check', 'Valid Fridge / Heat Pump (K ≤ K_Carnot); impossible as Heat Engine (e > e_Carnot)']);
+        if (isNum(metricVal) && (metricType === 'e' || metricType === 'epct')) {
+          secondLawViolation = true;
+          secondLawMsg = `Entered Heat Engine efficiency e = ${fmt(eReal * 100, 3)}% exceeds Carnot limit e_C = ${fmt(eC * 100, 3)}% for T_C = ${fmt(Tc, 2)} K, T_H = ${fmt(Th, 2)} K.`;
+        }
+      } else {
+        items.push(['2nd Law Check', 'Valid Heat Engine (e ≤ e_Carnot); impossible as Fridge / Heat Pump (K > K_Carnot)']);
+        if (isNum(metricVal) && (metricType === 'kr' || metricType === 'kp')) {
+          secondLawViolation = true;
+          secondLawMsg = `Entered COP (K_R = ${fmt(krReal, 3)}, K_P = ${fmt(kpReal, 3)}) exceeds Carnot limit (K_R,C = ${fmt(krC, 3)}, K_P,C = ${fmt(kpC, 3)}) for T_C = ${fmt(Tc, 2)} K, T_H = ${fmt(Th, 2)} K.`;
+        }
+      }
     }
   }
-  if (!items.length) { setOut('engOut', 'Enter valid temperatures (T_h > T_c) or COP value.', 'err'); return; }
-  setOut('engOut', resGrid(items), 'ok');
+
+  let html = resGrid(items);
+  if (secondLawViolation) {
+    html = `<div class="callout trap" style="margin-bottom:8px"><strong>2nd Law Violation (Impossible Machine!):</strong> ${secondLawMsg}</div>` + html;
+  }
+  setOut('engOut', html, secondLawViolation ? 'warn' : 'ok');
+}
+function clearEngines() {
+  clearInputs(['engTc', 'engTh', 'engQh', 'engQc', 'engW', 'engKp']);
+  if ($('engCarnot')) $('engCarnot').checked = false;
+  setOut('engOut', 'Cleared — enter any consistent subset of temperatures, flows, or performance metric.', 'warn');
 }
 function presetQ13() {
   $('engTc').value = '-18'; $('engTcu').value = 'C';
   $('engTh').value = '23'; $('engThu').value = 'C';
+  if ($('engUnit')) $('engUnit').value = 'W';
   $('engQh').value = ''; $('engQc').value = '192'; $('engW').value = '60'; $('engKp').value = '';
+  if ($('engCarnot')) $('engCarnot').checked = false;
   calcEngines();
 }
 function presetQ17() {
+  clearInputs(['engTc', 'engTh', 'engQh', 'engQc', 'engW']);
+  if ($('engMetricType')) $('engMetricType').value = 'kp';
   $('engKp').value = '4.3';
+  if ($('engCarnot')) $('engCarnot').checked = false;
+  calcEngines();
+}
+function presetCarnotTh() {
+  $('engTc').value = '20'; $('engTcu').value = 'C';
+  $('engTh').value = ''; $('engThu').value = 'C';
+  if ($('engUnit')) $('engUnit').value = 'W';
+  $('engQh').value = ''; $('engQc').value = ''; $('engW').value = '500';
+  if ($('engMetricType')) $('engMetricType').value = 'epct';
+  $('engKp').value = '40';
+  if ($('engCarnot')) $('engCarnot').checked = true;
   calcEngines();
 }
 
 function calcCascaded() {
   const Qh = num('casQh'), Qc = num('casQc'), Qc2 = num('casQc2');
+  if (![Qh, Qc, Qc2].every(isNum) || Qh <= 0 || Qc <= 0 || Qc2 < 0 || Qh < Qc || Qc < Qc2) {
+    setOut('casOut', 'Enter valid positive heat flows with |Q_h| ≥ |Q_c| ≥ |Q_c2| ≥ 0.', 'err');
+    return;
+  }
   const W1 = Qh - Qc, W2 = Qc - Qc2, Wtot = W1 + W2, e = Wtot / Qh;
   setOut('casOut', resGrid([
     ['Stage 1 Work W₁ = Q_h − Q_c', `${fmt(W1)} J (e₁ = ${fmt(W1 / Qh * 100, 3)}%)`],

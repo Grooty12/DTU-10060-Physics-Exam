@@ -124,3 +124,75 @@ function calcSpring() {
   ]), 'ok');
 }
 
+
+// ---------- Stacked blocks with friction between them (June 2025 Q8) ----------
+function calcStacked() {
+  const which = $('stkWhich').value, F = num('stkF'), mt = num('stkMt'), mb = num('stkMb');
+  const mus = num('stkMus'), muk = num('stkMuk'), muf = num('stkMuf') || 0, g = PHYS.g;
+  if (![F, mt, mb, mus, muk].every(isNum)) { setOut('stkOut', 'Enter F, both masses and both friction coefficients.', 'err'); return; }
+  if (mt <= 0 || mb <= 0) { setOut('stkOut', 'Masses must be > 0.', 'err'); return; }
+  if (F < 0 || mus < 0 || muk < 0 || muf < 0) { setOut('stkOut', 'F and μ values must be ≥ 0 (F is the magnitude, pulling to the right).', 'err'); return; }
+  const M = mt + mb, ffMax = muf * M * g;          // floor friction (treated as both static & kinetic)
+  // F needed to make the blocks slip relative to each other
+  const Fslip = which === 'top' ? mt * g * (mus - muf) * M / mb : M * g * (mus + muf);
+  let at, ab, regime, fBetween;
+  if (F <= ffMax && !(which === 'top' && F > mus * mt * g)) {
+    at = ab = 0; regime = 'At rest (floor friction holds)'; fBetween = which === 'top' ? F : 0;
+  } else if (F <= Fslip) {
+    at = ab = (F - ffMax) / M; regime = 'Move together (static friction holds)';
+    fBetween = which === 'top' ? F - mt * at : mt * at;
+  } else {
+    regime = 'Blocks SLIP relative to each other (kinetic friction μ_k)';
+    fBetween = muk * mt * g;
+    if (which === 'top') { at = (F - fBetween) / mt; ab = Math.max(0, (fBetween - ffMax) / mb); }
+    else { at = muk * g; ab = (F - fBetween - ffMax) / mb; }
+  }
+  const acm = (mt * at + mb * ab) / M;
+  setOut('stkOut', resGrid([
+    ['Regime', regime, true],
+    ['a of centre of mass', `${fmt(acm)} m/s²`, true],
+    ['a_top / a_bottom', `${fmt(at)} / ${fmt(ab)} m/s²`],
+    ['Friction between blocks', `${fmt(fBetween)} N (max static μ_s·m_top·g = ${fmt(mus * mt * g)} N)`],
+    [`Max F on ${which} block before slipping`, `${fmt(Fslip)} N`],
+    ['Smooth floor shortcut', muf === 0 ? `a_cm = F/(m_top+m_bottom) = ${fmt(F / M)} m/s² always` : 'n/a (floor has friction)']
+  ].concat(muk > mus ? [['Note', 'μ_k > μ_s is unusual — check the coefficients']] : [])), 'ok');
+}
+function presetJune25Q8() {
+  $('stkWhich').value = 'top'; $('stkF').value = '20'; $('stkMt').value = '1'; $('stkMb').value = '1';
+  $('stkMus').value = '0.80'; $('stkMuk').value = '0.50'; $('stkMuf').value = '0';
+  calcStacked();
+}
+
+// ---------- Two boxes on tables + movable pulley with hanging mass (Training 2025 Q9) ----------
+// Rope: box M ─ fixed pulley ─ down under movable pulley (carrying m) ─ up ─ fixed pulley ─ box M.
+// Symmetry ⇒ each box moves as far as m drops: a_box = a_m. Box: T − μMg = Ma. Mass: mg − 2T = ma.
+function calcMovPulley() {
+  const mode = $('mpMode').value, M = num('mpM'), m = num('mpm'), g = PHYS.g;
+  if (!isNum(M) || !isNum(m) || M <= 0 || m <= 0) { setOut('mpOut', 'Enter box mass M and hanging mass m (> 0).', 'err'); return; }
+  let mu, a, note = '';
+  if (mode === 'a') {
+    mu = num('mpMu');
+    if (!isNum(mu) || mu < 0) { setOut('mpOut', 'Enter μ ≥ 0.', 'err'); return; }
+    a = g * (m - 2 * mu * M) / (m + 2 * M);
+    if (a < 0) { a = 0; note = 'mg ≤ 2μMg: friction can hold it — stays at rest (if released from rest).'; }
+  } else {
+    a = num('mpA');
+    if (!isNum(a)) { setOut('mpOut', 'Enter the acceleration a of the hanging mass (0 for constant velocity).', 'err'); return; }
+    mu = (m * g - (m + 2 * M) * a) / (2 * M * g);
+    if (mu < 0) { setOut('mpOut', `That a would need μ = ${fmt(mu)} < 0 — a cannot exceed g·m/(m + 2M) = ${fmt(g * m / (m + 2 * M))} m/s².`, 'err'); return; }
+  }
+  // At rest, static friction only supplies what is needed: T = mg/2 (not μMg)
+  const T = note ? m * g / 2 : M * (a + mu * g);
+  const rows = [
+    [mode === 'a' ? 'Acceleration a (boxes & mass)' : 'Friction coefficient μ', mode === 'a' ? `${fmt(a)} m/s²` : fmt(mu, 4), true],
+    ['Rope tension T', `${fmt(T)} N`],
+    ['Formula', mode === 'a' ? 'a = g(m − 2μM)/(m + 2M)' : 'μ = [mg − (m + 2M)a]/(2Mg); a = 0 ⇒ μ = m/(2M)'],
+    ['Constraint', 'a_box = a_hanging (symmetric movable pulley)']
+  ];
+  if (note) rows.push(['Note', note]);
+  setOut('mpOut', resGrid(rows), 'ok');
+}
+function presetTrain25Q9() {
+  $('mpMode').value = 'mu'; $('mpM').value = '10'; $('mpm').value = '2'; $('mpA').value = '0';
+  calcMovPulley();
+}

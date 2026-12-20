@@ -40,11 +40,74 @@
           <div class="form-grid">
             <div class="field"><label>Perigee r_p <span class="unit">m</span></label><input id="ellRp" type="number" step="any" value="7.0e6" /></div>
             <div class="field"><label>Apogee r_a <span class="unit">m</span></label><input id="ellRa" type="number" step="any" value="1.4e7" /></div>
-            <div class="field"><label>OR Target Period T <span class="unit">s (e.g. 86164 geo)</span></label><input id="ellT" type="number" step="any" value="86164" /></div>
+            <div class="field"><label>OR Target Period T</label>
+              <div class="input-unit-row"><input id="ellT" type="number" step="any" value="86164" /><select id="ellTu"><option value="1" selected>s</option><option value="60">min</option><option value="3600">h</option><option value="86400">days</option><option value="31557600">yr</option></select></div>
+            </div>
           </div>
           <div class="btn-row"><button class="btn btn-primary" onclick="calcElliptical()">Solve Ellipse &amp; Geostationary r</button></div>
           <div class="out-box" id="ellOut"></div>
           <canvas id="ellCanvas" class="plot" style="height:200px"></canvas>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px">
+        <!-- Generic Circular Orbit & Kepler-3 Inverter (ANY 2 of M, r, v, T, g) -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Generic Circular Orbit &amp; Kepler 3rd Law Inverter</h2>
+            <span class="card-sub">Enter ANY TWO of (M, r, v_orb, T, g) — solves all remaining orbital parameters!</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Central Mass M <span class="unit">kg</span></label><input id="oiM" type="number" step="any" value="2.43e29" placeholder="blank = solve" /></div>
+            <div class="field"><label>Orbital Radius r</label>
+              <div class="input-unit-row"><input id="oiR" type="number" step="any" placeholder="blank = solve" /><select id="oiRu"><option value="1">m</option><option value="1e3" selected>km</option><option value="1.495978707e11">AU</option></select></div>
+            </div>
+            <div class="field"><label>Orbital Speed v_orb</label>
+              <div class="input-unit-row"><input id="oiV" type="number" step="any" placeholder="blank = solve" /><select id="oiVu"><option value="1">m/s</option><option value="1e3" selected>km/s</option></select></div>
+            </div>
+            <div class="field"><label>Orbital Period T</label>
+              <div class="input-unit-row"><input id="oiT" type="number" step="any" value="1039" placeholder="blank = solve" /><select id="oiTu"><option value="1">s</option><option value="60">min</option><option value="3600">h</option><option value="86400" selected>days</option><option value="31557600">yr</option></select></div>
+            </div>
+            <div class="field"><label>Gravity g(r) <span class="unit">m/s²</span></label><input id="oiG" type="number" step="any" placeholder="blank = solve" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcOrbInv()">Solve Any 2 → All 5</button>
+            <button class="btn btn-sm" onclick="clearOrbInv()">Clear</button>
+            <button class="btn btn-sm" onclick="presetTrainQ10()">Training 2025 Q10 (1039 d)</button>
+            <button class="btn btn-sm" onclick="presetOiGeo()">Earth Geostationary</button>
+          </div>
+          <div class="out-box" id="oiOut"></div>
+        </div>
+
+        <!-- Gravitational Two-Radius Energy Conservation & Orbit Transfer -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Two-Radius Gravitational Energy &amp; Launch/Fall Solver</h2>
+            <span class="card-sub">½v₁² − GM/r₁ = ½v₂² − GM/r₂ (leave ONE of r₁, v₁, r₂, v₂ blank!) + Orbit Transfer ΔE</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Central Mass M <span class="unit">kg</span></label><input id="geM" type="number" step="any" value="5.9722e24" /></div>
+            <div class="field"><label>Body Radius R <span class="unit">m (for R_body unit)</span></label><input id="geR" type="number" step="any" value="6.371e6" /></div>
+            <div class="field"><label>Object Mass m <span class="unit">kg (for J)</span></label><input id="geSatM" type="number" step="any" value="1000" /></div>
+            <div class="field"><label>Initial Radius r₁</label>
+              <div class="input-unit-row"><input id="geR1" type="number" step="any" value="1" placeholder="blank = solve" /><select id="geR1u"><option value="R" selected>R_body</option><option value="1e3">km</option><option value="1">m</option></select></div>
+            </div>
+            <div class="field"><label>Initial Speed v₁</label>
+              <div class="input-unit-row"><input id="geV1" type="number" step="any" value="8" placeholder="blank = solve" /><select id="geV1u"><option value="1e3" selected>km/s</option><option value="1">m/s</option></select></div>
+            </div>
+            <div class="field"><label>Final Radius r₂</label>
+              <div class="input-unit-row"><input id="geR2" type="number" step="any" placeholder="blank = solve" /><select id="geR2u"><option value="R" selected>R_body</option><option value="1e3">km</option><option value="1">m</option></select></div>
+            </div>
+            <div class="field"><label>Final Speed v₂</label>
+              <div class="input-unit-row"><input id="geV2" type="number" step="any" value="0" placeholder="blank = solve" /><select id="geV2u"><option value="1e3" selected>km/s</option><option value="1">m/s</option></select></div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcGravEnergy()">Solve Energy &amp; Transfer</button>
+            <button class="btn btn-sm" onclick="presetGeMaxH()">Max Height (8 km/s from Earth)</button>
+            <button class="btn btn-sm" onclick="presetGeFall()">Drop from 2 R_E → Surface</button>
+          </div>
+          <div class="out-box" id="geOut"></div>
         </div>
       </div>
 
