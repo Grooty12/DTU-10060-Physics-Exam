@@ -1,0 +1,40 @@
+      <!-- PANE 9: ELLIPTICAL ORBIT FOCUS DEDUCE -->
+      <div class="diag-pane" id="dg-orbit">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Elliptical Orbit &amp; Kepler Focus Visual Deduce Tool</h2>
+            <span class="card-sub">Tell it where the velocity arrows are LONGEST → immediately highlights the occupied focus (Earth) (Dec 2024 Q9!)</span>
+          </div>
+          <div class="diag-split">
+            <canvas id="dgOrbCanvas" class="diag-canvas" style="height:360px"></canvas>
+            <div>
+              <div class="form-grid" style="margin-bottom:8px">
+                <div class="field"><label>Ellipse Orientation</label>
+                  <select id="dgOrbOrient" onchange="drawDgOrbit()">
+                    <option value="horiz" selected>Horizontal major axis</option>
+                    <option value="vert">Vertical major axis</option>
+                  </select>
+                </div>
+                <div class="field"><label>Where are the LONGEST arrows?</label>
+                  <select id="dgOrbFast" onchange="drawDgOrbit()">
+                    <option value="right" selected>Right side (Focus D)</option>
+                    <option value="left">Left side (Focus B)</option>
+                    <option value="top">Top side</option>
+                    <option value="bottom">Bottom side</option>
+                  </select>
+                </div>
+                <div class="field"><label>Eccentricity e <span class="unit">0.2–0.75</span></label><input id="dgOrbE" type="number" step="0.05" min="0.1" max="0.75" value="0.55" onchange="drawDgOrbit()" /></div>
+                <div class="field"><label>Orbit Sense</label>
+                  <select id="dgOrbDir" onchange="drawDgOrbit()"><option value="ccw" selected>Counter-clockwise (↺)</option><option value="cw">Clockwise (↻)</option></select>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary btn-sm" onclick="drawDgOrbit()">Deduce Earth Location</button>
+                <button class="btn btn-sm" onclick="presetDgOrb2024Q9()">Dec 2024 Q9 (Focus D)</button>
+              </div>
+              <div class="out-box" id="dgOrbOut"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+

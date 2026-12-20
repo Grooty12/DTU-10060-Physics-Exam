@@ -1,0 +1,44 @@
+      <!-- PANE 8: PULLEY REVERSAL & F(t)=kt STATIC-TO-KINETIC a(t) GRAPH -->
+      <div class="diag-pane" id="dg-pulley">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Pulley Friction Reversal &amp; F(t) = k·t Breakaway a(t) Graph Generator</h2>
+            <span class="card-sub">Draws physical setup AND exact piecewise a(t) graph (Dec 2024 Q5 Graph D &amp; June 2026 Q7!)</span>
+          </div>
+          <div class="diag-split">
+            <canvas id="dgPulCanvas" class="diag-canvas" style="height:370px"></canvas>
+            <div>
+              <div class="form-grid" style="margin-bottom:8px">
+                <div class="field"><label>Scenario</label>
+                  <select id="dgPulMode" onchange="toggleDgPulMode(); drawDgPulley();">
+                    <option value="table" selected>Table-Pulley Reversal (Dec 2024 Q5)</option>
+                    <option value="rampF">Box Pulled by F(t) = k·t (June 2026 Q7)</option>
+                  </select>
+                </div>
+                <div class="field"><label>m₁ (on table) <span class="unit">kg</span></label><input id="dgPulM1" type="number" step="any" value="2" /></div>
+                <div class="field"><label>m₂ (hanging) / k (N/s)</label><input id="dgPulM2" type="number" step="any" value="1" /></div>
+                <div class="field"><label>μ_k (kinetic)</label><input id="dgPulMuk" type="number" step="any" value="0.25" /></div>
+                <div class="field"><label>μ_s (static)</label><input id="dgPulMus" type="number" step="any" value="0.45" /></div>
+              </div>
+              <div id="dgPulTableOpts" class="form-grid" style="margin-bottom:8px">
+                <div class="field"><label>Pulley Side</label>
+                  <select id="dgPulSide" onchange="drawDgPulley()"><option value="left" selected>Left of block</option><option value="right">Right of block</option></select>
+                </div>
+                <div class="field"><label>+x Positive Axis</label>
+                  <select id="dgPulAxis" onchange="drawDgPulley()"><option value="right" selected>Right (+x →)</option><option value="left">Left (+x ←)</option></select>
+                </div>
+                <div class="field"><label>Initial Motion</label>
+                  <select id="dgPulInit" onchange="drawDgPulley()"><option value="away" selected>Away from pulley → reverses</option><option value="toward">Toward pulley</option></select>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary btn-sm" onclick="drawDgPulley()">Draw Setup &amp; a(t)</button>
+                <button class="btn btn-sm" onclick="presetDgPul2024Q5()">Dec 2024 Q5 (Graph D)</button>
+                <button class="btn btn-sm" onclick="presetDgPul2026Q7()">June 2026 Q7 (F = kt)</button>
+              </div>
+              <div class="out-box" id="dgPulOut"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+

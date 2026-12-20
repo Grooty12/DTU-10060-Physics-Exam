@@ -1,0 +1,46 @@
+// ---------- 10. FARADAY & LENZ B(t) <-> I(t) GRAPH DEDUCE ----------
+function drawDgInduct() {
+  const pc = prepCanvas('dgIndCanvas', 540, 370);
+  if (!pc) return;
+  const { ctx, w, h, col } = pc;
+  const preset = $('dgIndPreset').value, outPos = $('dgIndSign').value === 'out';
+  const N = 160, ts = [], Bs = [], Is = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N * 4; ts.push(t);
+    if (preset === 'sin2024') { Bs.push(Math.sin(Math.PI * t / 2)); Is.push(-Math.cos(Math.PI * t / 2) * (outPos ? 1 : -1)); }
+    else if (preset === 'pulse2025') {
+      const I = (t > 0.5 && t < 1.5) ? 1 : (t > 2.5 && t < 3.5) ? -1 : 0;
+      Is.push(I); Bs.push((i === 0 ? 0 : Bs[i - 1]) - I * (4 / N) * (outPos ? 1 : -1));
+    } else if (preset === 'ramp2025') { Bs.push(0.4 + 0.6 * t); Is.push(-0.6 * (outPos ? 1 : -1)); }
+    else { Bs.push(Math.cos(Math.PI * t / 2)); Is.push(Math.sin(Math.PI * t / 2) * (outPos ? 1 : -1)); }
+  }
+  const drawBand = (arr, row, title, color, labels) => {
+    const y0 = 12 + row * (h / 2 - 4), y1 = y0 + h / 2 - 30;
+    const min = Math.min(-0.2, ...arr), max = Math.max(0.2, ...arr), pad = (max - min) * 0.16;
+    const sx = t => 54 + (t / 4) * (w - 72);
+    const sy = v => y1 - ((v - (min - pad)) / ((max + pad) - (min - pad))) * (y1 - y0 - 14);
+    ctx.strokeStyle = col.grid; ctx.strokeRect(54, y0, w - 72, y1 - y0);
+    ctx.strokeStyle = col.axis; ctx.beginPath(); ctx.moveTo(54, sy(0)); ctx.lineTo(w - 18, sy(0)); ctx.stroke();
+    ctx.strokeStyle = color; ctx.lineWidth = 2.6; ctx.beginPath();
+    ts.forEach((t, i) => i === 0 ? ctx.moveTo(sx(t), sy(arr[i])) : ctx.lineTo(sx(t), sy(arr[i])));
+    ctx.stroke();
+    ctx.fillStyle = col.ink; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(title, 60, y0 + 15);
+    if (labels) labels.forEach(([t, txt]) => {
+      const idx = Math.round(t / 4 * N);
+      ctx.fillStyle = col.ink; ctx.textAlign = 'center'; ctx.fillText(txt, sx(t), sy(arr[idx]) - 8);
+    });
+  };
+  drawBand(Bs, 0, `External B(t) [${outPos ? '+ = ⊙ OUT' : '+ = ⊗ INTO'}]`, col.accent, preset === 'sin2024' ? [[1, 'A (peak)'], [2, 'B (B=0!)'], [3.5, 'C (rising)']] : null);
+  drawBand(Is, 1, 'Induced Current I(t) [+ = CCW ↺, − = CW ↻]', col.err, preset === 'sin2024' ? [[1, '0'], [2, 'CCW ↺'], [3.5, 'CW ↻']] : null);
+  const msg = preset === 'sin2024'
+    ? '<strong>Dec 2024 Q26:</strong> A (peak, dB/dt=0) ⇒ <strong>I = 0</strong> • B (dB/dt &lt; 0) ⇒ <strong>CCW ↺</strong> • C (dB/dt &gt; 0) ⇒ <strong>CW ↻</strong>!'
+    : preset === 'pulse2025'
+      ? '<strong>June 2025 Q24:</strong> Positive constant I ⇒ B slopes down linearly; I = 0 ⇒ B holds flat plateau; Negative I ⇒ B slopes back up to 0!'
+      : preset === 'ramp2025'
+        ? '<strong>Dec 2025 Q23–24:</strong> Linearly increasing B(t) ⇒ CONSTANT induced current I (switch +B to INTO for CCW!).'
+        : '<strong>EM W5 Ex 4:</strong> I(t) = I₀cos(ωt) ⇒ induced EMF is sinusoidal I_ind ∝ sin(ωt) (90° out of phase!).';
+  setOut('dgIndOut', `<div class="callout ok" style="margin:0">${msg}</div>`, 'ok');
+}
+function presetDgInd2024Q26() { $('dgIndPreset').value = 'sin2024'; $('dgIndSign').value = 'out'; drawDgInduct(); }
+function presetDgInd2025Jun24() { $('dgIndPreset').value = 'pulse2025'; $('dgIndSign').value = 'out'; drawDgInduct(); }
+

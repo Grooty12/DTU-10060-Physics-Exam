@@ -1,0 +1,73 @@
+      <!-- PANE 2: 2D STRAIGHT WIRES & MAGNETIC FIELD SKETCHPAD -->
+      <div class="diag-pane" id="dg-wires">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">2D Straight Wires &amp; Magnetic Field Sketchpad</h2>
+            <span class="card-sub">In-plane square wires (click wire to flip!) OR perpendicular ⊗/⊙ wires (click grid to place!) • Dec 2025 Q20, EM W4 Ex 3–6</span>
+          </div>
+          <div class="diag-split">
+            <div>
+              <canvas id="dgWireCanvas" class="diag-canvas interactive" style="height:370px"></canvas>
+              <div style="font-size:11.5px;color:var(--ink-muted);margin-top:6px">In-plane mode: click near any wire #1–#4 to flip its current arrow! Perp mode: click grid to add ⊗/⊙ wire or move probe ×.</div>
+            </div>
+            <div>
+              <div class="form-grid" style="margin-bottom:8px">
+                <div class="field"><label>Geometry Mode</label>
+                  <select id="dgWireMode" onchange="toggleDgWireMode(); drawDgWires();">
+                    <option value="inplane" selected>In-Plane Square (4 Wires)</option>
+                    <option value="perp">Perpendicular Wires (⊗ / ⊙)</option>
+                  </select>
+                </div>
+                <div class="field"><label>Moving Test Charge (opt)</label>
+                  <select id="dgWireTestV" onchange="drawDgWires()">
+                    <option value="none" selected>None</option>
+                    <option value="up">q=+1 moving ↑</option>
+                    <option value="down">q=+1 moving ↓</option>
+                    <option value="right">q=+1 moving →</option>
+                    <option value="left">q=+1 moving ←</option>
+                    <option value="e_up">e⁻ (q=−1) moving ↑</option>
+                    <option value="e_right">e⁻ (q=−1) moving →</option>
+                  </select>
+                </div>
+              </div>
+              <div id="dgWireInplaneBox">
+                <div class="form-grid">
+                  <div class="field"><label>#1 Left <span class="unit">A (+Up, −Down)</span></label><input id="dgW1" type="number" step="any" value="7" /></div>
+                  <div class="field"><label>#2 Right <span class="unit">A (+Up, −Down)</span></label><input id="dgW2" type="number" step="any" value="13" /></div>
+                  <div class="field"><label>#3 Top <span class="unit">A (+Right, −Left)</span></label><input id="dgW3" type="number" step="any" value="5" /></div>
+                  <div class="field"><label>#4 Bottom <span class="unit">blank = solve B=0</span></label><input id="dgW4" type="number" step="any" placeholder="solve for 0" /></div>
+                </div>
+              </div>
+              <div id="dgWirePerpBox" style="display:none">
+                <div class="form-grid" style="margin-bottom:6px">
+                  <div class="field"><label>Canvas Click Action</label>
+                    <select id="dgWirePerpClick">
+                      <option value="in" selected>Add ⊗ Wire (into plane)</option>
+                      <option value="out">Add ⊙ Wire (out of plane)</option>
+                      <option value="probe">Move Probe ×</option>
+                      <option value="del">Delete nearest wire</option>
+                    </select>
+                  </div>
+                  <div class="field"><label>Wire |I| <span class="unit">A</span></label><input id="dgWirePerpI" type="number" step="any" value="1" /></div>
+                </div>
+                <div class="field" style="margin-bottom:6px">
+                  <label>Perp wires: <code>I (+⊙ out, −⊗ in), x, y</code></label>
+                  <textarea id="dgWirePerpList" rows="3">-1, 0, 1
+-1, -0.8660254, -0.5
+-1, 0.8660254, -0.5</textarea>
+                </div>
+                <div class="field"><label>Probe × (<code>x, y</code>)</label><input id="dgWireProbe" type="text" value="0, 0" /></div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary btn-sm" onclick="drawDgWires()">Compute B &amp; Draw</button>
+                <button class="btn btn-sm" onclick="presetDgWire2025Q20()">Dec 2025 Q20</button>
+                <button class="btn btn-sm" onclick="presetDgWireW4Ex3()">EM W4 Ex 3 (3⊗ Tri.)</button>
+                <button class="btn btn-sm" onclick="presetDgWireW4Ex4()">EM W4 Ex 4 (e⁻ ∥ Wire)</button>
+                <button class="btn btn-sm" onclick="presetDgWireW4Ex6()">EM W4 Ex 6 (2 Wires)</button>
+              </div>
+              <div class="out-box" id="dgWireOut"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+

@@ -1,0 +1,163 @@
+    <!-- ==================== MODULE 02: UNCERTAINTY & DIMENSIONAL ANALYSIS ==================== -->
+    <section class="module" id="mod-uncertainty">
+      <div class="mod-header">
+        <div>
+          <h1>Uncertainty, Error Propagation, Statistics &amp; Dimensional Analysis</h1>
+          <p>Symbolic/numerical partial-derivative propagation (independent vs dependent), DTU 1-2-3 rounding rule, SDOM, Z-score, and natural scales.</p>
+        </div>
+        <span class="mod-lectures">Spring L3 &amp; L4 • Exam Q2 &amp; Q3</span>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">General Error Propagation Engine (Supports <code>%</code> &amp; Unknown Values <code>?</code>!)</h2>
+          <span class="card-sub">Independent (quadrature) &amp; Dependent (worst-case) + Relative % + Error Components + DTU 1-2-3 Rounding</span>
+        </div>
+        <div class="field">
+          <label>Formula f(vars) — supports + - * / ^, sin, cos, tan, sqrt, log, ln, exp, pi (angles in rad unless <code>*pi/180</code>)</label>
+          <input id="errExpr" type="text" value="rho * l / A" />
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label>Variables (one per line: <code>name = value, unc</code> OR <code>name = ?, 2%</code> when value is unknown &amp; uncertainty is relative %!)</label>
+          <textarea id="errVars" rows="4">rho = ?, 1%
+l = ?, 2%
+A = ?, 2%</textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="calcErrorProp()">Propagate Uncertainty</button>
+          <button class="btn btn-sm" onclick="presetErr2025Q4()">Dec 2025 Q4 (1%, 2%, 2%)</button>
+          <button class="btn btn-sm" onclick="presetErrQ2()">Dec 2024 Q2 (Shared L!)</button>
+          <button class="btn btn-sm" onclick="presetErrSlope()">L3 Slide: a = g·sin(θ)</button>
+          <button class="btn btn-sm" onclick="presetErrArea()">L3 Slide: Area b·d</button>
+          <button class="btn btn-sm" onclick="presetErrOhm()">L3 Slide: R = V/I</button>
+        </div>
+        <div class="out-box" id="errOut"></div>
+      </div>
+
+      <!-- NEW: Multi-Instrument Reading & Uncertainty Comparator (Dec 2025 Q5!) -->
+      <div class="grid-2" style="margin-top:16px">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Multi-Instrument Reading &amp; Uncertainty Comparator</h2>
+            <span class="card-sub">Compare random (s) vs systematic (bias) across instruments — Solves Dec 2025 Q5!</span>
+          </div>
+          <div class="field">
+            <label>One instrument per line: <code>Name: v1, v2, v3, ...</code> (first line = Reliable Reference by default)</label>
+            <textarea id="multiInstData" rows="4">A: 1.1, 1.2, 1.1, 1.2, 1.0
+B: 1.8, 0.73, 0.42, 1.5, 1.7
+C: 1.05, 2.2, 0.40, 1.25, 0.60, 0.50, 1.7</textarea>
+          </div>
+          <div class="form-grid" style="margin-top:8px">
+            <div class="field"><label>Optional True Value (overrides 1st line ref)</label><input id="multiInstTrue" type="number" step="any" placeholder="blank = use 1st line" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcMultiInst()">Compare Instruments</button>
+            <button class="btn btn-sm" onclick="preset2025Q5()">Dec 2025 Q5</button>
+          </div>
+          <div class="out-box" id="multiInstOut"></div>
+        </div>
+
+        <!-- NEW: Power-Law & Linear Regression Curve Fitter (June 2025 Q3!) -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Power-Law (y = A·xᵖ) &amp; Linear (y = m·x + b) Data Fitter</h2>
+            <span class="card-sub">Finds scaling exponent p via log-log regression — Solves June 2025 Q3!</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>x values (comma/space sep)</label><input id="fitX" type="text" value="1, 2, 4, 8, 16" /></div>
+            <div class="field"><label>y values (comma/space sep)</label><input id="fitY" type="text" value="2.0, 2.83, 4.0, 5.66, 8.0" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcCurveFit()">Fit Linear &amp; Power Law</button>
+          </div>
+          <div class="out-box" id="fitOut"></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px">
+        <!-- Measurement Series & Z-Score -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Measurement Series (Mean, Std, SDOM) &amp; Instrument Error</h2>
+          </div>
+          <div class="field">
+            <label>Data series (comma or space separated)</label>
+            <textarea id="statData" rows="2">1.2, 1.3, 1.4, 1.15, 1.3</textarea>
+          </div>
+          <div class="form-grid" style="margin-top:8px">
+            <div class="field"><label>Systematic δ_sys <span class="unit">optional</span></label><input id="statSys" type="number" step="any" value="0" /></div>
+            <div class="field"><label>Test new value x_new <span class="unit">Z-score</span></label><input id="statNew" type="number" step="any" placeholder="optional" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcStats()">Analyze Series</button>
+          </div>
+          <div class="out-box" id="statOut"></div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:14px 0" />
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:8px">Compare Two Measurements (Standard Score) &amp; Analog/Digital Width</div>
+          <div class="form-grid">
+            <div class="field"><label>x ± δx</label><input id="cmpX" type="text" value="9.75, 0.08" /></div>
+            <div class="field"><label>y ± δy</label><input id="cmpY" type="text" value="9.82, 0.01" /></div>
+            <div class="field"><label>Scale Interval Width</label><input id="instW" type="number" step="any" value="0.1" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm btn-primary" onclick="calcCompare()">Compare &amp; Instrument δ</button>
+          </div>
+          <div class="out-box" id="cmpOut"></div>
+        </div>
+
+        <!-- Dimensional Analysis & Natural Scales (Exam Q3!) -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Dimensional Analysis &amp; Natural Scales Solver</h2>
+            <span class="card-sub">Check expression units &amp; solve dimensional matrix [M, L, T]</span>
+          </div>
+          <div class="field">
+            <label>Check dimensions of ANY expression (e.g. <code>v^2/g</code>, <code>v/g</code>, <code>sqrt(l/g)</code>, <code>m*g/(B*l)</code>)</label>
+            <input id="dimExpr" type="text" value="v^2 / g" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcDimCheck()">Check Dimensions</button>
+            <button class="btn btn-sm" onclick="document.getElementById('dimExpr').value='v/g'; calcDimCheck();">v/g</button>
+            <button class="btn btn-sm" onclick="document.getElementById('dimExpr').value='v^2/g'; calcDimCheck();">v²/g</button>
+            <button class="btn btn-sm" onclick="document.getElementById('dimExpr').value='m*g/(B*l)'; calcDimCheck();">mg/(Bl)</button>
+          </div>
+          <div class="out-box" id="dimCheckOut"></div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:14px 0" />
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Solve Natural Scale X = Aᵃ · Bᵇ · Cᶜ (e.g., find Time or Length scale from v, g)</div>
+          <div class="form-grid">
+            <div class="field"><label>Target Dimension</label>
+              <select id="dimTarget">
+                <option value="0,1,0">Length [L]</option>
+                <option value="0,0,1">Time [T]</option>
+                <option value="1,0,0">Mass [M]</option>
+                <option value="0,1,-1">Speed [L·T⁻¹]</option>
+                <option value="0,1,-2">Acceleration [L·T⁻²]</option>
+                <option value="1,1,-2">Force [M·L·T⁻²]</option>
+                <option value="1,2,-2">Energy [M·L²·T⁻²]</option>
+              </select>
+            </div>
+            <div class="field"><label>Base Vars (2 or 3, comma sep)</label><input id="dimBases" type="text" value="v, g" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm btn-primary" onclick="calcNaturalScale()">Find Natural Scale</button>
+            <button class="btn btn-sm" onclick="document.getElementById('dimBases').value='m, g, k_lin'; calcNaturalScale();">L4 Drag (m, g, k_lin)</button>
+          </div>
+          <div class="out-box" id="dimScaleOut"></div>
+        </div>
+      </div>
+
+      <details class="note-block" open>
+        <summary>Complete Notes &amp; Exam Traps — Uncertainty &amp; Dimensional Analysis</summary>
+        <div class="note-body">
+          <div class="formula-grid">
+            <div class="f-card"><div class="f-name">DTU 1-2-3 Rounding Rule</div><div class="f-eq">First sig fig of δx is 1, 2, or 3 → keep 2 sig figs<br>First sig fig is 4–9 → keep 1 sig fig</div><div class="f-note">Match decimal places of best estimate x to δx! Example: 0.2652 ± 0.0260 → 0.265 ± 0.026.</div></div>
+            <div class="f-card"><div class="f-name">Independent vs Dependent (CRITICAL!)</div><div class="f-eq">Indep: δf = √[ Σ (∂f/∂xᵢ · δxᵢ)² ]<br>Dep (worst-case): δf = Σ |∂f/∂xᵢ| · δxᵢ</div><div class="f-note"><strong>EXAM TRAP (Q2):</strong> If the SAME measured quantity L appears in two terms (e.g., v₁=L/t₁ and v₂=L/t₂), write f directly in terms of L BEFORE propagating! That automatically treats the shared variable L as correlated!</div></div>
+            <div class="f-card"><div class="f-name">Statistics &amp; Distributions</div><div class="f-eq">s_x = √[ Σ(xᵢ−x̄)² / (N−1) ] &nbsp;|&nbsp; δx̄ = s_x / √N<br>Analog (triangle): width / √24<br>Digital (uniform): width / √12</div><div class="f-note">Combined random + systematic: δx = √(δx_rand² + δx_sys²). Normal dist: 1σ=68%, 2σ=95%, 3σ=99.7%.</div></div>
+            <div class="f-card"><div class="f-name">Z-Score (Standard Score)</div><div class="f-eq">z = |x − y| / √(δx² + δy²)</div><div class="f-note">z &lt; 2: Good agreement • 2 &lt; z &lt; 3: Grey zone • z &gt; 3: Reject / significant discrepancy.</div></div>
+          </div>
+        </div>
+      </details>
+    </section>
+

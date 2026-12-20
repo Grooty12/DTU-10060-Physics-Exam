@@ -1,0 +1,55 @@
+      <!-- PANE 6: INTERACTIVE FREE-BODY DIAGRAM & COMPASS ROSE (A-H) -->
+      <div class="diag-pane" id="dg-fbd">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Interactive Free-Body Diagram (FBD) &amp; Compass Rose Matcher (A–H)</h2>
+            <span class="card-sub">Draws the incline/block AND maps every real force onto the DTU exam arrow rose (Dec 2025 Q6, Summer 2024 Q7, Training Q5, June 2025 Q13)</span>
+          </div>
+          <div class="diag-split">
+            <canvas id="dgFbdCanvas" class="diag-canvas" style="height:360px"></canvas>
+            <div>
+              <div class="form-grid" style="margin-bottom:8px">
+                <div class="field"><label>Surface Geometry</label>
+                  <select id="dgFbdSurf" onchange="drawDgFbd()">
+                    <option value="slope_dl" selected>Slope down-left ↙ (Dec 2025 Q6)</option>
+                    <option value="slope_dr">Slope down-right ↘</option>
+                    <option value="horiz">Horizontal floor</option>
+                  </select>
+                </div>
+                <div class="field"><label>Angle θ <span class="unit">deg</span></label><input id="dgFbdAng" type="number" value="22" min="0" max="75" onchange="drawDgFbd()" /></div>
+                <div class="field"><label>Friction</label>
+                  <select id="dgFbdRough" onchange="drawDgFbd()">
+                    <option value="rough" selected>Rough (friction present)</option>
+                    <option value="smooth">Smooth (frictionless)</option>
+                  </select>
+                </div>
+                <div class="field"><label>External Force F_ext</label>
+                  <select id="dgFbdExt" onchange="drawDgFbd()">
+                    <option value="left" selected>Horizontal LEFT (←)</option>
+                    <option value="right">Horizontal RIGHT (→)</option>
+                    <option value="upslope">Along slope UP</option>
+                    <option value="downslope">Along slope DOWN</option>
+                    <option value="none">None (free slide)</option>
+                  </select>
+                </div>
+                <div class="field"><label>Current Motion / Velocity</label>
+                  <select id="dgFbdMot" onchange="drawDgFbd()">
+                    <option value="down" selected>Moving DOWN slope (or Left)</option>
+                    <option value="up">Moving UP slope (or Right)</option>
+                    <option value="rest">At rest (tendency down)</option>
+                    <option value="roll_down">Bowling ball sliding RIGHT (June 2025 Q13)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary btn-sm" onclick="drawDgFbd()">Generate FBD &amp; Letters</button>
+                <button class="btn btn-sm" onclick="presetDgFbd2025Q6()">Dec 2025 Q6</button>
+                <button class="btn btn-sm" onclick="presetDgFbd2024Q7()">Summer 2024 Q7</button>
+                <button class="btn btn-sm" onclick="presetDgFbd2025Jun13()">June 2025 Q13</button>
+              </div>
+              <div class="out-box" id="dgFbdOut"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+

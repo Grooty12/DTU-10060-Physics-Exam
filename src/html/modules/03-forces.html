@@ -1,0 +1,109 @@
+    <!-- ==================== MODULE 03: FORCES, FRICTION, SPRINGS & DRAG ==================== -->
+    <section class="module" id="mod-forces">
+      <div class="mod-header">
+        <div>
+          <h1>Forces, Newton's Laws, Friction, Pulleys, Springs &amp; Drag</h1>
+          <p>Inclined planes, rough table + hanging mass pulleys, elevators, springs, fluid drag, and conical pendulum / banked curves.</p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="mod-lectures">Spring L5 &amp; L6 • Exam Q5, Q6 &amp; Q7</span><button class="btn btn-sm" onclick="openDiagram('dg-fbd')">FBD Compass →</button><button class="btn btn-sm" onclick="openDiagram('dg-pulley')">Pulley / F(t) Graphs →</button></div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Inclined Plane -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Inclined Plane with Static &amp; Kinetic Friction</h2>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Mass m <span class="unit">kg</span></label><input id="incM" type="number" step="any" value="5" /></div>
+            <div class="field"><label>Angle θ <span class="unit">deg</span></label><input id="incAng" type="number" step="any" value="30" /></div>
+            <div class="field"><label>Static μ_s</label><input id="incMus" type="number" step="any" value="0.4" /></div>
+            <div class="field"><label>Kinetic μ_k</label><input id="incMuk" type="number" step="any" value="0.3" /></div>
+            <div class="field"><label>Applied F_up slope <span class="unit">N</span></label><input id="incF" type="number" step="any" value="0" /></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-primary" onclick="calcIncline()">Solve Incline</button></div>
+          <div class="out-box" id="incOut"></div>
+        </div>
+
+        <!-- Table-Pulley & Atwood & Elevator -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Table-Pulley, Atwood Machine &amp; Elevator</h2>
+            <span class="card-sub">Directly explains Exam Q5 (reversing friction) &amp; Q6</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>System Type</label>
+              <select id="pulType">
+                <option value="table">Rough Table m₁ + Hanging m₂ (Q5 / Rep p.7)</option>
+                <option value="atwood">Atwood Machine (m₁ left, m₂ right)</option>
+                <option value="elevator">Elevator Tension (M + N·m, accel a)</option>
+              </select>
+            </div>
+            <div class="field"><label>m₁ (table / left / M_elev) <span class="unit">kg</span></label><input id="pulM1" type="number" step="any" value="4" /></div>
+            <div class="field"><label>m₂ (hanging / right / m_person) <span class="unit">kg</span></label><input id="pulM2" type="number" step="any" value="2" /></div>
+            <div class="field"><label>μ_k (table) OR a_elev <span class="unit">m/s²</span></label><input id="pulMu" type="number" step="any" value="0.2" /></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-primary" onclick="calcPulley()">Solve System</button></div>
+          <div class="out-box" id="pulOut"></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px">
+        <!-- Drag & Terminal Velocity -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Air/Fluid Drag &amp; Terminal Velocity</h2>
+            <span class="card-sub">Quadratic (½ρC_D A v²) &amp; Stokes (6πηrv)</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Mass m <span class="unit">kg</span></label><input id="drgM" type="number" step="any" value="75" /></div>
+            <div class="field"><label>Fluid density ρ <span class="unit">kg/m³</span></label><input id="drgRho" type="number" step="any" value="1.225" /></div>
+            <div class="field"><label>Drag coeff C_D</label><input id="drgCd" type="number" step="any" value="0.9" /></div>
+            <div class="field"><label>Area A <span class="unit">m²</span></label><input id="drgA" type="number" step="any" value="0.5" /></div>
+            <div class="field"><label>Slope angle θ <span class="unit">deg (90=free fall)</span></label><input id="drgAng" type="number" step="any" value="90" /></div>
+            <div class="field"><label>Speed v (to eval F_d) <span class="unit">m/s</span></label><input id="drgV" type="number" step="any" value="20" /></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-primary" onclick="calcDrag()">Calculate Drag &amp; v_t</button></div>
+          <div class="out-box" id="drgOut"></div>
+        </div>
+
+        <!-- Conical Pendulum / Rotor / Springs -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Conical Pendulum, Rotor Wall &amp; Springs</h2>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>String L / Rotor R <span class="unit">m</span></label><input id="conL" type="number" step="any" value="1.5" /></div>
+            <div class="field"><label>Angle θ (conical) <span class="unit">deg</span></label><input id="conAng" type="number" step="any" value="30" /></div>
+            <div class="field"><label>Mass m <span class="unit">kg</span></label><input id="conM" type="number" step="any" value="2" /></div>
+            <div class="field"><label>Rotor μ_s (wall)</label><input id="conMu" type="number" step="any" value="0.4" /></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-primary" onclick="calcConical()">Solve Circular Dynamics</button></div>
+          <div class="out-box" id="conOut"></div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Spring System (Two-End Stretch Q7 / Series / Parallel)</div>
+          <div class="form-grid">
+            <div class="field"><label>k₁ <span class="unit">N/m</span></label><input id="sprK1" type="number" step="any" value="100" /></div>
+            <div class="field"><label>k₂ (opt) <span class="unit">N/m</span></label><input id="sprK2" type="number" step="any" value="200" /></div>
+            <div class="field"><label>Δx_A <span class="unit">m</span></label><input id="sprX1" type="number" step="any" value="0.1" /></div>
+            <div class="field"><label>Δx_B <span class="unit">m</span></label><input id="sprX2" type="number" step="any" value="0.15" /></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcSpring()">Compute Springs</button></div>
+          <div class="out-box" id="sprOut"></div>
+        </div>
+      </div>
+
+      <details class="note-block">
+        <summary>Complete Notes &amp; Exam Traps — Forces &amp; Newton's Laws</summary>
+        <div class="note-body">
+          <div class="formula-grid">
+            <div class="f-card"><div class="f-name">Newton's Laws</div><div class="f-eq">N1: ΣF = 0 ⇔ v = const<br>N2: ΣF = ma &nbsp;|&nbsp; N3: F_AB = −F_BA</div><div class="f-note">Action-reaction pairs ALWAYS act on two DIFFERENT bodies.</div></div>
+            <div class="f-card"><div class="f-name">Friction &amp; Hooke's Law</div><div class="f-eq">f_s ≤ μ_s·N &nbsp;|&nbsp; f_k = μ_k·N<br>F_spring = −k(x − x₀)</div><div class="f-note"><strong>Q7 Trap:</strong> A massless spring pulled Δx_A on the left and Δx_B on the right stretches by Δx_A + Δx_B, exerting F = k(Δx_A + Δx_B) on BOTH ends!</div></div>
+            <div class="f-card"><div class="f-name">Table + Hanging Mass (Q5 Trap!)</div><div class="f-eq">Moving away: a = −(m₂g + μ_k m₁g)/(m₁+m₂)<br>Moving toward: a = −(m₂g − μ_k m₁g)/(m₁+m₂)</div><div class="f-note">Kinetic friction ALWAYS opposes velocity! When velocity reverses sign, acceleration jumps in magnitude (smaller |a| once moving toward pulley).</div></div>
+            <div class="f-card"><div class="f-name">Conical Pendulum &amp; Rotor</div><div class="f-eq">Conical: ω = √(g / (L cosθ)), T = mg/cosθ<br>Rotor wall: v_min = √(gR / μ_s)</div><div class="f-note">Banked curve (no friction): tanθ = v²/(Rg).</div></div>
+          </div>
+        </div>
+      </details>
+    </section>
+

@@ -1,0 +1,39 @@
+      <!-- PANE 4: 2D ANGULAR MOMENTUM SKETCHPAD -->
+      <div class="diag-pane" id="dg-ang">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">2D Angular Momentum Visual Sketchpad (All Pairwise Inequalities!)</h2>
+            <span class="card-sub">Click once to place particle, click again for velocity tip • Auto-ranks |L| and lists every true Lᵢ &lt; Lⱼ (Dec 2024 Q10!)</span>
+          </div>
+          <div class="diag-split">
+            <div>
+              <canvas id="dgAngCanvas" class="diag-canvas interactive" style="height:370px"></canvas>
+              <div id="dgAngHint" style="font-size:11.5px;color:var(--ink-muted);margin-top:6px">Click grid to place a particle position (snaps to 0.25), then click velocity arrow tip.</div>
+            </div>
+            <div>
+              <div class="form-grid" style="margin-bottom:8px">
+                <div class="field"><label>Click Mode</label>
+                  <select id="dgAngMode">
+                    <option value="add" selected>Add Particle (2 clicks: pos → v tip)</option>
+                    <option value="del">Delete nearest particle</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:8px">
+                <label>Particles: <code>Label, m, x, y, vx, vy</code></label>
+                <textarea id="dgAngList" rows="5">A, 1, -1, 1, 0, 1
+B, 1, 1, 1, 2, 0
+C, 1, -1, -1, -1.4142, -1.4142
+D, 1, 1, -1, 1.4142, 1.4142</textarea>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary btn-sm" onclick="drawDgAng()">Compute L &amp; Inequalities</button>
+                <button class="btn btn-sm" onclick="presetDgAng2024Q10()">Dec 2024 Q10 (A–D)</button>
+                <button class="btn btn-sm" onclick="$('dgAngList').value=''; drawDgAng();">Clear</button>
+              </div>
+              <div class="out-box" id="dgAngOut"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+

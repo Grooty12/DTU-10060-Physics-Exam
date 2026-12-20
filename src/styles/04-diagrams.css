@@ -1,0 +1,34 @@
+  /* ================= VISUAL DIAGRAM STUDIO (DRAW -> AUTO-DEDUCE) ================= */
+  .diag-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .diag-pane { display: none; }
+  .diag-pane.active { display: block; }
+  .diag-canvas {
+    width: 100%; height: 340px; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); background: var(--canvas-bg); display: block;
+  }
+  .diag-canvas.interactive { cursor: crosshair; }
+  .diag-split {
+    display: grid; grid-template-columns: minmax(340px, 1.15fr) minmax(300px, 1fr);
+    gap: 16px; align-items: start;
+  }
+  .mini-gallery {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px; margin-top: 12px;
+  }
+  .mini-card {
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 8px; background: var(--surface-2); text-align: center; font-size: 12px;
+  }
+  .mini-card.winner { border-color: var(--ok); background: var(--ok-soft); }
+  .mini-card canvas { width: 100%; height: 112px; display: block; margin-bottom: 4px; background: var(--canvas-bg); border-radius: 6px; }
+  .badge-dir {
+    display: inline-block; padding: 2px 7px; border-radius: 99px;
+    font-size: 11.5px; font-weight: 700; font-family: var(--mono);
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge-dir.ok { background: var(--ok-soft); color: var(--ok); }
+  .badge-dir.err { background: var(--err-soft); color: var(--err); }
+  .badge-dir.warn { background: var(--warn-soft); color: var(--warn); }
+  @media (max-width: 960px) {
+    .diag-split { grid-template-columns: 1fr; }
+  }

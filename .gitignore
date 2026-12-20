@@ -1,0 +1,12 @@
+# Compiled single-file offline bundle (generate locally with: python3 build.py)
+dist/
+
+# Python / OS / Editor clutter
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
