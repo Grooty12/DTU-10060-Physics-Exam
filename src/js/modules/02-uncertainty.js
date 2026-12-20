@@ -152,28 +152,45 @@ function preset2025Q5() {
 function linReg(xs, ys) {
   const n = xs.length;
   const mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
-  let numS = 0, denX = 0, denY = 0;
+  let numS = 0, denX = 0, denY = 0, sumX2 = 0;
   for (let i = 0; i < n; i++) {
     numS += (xs[i] - mx) * (ys[i] - my);
     denX += (xs[i] - mx) ** 2;
     denY += (ys[i] - my) ** 2;
+    sumX2 += xs[i] * xs[i];
   }
-  const m = numS / denX, b = my - m * mx;
-  const r2 = denY > 0 ? (numS * numS) / (denX * denY) : 1;
-  return { m, b, r2 };
+  const m = denX > 0 ? numS / denX : NaN;
+  const b = my - m * mx;
+  const r2 = (denX > 0 && denY > 0) ? (numS * numS) / (denX * denY) : 1;
+  let rss = 0;
+  for (let i = 0; i < n; i++) rss += (ys[i] - (m * xs[i] + b)) ** 2;
+  const dy = n > 2 ? Math.sqrt(rss / (n - 2)) : NaN;
+  const dm = (n > 2 && denX > 0) ? dy / Math.sqrt(denX) : NaN;
+  const db = (n > 2 && denX > 0) ? dy * Math.sqrt(sumX2 / (n * denX)) : NaN;
+  return { m, b, r2, rss, dy, dm, db, n };
 }
 function calcCurveFit() {
   const xs = $('fitX').value.trim().split(/[\s,;]+/).filter(Boolean).map(Number).filter(isNum);
   const ys = $('fitY').value.trim().split(/[\s,;]+/).filter(Boolean).map(Number).filter(isNum);
   if (xs.length < 2 || xs.length !== ys.length) { setOut('fitOut', 'x and y must have the same length (≥ 2).', 'err'); return; }
   const lin = linReg(xs, ys);
+  if (!isNum(lin.m)) { setOut('fitOut', 'x values cannot all be identical.', 'err'); return; }
+  const linSlopeStr = isNum(lin.dm) ? formatDTU(lin.m, lin.dm) : fmt(lin.m, 4);
+  const linIntStr = isNum(lin.db) ? formatDTU(lin.b, lin.db) : fmt(lin.b, 4);
   const items = [
-    ['Linear Fit y = m·x + b', `y = ${fmt(lin.m, 4)}·x + ${fmt(lin.b, 4)} (R²=${fmt(lin.r2, 4)})`]
+    ['Linear Slope m (± δm)', `${linSlopeStr}  (R² = ${fmt(lin.r2, 5)})`],
+    ['Linear Intercept b (± δb)', linIntStr]
   ];
+  if (isNum(lin.dy)) {
+    items.push(['Linear Residual Std δy & RSS', `δy = ${fmt(lin.dy, 4)} (ddof=2) | RSS = ${fmt(lin.rss, 4)}`]);
+  }
   if (xs.every(v => v > 0) && ys.every(v => v > 0)) {
     const pwr = linReg(xs.map(Math.log), ys.map(Math.log));
     const A = Math.exp(pwr.b);
-    items.unshift(['Power Law y = A · xᵖ', `A = ${fmt(A, 4)},  p = ${fmt(pwr.m, 4)}  (R²=${fmt(pwr.r2, 5)})`, true]);
+    const dA = isNum(pwr.db) ? A * pwr.db : NaN;
+    const pStr = isNum(pwr.dm) ? formatDTU(pwr.m, pwr.dm) : fmt(pwr.m, 4);
+    const aStr = isNum(dA) ? formatDTU(A, dA) : fmt(A, 4);
+    items.unshift(['Power Law y = A · xᵖ', `A = ${aStr},  p = ${pStr}  (R² = ${fmt(pwr.r2, 5)})`, true]);
   }
   setOut('fitOut', resGrid(items), 'ok');
 }
@@ -200,6 +217,13 @@ function calcStats() {
     const verdict = z < 2 ? 'Good (< 2σ)' : z < 3 ? 'Grey zone (2–3σ)' : 'Outlier (> 3σ)';
     items.push([`Z-score of ${xnew}`, `${fmt(z, 3)} — ${verdict}`]);
   }
+  const targetSdom = num('statTargetSdom');
+  const freq = num('statFreq');
+  if (isNum(targetSdom) && targetSdom > 0 && s > 0) {
+    const nReq = Math.ceil((s / targetSdom) ** 2);
+    const dtTxt = (isNum(freq) && freq > 0) ? ` (Δt = ${fmt(nReq / freq, 4)} s at ${freq} Hz)` : '';
+    items.push(['Required Samples N_req = ⌈(s/SDOM)²⌉', `N ≥ ${nReq}${dtTxt}`, true]);
+  }
   setOut('statOut', resGrid(items), 'ok');
 }
 
@@ -208,17 +232,22 @@ function calcCompare() {
   const b = $('cmpY').value.split(/[,\s]+/).map(Number);
   const w = num('instW');
   const items = [];
-  if (a.length >= 2 && b.length >= 2 && isNum(a[0]) && isNum(b[0])) {
+  if (a.length >= 2 && b.length >= 2 && isNum(a[0]) && isNum(a[1]) && isNum(b[0]) && isNum(b[1])) {
     const dz = Math.hypot(a[1], b[1]);
-    const z = Math.abs(a[0] - b[0]) / dz;
-    const verdict = z < 2 ? 'GOOD (consistent, z < 2)' : z < 3 ? 'GREY ZONE (2 < z < 3)' : 'REJECT (inconsistent, z > 3)';
-    items.push(['Difference |x − y|', `${fmt(Math.abs(a[0] - b[0]))} ± ${fmt(dz)}`]);
-    items.push(['Standard Score z', `${fmt(z, 3)} → ${verdict}`, true]);
+    if (dz > 0) {
+      const z = Math.abs(a[0] - b[0]) / dz;
+      const verdict = z < 2 ? 'GOOD (consistent, z < 2)' : z < 3 ? 'GREY ZONE (2 < z < 3)' : 'REJECT (inconsistent, z > 3)';
+      items.push(['Difference |x − y|', `${fmt(Math.abs(a[0] - b[0]))} ± ${fmt(dz)}`]);
+      items.push(['Standard Score z', `${fmt(z, 3)} → ${verdict}`, true]);
+    }
   }
   if (isNum(w) && w > 0) {
-    items.push(['Analog δ = width/√24', fmt(w / Math.sqrt(24), 4)]);
-    items.push(['Digital δ = width/√12', fmt(w / Math.sqrt(12), 4)]);
+    const dTri = w / Math.sqrt(24);
+    const dRect = w / Math.sqrt(12);
+    items.push(['Analog (Triangular) δ = w/√24', `${fmt(dTri, 4)} (65% at 1δ | 95% at ±${fmt(1.90 * dTri, 4)} | 100% at ±${fmt(0.5 * w, 4)})`]);
+    items.push(['Digital (Uniform) δ = w/√12', `${fmt(dRect, 4)} (58% at 1δ | 95% at ±${fmt(1.65 * dRect, 4)} | 100% at ±${fmt(0.5 * w, 4)})`]);
   }
+  if (!items.length) { setOut('cmpOut', 'Enter valid x ± δx, y ± δy (with nonzero δ) or positive width w.', 'err'); return; }
   setOut('cmpOut', resGrid(items), 'ok');
 }
 

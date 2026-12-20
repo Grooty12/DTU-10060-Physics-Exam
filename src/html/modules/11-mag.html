@@ -264,18 +264,18 @@
           </div>
           <div class="form-grid">
             <div class="field"><label>Mode</label>
-              <select id="mfMode">
+              <select id="mfMode" onchange="onMfModeChange()">
                 <option value="charge" selected>Charge: F = |q|·v·B·sinθ (+ helical r)</option>
                 <option value="wire">Wire: F = I·L·B·sinθ</option>
                 <option value="dipole">Dipole: μ = N·I·A, τ = μB sinθ, U = −μB cosθ</option>
               </select>
             </div>
             <div class="field"><label>Angle θ <span class="unit">deg</span></label><input id="mfTh" type="number" step="any" value="90" /></div>
-            <div class="field"><label>Force F (N) or Torque τ (N·m)</label><input id="mfF" type="number" step="any" placeholder="blank = solve" /></div>
-            <div class="field"><label>|q| (C) / Current I (A)</label><input id="mfA" type="number" step="any" value="1.602176634e-19" placeholder="blank = solve" /></div>
-            <div class="field"><label>v (m/s) / L (m) / Area A (m²)</label><input id="mfB" type="number" step="any" value="1e6" placeholder="blank = solve" /></div>
+            <div class="field"><label id="mfLblF">Magnetic Force F <span class="unit">N</span></label><input id="mfF" type="number" step="any" placeholder="blank = solve" /></div>
+            <div class="field"><label id="mfLblA">Charge |q| <span class="unit">C</span></label><input id="mfA" type="number" step="any" value="1.602176634e-19" placeholder="blank = solve" /></div>
+            <div class="field"><label id="mfLblB">Speed v <span class="unit">m/s</span></label><input id="mfB" type="number" step="any" value="1e6" placeholder="blank = solve" /></div>
             <div class="field"><label>Magnetic Field B <span class="unit">T</span></label><input id="mfField" type="number" step="any" value="0.5" placeholder="blank = solve" /></div>
-            <div class="field"><label>Mass m (kg, opt) / Turns N</label><input id="mfExtra" type="number" step="any" value="1.6726219e-27" placeholder="m (charge) or N (dipole)" /></div>
+            <div class="field" id="mfExtraField"><label id="mfLblExtra">Particle Mass m <span class="unit">kg (opt, for r &amp; T)</span></label><input id="mfExtra" type="number" step="any" value="1.6726219e-27" placeholder="optional" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="calcMagForceDipole()">Solve Magnetic Force / Dipole</button>
@@ -293,16 +293,16 @@
           </div>
           <div class="form-grid">
             <div class="field"><label>Inverter Mode</label>
-              <select id="hsMode">
+              <select id="hsMode" onchange="onHsModeChange()">
                 <option value="hall" selected>Hall Probe: V_H = I·B / (n·e·t)</option>
                 <option value="mass">Mass Spec: m/q = B_sel·B₀·R / E</option>
               </select>
             </div>
-            <div class="field"><label>V_H (V) or m/q (kg/C)</label><input id="hsY" type="number" step="any" placeholder="blank = solve" /></div>
-            <div class="field"><label>I (A) or E (V/m)</label><input id="hs1" type="number" step="any" value="10" placeholder="blank = solve" /></div>
-            <div class="field"><label>B (T) or B_sel (T)</label><input id="hs2" type="number" step="any" value="0.5" placeholder="blank = solve" /></div>
-            <div class="field"><label>n (m⁻³) or B₀ (T)</label><input id="hs3" type="number" step="any" value="8.5e28" placeholder="blank = solve" /></div>
-            <div class="field"><label>Thickness t (m) or Radius R (m)</label><input id="hs4" type="number" step="any" value="1e-3" placeholder="blank = solve" /></div>
+            <div class="field"><label id="hsLblY">Hall Voltage V_H <span class="unit">V</span></label><input id="hsY" type="number" step="any" placeholder="blank = solve" /></div>
+            <div class="field"><label id="hsLbl1">Current I <span class="unit">A</span></label><input id="hs1" type="number" step="any" value="10" placeholder="blank = solve" /></div>
+            <div class="field"><label id="hsLbl2">Magnetic Field B <span class="unit">T</span></label><input id="hs2" type="number" step="any" value="0.5" placeholder="blank = solve" /></div>
+            <div class="field"><label id="hsLbl3">Carrier Density n <span class="unit">m⁻³</span></label><input id="hs3" type="number" step="any" value="8.5e28" placeholder="blank = solve" /></div>
+            <div class="field"><label id="hsLbl4">Slab Thickness t <span class="unit">m</span></label><input id="hs4" type="number" step="any" value="1e-3" placeholder="blank = solve" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-sm btn-primary" onclick="calcHallSpec()">Solve Hall / Mass Spec</button>

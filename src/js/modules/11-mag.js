@@ -291,15 +291,72 @@ function calcMagForceDipole() {
     ['I / Area A / Field B (N=' + N + ')', `I=${fmt(A, 4)} A | A=${fmt(B_in, 4)} m² | B=${fmt(Bfield, 4)} T`]
   ]), 'ok');
 }
+function onMfModeChange(skipReset) {
+  const mode = $('mfMode').value;
+  if ($('mfLblF')) {
+    if (mode === 'charge') {
+      $('mfLblF').innerHTML = 'Magnetic Force F <span class="unit">N</span>';
+      $('mfLblA').innerHTML = 'Charge |q| <span class="unit">C</span>';
+      $('mfLblB').innerHTML = 'Speed v <span class="unit">m/s</span>';
+      $('mfLblExtra').innerHTML = 'Particle Mass m <span class="unit">kg (opt, for r &amp; T)</span>';
+      if ($('mfExtraField')) $('mfExtraField').style.display = '';
+      if (!skipReset) {
+        $('mfF').value = ''; $('mfA').value = '1.602176634e-19'; $('mfB').value = '1e6'; $('mfField').value = '0.5'; $('mfExtra').value = '1.6726219e-27'; $('mfTh').value = '90';
+      }
+    } else if (mode === 'wire') {
+      $('mfLblF').innerHTML = 'Wire Force F <span class="unit">N</span>';
+      $('mfLblA').innerHTML = 'Current I <span class="unit">A</span>';
+      $('mfLblB').innerHTML = 'Wire Length L <span class="unit">m</span>';
+      if ($('mfExtraField')) $('mfExtraField').style.display = 'none';
+      if (!skipReset) {
+        $('mfF').value = ''; $('mfA').value = '5'; $('mfB').value = '0.20'; $('mfField').value = '0.5'; $('mfTh').value = '90';
+      }
+    } else {
+      $('mfLblF').innerHTML = 'Torque τ <span class="unit">N·m</span>';
+      $('mfLblA').innerHTML = 'Current I <span class="unit">A</span>';
+      $('mfLblB').innerHTML = 'Loop Area A <span class="unit">m²</span>';
+      $('mfLblExtra').innerHTML = 'Number of Turns N';
+      if ($('mfExtraField')) $('mfExtraField').style.display = '';
+      if (!skipReset) {
+        $('mfF').value = ''; $('mfA').value = '2.0'; $('mfB').value = '0.01'; $('mfField').value = '0.4'; $('mfExtra').value = '1'; $('mfTh').value = '30';
+      }
+    }
+  }
+  calcMagForceDipole();
+}
 function presetMfWire() {
-  $('mfMode').value = 'wire'; $('mfTh').value = '90'; $('mfF').value = '0.982';
+  $('mfMode').value = 'wire'; onMfModeChange(true);
+  $('mfTh').value = '90'; $('mfF').value = '0.982';
   $('mfA').value = ''; $('mfB').value = '0.20'; $('mfField').value = '0.5'; $('mfExtra').value = '1';
   calcMagForceDipole();
 }
 function presetMfDipole() {
-  $('mfMode').value = 'dipole'; $('mfTh').value = '30'; $('mfF').value = '';
+  $('mfMode').value = 'dipole'; onMfModeChange(true);
+  $('mfTh').value = '30'; $('mfF').value = '';
   $('mfA').value = '2.0'; $('mfB').value = '0.01'; $('mfField').value = '0.4'; $('mfExtra').value = '50';
   calcMagForceDipole();
+}
+
+function onHsModeChange(skipReset) {
+  const mode = $('hsMode').value;
+  if ($('hsLblY')) {
+    if (mode === 'hall') {
+      $('hsLblY').innerHTML = 'Hall Voltage V_H <span class="unit">V</span>';
+      $('hsLbl1').innerHTML = 'Current I <span class="unit">A</span>';
+      $('hsLbl2').innerHTML = 'Magnetic Field B <span class="unit">T</span>';
+      $('hsLbl3').innerHTML = 'Carrier Density n <span class="unit">m⁻³</span>';
+      $('hsLbl4').innerHTML = 'Slab Thickness t <span class="unit">m</span>';
+      if (!skipReset) { $('hsY').value = ''; $('hs1').value = '10'; $('hs2').value = '0.5'; $('hs3').value = '8.5e28'; $('hs4').value = '1e-3'; }
+    } else {
+      $('hsLblY').innerHTML = 'Mass/Charge m/q <span class="unit">kg/C</span>';
+      $('hsLbl1').innerHTML = 'Selector Field E <span class="unit">V/m</span>';
+      $('hsLbl2').innerHTML = 'Selector B_sel <span class="unit">T</span>';
+      $('hsLbl3').innerHTML = 'Analyzer Field B₀ <span class="unit">T</span>';
+      $('hsLbl4').innerHTML = 'Orbit Radius R <span class="unit">m</span>';
+      if (!skipReset) { $('hsY').value = ''; $('hs1').value = '5e4'; $('hs2').value = '0.2'; $('hs3').value = '0.5'; $('hs4').value = '0.12'; }
+    }
+  }
+  calcHallSpec();
 }
 
 function calcHallSpec() {
@@ -344,7 +401,8 @@ function calcHallSpec() {
   }
 }
 function presetHsMass() {
-  $('hsMode').value = 'mass'; $('hsY').value = '';
+  $('hsMode').value = 'mass'; onHsModeChange(true);
+  $('hsY').value = '';
   $('hs1').value = '5e4'; $('hs2').value = '0.2'; $('hs3').value = '0.5'; $('hs4').value = '0.12';
   calcHallSpec();
 }
