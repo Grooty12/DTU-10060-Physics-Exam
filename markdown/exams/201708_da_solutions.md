@@ -16,6 +16,10 @@ topics:
 
 # Kortfattet løsning til 10022 august 2017 eksamen
 
+> **[Curriculum Note]** Old exam set from the previous **Fysik 1 / Physics 1 course (10022 / 10018)**, **not 10060**. It is insufficient as 10060 exam preparation: **electromagnetism is not covered at all** (only mechanics and thermodynamics), and the curriculum differs in places (e.g. fluid mechanics). Use it for extra mechanics/thermo practice only — not as representative of 10060's scope or format.
+>
+> Course teacher's note (verbatim): *"This folder contains some selected old exam sets from the previous Fysik 1 courses. Note that these are not identical in curriculum to 10060. Most importantly, electromagnetism was not part of the curriculum, and so the sets only contains questions on mechanics and thermodynamics."*
+
 ## Eksamensmetadata
 
 - **Kursuskode:** 10022 (DTU Fysik 1 / 10060 Polyteknisk Grundlag)
