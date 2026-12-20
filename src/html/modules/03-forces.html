@@ -33,17 +33,35 @@
           </div>
           <div class="form-grid">
             <div class="field"><label>System Type</label>
-              <select id="pulType">
+              <select id="pulType" onchange="calcPulley()">
                 <option value="table">Rough Table m₁ + Hanging m₂ (Q5 / Rep p.7)</option>
                 <option value="atwood">Atwood Machine (m₁ left, m₂ right)</option>
-                <option value="elevator">Elevator Tension (M + N·m, accel a)</option>
+                <option value="elevator">Elevator Tension (cab M + person m, accel a)</option>
               </select>
             </div>
-            <div class="field"><label>m₁ (table / left / M_elev) <span class="unit">kg</span></label><input id="pulM1" type="number" step="any" value="4" /></div>
+            <div class="field"><label>m₁ (table / left / M_cab) <span class="unit">kg</span></label><input id="pulM1" type="number" step="any" value="4" /></div>
             <div class="field"><label>m₂ (hanging / right / m_person) <span class="unit">kg</span></label><input id="pulM2" type="number" step="any" value="2" /></div>
-            <div class="field"><label>μ_k (table) OR a_elev <span class="unit">m/s²</span></label><input id="pulMu" type="number" step="any" value="0.2" /></div>
+            <div class="field"><label>μ_k (table) OR |a| (elevator) <span class="unit">m/s²</span></label><input id="pulMu" type="number" step="any" value="0.2" /></div>
           </div>
-          <div class="btn-row"><button class="btn btn-primary" onclick="calcPulley()">Solve System</button></div>
+          <div class="form-grid" id="pulElevOpts" style="display:none;margin-top:8px">
+            <div class="field"><label>Elevator is moving</label>
+              <select id="pulElevDir" onchange="calcPulley()">
+                <option value="up" selected>Upward</option>
+                <option value="down">Downward</option>
+              </select>
+            </div>
+            <div class="field"><label>…and is</label>
+              <select id="pulElevSense" onchange="calcPulley()">
+                <option value="speed" selected>Speeding up</option>
+                <option value="slow">Slowing down</option>
+                <option value="const">At constant speed (a = 0)</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcPulley()">Solve System</button>
+            <button class="btn btn-sm" onclick="presetElevatorSlowUp()">Elevator 400+100 kg, up &amp; slowing 2 m/s², g=10</button>
+          </div>
           <div class="out-box" id="pulOut"></div>
         </div>
       </div>

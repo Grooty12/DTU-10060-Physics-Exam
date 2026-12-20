@@ -7,7 +7,7 @@ const SEARCH_INDEX = [
   { title: 'Error Propagation (Independent/Dependent, % Relative & Unknown ?) + DTU 1-2-3 Rounding', tags: 'usikkerhed fejlophobning procent percent unknown relative uncertainties 2024 Q2 2025 Q4', mod: 'mod-uncertainty', cat: 'L3' },
   { title: 'Multi-Instrument Reading Comparator (Random s vs Systematic Bias), Stats & Curve Fitter', tags: 'måleserie sammenlign readings systematic random standardafvigelse power law fit 2025 Q5', mod: 'mod-uncertainty', cat: 'L3–L4' },
   { title: 'Dimensional Analysis & Natural Scales Matrix Solver', tags: 'naturlige skalaer dimensionsanalyse matrix Q3', mod: 'mod-uncertainty', cat: 'L4' },
-  { title: 'Inclined Plane, Static/Kinetic Friction, Table-Pulley & Atwood', tags: 'kræfter gnidning skråplan trisse newton elevator 2024 Q5 Q6 2025 Q6', mod: 'mod-forces', cat: 'L5–L6' },
+  { title: 'Inclined Plane, Static/Kinetic Friction, Table-Pulley, Atwood & Elevator Cable Tension', tags: 'kræfter gnidning skråplan trisse newton elevator lift elevatorkabine kabel snorkraft cable tension apparent weight slowing down decelerating 2024 Q5 Q6 2025 Q6', mod: 'mod-forces', cat: 'L5–L6' },
   { title: 'Springs (Hooke Law), Air Drag, Terminal Velocity, Conical Pendulum & Rotor', tags: 'fjeder luftmodstand stokes drag terminal hastighed konisk pendul Q7', mod: 'mod-forces', cat: 'L6' },
   { title: 'Numerical RK4 / Euler ODE Solver & Nonlinear Physical Pendulum', tags: 'bevægelsesligninger euler solve_ivp pendul svingninger resonans Q4', mod: 'mod-ode', cat: 'L7' },
   { title: 'Work, Energy Conservation, Lennard-Jones Potential & 1D Collisions', tags: 'arbejde energi impuls stød kollision elastisk uelastisk docking wind cyclist 2024 Q8 2025 Q8', mod: 'mod-energy', cat: 'L8–L10' },
