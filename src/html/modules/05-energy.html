@@ -12,20 +12,29 @@
         <!-- Work-Energy Conservation -->
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title">Mechanical Energy Conservation (Gravity + Spring + Friction)</h2>
-            <span class="card-sub">½mv₁² + mgy₁ + ½kx₁² + W_other = ½mv₂² + mgy₂ + ½kx₂²</span>
+            <h2 class="card-title">Mechanical Energy Conservation (Solve Any Unknown!)</h2>
+            <span class="card-sub">½mv₁² + mgy₁ + ½kx₁² + W_other = ½mv₂² + mgy₂ + ½kx₂² — leave ANY ONE blank!</span>
           </div>
           <div class="form-grid">
             <div class="field"><label>Mass m <span class="unit">kg</span></label><input id="enM" type="number" step="any" value="2" /></div>
-            <div class="field"><label>Spring k <span class="unit">N/m</span></label><input id="enK" type="number" step="any" value="0" /></div>
-            <div class="field"><label>v₁ <span class="unit">m/s</span></label><input id="enV1" type="number" step="any" value="0" /></div>
-            <div class="field"><label>y₁ <span class="unit">m</span></label><input id="enY1" type="number" step="any" value="5" /></div>
-            <div class="field"><label>x₁ (spring) <span class="unit">m</span></label><input id="enX1" type="number" step="any" value="0" /></div>
-            <div class="field"><label>y₂ <span class="unit">m</span></label><input id="enY2" type="number" step="any" value="0" /></div>
-            <div class="field"><label>x₂ (spring) <span class="unit">m</span></label><input id="enX2" type="number" step="any" value="0" /></div>
-            <div class="field"><label>W_other (e.g. −f_k·d) <span class="unit">J</span></label><input id="enW" type="number" step="any" value="0" /></div>
+            <div class="field"><label>Speed Unit (v₁, v₂)</label>
+              <select id="enVu"><option value="1" selected>m/s</option><option value="0.2777777778">km/h</option></select>
+            </div>
+            <div class="field"><label>Spring k <span class="unit">N/m</span></label><input id="enK" type="number" step="any" value="0" placeholder="blank = solve" /></div>
+            <div class="field"><label>v₁ <span class="unit">initial</span></label><input id="enV1" type="number" step="any" value="0" placeholder="blank = solve" /></div>
+            <div class="field"><label>y₁ <span class="unit">m</span></label><input id="enY1" type="number" step="any" value="5" placeholder="blank = solve" /></div>
+            <div class="field"><label>x₁ (spring) <span class="unit">m</span></label><input id="enX1" type="number" step="any" value="0" placeholder="blank = solve" /></div>
+            <div class="field"><label>v₂ <span class="unit">final</span></label><input id="enV2" type="number" step="any" placeholder="blank = solve" /></div>
+            <div class="field"><label>y₂ <span class="unit">m</span></label><input id="enY2" type="number" step="any" value="0" placeholder="blank = solve" /></div>
+            <div class="field"><label>x₂ (spring) <span class="unit">m</span></label><input id="enX2" type="number" step="any" value="0" placeholder="blank = solve" /></div>
+            <div class="field"><label>W_other (−f_k·d) <span class="unit">J</span></label><input id="enW" type="number" step="any" value="0" placeholder="blank = solve" /></div>
+            <div class="field"><label>Specific heat c <span class="unit">J/(kg·K) opt → ΔT</span></label><input id="enC" type="number" step="any" placeholder="optional" /></div>
           </div>
-          <div class="btn-row"><button class="btn btn-primary" onclick="calcEnergy()">Solve Final Speed v₂</button></div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcEnergy()">Solve Any Unknown</button>
+            <button class="btn btn-sm" onclick="presetTrain25Q6()">Training 2025 Q6 (Ski Jumper)</button>
+            <button class="btn btn-sm" onclick="presetDec25Q8()">Dec 2025 Q8 (Cyclist Hill)</button>
+          </div>
           <div class="out-box" id="enOut"></div>
         </div>
 
@@ -125,6 +134,62 @@
             <button class="btn btn-sm" onclick="presetJune25Q11()">June 2025 Q11 (2 kg &amp; 6 kg)</button>
           </div>
           <div class="out-box" id="srOut"></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px">
+        <!-- 2D Vector Impulse-Momentum & Mechanical Power -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">2D Impulse–Momentum (J = F_avg·Δt = mΔv) &amp; Mechanical Power</h2>
+            <span class="card-sub">Vector impulse, average force, K = p²/(2m), plus W = Fs cosφ &amp; P = Fv cosφ</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Mass m <span class="unit">kg</span></label><input id="impM" type="number" step="any" value="0.145" /></div>
+            <div class="field"><label>Contact Time Δt <span class="unit">s</span></label><input id="impDt" type="number" step="any" value="0.002" /></div>
+            <div class="field"><label>Initial v₁ (vx, vy) <span class="unit">m/s</span></label><input id="impV1" type="text" value="-40, 0" /></div>
+            <div class="field"><label>Final v₂ (vx, vy) <span class="unit">m/s</span></label><input id="impV2" type="text" value="50, 20" /></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcImpulse2D()">Solve 2D Impulse &amp; F_avg</button></div>
+          <div class="out-box" id="impOut"></div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Work &amp; Mechanical Power: W = F·s·cosφ, P_avg = W/t, P_inst = F·v·cosφ</div>
+          <div class="form-grid">
+            <div class="field"><label>Force F <span class="unit">N</span></label><input id="wpF" type="number" step="any" value="250" /></div>
+            <div class="field"><label>Angle φ <span class="unit">deg</span></label><input id="wpAng" type="number" step="any" value="30" /></div>
+            <div class="field"><label>Displacement s <span class="unit">m</span></label><input id="wpS" type="number" step="any" value="20" /></div>
+            <div class="field"><label>Time t <span class="unit">s (for P_avg)</span></label><input id="wpT" type="number" step="any" value="5" /></div>
+            <div class="field"><label>Speed v <span class="unit">m/s (for P_inst)</span></label><input id="wpV" type="number" step="any" value="8" /></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcWorkPower()">Compute Work &amp; Power</button></div>
+          <div class="out-box" id="wpOut"></div>
+        </div>
+
+        <!-- General 1D Potential Energy U(x) & Variable-Force Work W = ∫F(x)dx -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">General 1D Potential U(x) &amp; Variable-Force Work ∫F(x)dx</h2>
+            <span class="card-sub">Computes F = −dU/dx, equilibria &amp; stability (k_eff = U''), OR Simpson work integral W = ∫F(x)dx</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Mode</label>
+              <select id="pwMode">
+                <option value="U" selected>Potential U(x) → F = −dU/dx &amp; Equilibria</option>
+                <option value="F">Force F(x) → Work W = ∫F(x)dx &amp; ΔU</option>
+              </select>
+            </div>
+            <div class="field"><label>Query x_q <span class="unit">m</span></label><input id="pwXq" type="number" step="any" value="1" /></div>
+            <div class="field"><label>x₁ (range start) <span class="unit">m</span></label><input id="pwX1" type="number" step="any" value="-3" /></div>
+            <div class="field"><label>x₂ (range end) <span class="unit">m</span></label><input id="pwX2" type="number" step="any" value="3" /></div>
+          </div>
+          <div class="field" style="margin-top:8px">
+            <label>Expression f(x) &nbsp;<span class="unit">e.g. x^4 - 4*x^2 or 10*x - 2*x^2</span></label>
+            <input id="pwExpr" type="text" value="x^4 - 4*x^2" />
+          </div>
+          <div class="btn-row"><button class="btn btn-primary" onclick="calcGenPotWork()">Analyze &amp; Plot</button></div>
+          <div class="out-box" id="pwOut"></div>
+          <canvas id="pwCanvas" class="plot" style="height:190px"></canvas>
         </div>
       </div>
 
