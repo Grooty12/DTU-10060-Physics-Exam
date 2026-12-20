@@ -3,20 +3,29 @@
 // evaluated in Node against labelled exam questions (module.exports guard at the bottom).
 const QR = (() => {
   // ---- Normalisation -------------------------------------------------------------------------
-  const SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁻': '-', '₀': '0', '₁': '1', '₂': '2', '₃': '3' };
+  // Handles LaTeX source, plaintext ("20 deg C", "m/s^2", "1.6e-19 C", "mu_k") and text copied from rendered
+  // math (KaTeX/MathJax/PDF), where symbols arrive as look-alike Unicode split over several lines.
   function normalize(text) {
     let s = String(text || '');
-    s = s.replace(/[⁰¹²³⁴⁻₀₁₂₃]/g, c => SUP[c]);
+    s = s.replace(/[∘˚º]/g, '°');                        // ring operator / ring above / ordinal → degree (before NFKC eats them)
+    s = s.normalize('NFKC');                             // µ→μ, ℃→°C, Ω-sign→Ω, ²→2, ⁻→−, full-width → ASCII
+    s = s.replace(/[​-‍⁠﻿­]/g, '').replace(/[−–—]/g, '-').replace(/[×✕]/g, ' x ').replace(/∗/g, '*');
+    s = s.replace(/\*\*/g, '^');                         // Python-style powers
+    s = s.replace(/\^\s*\{?\s*\\circ\s*\}?/g, '°').replace(/\\circ/g, '°').replace(/\\(?:degree|textdegree)/g, '°');
     s = s.replace(/\\(?:text|mathrm|mathbf|boldsymbol|vec|hat|operatorname)\s*\{([^}]*)\}/g, ' $1 ');
     s = s.replace(/\\frac\s*\{([^}]*)\}\s*\{([^}]*)\}/g, ' $1 / $2 ');
     s = s.replace(/\\(cdot|times|quad|qquad|left|right|,|;|!)/g, ' ');
-    s = s.replace(/\\(omega|alpha|theta|mu|rho|sigma|tau|epsilon|varepsilon|lambda|gamma|phi|pi|delta|Delta)\b/gi, ' $1 ');
+    s = s.replace(/\\(omega|alpha|theta|mu|rho|sigma|tau|epsilon|varepsilon|lambda|gamma|phi|pi|delta|Delta|Omega)\b/gi, ' $1 ');
     s = s.replace(/[${}\\]/g, ' ');
-    s = s.replace(/°\s*c\b/gi, ' degc ').replace(/°/g, ' deg ');
+    s = s.replace(/\s+/g, ' ');                          // copied math puts each glyph on its own line
     s = s.replace(/ω/g, ' omega ').replace(/α/g, ' alpha ').replace(/θ/g, ' theta ').replace(/μ/g, ' mu ')
          .replace(/ρ/g, ' rho ').replace(/σ/g, ' sigma ').replace(/τ/g, ' tau ').replace(/ε/g, ' epsilon ')
          .replace(/λ/g, ' lambda ').replace(/γ/g, ' gamma ').replace(/Δ|δ/g, ' delta ').replace(/Ω/g, ' ohm ');
     s = s.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'oe').replace(/å/g, 'aa').replace(/é/g, 'e');
+    s = s.replace(/(\d)\s*e\s*([-+]?\d+)\b/g, '$1 x 10^$2');                       // 1.6e-19 → 1.6 x 10^-19
+    s = s.replace(/(\d\s*)mu\s+(?=[a-z]{1,3}\b)/g, '$1mu');                         // "5 μ C" → "5 muc" (micro prefix)
+    s = s.replace(/°\s*c\b|\bdeg(?:rees?)?\s*(?:c\b|celsius\b)|\bcelsius\b|\bfahrenheit\b/g, ' degc ')
+         .replace(/°\s*k\b/g, ' k ').replace(/°/g, ' deg ');
     return s;
   }
 
@@ -24,14 +33,14 @@ const QR = (() => {
   const NUM = String.raw`(?:\d[\d.,]*|\d*\.\d+)(?:\s*(?:\*|x)?\s*10\s*\^?\s*-?\s*\d+)?\s*`;
   const UNIT_FEATS = [
     [String.raw`(?:k|m|g)?n\b(?!\s*\/)`, 'u_force'], [String.raw`(?:k|m)?g\b(?!\s*\/)`, 'u_mass'], [String.raw`tons?\b|tonnes?\b`, 'u_mass'],
-    [String.raw`(?:k|c|m)?m\s*\/\s*s\s*\^?\s*2|m\s*s\s*-2`, 'u_accel'], [String.raw`(?:k|c|m)?m\s*\/\s*s\b(?!\s*\^)|km\s*\/\s*h|km\/t`, 'u_velocity'],
+    [String.raw`(?:k|c|m)?m\s*\/\s*s\s*\^?\s*2|m\s*\/\s*s\s*\/\s*s|m\s*s\s*\^?\s*-2`, 'u_accel'], [String.raw`(?:k|c|m)?m\s*\/\s*s\b(?!\s*\^)|km\s*\/\s*h|km\/t`, 'u_velocity'],
     [String.raw`(?:k|m|g)?j\s*\/\s*k\b`, 'u_entropy'], [String.raw`(?:k|m|g)?j\b(?!\s*\/)`, 'u_energy'], [String.raw`(?:k|m|g)?w\b`, 'u_power'],
     [String.raw`degc\b|kelvin\b|k\b(?!\s*g)`, 'u_temp'], [String.raw`(?:k|m|g)?pa\b|atm\b|bar\b`, 'u_pressure'],
     [String.raw`(?:m|d)?l\b|m\s*\^?\s*3\b|cm\s*\^?\s*3`, 'u_volume'], [String.raw`mol\b`, 'u_mol'],
     [String.raw`(?:n|mu|u|m)?c\b`, 'u_charge'], [String.raw`(?:k|m)?v\b(?!\s*\/)`, 'u_voltage'], [String.raw`v\s*\/\s*m\b|n\s*\/\s*c\b`, 'u_efield'],
     [String.raw`(?:m|mu)?a\b(?!\))`, 'u_current'], [String.raw`(?:m|mu)?t\b|tesla\b|gauss\b`, 'u_bfield'], [String.raw`(?:k|m)?ohm\b`, 'u_resist'],
     [String.raw`rpm\b|omdr`, 'u_rpm'], [String.raw`rad\s*\/\s*s`, 'u_angvel'], [String.raw`hz\b`, 'u_freq'],
-    [String.raw`(?:m|c|k)?m\b(?!\s*\/)`, 'u_length'], [String.raw`(?:m)?s\b(?!\s*\/)|min\b|hours?\b|timer?\b`, 'u_time'],
+    [String.raw`(?:m|c|k|mu|n)?m\b(?!\s*\/)`, 'u_length'], [String.raw`(?:m|mu|n)?s\b(?!\s*\/)|min\b|hours?\b|timer?\b`, 'u_time'],
     [String.raw`n\s*\/\s*m\b`, 'u_springk'], [String.raw`kg\s*m\s*\^?\s*2`, 'u_moi'], [String.raw`(?:m|g)?pa\b|n\s*\/\s*m\s*\^?\s*2`, 'u_stress'],
   ].map(([u, f]) => [new RegExp(NUM + '(?:' + u + ')', 'g'), f]);
 
@@ -79,7 +88,7 @@ const QR = (() => {
     [/differential equation|differentialligning|ode\b|solve_ivp|euler|numerical|numerisk|simulat/, 'ph_ode'],
     [/oscillat|svingning|harmonic|period of (?:the )?(?:pendulum|oscillation)|svingningstid/, 'ph_oscillation'],
     // Thermo
-    [/ideal gas|idealgas|ideal(?:e)? gas|moles?\b|mol\b|pv ?= ?nrt|containers?|beholder/, 'ph_idealgas'],
+    [/ideal gas|idealgas|ideal(?:e)? gas|moles?\b|mol\b|pv ?= ?nrt|containers?|beholder|tanks?\b|sealed|rigid (?:steel )?(?:container|tank|vessel)|vessel|gas bottle|gasflaske|lukket beholder/, 'ph_idealgas'],
     [/kinetic (?:theory|gas)|kinetisk gasteori|rms|root mean square|molecul|molekyl|average (?:kinetic|translational)|fusion|deuterium|tritium|million degrees/, 'ph_kinetic'],
     [/heat(?:s|ed|ing)?\b|varme|boil|koge|kog|melt|smelt|freez|fryse|ice\b|isen\b|isterning|water|vand|specific heat|specifik varmekapacitet|calorim|latent|warm(?:s)? up|opvarm/, 'ph_heat'],
     [/conduct|varmeledning|ledningsevne|thermal conductivity|radiat|straaling|insulat|isoler|thickness|tykkelse/, 'ph_conduction'],
@@ -96,7 +105,7 @@ const QR = (() => {
     [/resist|modstand|ohm|current (?:in|through) (?:the )?(?:wire|circuit|resistor)|circuit|kredsloeb|power (?:dissipat|loss)|effekt/, 'ph_circuit'],
     [/magnetic field|magnetfelt|magnetisk(?:e)? felt|b-?field|tesla|right[- ]hand|hoejrehaand|lorentz|qv ?x ?b|v ?x ?b/, 'ph_bfield'],
     [/wire|ledning|ledere?\b|current-carrying|stroemfoerende|solenoid|spole|coil|biot|ampere|loop|sloejfe|ring\b|rectangle|rektangel/, 'ph_wire'],
-    [/moves? into|shoot(?:s)? (?:up|into)|enters|curves?|bane|trajectory|radius of the (?:circular )?motion|cyclotron|mass spectrom|ion\b|chlor|velocity selector/, 'ph_trajectory'],
+    [/moves? into|shoot(?:s)? (?:up|into)|enters|curves?|bane|trajectory|radius of (?:the |its )?(?:circular )?(?:motion|path|orbit)|cyclotron|mass spectrom|ion\b|chlor|velocity selector/, 'ph_trajectory'],
     [/induc|lenz|faraday|flux|emf|generator|motor|time-?varying|tidsligt varierende|changing magnetic/, 'ph_induction'],
   ].map(([re, f]) => [new RegExp('(?<![a-z0-9_])(?:' + re.source + ')'), f]);
 
@@ -272,7 +281,7 @@ const QR_PROFILES = {
   angConsOut: 'ph_angmom ph_rigid ph_rod ph_collision angular momentum conservation disc dropped onto rotating disc spins skater omega bullet shot into cylinder bearing axis embeds',
   angPartsOut: 'ph_angmom angular momentum particles about origin r x p compare',
   fwOut: 'ph_rigid ph_stress flywheel energy storage maximum rotation speed material stress svinghjul',
-  igOut: 'ph_idealgas ph_kinetic ideal gas pressure volume temperature moles container kinetic theory rms speed molecules average kinetic energy u_pressure u_volume u_mol u_temp',
+  igOut: 'ph_idealgas ph_kinetic ideal gas pressure volume temperature moles container sealed rigid tank heated pressure rises combined gas law constant volume kinetic theory rms speed molecules average kinetic energy u_pressure u_volume u_mol u_temp',
   calOut: 'ph_heat specific heat calorimetry melting boiling ice water heating time power phase change latent heat warms up raindrop u_temp u_power kog vand',
   expOut: 'ph_conduction ph_expansion thermal conductivity heat flow conduction through thickness pot radiation expansion ledningsevne',
   pvbOut: 'ph_cycle ph_process pv diagram graph process curved path work area',
@@ -282,15 +291,15 @@ const QR_PROFILES = {
   entOut: 'ph_entropy ph_process entropy change isothermal reversible second law delta s j/k u_entropy',
   grOut: 'ph_orbit planet star mass orbital period circular orbit escape velocity gravitational black hole u_mass',
   ellOut: 'ph_orbit ph_ellipse elliptical orbit kepler perihelion aphelion vis viva period radius',
-  chgOut: 'ph_charges point charges coulomb force superposition electric field potential energy configuration square corners triangle electron proton',
+  chgOut: 'ph_charges point charges coulomb force superposition electric field potential energy configuration square corners triangle electron proton u_charge charge charges force between two charges distance',
   edOut: 'ph_efield ph_plane ph_potential infinite plane line charge parallel plates potential difference surface charge density',
   efOut: 'ph_efield ph_plane charged ball particle falling in uniform electric field gravity charged particle room floor charge density',
   rrOut: 'ph_circuit resistance resistivity wire length diameter ratio',
   ohmOut: 'ph_circuit ohm law current voltage power resistor series parallel',
   ew1Out: 'ph_charges equilibrium closest approach hvdc power line carrier density',
-  rhrOut: 'ph_bfield ph_wire right hand rule direction of force cross product lorentz force electron moving parallel wire direction',
-  vsOut: 'ph_bfield ph_trajectory velocity selector cyclotron radius of circular motion ion mass spectrometer charged particle in magnetic field hall',
-  bfOut: 'ph_bfield ph_wire magnetic field from current wire solenoid loop core force on loop current balance',
+  rhrOut: 'ph_bfield ph_wire right hand rule direction of force cross product lorentz force electron moving parallel wire direction u_bfield',
+  vsOut: 'ph_bfield ph_trajectory velocity selector cyclotron radius of circular motion ion mass spectrometer charged particle in magnetic field hall u_bfield u_velocity u_charge radius of path proton electron moves perpendicular',
+  bfOut: 'ph_bfield ph_wire magnetic field from current wire solenoid loop core force on loop current balance u_current u_bfield',
   lenzOut: 'ph_induction lenz faraday induced current emf flux generator motor',
   sqWOut: 'ph_wire ph_bfield four wires square centre field zero',
   lwOut: 'ph_wire ph_bfield square loop near long straight wire force on loop current i current I distance h',
@@ -301,7 +310,7 @@ const QR_PROFILES = {
   srOut: 'ph_spring ph_rest blocks pushed apart spring released compressed between explosion recoil momentum zero',
   hrOut: 'ph_pulley ph_rigid ph_rolling hanging mass falls string wound massive pulley mass M angular velocity omega cylinder rolling incline rope axle block falls distance',
   wsOut: 'ph_stress ph_circular whirling ball rotates horizontal plane rod fiber carbon maximum stress diameter break tension',
-  dgElecOut: 'ph_charges ph_efield ph_potential point charges triangle square direction of electric field potential at point draw sketch',
+  dgElecOut: 'ph_charges ph_efield ph_potential point charges triangle square direction of electric field potential at point draw sketch u_charge',
   dgWireOut: 'ph_wire ph_bfield wires square straight wires magnetic field direction currents into out of plane',
   dgBtOut: 'ph_trajectory ph_bfield particle curves left right regions B1 B2 trajectory direction sign of charge into plane out of plane',
   dgAngOut: 'ph_angmom angular momentum particles compare L_A L_B ranking',
