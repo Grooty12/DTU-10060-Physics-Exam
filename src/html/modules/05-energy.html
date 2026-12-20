@@ -78,6 +78,56 @@
         <canvas id="ljCanvas" class="plot" style="height:210px"></canvas>
       </div>
 
+      <div class="grid-2" style="margin-top:16px">
+        <!-- Pendulum launched with speed v0 -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Pendulum / Vertical Circle Launched with Speed v₀</h2>
+            <span class="card-sub">Speed &amp; string tension at angle θ from the bottom (90° = string horizontal) — June 2025 Q10</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Mass m <span class="unit">kg</span></label><input id="plM" type="number" step="any" value="1" /></div>
+            <div class="field"><label>String length R <span class="unit">m</span></label><input id="plR" type="number" step="any" value="1" /></div>
+            <div class="field"><label>Speed at bottom v₀ <span class="unit">m/s</span></label><input id="plV0" type="number" step="any" value="10" /></div>
+            <div class="field"><label>Angle θ from bottom <span class="unit">deg</span></label><input id="plTh" type="number" step="any" value="90" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcPendLaunch()">Solve</button>
+            <button class="btn btn-sm" onclick="presetJune25Q10()">June 2025 Q10 (string horizontal)</button>
+          </div>
+          <div class="out-box" id="plOut"></div>
+        </div>
+
+        <!-- Spring release / explosion from rest -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Spring Release / Explosion from Rest (p_total = 0)</h2>
+            <span class="card-sub">Two blocks pushed apart by a spring — June 2025 Q11</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Mass A <span class="unit">kg</span></label><input id="srMA" type="number" step="any" value="2" /></div>
+            <div class="field"><label>Mass B <span class="unit">kg</span></label><input id="srMB" type="number" step="any" value="6" /></div>
+            <div class="field"><label>Known quantity</label>
+              <select id="srMode" onchange="calcSpringRelease()">
+                <option value="vB" selected>Speed of B</option>
+                <option value="vA">Speed of A</option>
+                <option value="E">Stored spring energy E</option>
+                <option value="kx">Spring k &amp; compression x</option>
+              </select>
+            </div>
+            <div class="field"><label>Known speed <span class="unit">m/s</span></label><input id="srV" type="number" step="any" value="1" /></div>
+            <div class="field"><label>Spring energy E <span class="unit">J</span></label><input id="srE" type="number" step="any" placeholder="if E" /></div>
+            <div class="field"><label>Spring k <span class="unit">N/m</span></label><input id="srK" type="number" step="any" placeholder="if k & x" /></div>
+            <div class="field"><label>Compression x <span class="unit">m</span></label><input id="srX" type="number" step="any" placeholder="if k & x" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcSpringRelease()">Solve</button>
+            <button class="btn btn-sm" onclick="presetJune25Q11()">June 2025 Q11 (2 kg &amp; 6 kg)</button>
+          </div>
+          <div class="out-box" id="srOut"></div>
+        </div>
+      </div>
+
       <details class="note-block">
         <summary>Complete Notes &amp; Formulas — Work, Energy &amp; Momentum</summary>
         <div class="note-body">

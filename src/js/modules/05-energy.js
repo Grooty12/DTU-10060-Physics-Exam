@@ -73,3 +73,68 @@ function calcLJ() {
   drawPlot('ljCanvas', [{ name: 'U(x) / U₀', pts }], { xlabel: 'Distance x (nm)', ylabel: 'U / U₀', ymin: -1.2, ymax: 3 });
 }
 
+
+// ---------- Pendulum / vertical circle launched with speed v₀ at the bottom (June 2025 Q10) ----------
+// θ measured from straight down: 90° = string horizontal, 180° = top.
+// v² = v₀² − 2gR(1 − cosθ);  T = m v²/R + m g cosθ  (string must stay taut: T ≥ 0)
+function calcPendLaunch() {
+  const m = num('plM'), R = num('plR'), v0 = num('plV0'), th = num('plTh'), g = PHYS.g;
+  if (![m, R, v0, th].every(isNum) || m <= 0 || R <= 0 || v0 < 0) { setOut('plOut', 'Enter m > 0, R > 0, v₀ ≥ 0 and θ.', 'err'); return; }
+  if (th < 0 || th > 180) { setOut('plOut', 'θ must be between 0° (bottom) and 180° (top).', 'err'); return; }
+  let c = Math.cos(th * Math.PI / 180); if (Math.abs(c) < 1e-12) c = 0;   // exact 0 at 90°
+  const v0sq = v0 * v0;
+  // How far along the circle does the bob get while the string is taut?
+  let reach = 180, why = 'completes the full circle (v₀ ≥ √(5gR))';
+  if (v0sq <= 2 * g * R) { reach = Math.acos(1 - v0sq / (2 * g * R)) * 180 / Math.PI; why = 'swings up and stops (v = 0)'; }
+  else if (v0sq < 5 * g * R) { reach = Math.acos((2 * g * R - v0sq) / (3 * g * R)) * 180 / Math.PI; why = 'string goes slack (T = 0) and the bob leaves the circle'; }
+  const rows = [
+    ['Highest angle on circle', `${fmt(reach, 4)}° — ${why}`],
+    ['Min v₀ for full loop √(5gR)', `${fmt(Math.sqrt(5 * g * R))} m/s`],
+    ['Tension at bottom T₀ = m(g + v₀²/R)', `${fmt(m * (g + v0sq / R))} N`]
+  ];
+  if (th > reach + 1e-9) {
+    rows.unshift(['⚠ Not reached', `The bob never reaches θ = ${fmt(th, 4)}° on the circle.`]);
+    setOut('plOut', resGrid(rows), 'err'); return;
+  }
+  const vsq = v0sq - 2 * g * R * (1 - c), T = m * vsq / R + m * g * c;
+  setOut('plOut', resGrid([
+    ['Height above bottom h = R(1 − cosθ)', `${fmt(R * (1 - c))} m`],
+    ['Speed at θ', `${fmt(Math.sqrt(Math.max(0, vsq)))} m/s`],
+    ['String tension at θ', `${fmt(T)} N`, true],
+    ['  = m v²/R + m g cosθ', `${fmt(m * vsq / R)} + ${fmt(m * g * c)} N`]
+  ].concat(rows)), 'ok');
+}
+function presetJune25Q10() {
+  $('plM').value = '1.00'; $('plR').value = '1.00'; $('plV0').value = '10.0'; $('plTh').value = '90';
+  calcPendLaunch();
+}
+
+// ---------- Spring release / explosion from rest (June 2025 Q11) ----------
+// Total momentum stays 0: m_A v_A = m_B v_B (opposite directions); spring energy → kinetic energy.
+function calcSpringRelease() {
+  const mA = num('srMA'), mB = num('srMB'), mode = $('srMode').value;
+  if (!isNum(mA) || !isNum(mB) || mA <= 0 || mB <= 0) { setOut('srOut', 'Enter both masses (> 0).', 'err'); return; }
+  let vA, vB, E;
+  if (mode === 'vB' || mode === 'vA') {
+    const known = num('srV');
+    if (!isNum(known) || known < 0) { setOut('srOut', 'Enter the known speed (≥ 0).', 'err'); return; }
+    if (mode === 'vB') { vB = known; vA = mB * vB / mA; } else { vA = known; vB = mA * vA / mB; }
+    E = 0.5 * mA * vA * vA + 0.5 * mB * vB * vB;
+  } else {
+    E = mode === 'E' ? num('srE') : 0.5 * num('srK') * num('srX') ** 2;
+    if (!isNum(E) || E < 0) { setOut('srOut', mode === 'E' ? 'Enter the stored energy E ≥ 0.' : 'Enter spring constant k and compression x.', 'err'); return; }
+    // E = ½mA vA² + ½mB vB², mA vA = mB vB  ⇒  vA = √(2E·mB / (mA(mA + mB)))
+    vA = Math.sqrt(2 * E * mB / (mA * (mA + mB))); vB = mA * vA / mB;
+  }
+  setOut('srOut', resGrid([
+    ['Speed of A', `${fmt(vA)} m/s (opposite to B)`, true],
+    ['Speed of B', `${fmt(vB)} m/s`, true],
+    ['Momentum p_A = p_B', `${fmt(mA * vA)} kg·m/s (total = 0)`],
+    ['K_A / K_B', `${fmt(0.5 * mA * vA * vA)} J / ${fmt(0.5 * mB * vB * vB)} J (ratio m_B/m_A = ${fmt(mB / mA, 4)})`],
+    ['Spring energy released', `${fmt(E)} J`]
+  ]), 'ok');
+}
+function presetJune25Q11() {
+  $('srMA').value = '2.00'; $('srMB').value = '6.00'; $('srMode').value = 'vB'; $('srV').value = '1.00';
+  calcSpringRelease();
+}
