@@ -25,6 +25,7 @@ const SEARCH_INDEX = [
   { title: 'Polygon pV-Cycle Diagram with System Entropy Change ΔS & Work/Heat Sign Analyzer', tags: 'kredsproces cyklisk pv diagram arbejde varme entropy entropi delta S 2024 Q14 2025 Q15', mod: 'mod-thermo2', cat: 'E3–E4' },
   { title: 'Heat Engines, Cascaded Engines, Carnot, Refrigerators, Heat Pumps & Entropy', tags: 'anden hovedsætning varmemaskine kølemaskine varmepumpe carnot entropi cop 2024 Q13 Q16 Q17 Q18 2025 Q14', mod: 'mod-thermo2', cat: 'E4–E5' },
   { title: 'Gravitation, Escape Velocity, Schwarzschild Black Hole & Kepler Orbits', tags: 'gravitation kredsløb undvigelseshastighed sort hul kepler ellipse Q9', mod: 'mod-grav', cat: 'E6' },
+  { title: 'Circular Orbit Inverter (Any 2 of M, r, v, T, g) & Two-Radius Energy Transfer', tags: 'orbit inverter kepler period days star planet distance two radius energy launch fall transfer Training Q10', mod: 'mod-grav', cat: 'E6' },
   { title: 'Electrostatics (3D Superposition), Charged Ball Falling in Uniform E-Field + Gravity', tags: 'coulomb elektrisk felt potential ladning falling ball uniform E 2024 Q20 2025 Q16 Q17 Q18 Q19', mod: 'mod-elec', cat: 'E7–E8' },
   { title: 'Resistance Ratio, Resistivity R(T), Drift Velocity, Ohm Law & Power', tags: 'modstand resistivitet drifthastighed ohm effekt strøm Q19', mod: 'mod-elec', cat: 'E8' },
   { title: '3D Right-Hand Rule, Lorentz Force, Velocity Selector, Cyclotron & Hall Probe', tags: 'højrehåndsregel lorentz magnetfelt hall massespektrometer 2024 Q21 Q23 Q24 Q25 2025 Q21 Q22', mod: 'mod-mag', cat: 'E9–E10' },
