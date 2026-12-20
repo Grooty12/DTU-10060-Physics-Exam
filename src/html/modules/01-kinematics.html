@@ -1,0 +1,169 @@
+    <!-- ==================== MODULE 01: KINEMATICS 1D & 2D ==================== -->
+    <section class="module" id="mod-kinematics">
+      <div class="mod-header">
+        <div>
+          <h1>Kinematics — 1D, Graph Integration, 2D Projectile &amp; Circular</h1>
+          <p>Constant acceleration (SUVAT), piecewise a(t)/v(t) area integration, arbitrary-height projectiles, circular &amp; relative motion.</p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="mod-lectures">Spring L1 &amp; L2 • OpenStax Ch. 3–4</span><button class="btn btn-sm" onclick="openDiagram('dg-kin')">Δv / Graphs / 2D Collision Sketchpad →</button></div>
+      </div>
+
+      <div class="grid-2">
+        <!-- SUVAT 1D WITH UNITS -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">1D Constant Acceleration (SUVAT) Solver (Unit-Aware)</h2>
+            <span class="card-sub">Leave unknowns blank — enter any 3 of (Δx, v₀, v, a, t) in any units!</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>x₀</label>
+              <div class="input-unit-row"><input id="suvX0" type="number" step="any" value="0" /><select id="suvX0u"><option value="1" selected>m</option><option value="1e3">km</option><option value="1e-2">cm</option><option value="1e-3">mm</option></select></div>
+            </div>
+            <div class="field"><label>x (final)</label>
+              <div class="input-unit-row"><input id="suvX" type="number" step="any" placeholder="blank" /><select id="suvXu"><option value="1" selected>m</option><option value="1e3">km</option><option value="1e-2">cm</option><option value="1e-3">mm</option></select></div>
+            </div>
+            <div class="field"><label>v₀</label>
+              <div class="input-unit-row"><input id="suvV0" type="number" step="any" value="10" /><select id="suvV0u"><option value="1" selected>m/s</option><option value="0.2777777778">km/h</option><option value="0.01">cm/s</option></select></div>
+            </div>
+            <div class="field"><label>v (final)</label>
+              <div class="input-unit-row"><input id="suvV" type="number" step="any" value="0" /><select id="suvVu"><option value="1" selected>m/s</option><option value="0.2777777778">km/h</option><option value="0.01">cm/s</option></select></div>
+            </div>
+            <div class="field"><label>a</label>
+              <div class="input-unit-row"><input id="suvA" type="number" step="any" value="-2" /><select id="suvAu"><option value="1" selected>m/s²</option><option value="g">g</option><option value="0.01">cm/s²</option></select></div>
+            </div>
+            <div class="field"><label>t</label>
+              <div class="input-unit-row"><input id="suvT" type="number" step="any" placeholder="blank" /><select id="suvTu"><option value="1" selected>s</option><option value="60">min</option><option value="3600">h</option><option value="1e-3">ms</option></select></div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcSuvat()">Solve SUVAT</button>
+            <button class="btn btn-sm" onclick="preset2025Q7()">Dec 2025 Q7 (280 km/h)</button>
+            <button class="btn btn-sm" onclick="preset2025Q16()">Dec 2025 Q16 (20 cm)</button>
+            <button class="btn btn-sm" onclick="clearInputs(['suvX','suvV0','suvV','suvA','suvT']); document.getElementById('suvX0').value=0;">Clear</button>
+          </div>
+          <div class="out-box" id="suvOut"></div>
+          <canvas id="suvCanvas" class="plot"></canvas>
+        </div>
+
+        <!-- Piecewise Graph Integrator (a(t)->v(t)->x(t) AND v(t)->x(t)!) -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Piecewise Graph Integrator — a(t) → v(t) &amp; Distance x, or v(t) → x</h2>
+            <span class="card-sub">Supports step jumps (repeat t) &amp; ramps — solves Dec 2025 Q2 &amp; Dec 2024 Q1!</span>
+          </div>
+          <div class="form-grid" style="margin-bottom:8px">
+            <div class="field"><label>What is the y-axis?</label>
+              <select id="graphMode">
+                <option value="at" selected>a(t) Acceleration (m/s²) → v(t) &amp; Distance x!</option>
+                <option value="vt">v(t) Velocity (m/s) → Displacement &amp; Distance x</option>
+              </select>
+            </div>
+            <div class="field"><label>Initial position x₀ <span class="unit">m</span></label><input id="graphX0" type="number" step="any" value="0" /></div>
+          </div>
+          <div class="field">
+            <label>Vertices: one <code>t, y</code> per line (for step jumps, repeat same <code>t</code> on two lines!)</label>
+            <textarea id="graphPts" rows="5">0, 1.0
+1, 1.0
+1, 0.5
+2, 0.5</textarea>
+          </div>
+          <div class="form-grid" style="margin-top:8px">
+            <div class="field"><label>Known initial v₀ (or x₀ in v-t)</label><input id="graphInit" type="number" step="any" value="0" placeholder="blank if final known" /></div>
+            <div class="field"><label>Known final v_f (if v₀ blank)</label><input id="graphFinal" type="number" step="any" placeholder="optional" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcGraphIntegral()">Integrate Graph</button>
+            <button class="btn btn-sm" onclick="preset2025Q2()">Dec 2025 Q2 (Step a-t)</button>
+            <button class="btn btn-sm" onclick="presetQ1()">Dec 2024 Q1 (Tri a-t)</button>
+          </div>
+          <div class="out-box" id="graphOut"></div>
+          <canvas id="graphCanvas" class="plot"></canvas>
+        </div>
+      </div>
+
+      <!-- Two-Object 1D Catch-Up / Meeting Solver (June 2026 Q2 & June 2025 Q4) -->
+      <div class="card" style="margin-top:16px">
+        <div class="card-head">
+          <h2 class="card-title">Two-Object 1D Catch-Up / Meeting Solver (x₁(t) = x₂(t))</h2>
+          <span class="card-sub">Solves bike vs motorcycle (June 2026 Q2) &amp; two-ball vertical throw/drop (June 2025 Q4)!</span>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Obj 1: x₁₀ <span class="unit">m</span></label><input id="m1X0" type="number" step="any" value="0" /></div>
+          <div class="field"><label>Obj 1: v₁₀ <span class="unit">m/s</span></label><input id="m1V0" type="number" step="any" value="6" /></div>
+          <div class="field"><label>Obj 1: a₁ <span class="unit">m/s²</span></label><input id="m1A" type="number" step="any" value="0" /></div>
+          <div class="field"><label>Obj 2: x₂₀ <span class="unit">m</span></label><input id="m2X0" type="number" step="any" value="0" /></div>
+          <div class="field"><label>Obj 2: v₂₀ <span class="unit">m/s</span></label><input id="m2V0" type="number" step="any" value="0" /></div>
+          <div class="field"><label>Obj 2: a₂ <span class="unit">m/s²</span></label><input id="m2A" type="number" step="any" value="0.5" /></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" onclick="calcMeet1D()">Solve Meeting Time &amp; Position</button>
+          <button class="btn btn-sm" onclick="presetMeet2025()">June 2025 Q4 (Ball Up 50 m/s vs Drop 100 m)</button>
+        </div>
+        <div class="out-box" id="meetOut"></div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px">
+        <!-- 2D Projectile -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">2D Projectile Motion (Arbitrary Launch &amp; Landing Height)</h2>
+            <span class="card-sub">No air drag (for drag, use L7 ODE Solver)</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>v₀ <span class="unit">m/s</span></label><input id="projV0" type="number" step="any" value="25" /></div>
+            <div class="field"><label>Launch angle θ₀ <span class="unit">deg</span></label><input id="projAng" type="number" step="any" value="40" /></div>
+            <div class="field"><label>Initial height y₀ <span class="unit">m</span></label><input id="projY0" type="number" step="any" value="0" /></div>
+            <div class="field"><label>Landing height y_f <span class="unit">m</span></label><input id="projYf" type="number" step="any" value="0" /></div>
+            <div class="field"><label>Query at time t <span class="unit">s (opt)</span></label><input id="projTq" type="number" step="any" placeholder="optional" /></div>
+            <div class="field"><label>Query at x <span class="unit">m (opt)</span></label><input id="projXq" type="number" step="any" placeholder="optional" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcProjectile()">Calculate Trajectory</button>
+          </div>
+          <div class="out-box" id="projOut"></div>
+          <canvas id="projCanvas" class="plot"></canvas>
+        </div>
+
+        <!-- Circular & Relative Motion -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Circular Motion &amp; 2D Relative Velocity</h2>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Radius r <span class="unit">m</span></label><input id="circR" type="number" step="any" value="2" /></div>
+            <div class="field"><label>Speed v <span class="unit">m/s</span></label><input id="circV" type="number" step="any" value="6" /></div>
+            <div class="field"><label>OR Period T <span class="unit">s</span></label><input id="circT" type="number" step="any" placeholder="optional" /></div>
+            <div class="field"><label>Tangential a_t <span class="unit">m/s²</span></label><input id="circAt" type="number" step="any" value="0" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcCircular()">Compute Circular</button>
+          </div>
+          <div class="out-box" id="circOut"></div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:16px 0" />
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:8px">Relative Velocity: v_PS = v_PS' + v_S'S</div>
+          <div class="form-grid">
+            <div class="field"><label>v_PS' (x, y) <span class="unit">m/s</span></label><input id="rel1" type="text" value="10, 0" /></div>
+            <div class="field"><label>v_S'S (x, y) <span class="unit">m/s</span></label><input id="rel2" type="text" value="0, 4" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm btn-primary" onclick="calcRelative()">Add Vectors</button>
+          </div>
+          <div class="out-box" id="relOut"></div>
+        </div>
+      </div>
+
+      <details class="note-block" open>
+        <summary>Complete Notes &amp; Formulas — Kinematics 1D &amp; 2D</summary>
+        <div class="note-body">
+          <div class="formula-grid">
+            <div class="f-card"><div class="f-name">General 1D Calculus Relations</div><div class="f-eq">v(t) = v₀ + ∫a(t)dt &nbsp;|&nbsp; x(t) = x₀ + ∫v(t)dt</div><div class="f-note">Signed area under a(t) graph equals Δv = v(t₂) − v(t₁). Signed area under v(t) equals Δx.</div></div>
+            <div class="f-card"><div class="f-name">4 Constant-Acceleration Equations</div><div class="f-eq">v = v₀ + at &nbsp;|&nbsp; x = x₀ + ½(v₀+v)t<br>x = x₀ + v₀t + ½at² &nbsp;|&nbsp; v² = v₀² + 2a(x−x₀)</div><div class="f-note">Valid ONLY when acceleration a is constant!</div></div>
+            <div class="f-card"><div class="f-name">2D Projectile (Level Ground y = y₀)</div><div class="f-eq">T_tof = 2v₀sinθ/g &nbsp;|&nbsp; H = (v₀sinθ)²/(2g)<br>R = v₀²sin(2θ)/g</div><div class="f-note">Max range at θ = 45° (level ground). General trajectory: y(x) = y₀ + x·tanθ − g·x² / (2v₀²cos²θ).</div></div>
+            <div class="f-card"><div class="f-name">Circular Motion</div><div class="f-eq">v = 2πr/T = ωr &nbsp;|&nbsp; a_c = v²/r = ω²r<br>a_t = dv/dt = rα &nbsp;|&nbsp; |a| = √(a_c² + a_t²)</div><div class="f-note">Centripetal acceleration always points radially inward toward the center!</div></div>
+          </div>
+          <div class="callout trap"><strong>Common Exam Trap:</strong> On an a(t) graph (like Q1), if a car brakes to a stop (v_f = 0) with negative acceleration area Δv = −9 m/s, then v_f − v₀ = −9 ⇒ v₀ = +9 m/s (positive, not negative!).</div>
+        </div>
+      </details>
+    </section>
+

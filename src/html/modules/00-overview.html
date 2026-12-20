@@ -1,0 +1,111 @@
+    <!-- ==================== MODULE 00: OVERVIEW, CONSTANTS & GLOSSARY ==================== -->
+    <section class="module active" id="mod-overview">
+      <div class="mod-header">
+        <div>
+          <h1>DTU 10060 Physics — Exam Command Center</h1>
+          <p>All Spring &amp; Autumn formulas, interactive solvers, RK4 ODE simulator, error propagation, and worked Dec 2024 exam solutions — 100% offline.</p>
+        </div>
+        <span class="mod-lectures">4-Hour Exam • All Aids Except Internet</span>
+      </div>
+
+      <div class="callout ok">
+        <strong>Exam Strategy (DTU 10060 / 10063):</strong> No negative marking for wrong answers — always answer every question! Some multiple-choice questions have <strong>multiple correct options</strong> (partial credit applies). Always check: (1) Kelvin vs °C, (2) Radians vs Degrees, (3) Dependent vs Independent uncertainties, (4) Sign of charge <code>q = -e</code> for electrons in Right-Hand Rule, and (5) Large-angle vs small-angle pendulum (use the RK4 ODE Solver in <strong>L7</strong>!).
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Fundamental Physical Constants</h2>
+            <span class="card-sub">Click any symbol to copy into Scratchpad</span>
+          </div>
+          <div class="tbl-wrap">
+            <table class="data-tbl" id="constantsTable">
+              <thead><tr><th>Constant</th><th>Symbol</th><th>Value</th><th>Units</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Instant Unit Converter</h2>
+              <span class="card-sub">Exam-critical conversions</span>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Category</label>
+                <select id="ucCat">
+                  <option value="pressure">Pressure</option>
+                  <option value="energy">Energy</option>
+                  <option value="volume">Volume</option>
+                  <option value="speed">Speed</option>
+                  <option value="temp">Temperature</option>
+                  <option value="angle">Angle / Angular Speed</option>
+                  <option value="length">Length</option>
+                  <option value="mass">Mass</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Value</label>
+                <input id="ucVal" type="number" step="any" value="1" />
+              </div>
+              <div class="field">
+                <label>From</label>
+                <select id="ucFrom"></select>
+              </div>
+              <div class="field">
+                <label>To</label>
+                <select id="ucTo"></select>
+              </div>
+            </div>
+            <div class="out-box ok" id="ucOut" style="margin-top:10px; font-weight:700; font-size:15px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">SI Prefixes Reference</h2>
+            </div>
+            <div class="tbl-wrap">
+              <table class="data-tbl">
+                <thead><tr><th>Prefix</th><th>Sym</th><th>Factor</th><th>Prefix</th><th>Sym</th><th>Factor</th></tr></thead>
+                <tbody class="mono">
+                  <tr><td>Tera</td><td>T</td><td>10¹²</td><td>milli</td><td>m</td><td>10⁻³</td></tr>
+                  <tr><td>Giga</td><td>G</td><td>10⁹</td><td>micro</td><td>µ</td><td>10⁻⁶</td></tr>
+                  <tr><td>Mega</td><td>M</td><td>10⁶</td><td>nano</td><td>n</td><td>10⁻⁹</td></tr>
+                  <tr><td>kilo</td><td>k</td><td>10³</td><td>pico</td><td>p</td><td>10⁻¹²</td></tr>
+                  <tr><td>centi</td><td>c</td><td>10⁻²</td><td>femto</td><td>f</td><td>10⁻¹⁵</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-head">
+          <h2 class="card-title">Danish ↔ English Physics Glossary (From Lecture Notes)</h2>
+          <span class="card-sub">Essential for reading DTU Danish slides &amp; English exams</span>
+        </div>
+        <div class="tbl-wrap">
+          <table class="data-tbl">
+            <thead><tr><th>Danish (Slides)</th><th>English (Exam)</th><th>Danish (Slides)</th><th>English (Exam)</th></tr></thead>
+            <tbody>
+              <tr><td>Impuls / Bevægelsesmængde</td><td>Linear Momentum (p = mv)</td><td>Kraftens impuls</td><td>Impulse (J = Δp = FΔt)</td></tr>
+              <tr><td>Kraftmoment</td><td>Torque (τ = r × F)</td><td>Impulsmoment / Vinkelmoment</td><td>Angular Momentum (L = r × p = Iω)</td></tr>
+              <tr><td>Inertimoment</td><td>Moment of Inertia (I)</td><td>Parallelaksesætningen</td><td>Parallel-Axis Theorem (I = Icm + Md²)</td></tr>
+              <tr><td>Gnidning / Friktion (statisk/kinetisk)</td><td>Friction (static / kinetic)</td><td>Snorkraft / Normalkraft</td><td>Tension / Normal force</td></tr>
+              <tr><td>Skråplan / Trisse</td><td>Inclined plane / Pulley</td><td>Ren rulning (uden glidning)</td><td>Rolling without slipping</td></tr>
+              <tr><td>Fejlophobningsloven</td><td>Law of Error Propagation</td><td>Afhængige / Uafhængige usikkerheder</td><td>Dependent / Independent uncertainties</td></tr>
+              <tr><td>Standardafvigelse / Middelværdi</td><td>Standard deviation / Mean</td><td>Usikkerhed på middelværdi</td><td>SDOM (s / √N)</td></tr>
+              <tr><td>Varmekapacitet / Smeltevarme</td><td>Heat capacity / Latent heat of fusion</td><td>Isobar / Isochor / Isoterm / Adiabatisk</td><td>Isobaric / Isochoric / Isothermal / Adiabatic</td></tr>
+              <tr><td>Varmemaskine / Kølemaskine / Varmepumpe</td><td>Heat engine / Refrigerator / Heat pump</td><td>Ydelsesfaktor (K)</td><td>Coefficient of Performance (COP)</td></tr>
+              <tr><td>Undvigelseshastighed / Omløbstid</td><td>Escape velocity / Orbital period</td><td>Modstand / Resistivitet / Spænding</td><td>Resistance / Resistivity / Voltage</td></tr>
+              <tr><td>Strømførende ledning / Spole</td><td>Current-carrying wire / Solenoid</td><td>Elektromotorisk kraft (emf)</td><td>Electromotive force (ε)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+

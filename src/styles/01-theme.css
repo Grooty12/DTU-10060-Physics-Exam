@@ -1,0 +1,84 @@
+  /* ================= DESIGN SYSTEM (100% OFFLINE, ZERO EXTERNAL CDNS) ================= */
+  [data-theme="light"] {
+    color-scheme: light;
+    --bg: #f4f6f9;
+    --bg-subtle: #eaeef4;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #d8e0ea;
+    --border-strong: #bcc8d8;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --ink-muted: #5c6c80;
+    --accent: #1d4ed8;
+    --accent-hover: #1e40af;
+    --accent-soft: #eff6ff;
+    --accent-border: #bfdbfe;
+    --ok: #047857;
+    --ok-soft: #ecfdf5;
+    --ok-border: #a7f3d0;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --warn-border: #fde68a;
+    --err: #b91c1c;
+    --err-soft: #fef2f2;
+    --err-border: #fecaca;
+    --code-bg: #f1f5f9;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+    --canvas-bg: #ffffff;
+    --canvas-grid: #e2e8f0;
+    --canvas-axis: #475569;
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0c1118;
+    --bg-subtle: #111822;
+    --surface: #161f2c;
+    --surface-2: #1c2737;
+    --border: #2a374b;
+    --border-strong: #3b4d68;
+    --ink: #ecf2fa;
+    --ink-2: #c5d1e2;
+    --ink-muted: #8a9bb3;
+    --accent: #38bdf8;
+    --accent-hover: #0ea5e9;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --accent-border: rgba(56, 189, 248, 0.35);
+    --ok: #34d399;
+    --ok-soft: rgba(52, 211, 153, 0.12);
+    --ok-border: rgba(52, 211, 153, 0.35);
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.12);
+    --warn-border: rgba(251, 191, 36, 0.35);
+    --err: #f87171;
+    --err-soft: rgba(248, 113, 113, 0.12);
+    --err-border: rgba(248, 113, 113, 0.35);
+    --code-bg: #0f1620;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+    --canvas-bg: #101722;
+    --canvas-grid: #223044;
+    --canvas-axis: #94a3b8;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono, code, pre, .num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  code {
+    background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 0.92em;
+  }
+

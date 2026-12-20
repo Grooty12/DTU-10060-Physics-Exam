@@ -1,0 +1,154 @@
+    <!-- ==================== MODULE 06: ROTATION, TORQUE, ANGULAR MOMENTUM & FLYWHEELS ==================== -->
+    <section class="module" id="mod-rotation">
+      <div class="mod-header">
+        <div>
+          <h1>Rotation, Moment of Inertia, Torque, Angular Momentum &amp; Flywheels</h1>
+          <p>Composite inertia &amp; cutout-hole builder (parallel-axis theorem), rolling race down incline, 3D torque &amp; L = r × mv comparison (Q10), and flywheel energy storage (L13).</p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="mod-lectures">Spring L11, L12 &amp; L13 • Exam Q10</span><button class="btn btn-sm" onclick="openDiagram('dg-ang')">Angular Mom. Sketchpad →</button><button class="btn btn-sm" onclick="openDiagram('dg-torque')">Disk Torque / MOI →</button></div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Composite Moment of Inertia & Parallel Axis Builder -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Composite Moment of Inertia &amp; Hole-Subtraction Builder</h2>
+            <span class="card-sub">I = Σ (I_cm + M·d²) — use NEGATIVE mass for drilled holes!</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Shape</label>
+              <select id="moiShape">
+                <option value="disk">Solid Cylinder / Disk (½MR²)</option>
+                <option value="hoop">Thin Hoop / Ring (MR²)</option>
+                <option value="annular">Annular Cylinder ½M(R₁²+R₂²)</option>
+                <option value="rod_c">Thin Rod — Center (1/12 ML²)</option>
+                <option value="rod_e">Thin Rod — End (1/3 ML²)</option>
+                <option value="sphere">Solid Sphere (2/5 MR²)</option>
+                <option value="shell">Spherical Shell (2/3 MR²)</option>
+                <option value="slab">Rectangular Slab 1/12 M(a²+b²)</option>
+                <option value="point">Point Mass (0 + Md²)</option>
+              </select>
+            </div>
+            <div class="field"><label>Mass M <span class="unit">kg (neg = hole)</span></label><input id="moiM" type="number" step="any" value="1" /></div>
+            <div class="field"><label>R or L or a <span class="unit">m</span></label><input id="moiR1" type="number" step="any" value="6" /></div>
+            <div class="field"><label>R₂ or b <span class="unit">m (annular/slab)</span></label><input id="moiR2" type="number" step="any" value="0" /></div>
+            <div class="field"><label>Axis offset d <span class="unit">m</span></label><input id="moiD" type="number" step="any" value="0" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="addMoiPart()">+ Add Component</button>
+            <button class="btn btn-sm" onclick="presetMoiHole()">Rep p.15: Disk (6R) − Hole (R)</button>
+            <button class="btn btn-sm" onclick="clearMoi()">Clear List</button>
+          </div>
+          <div class="tbl-wrap" style="margin-top:10px">
+            <table class="data-tbl" id="moiTable"><thead><tr><th>Shape</th><th>M</th><th>Dims</th><th>d</th><th>I_part</th><th></th></tr></thead><tbody></tbody></table>
+          </div>
+          <div class="out-box ok" id="moiOut"></div>
+        </div>
+
+        <!-- Rolling Without Slipping + Hinged Rod + Angular Momentum Conservation -->
+        <div class="stack">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Rolling Without Slipping Down Incline (Race Solver)</h2>
+              <span class="card-sub">a = g·sinθ / (1 + c), where I_cm = c·MR²</span>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>Body Shape (c = I/MR²)</label>
+                <select id="rollC">
+                  <option value="0">Frictionless Slide (c = 0)</option>
+                  <option value="0.4" selected>Solid Sphere (c = 2/5 = 0.4)</option>
+                  <option value="0.5">Solid Cylinder / Disk (c = 1/2 = 0.5)</option>
+                  <option value="0.6666667">Hollow Spherical Shell (c = 2/3)</option>
+                  <option value="1">Thin Hoop / Ring (c = 1)</option>
+                </select>
+              </div>
+              <div class="field"><label>Incline Angle θ <span class="unit">deg</span></label><input id="rollAng" type="number" step="any" value="30" /></div>
+              <div class="field"><label>Drop Height h <span class="unit">m</span></label><input id="rollH" type="number" step="any" value="2" /></div>
+              <div class="field"><label>Mass M <span class="unit">kg</span></label><input id="rollM" type="number" step="any" value="3" /></div>
+              <div class="field"><label>Radius R <span class="unit">m</span></label><input id="rollR" type="number" step="any" value="0.2" /></div>
+            </div>
+            <div class="btn-row"><button class="btn btn-primary" onclick="calcRolling()">Solve Rolling</button></div>
+            <div class="out-box" id="rollOut"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Angular Momentum Conservation (I₁ω₁ = I₂ω₂)</h2>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>I₁ <span class="unit">kg·m²</span></label><input id="angI1" type="number" step="any" value="4" /></div>
+              <div class="field"><label>ω₁ <span class="unit">rad/s</span></label><input id="angW1" type="number" step="any" value="2" /></div>
+              <div class="field"><label>I₂ <span class="unit">kg·m²</span></label><input id="angI2" type="number" step="any" value="1.5" /></div>
+            </div>
+            <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcAngCons()">Solve ω₂ &amp; ΔK</button></div>
+            <div class="out-box" id="angConsOut"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px">
+        <!-- Multi-Particle Angular Momentum Comparator (Exam Q10!) -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Particle Angular Momentum L = r × (m·v) Comparator</h2>
+            <span class="card-sub">Ranks multiple particles — directly solves Exam Q10!</span>
+          </div>
+          <div class="field">
+            <label>One particle per line: <code>Label, m, rx, ry, rz, vx, vy, vz</code></label>
+            <textarea id="angParts" rows="5">A, 1, -1, 1, 0, 0, 1, 0
+B, 1, 1, 1, 0, 2, 0, 0
+C, 1, -1, -1, 0, -1.41421356, -1.41421356, 0
+D, 1, 1, -1, 0, 1.41421356, 1.41421356, 0</textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcAngParticles()">Compute &amp; Rank |L|</button>
+            <button class="btn btn-sm" onclick="presetQ10()">Load Dec 2024 Q10</button>
+          </div>
+          <div class="out-box" id="angPartsOut"></div>
+        </div>
+
+        <!-- Flywheel Energy Storage & Material Stress (Lecture 13 Sustainability) -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Flywheel Energy Storage &amp; Stress (Lecture 13 Sustainability)</h2>
+            <span class="card-sub">Rim stress σ = ρR²ω² • Max energy density E/m = K·σ/ρ</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Material Preset</label>
+              <select id="fwMat" onchange="applyFwPreset()">
+                <option value="custom">Custom</option>
+                <option value="steel" selected>High-Strength Steel (ρ=7850, σ=1.0 GPa)</option>
+                <option value="carbon">Carbon Fiber (ρ=1600, σ=3.5 GPa)</option>
+                <option value="titanium">Titanium Alloy (ρ=4500, σ=0.9 GPa)</option>
+                <option value="jet">JET Flywheel (775 t, 225 rpm, R=4.5 m)</option>
+              </select>
+            </div>
+            <div class="field"><label>Density ρ <span class="unit">kg/m³</span></label><input id="fwRho" type="number" step="any" value="7850" /></div>
+            <div class="field"><label>Max Stress σ_max <span class="unit">MPa</span></label><input id="fwSig" type="number" step="any" value="1000" /></div>
+            <div class="field"><label>Radius R <span class="unit">m</span></label><input id="fwR" type="number" step="any" value="0.5" /></div>
+            <div class="field"><label>Mass m <span class="unit">kg</span></label><input id="fwM" type="number" step="any" value="50" /></div>
+            <div class="field"><label>Shape Factor (Thin Rim=0.5, Disk=0.25)</label>
+              <select id="fwShape">
+                <option value="rim" selected>Thin Rim / Hoop (I = MR², E/m = ½σ/ρ)</option>
+                <option value="disk">Solid Disk (I = ½MR², E/m ≈ ¼σ/ρ)</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row"><button class="btn btn-primary" onclick="calcFlywheel()">Calculate Max ω &amp; Energy</button></div>
+          <div class="out-box" id="fwOut"></div>
+        </div>
+      </div>
+
+      <details class="note-block">
+        <summary>Complete Notes &amp; Reference Table — Rotational Mechanics &amp; Moments of Inertia</summary>
+        <div class="note-body">
+          <div class="formula-grid">
+            <div class="f-card"><div class="f-name">Rotational Kinematics &amp; Rolling</div><div class="f-eq">ω = dθ/dt &nbsp;|&nbsp; α = dω/dt<br>s_cm = Rθ, v_cm = Rω, a_cm = Rα</div><div class="f-note">Constant α: θ = θ₀ + ω₀t + ½αt², ω² = ω₀² + 2αΔθ.</div></div>
+            <div class="f-card"><div class="f-name">Rotational Energy &amp; Parallel Axis</div><div class="f-eq">K = ½Mv_cm² + ½I_cm ω²<br>I = I_cm + Md²</div><div class="f-note">For a hole cut from a disk of radius 6R and mass M, hole mass is m_h = M·(R/6R)² = M/36, shifted by d = 5R: subtract I_hole = ½m_h R² + m_h(5R)².</div></div>
+            <div class="f-card"><div class="f-name">Torque, Angular Momentum &amp; Statics</div><div class="f-eq">τ = r × F (|τ| = rFsinφ) &nbsp;|&nbsp; Στ = Iα<br>L = r × mv = Iω &nbsp;|&nbsp; dL/dt = Στ</div><div class="f-note">Static equilibrium: BOTH ΣF = 0 AND Στ = 0 about ANY pivot! Work: W = ∫τ dθ = ΔK_rot; Power: P = τω.</div></div>
+            <div class="f-card"><div class="f-name">Rolling Race Ranking (Fastest → Slowest)</div><div class="f-eq">Slide (0) &gt; Sphere (2/5) &gt; Disk (1/2) &gt; Shell (2/3) &gt; Hoop (1)</div><div class="f-note">Independent of mass M and radius R! Depends ONLY on dimensionless shape factor c = I/(MR²).</div></div>
+          </div>
+        </div>
+      </details>
+    </section>
+

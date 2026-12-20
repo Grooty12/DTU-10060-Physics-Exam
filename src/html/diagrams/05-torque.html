@@ -1,0 +1,58 @@
+      <!-- PANE 5: 2D DISK TORQUE & RIGID-BODY MOI / PENDULUM BUILDER -->
+      <div class="diag-pane" id="dg-torque">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">2D Disk Torque Builder &amp; Rigid-Body MOI / Physical Pendulum Frame</h2>
+            <span class="card-sub">Draws lever arms r⊥, sums τ_net in units of R·F, compares all 8 Dec 2025 Q9 disks (A–H), or solves May 2017 Q8–9 &amp; June 2026 Q11 frames!</span>
+          </div>
+          <div class="form-grid" style="margin-bottom:10px;max-width:420px">
+            <div class="field"><label>Builder Mode</label>
+              <select id="dgTqMode" onchange="toggleDgTqMode(); drawDgTorque();">
+                <option value="disk" selected>Circular Disk Forces (τ = r⊥F)</option>
+                <option value="moi">2D Point-Mass / Rod Frame (I &amp; Period T)</option>
+              </select>
+            </div>
+          </div>
+          <div id="dgTqDiskBox">
+            <div class="diag-split">
+              <canvas id="dgTqCanvas" class="diag-canvas" style="height:330px"></canvas>
+              <div>
+                <div class="field" style="margin-bottom:8px">
+                  <label>Forces on unit circle (R=1): <code>px, py, Fmag, angleDeg</code> (0°=→, 90°=↑, 180°=←, −90°=↓; supports <code>sqrt(2)</code>)</label>
+                  <textarea id="dgTqForces" rows="4">0, 1, sqrt(2), 45
+1, 0, 1, -90</textarea>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-sm" onclick="drawDgTorque()">Draw &amp; Sum Torque</button>
+                  <button class="btn btn-sm" onclick="presetDgTq2025Q9()">Dec 2025 Q9 Gallery (A–H)</button>
+                </div>
+                <div class="out-box" id="dgTqOut"></div>
+              </div>
+            </div>
+            <div id="dgTqGallery" class="mini-gallery"></div>
+          </div>
+          <div id="dgTqMoiBox" style="display:none">
+            <div class="diag-split">
+              <canvas id="dgMoiCanvas" class="diag-canvas" style="height:330px"></canvas>
+              <div>
+                <div class="field" style="margin-bottom:8px">
+                  <label>Elements (one per line): <code>mass, m, x, y</code> OR <code>rod, m, x1, y1, x2, y2</code> (lengths in L, mass in m)</label>
+                  <textarea id="dgMoiList" rows="5">rod, 1, 0, 0, 0, -1
+rod, 1, -0.5, -1, 0.5, -1</textarea>
+                </div>
+                <div class="field" style="max-width:220px;margin-bottom:8px">
+                  <label>Pivot point (<code>px, py</code>)</label>
+                  <input id="dgMoiPivot" type="text" value="0, 0" />
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-sm" onclick="drawDgTorque()">Compute I &amp; Period T</button>
+                  <button class="btn btn-sm" onclick="presetDgMoi2017()">May 2017 Q8–9 (Inverted-T)</button>
+                  <button class="btn btn-sm" onclick="presetDgMoi2026()">June 2026 Q11 (4-Mass Cross)</button>
+                </div>
+                <div class="out-box" id="dgMoiOut"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+

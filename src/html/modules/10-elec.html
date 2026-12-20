@@ -1,0 +1,199 @@
+    <!-- ==================== MODULE 10: ELECTROSTATICS & CIRCUITS ==================== -->
+    <section class="module" id="mod-elec">
+      <div class="mod-header">
+        <div>
+          <h1>Electrostatics, Electric Potential, Current &amp; Resistance</h1>
+          <p>3D point-charge superposition (E, V, F, W_assembly), infinite line/plane/capacitor fields, uniform-E pendulum (Q20!), resistance ratios (Q19!), drift speed &amp; Ohm's law.</p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="mod-lectures">Autumn E7 &amp; E8 • Exam Q19 &amp; Q20</span><button class="btn btn-sm" onclick="openDiagram('dg-elec')">2D Charge Sketchpad →</button><button class="btn btn-sm" onclick="openDiagram('dg-efield')">E-Lines &amp; Thermo Box →</button></div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Point Charge Superposition -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">3D Point-Charge Superposition &amp; Assembly Energy</h2>
+            <span class="card-sub">Computes E(P), V(P), F on q₀, and W = ½k Σ qᵢqⱼ/rᵢⱼ</span>
+          </div>
+          <div class="field">
+            <label>Source charges (one per line: <code>q (C), x (m), y (m), z (m)</code>)</label>
+            <textarea id="chgList" rows="4">1e-6, -0.5, 0, 0
+-1e-6, 0.5, 0, 0</textarea>
+          </div>
+          <div class="form-grid" style="margin-top:8px">
+            <div class="field"><label>Field Point P (x, y, z) <span class="unit">m</span></label><input id="chgP" type="text" value="0, 0.5, 0" /></div>
+            <div class="field"><label>Test charge q₀ at P <span class="unit">C</span></label><input id="chgQ0" type="number" step="any" value="1.602176634e-19" /></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-primary" onclick="calcCharges()">Compute E, V, F &amp; U_sys</button></div>
+          <div class="out-box" id="chgOut"></div>
+        </div>
+
+        <!-- Continuous Distributions + Particle Acceleration + Q20 String Tension -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Infinite Line, Plane, Parallel Plates &amp; Potential Drop ΔV</h2>
+            <span class="card-sub">Also solves Charged Pendulum / String in Uniform E (Exam Q20!)</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Line density λ <span class="unit">C/m</span></label><input id="edLam" type="number" step="any" value="1e-6" /></div>
+            <div class="field"><label>Dist z from line <span class="unit">m</span></label><input id="edZ" type="number" step="any" value="0.1" /></div>
+            <div class="field"><label>Surface density σ <span class="unit">C/m²</span></label><input id="edSig" type="number" step="any" value="1e-6" /></div>
+            <div class="field"><label>Accel. Potential ΔV <span class="unit">V</span></label><input id="edDV" type="number" step="any" value="200" /></div>
+            <div class="field"><label>Particle Preset</label>
+              <select id="edPart">
+                <option value="proton" selected>Proton (+e, 1.6726e-27 kg)</option>
+                <option value="electron">Electron (−e, 9.1094e-31 kg)</option>
+                <option value="alpha">Alpha (+2e, 6.6447e-27 kg)</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row"><button class="btn btn-primary" onclick="calcFieldDist()">Compute E &amp; Speed v</button></div>
+          <div class="out-box" id="edOut"></div>
+          <div class="callout ok" style="margin-top:10px; font-size:12.5px">
+            <strong>Exam Q20 (2024) Exact Result (String length l in uniform E):</strong> Block starts perpendicular to E (90° away) and swings to parallel to E: <code>W = qEl = ½mv² ⇒ mv²/l = 2qE</code>. Radial N2: <code>T − qE = 2qE ⇒ T = 3qE</code>! (General release angle θ₀ from E: <code>T = qE(3 − 2cosθ₀)</code>.)
+          </div>
+        </div>
+      </div>
+
+      <!-- NEW: Charged Particle Falling in Uniform E-Field + Gravity (Dec 2025 Q16, Q17, Q18 & June 2025 Q20!) -->
+      <div class="card" style="margin-top:16px">
+        <div class="card-head">
+          <h2 class="card-title">Charged Ball Falling in Uniform E-Field + Gravity</h2>
+          <span class="card-sub">Solves Dec 2025 Q16–Q18 (a, v, direction of E, and |E| = m|g − a|/|q|) &amp; June 2025 Q20!</span>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Mass m <span class="unit">g</span></label><input id="efM" type="number" step="any" value="53" /></div>
+          <div class="field"><label>Charge q <span class="unit">mC (signed!)</span></label><input id="efQ" type="number" step="any" value="0.13" /></div>
+          <div class="field"><label>Fall height h <span class="unit">cm</span></label><input id="efH" type="number" step="any" value="20" /></div>
+          <div class="field"><label>Fall time t <span class="unit">s</span></label><input id="efT" type="number" step="any" value="0.65" /></div>
+          <div class="field"><label>Initial v₀ <span class="unit">m/s (down)</span></label><input id="efV0" type="number" step="any" value="0" /></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="calcEFieldFall()">Solve a, v, E Direction &amp; |E|</button>
+          <button class="btn btn-sm" onclick="preset2025Q16_18()">Dec 2025 Q16–Q18</button>
+        </div>
+        <div class="out-box" id="efOut"></div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px">
+        <!-- Resistance Ratio (Exam Q19!), Geometry & Temp Dependence -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Resistance R = ρL/A, Ratio R_A/R_B (Exam Q19!) &amp; Temp</h2>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>L_A <span class="unit">any unit</span></label><input id="rrLa" type="number" step="any" value="10" /></div>
+            <div class="field"><label>d_A (diameter) <span class="unit">any unit</span></label><input id="rrDa" type="number" step="any" value="1" /></div>
+            <div class="field"><label>L_B <span class="unit">same as L_A</span></label><input id="rrLb" type="number" step="any" value="50" /></div>
+            <div class="field"><label>d_B (diameter) <span class="unit">same as d_A</span></label><input id="rrDb" type="number" step="any" value="2" /></div>
+            <div class="field"><label>ρ_A / ρ_B ratio</label><input id="rrRho" type="number" step="any" value="1" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcResRatio()">Compute Ratio R_A / R_B</button>
+            <button class="btn btn-sm" onclick="presetQ19()">Load Dec 2024 Q19</button>
+          </div>
+          <div class="out-box" id="rrOut"></div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Wire Resistance, Temp ρ(T) &amp; Drift Velocity v_d = I/(nqA)</div>
+          <div class="form-grid">
+            <div class="field"><label>ρ₀ <span class="unit">Ω·m (Cu=1.68e-8)</span></label><input id="wrRho" type="number" step="any" value="1.68e-8" /></div>
+            <div class="field"><label>Length L <span class="unit">m</span></label><input id="wrL" type="number" step="any" value="100" /></div>
+            <div class="field"><label>Diameter d <span class="unit">mm</span></label><input id="wrD" type="number" step="any" value="2" /></div>
+            <div class="field"><label>Temp coeff α <span class="unit">1/K (Cu=0.0039)</span></label><input id="wrAlp" type="number" step="any" value="0.0039" /></div>
+            <div class="field"><label>ΔT = T − T₀ <span class="unit">K</span></label><input id="wrDT" type="number" step="any" value="0" /></div>
+            <div class="field"><label>Current I <span class="unit">A</span></label><input id="wrI" type="number" step="any" value="5" /></div>
+            <div class="field"><label>Carrier n <span class="unit">m⁻³ (Cu=8.5e28)</span></label><input id="wrN" type="number" step="any" value="8.5e28" /></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcWire()">Compute R, V, P &amp; v_d</button></div>
+          <div class="out-box" id="wrOut"></div>
+        </div>
+
+        <!-- Ohm's Law, Power & Resistor Combinations -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Ohm's Law, Electric Power &amp; Series / Parallel Resistors</h2>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Voltage V <span class="unit">V (opt)</span></label><input id="ohmV" type="number" step="any" value="12" /></div>
+            <div class="field"><label>Current I <span class="unit">A (opt)</span></label><input id="ohmI" type="number" step="any" placeholder="blank" /></div>
+            <div class="field"><label>Resistance R <span class="unit">Ω (opt)</span></label><input id="ohmR" type="number" step="any" value="4" /></div>
+            <div class="field"><label>Power P <span class="unit">W (opt)</span></label><input id="ohmP" type="number" step="any" placeholder="blank" /></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-primary" onclick="calcOhm()">Solve Any 2 → All 4</button></div>
+          <div class="out-box" id="ohmOut"></div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
+          <div class="field">
+            <label>Resistors list (Ω, comma separated — computes BOTH Series &amp; Parallel R_eq)</label>
+            <input id="resList" type="text" value="10, 20, 30" />
+          </div>
+          <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcResNet()">Compute R_series &amp; R_parallel</button></div>
+          <div class="out-box" id="resNetOut"></div>
+        </div>
+      </div>
+
+
+      <!-- EM WEEK 1–2 EXTRAS -->
+      <div class="card" style="margin-top:16px">
+        <div class="card-head">
+          <h2 class="card-title">EM Week 1–2 Extras — 1D Equilibrium, Closest Approach, HVDC Loss &amp; Metal Carrier Density</h2>
+          <span class="card-sub">Covers EM W1 Ex 2, 7, 8 &amp; EM W2 Ex 3, 4</span>
+        </div>
+        <div class="grid-3">
+          <div>
+            <div style="font-size:12.5px;font-weight:700;margin-bottom:6px">1D Force Balance &amp; Closest Approach (W1 Ex 2 &amp; 7)</div>
+            <div class="form-grid">
+              <div class="field"><label>q₁ <span class="unit">nC</span></label><input id="ew1Q1" type="number" step="any" value="1" /></div>
+              <div class="field"><label>r₁ (from test q) <span class="unit">cm</span></label><input id="ew1R1" type="number" step="any" value="3" /></div>
+              <div class="field"><label>r₂ (from test q) <span class="unit">cm</span></label><input id="ew1R2" type="number" step="any" value="1" /></div>
+              <div class="field"><label>Head-on r_min <span class="unit">m (opt)</span></label><input id="ew1Rmin" type="number" step="any" value="1e-15" /></div>
+              <div class="field"><label>Ion mass <span class="unit">u (D=2)</span></label><input id="ew1MassU" type="number" step="any" value="2" /></div>
+            </div>
+            <div class="btn-row"><button class="btn btn-primary btn-sm" onclick="calcEmW1()">Solve q₂ &amp; v_head-on</button></div>
+            <div class="out-box" id="ew1Out"></div>
+          </div>
+
+          <div>
+            <div style="font-size:12.5px;font-weight:700;margin-bottom:6px">HVDC Transmission Line Loss (W2 Ex 4)</div>
+            <div class="form-grid">
+              <div class="field"><label>Power P <span class="unit">MW</span></label><input id="hvP" type="number" step="any" value="1000" /></div>
+              <div class="field"><label>Voltage V <span class="unit">kV</span></label><input id="hvV" type="number" step="any" value="500" /></div>
+              <div class="field"><label>Total R <span class="unit">Ω</span></label><input id="hvR" type="number" step="any" value="10" /></div>
+            </div>
+            <div class="btn-row"><button class="btn btn-primary btn-sm" onclick="calcHvdc()">Compute I &amp; P_loss</button></div>
+            <div class="out-box" id="hvOut"></div>
+          </div>
+
+          <div>
+            <div style="font-size:12.5px;font-weight:700;margin-bottom:6px">Conduction Electron Density n (W2 Ex 3)</div>
+            <div class="form-grid">
+              <div class="field"><label>Metal Preset</label>
+                <select id="mnPreset" onchange="applyMetalPreset()">
+                  <option value="cu" selected>Cu (Z=1, 8800, 0.0635)</option>
+                  <option value="ag">Ag (Z=1, 10500, 0.108)</option>
+                  <option value="al">Al (Z=3, 2700, 0.0270)</option>
+                </select>
+              </div>
+              <div class="field"><label>Valence Z</label><input id="mnZ" type="number" step="any" value="1" /></div>
+              <div class="field"><label>ρ_m <span class="unit">kg/m³</span></label><input id="mnRho" type="number" step="any" value="8800" /></div>
+              <div class="field"><label>M <span class="unit">kg/mol</span></label><input id="mnM" type="number" step="any" value="0.0635" /></div>
+            </div>
+            <div class="btn-row"><button class="btn btn-primary btn-sm" onclick="calcMetalN()">Compute n = ZρN_A/M</button></div>
+            <div class="out-box" id="mnOut"></div>
+          </div>
+        </div>
+      </div>
+
+      <details class="note-block">
+        <summary>Complete Notes &amp; Formulas — Electrostatics, Potential &amp; Ohm's Law</summary>
+        <div class="note-body">
+          <div class="formula-grid">
+            <div class="f-card"><div class="f-name">Coulomb, Field &amp; Potential</div><div class="f-eq">F = k·qQ/r² r̂ | E = k·Q/r² r̂<br>V = k·Q/r | U = qV | E = −∇V</div><div class="f-note">k = 1/(4πε₀) = 8.98755×10⁹ N·m²/C². Electric field ALWAYS points from HIGH potential to LOW potential!</div></div>
+            <div class="f-card"><div class="f-name">Continuous Distributions</div><div class="f-eq">Infinite line: E = λ / (2πε₀ r)<br>Single infinite plane: E = σ / (2ε₀)<br>Two opposite plates (±σ): E = σ / ε₀</div><div class="f-note"><strong>EXAM TRAP (Q23):</strong> Between TWO oppositely charged infinite plates (+σ and −σ), the fields ADD: σ/(2ε₀) + σ/(2ε₀) = σ/ε₀ (no factor of 2!).</div></div>
+            <div class="f-card"><div class="f-name">Current, Resistance &amp; Power</div><div class="f-eq">I = dQ/dt = nqAv_d | V = IR<br>R = ρL/A | ρ(T) = ρ₀(1 + α(T−T₀))<br>P = IV = I²R = V²/R</div><div class="f-note">Circular wire: A = πr² = πd²/4, so R ∝ L/d². Doubling diameter reduces resistance by a factor of 4!</div></div>
+          </div>
+        </div>
+      </details>
+    </section>
+

@@ -1,0 +1,32 @@
+  <!-- ================= LEFT SIDEBAR ================= -->
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">Quick Access</div>
+    <button class="nav-btn active" data-mod="mod-overview"><span>Constants, Units &amp; Glossary</span><span class="nav-code">00</span></button>
+    <button class="nav-btn" data-mod="mod-exam"><span>Exams: Dec 2025 &amp; 2024</span><span class="nav-code">EX</span></button>
+    <button class="nav-btn" data-mod="mod-diagrams"><span>Visual Diagram Studio</span><span class="nav-code">DG</span></button>
+
+    <div class="nav-group">Spring — Mechanics &amp; Data</div>
+    <button class="nav-btn" data-mod="mod-kinematics"><span>Kinematics 1D &amp; 2D</span><span class="nav-code">L1–2</span></button>
+    <button class="nav-btn" data-mod="mod-uncertainty"><span>Uncertainty &amp; Dimensions</span><span class="nav-code">L3–4</span></button>
+    <button class="nav-btn" data-mod="mod-forces"><span>Forces, Friction &amp; Drag</span><span class="nav-code">L5–6</span></button>
+    <button class="nav-btn" data-mod="mod-ode"><span>ODE Solver &amp; Oscillations</span><span class="nav-code">L7</span></button>
+    <button class="nav-btn" data-mod="mod-energy"><span>Work, Energy &amp; Collisions</span><span class="nav-code">L8–10</span></button>
+    <button class="nav-btn" data-mod="mod-rotation"><span>Rotation, Torque &amp; Flywheels</span><span class="nav-code">L11–13</span></button>
+
+    <div class="nav-group">Autumn — Thermo, Grav &amp; EM</div>
+    <button class="nav-btn" data-mod="mod-thermo1"><span>Heat, Gas &amp; Kinetic Theory</span><span class="nav-code">E1–2</span></button>
+    <button class="nav-btn" data-mod="mod-thermo2"><span>pV Cycles, Engines &amp; Entropy</span><span class="nav-code">E3–5</span></button>
+    <button class="nav-btn" data-mod="mod-grav"><span>Gravitation &amp; Orbits</span><span class="nav-code">E6</span></button>
+    <button class="nav-btn" data-mod="mod-elec"><span>Electrostatics &amp; Circuits</span><span class="nav-code">E7–8</span></button>
+    <button class="nav-btn" data-mod="mod-mag"><span>Magnetism, Lenz &amp; Motors</span><span class="nav-code">E9–12</span></button>
+
+    <div class="g-toggle-box">
+      <label for="globalG"><span>Default Gravity g</span><span class="mono" id="gBadge">9.82 m/s²</span></label>
+      <select id="globalG">
+        <option value="9.82" selected>9.82 m/s² (DTU / Denmark)</option>
+        <option value="9.81">9.81 m/s² (Standard 3 sig figs)</option>
+        <option value="9.80665">9.80665 m/s² (Exact standard)</option>
+        <option value="9.8">9.8 m/s² (Textbook 2 sig figs)</option>
+      </select>
+    </div>
+  </nav>

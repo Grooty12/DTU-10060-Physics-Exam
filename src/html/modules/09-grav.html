@@ -1,0 +1,63 @@
+    <!-- ==================== MODULE 09: GRAVITATION & ORBITS ==================== -->
+    <section class="module" id="mod-grav">
+      <div class="mod-header">
+        <div>
+          <h1>Gravitation, Circular &amp; Elliptical Orbits, Kepler's Laws &amp; Black Holes</h1>
+          <p>Newton's law of gravity, exact potential energy, escape speed, Schwarzschild radius, orbital period, and Kepler's 1st–3rd laws (Exam Q9!).</p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="mod-lectures">Autumn E6 • Exam Q9</span><button class="btn btn-sm" onclick="openDiagram('dg-orbit')">Orbit Focus Visual Deduce →</button></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Central Body, Circular Orbit, Escape &amp; Black Hole Solver</h2>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Central Body Preset</label>
+              <select id="grBody" onchange="applyGravPreset()">
+                <option value="earth" selected>Earth (M=5.972e24, R=6.371e6)</option>
+                <option value="sun">Sun (M=1.989e30, R=6.957e8)</option>
+                <option value="moon">Moon (M=7.342e22, R=1.737e6)</option>
+                <option value="mars">Mars (M=6.417e23, R=3.390e6)</option>
+                <option value="jupiter">Jupiter (M=1.898e27, R=6.991e7)</option>
+              </select>
+            </div>
+            <div class="field"><label>Central Mass M <span class="unit">kg</span></label><input id="grM" type="number" step="any" value="5.972e24" /></div>
+            <div class="field"><label>Body Radius R <span class="unit">m</span></label><input id="grR" type="number" step="any" value="6.371e6" /></div>
+            <div class="field"><label>Satellite mass m <span class="unit">kg</span></label><input id="grSatM" type="number" step="any" value="1000" /></div>
+            <div class="field"><label>Altitude h above R <span class="unit">m</span></label><input id="grH" type="number" step="any" value="400000" /></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-primary" onclick="calcGrav()">Solve Orbit &amp; Gravity</button></div>
+          <div class="out-box" id="grOut"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Elliptical Orbit (Kepler's Laws &amp; Vis-Viva) &amp; Period↔Radius</h2>
+            <span class="card-sub">Explains Exam Q9 (fastest at perigee → focus closest to longest arrows!)</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Perigee r_p <span class="unit">m</span></label><input id="ellRp" type="number" step="any" value="7.0e6" /></div>
+            <div class="field"><label>Apogee r_a <span class="unit">m</span></label><input id="ellRa" type="number" step="any" value="1.4e7" /></div>
+            <div class="field"><label>OR Target Period T <span class="unit">s (e.g. 86164 geo)</span></label><input id="ellT" type="number" step="any" value="86164" /></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-primary" onclick="calcElliptical()">Solve Ellipse &amp; Geostationary r</button></div>
+          <div class="out-box" id="ellOut"></div>
+          <canvas id="ellCanvas" class="plot" style="height:200px"></canvas>
+        </div>
+      </div>
+
+      <details class="note-block">
+        <summary>Complete Notes &amp; Formulas — Gravitation &amp; Kepler's Laws</summary>
+        <div class="note-body">
+          <div class="formula-grid">
+            <div class="f-card"><div class="f-name">Force, g(r) &amp; Potential Energy</div><div class="f-eq">F_G = GMm/r² &nbsp;|&nbsp; g(r) = GM/r²<br>U(r) = −GMm/r (U(∞) = 0)</div><div class="f-note">Use U = mgh ONLY when h ≪ R! For rockets/orbits always use U = −GMm/r.</div></div>
+            <div class="f-card"><div class="f-name">Escape Speed &amp; Schwarzschild Radius</div><div class="f-eq">v_esc = √(2GM/R) &nbsp;|&nbsp; R_S = 2GM/c²</div><div class="f-note">Escape occurs when total mechanical energy E = K + U = 0.</div></div>
+            <div class="f-card"><div class="f-name">Circular Orbit &amp; Kepler's 3rd Law</div><div class="f-eq">v_orb = √(GM/r) &nbsp;|&nbsp; T = 2πr^(3/2)/√(GM)<br>E_tot = K + U = −GMm/(2r) = −K</div><div class="f-note">Note: v_esc = √2 · v_orb at the same radius r!</div></div>
+            <div class="f-card"><div class="f-name">Kepler's 1st &amp; 2nd Laws (Exam Q9!)</div><div class="f-eq">r_p·v_p = r_a·v_a &nbsp;|&nbsp; v² = GM(2/r − 1/a)</div><div class="f-note">Planet/Earth sits at ONE focus (along the major axis, NOT center or minor axis!). By L conservation, speed is GREATEST at perigee (closest to the occupied focus).</div></div>
+          </div>
+        </div>
+      </details>
+    </section>
+

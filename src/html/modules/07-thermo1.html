@@ -1,0 +1,131 @@
+    <!-- ==================== MODULE 07: THERMODYNAMICS I ==================== -->
+    <section class="module" id="mod-thermo1">
+      <div class="mod-header">
+        <div>
+          <h1>Thermodynamics I — Heat, Expansion, Ideal Gas &amp; Kinetic Theory</h1>
+          <p>Unit-aware Ideal Gas Law (Q12!), Van der Waals, Maxwell-Boltzmann speeds, Equipartition, Multi-phase Heating Curve (Q11!), Conduction &amp; Radiation.</p>
+        </div>
+        <span class="mod-lectures">Autumn E1 &amp; E2 • Exam Q11 &amp; Q12</span>
+      </div>
+
+      <div class="grid-2">
+        <!-- Ideal Gas Law Universal Solver (Exam Q12!) -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Ideal Gas Law Solver (pV = nRT = Nk_B T)</h2>
+            <span class="card-sub">Leave ONE variable blank to solve — auto converts atm, bar, L, °C!</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Pressure p</label>
+              <div class="input-unit-row"><input id="igP" type="number" step="any" value="1.35" /><select id="igPu"><option value="1">Pa</option><option value="1e3">kPa</option><option value="1e5">bar</option><option value="101325" selected>atm</option></select></div>
+            </div>
+            <div class="field"><label>Volume V</label>
+              <div class="input-unit-row"><input id="igV" type="number" step="any" value="3.20" /><select id="igVu"><option value="1">m³</option><option value="1e-3" selected>L</option><option value="1e-6">cm³</option></select></div>
+            </div>
+            <div class="field"><label>Moles n</label>
+              <div class="input-unit-row"><input id="igN" type="number" step="any" value="0.0200" /><select id="igNu"><option value="mol" selected>mol</option><option value="N">molecules</option></select></div>
+            </div>
+            <div class="field"><label>Temperature T</label>
+              <div class="input-unit-row"><input id="igT" type="number" step="any" placeholder="blank = solve" /><select id="igTu"><option value="K" selected>K</option><option value="C">°C</option></select></div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcIdealGas()">Solve Ideal Gas</button>
+            <button class="btn btn-sm" onclick="presetQ12()">Dec 2024 Q12</button>
+          </div>
+          <div class="out-box" id="igOut"></div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Combined Gas Law (p₁V₁/T₁ = p₂V₂/T₂ — Dec 2025 Q11 Snack Bag!)</div>
+          <div class="form-grid">
+            <div class="field"><label>p₁ <span class="unit">any unit</span></label><input id="cgP1" type="number" step="any" value="1.0" /></div>
+            <div class="field"><label>V₁ <span class="unit">any unit</span></label><input id="cgV1" type="number" step="any" value="250" /></div>
+            <div class="field"><label>T₁ <span class="unit">°C</span></label><input id="cgT1" type="number" step="any" value="10" /></div>
+            <div class="field"><label>p₂ <span class="unit">blank=solve</span></label><input id="cgP2" type="number" step="any" placeholder="blank" /></div>
+            <div class="field"><label>V₂ <span class="unit">same as V₁</span></label><input id="cgV2" type="number" step="any" value="350" /></div>
+            <div class="field"><label>T₂ <span class="unit">°C</span></label><input id="cgT2" type="number" step="any" value="22" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm btn-primary" onclick="calcCombinedGas()">Solve State 2</button>
+            <button class="btn btn-sm" onclick="preset2025Q11()">Dec 2025 Q11</button>
+          </div>
+          <div class="out-box" id="cgOut"></div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Kinetic Theory, Maxwell-Boltzmann &amp; Two-Gas Comparator (Dec 2025 Q12!)</div>
+          <div class="form-grid">
+            <div class="field"><label>Temperature T <span class="unit">K</span></label><input id="ktT" type="number" step="any" value="300" /></div>
+            <div class="field"><label>Molar Mass M <span class="unit">g/mol (H₂=2, N₂=28, O₂=32)</span></label><input id="ktM" type="number" step="any" value="28.01" /></div>
+            <div class="field"><label>Degrees of freedom d</label>
+              <select id="ktD"><option value="3">Monatomic (d=3, He/Ar)</option><option value="5" selected>Diatomic (d=5, H₂/N₂/O₂)</option><option value="6">Polyatomic (d=6)</option></select>
+            </div>
+          </div>
+          <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcKineticGas()">Compute Speeds &amp; C_V/C_P</button></div>
+          <div class="out-box" id="ktOut"></div>
+        </div>
+
+        <!-- Calorimetry, Phase Changes & Thermal Equilibrium -->
+        <div class="stack">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Multi-Phase Water Heating / Freezing (With Freezer COP!)</h2>
+              <span class="card-sub">Q = mcΔT ± mL, time = |Q| / (P·COP) — Solves Dec 2025 Q10 &amp; Dec 2024 Q11!</span>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>Mass m <span class="unit">kg (1 L = 1 kg)</span></label><input id="calM" type="number" step="any" value="1" /></div>
+              <div class="field"><label>T_initial <span class="unit">°C</span></label><input id="calT1" type="number" step="any" value="20" /></div>
+              <div class="field"><label>T_final <span class="unit">°C</span></label><input id="calT2" type="number" step="any" value="0" /></div>
+              <div class="field"><label>Include 0°C Freeze/Melt?</label>
+                <select id="calPhase"><option value="auto">Auto (crosses 0°C/100°C)</option><option value="freeze" selected>Yes — Freeze completely at 0°C</option><option value="boil">Yes — Boil completely at 100°C</option></select>
+              </div>
+              <div class="field"><label>Electric Power P <span class="unit">W</span></label><input id="calP" type="number" step="any" value="150" /></div>
+              <div class="field"><label>COP / K_R <span class="unit">1 for heater</span></label><input id="calCop" type="number" step="any" value="2.50" /></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="calcWaterHeating()">Compute Q &amp; Time</button>
+              <button class="btn btn-sm" onclick="preset2025Q10()">Dec 2025 Q10 (Freezer)</button>
+            </div>
+            <div class="out-box" id="calOut"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Thermal Expansion &amp; Heat Transfer (Conduction / Series Rod / Radiation)</h2>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>L₀ / V₀ <span class="unit">m or m³</span></label><input id="expL0" type="number" step="any" value="10" /></div>
+              <div class="field"><label>Linear α <span class="unit">1/K (e.g. 1.2e-5)</span></label><input id="expA" type="number" step="any" value="1.2e-5" /></div>
+              <div class="field"><label>ΔT <span class="unit">K or °C</span></label><input id="expDT" type="number" step="any" value="50" /></div>
+            </div>
+            <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcExpansion()">Compute ΔL, ΔA, ΔV</button></div>
+            <div class="out-box" id="expOut"></div>
+
+            <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
+            <div class="form-grid">
+              <div class="field"><label>Area A <span class="unit">m²</span></label><input id="htA" type="number" step="any" value="2" /></div>
+              <div class="field"><label>T_hot <span class="unit">K</span></label><input id="htTh" type="number" step="any" value="300" /></div>
+              <div class="field"><label>T_cold / env <span class="unit">K</span></label><input id="htTc" type="number" step="any" value="273.15" /></div>
+              <div class="field"><label>Cond. k₁ <span class="unit">W/(m·K)</span></label><input id="htK" type="number" step="any" value="0.8" /></div>
+              <div class="field"><label>Thickness d₁ <span class="unit">m</span></label><input id="htD" type="number" step="any" value="0.01" /></div>
+              <div class="field"><label>Series 2nd layer k₂, d₂ <span class="unit">opt</span></label><input id="htK2" type="text" placeholder="e.g. 205, 0.5" /></div>
+              <div class="field"><label>Emissivity e <span class="unit">0–1</span></label><input id="htE" type="number" step="any" value="0.9" /></div>
+            </div>
+            <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcHeatTransfer()">Compute Conduction &amp; Radiation</button></div>
+            <div class="out-box" id="htOut"></div>
+          </div>
+        </div>
+      </div>
+
+      <details class="note-block">
+        <summary>Complete Notes &amp; Formulas — Temperature, Heat &amp; Kinetic Theory</summary>
+        <div class="note-body">
+          <div class="formula-grid">
+            <div class="f-card"><div class="f-name">Temperature &amp; Expansion</div><div class="f-eq">T_K = T_C + 273.15<br>ΔL = αL₀ΔT | ΔA = 2αA₀ΔT | ΔV = 3αV₀ΔT</div><div class="f-note">Zeroth Law: Thermal equilibrium is transitive (defines temperature).</div></div>
+            <div class="f-card"><div class="f-name">Heating Curve Phases (Exam Q11!)</div><div class="f-eq">Slope 1: Solid → Plateau 1: Melting (S+L)<br>Slope 2: Pure Liquid → Plateau 2: Boiling (L+G) → Slope 3: Gas</div><div class="f-note">Water: c_ice=2100, L_f=334 kJ/kg, c_water=4186, L_v=2256 kJ/kg, c_steam=2010 J/(kg·K). For freezer cooling rate: Q̇_C = K_R · P_elec!</div></div>
+            <div class="f-card"><div class="f-name">Maxwell-Boltzmann &amp; Comparing Gases (2025 Q12!)</div><div class="f-eq">v_rms = √(3RT/M) ∝ 1/√M &nbsp;|&nbsp; p = nRT/V ∝ n<br>E_int = (d/2)nRT ∝ d·n·T</div><div class="f-note">Same T &amp; V: lighter molecules (H₂ vs O₂) have HIGHER v_rms; more moles (10 vs 5 mol) have HIGHER p and HIGHER E_int!</div></div>
+            <div class="f-card"><div class="f-name">Equipartition &amp; Heat Capacities</div><div class="f-eq">C_V = (d/2)R | C_P = C_V + R = ((d+2)/2)R<br>γ = C_P/C_V = (d+2)/d</div><div class="f-note">Monatomic: d=3 (C_V=1.5R, C_P=2.5R, γ=5/3≈1.67). Diatomic: d=5 (C_V=2.5R, C_P=3.5R, γ=7/5=1.40).</div></div>
+          </div>
+        </div>
+      </details>
+    </section>
+

@@ -1,0 +1,194 @@
+    <!-- ==================== MODULE 08: THERMODYNAMICS II ==================== -->
+    <section class="module" id="mod-thermo2">
+      <div class="mod-header">
+        <div>
+          <h1>Thermodynamics II — 1st &amp; 2nd Laws, Curved pV Diagrams, Engines &amp; Entropy</h1>
+          <p>4 ideal-gas processes, Curved Open/Closed pV Process Builder (2025 Q13 &amp; Training Q15–17!), pV-Cycle with System Entropy ΔS (2025 Q15 &amp; 2024 Q14!), Carnot, COP &amp; Entropy.</p>
+        </div>
+        <span class="mod-lectures">Autumn E3, E4 &amp; E5 • 2024 Q13–18 &amp; 2025 Q13–15</span>
+      </div>
+
+      <!-- NEW DEDICATED TOOL: Curved & Open/Closed pV-Diagram Process Builder! -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-head">
+          <h2 class="card-title">Curved &amp; Open/Closed pV-Diagram Process Builder (Graph Ideal-Gas Solver!)</h2>
+          <span class="card-sub">Draws exact curves (Isobaric, Isochoric, Isothermal p∝1/V, Adiabatic p∝1/V^γ, Linear) — branching open paths OR closed cycles + exact W, ΔE, Q &amp; ΔS!</span>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Gas Type (d, γ)</label>
+            <select id="pvbD"><option value="3">Monatomic (d=3, γ=5/3)</option><option value="5" selected>Diatomic (d=5, γ=1.4)</option><option value="6">Polyatomic (d=6, γ=4/3)</option></select>
+          </div>
+          <div class="field"><label>Moles n <span class="unit">mol (opt, for J/K)</span></label><input id="pvbN" type="number" step="any" value="1" /></div>
+          <div class="field"><label>Start State Name</label><input id="pvbName0" type="text" value="A" /></div>
+          <div class="field"><label>Start V₀ <span class="unit">m³</span></label><input id="pvbV0" type="number" step="any" value="1.0" /></div>
+          <div class="field"><label>Start p₀ <span class="unit">Pa (or leave blank if T₀)</span></label><input id="pvbP0" type="number" step="any" value="2.0" /></div>
+          <div class="field"><label>OR Start T₀ <span class="unit">K (opt)</span></label><input id="pvbT0" type="number" step="any" placeholder="auto from p₀,V₀" /></div>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label>Segments (one per line): <code>From -&gt; To, type, target=value</code> &nbsp;(types: <code>isobaric</code>, <code>isochoric</code>, <code>isothermal</code>, <code>adiabatic</code>, <code>linear</code>; target: <code>V=..</code>, <code>p=..</code>, <code>T=..</code>, or <code>V=.., p=..</code> for linear!)</label>
+          <textarea id="pvbSegs" rows="4">A -> B, isobaric, V=3.0
+A -> C, isothermal, V=3.0
+A -> D, adiabatic, V=3.0</textarea>
+        </div>
+        <div class="btn-row">
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; cursor:pointer; margin-right:6px">
+            <input type="checkbox" id="pvbClose" /> Auto-close loop back to Start (linear)
+          </label>
+          <button class="btn btn-primary" onclick="calcPvBuilder()">Build &amp; Graph pV Processes</button>
+          <button class="btn btn-sm" onclick="presetPvb2025Q13()">Dec 2025 Q13 (3 Branches from A)</button>
+          <button class="btn btn-sm" onclick="presetPvbTrain()">Training 2025 Q15–17 (4-Leg Curved Cycle)</button>
+          <button class="btn btn-sm" onclick="presetPvbCarnot()">Carnot Cycle (2 IsoT + 2 Adiab)</button>
+        </div>
+        <div class="out-box" id="pvbOut"></div>
+        <canvas id="pvbCanvas" class="plot" style="height:265px"></canvas>
+      </div>
+
+      <div class="grid-2">
+        <!-- 4 Thermodynamic Processes Solver (Exam Q15!) -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Single Ideal-Gas Process Solver (Isobaric / Isochoric / Isothermal / Adiabatic)</h2>
+            <span class="card-sub">Solves Dec 2024 Q15 &amp; all 4 process types</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Process Type</label>
+              <select id="tpType">
+                <option value="isobaric" selected>Isobaric (Constant p)</option>
+                <option value="isochoric">Isochoric (Constant V)</option>
+                <option value="isothermal">Isothermal (Constant T)</option>
+                <option value="adiabatic">Adiabatic (Q = 0)</option>
+              </select>
+            </div>
+            <div class="field"><label>Gas Type (d)</label>
+              <select id="tpD">
+                <option value="3">Monatomic (d=3, γ=5/3)</option>
+                <option value="5" selected>Diatomic (d=5, γ=1.4)</option>
+                <option value="6">Polyatomic (d=6, γ=4/3)</option>
+              </select>
+            </div>
+            <div class="field"><label>Moles n <span class="unit">mol</span></label><input id="tpN" type="number" step="any" value="0.78" /></div>
+            <div class="field"><label>p₁ <span class="unit">Pa (opt)</span></label><input id="tpP1" type="number" step="any" value="1500" /></div>
+            <div class="field"><label>V₁ <span class="unit">m³ (opt)</span></label><input id="tpV1" type="number" step="any" placeholder="auto from p,T" /></div>
+            <div class="field"><label>T₁ <span class="unit">K (74°C=347.15)</span></label><input id="tpT1" type="number" step="any" value="347.15" /></div>
+            <div class="field"><label>p₂ <span class="unit">Pa (opt)</span></label><input id="tpP2" type="number" step="any" placeholder="auto" /></div>
+            <div class="field"><label>V₂ <span class="unit">m³ (opt)</span></label><input id="tpV2" type="number" step="any" value="0.85" /></div>
+            <div class="field"><label>T₂ <span class="unit">K (opt)</span></label><input id="tpT2" type="number" step="any" placeholder="auto" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcThermoProcess()">Solve Process (W, Q, ΔE, ΔS)</button>
+            <button class="btn btn-sm" onclick="presetQ15()">Load Dec 2024 Q15</button>
+          </div>
+          <div class="out-box" id="tpOut"></div>
+        </div>
+
+        <!-- Polygon pV-Cycle Diagram & W/Q/ΔS Sign Analyzer (Exam 2024 Q14 & 2025 Q15!) -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Polygon pV-Cycle Diagram &amp; W / Q / ΔS Sign Analyzer</h2>
+            <span class="card-sub">Now includes System Entropy Change ΔS per leg! Solves 2025 Q15 &amp; 2024 Q14</span>
+          </div>
+          <div class="form-grid" style="margin-bottom:8px">
+            <div class="field"><label>Gas d (for Q, ΔE, ΔS)</label>
+              <select id="cycD"><option value="3">Monatomic (d=3)</option><option value="5" selected>Diatomic (d=5)</option></select>
+            </div>
+            <div class="field"><label>Moles n <span class="unit">mol (opt, for ΔS J/K)</span></label><input id="cycN" type="number" step="any" placeholder="optional" /></div>
+            <div class="field"><label>Close Loop?</label>
+              <select id="cycClose"><option value="1" selected>Yes (Closed Cycle)</option><option value="0">No (Open Path)</option></select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Vertices in order: <code>Label, V (m³), p (Pa)</code> (straight-line segments)</label>
+            <textarea id="cycPts" rows="4">A, 2, 4
+B, 6, 5
+C, 6, 3
+D, 2, 2</textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcPvCycle()">Analyze Cycle &amp; ΔS</button>
+            <button class="btn btn-sm" onclick="preset2025Q15()">Dec 2025 Q15 (CCW Fridge)</button>
+            <button class="btn btn-sm" onclick="presetQ14()">Dec 2024 Q14 (CW Engine)</button>
+          </div>
+          <div class="out-box" id="cycOut"></div>
+          <canvas id="cycCanvas" class="plot"></canvas>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px">
+        <!-- Heat Engines, Carnot, Refrigerators, Heat Pumps & Cascaded Engines (Q13, Q16, Q17) -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Heat Engines, Refrigerators, Heat Pumps &amp; Carnot</h2>
+            <span class="card-sub">Solves Exam Q13 (Freezer vs Carnot), Q16 (Combined), Q17 (K_P ↔ K_R)</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>T_cold <span class="unit">°C or K</span></label>
+              <div class="input-unit-row"><input id="engTc" type="number" step="any" value="-18" /><select id="engTcu"><option value="C" selected>°C</option><option value="K">K</option></select></div>
+            </div>
+            <div class="field"><label>T_hot <span class="unit">°C or K</span></label>
+              <div class="input-unit-row"><input id="engTh" type="number" step="any" value="23" /><select id="engThu"><option value="C" selected>°C</option><option value="K">K</option></select></div>
+            </div>
+            <div class="field"><label>|Q_H| or P_hot <span class="unit">J or W</span></label><input id="engQh" type="number" step="any" placeholder="opt" /></div>
+            <div class="field"><label>|Q_C| or P_cool <span class="unit">J or W</span></label><input id="engQc" type="number" step="any" value="192" /></div>
+            <div class="field"><label>|W| or P_in <span class="unit">J or W</span></label><input id="engW" type="number" step="any" value="60" /></div>
+            <div class="field"><label>Known K_P or K_R <span class="unit">opt</span></label><input id="engKp" type="number" step="any" placeholder="e.g. 4.3" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcEngines()">Solve Engine / Carnot / COP</button>
+            <button class="btn btn-sm" onclick="presetQ13()">Dec 2024 Q13 (Freezer)</button>
+            <button class="btn btn-sm" onclick="presetQ17()">Dec 2024 Q17 (K_P=4.3)</button>
+          </div>
+          <div class="out-box" id="engOut"></div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Combined / Cascaded Two-Stage Heat Engine (Exam Q16!)</div>
+          <div class="form-grid">
+            <div class="field"><label>|Q_h| (input) <span class="unit">J</span></label><input id="casQh" type="number" step="any" value="1000" /></div>
+            <div class="field"><label>|Q_c| (between) <span class="unit">J</span></label><input id="casQc" type="number" step="any" value="500" /></div>
+            <div class="field"><label>|Q_c2| (exhaust) <span class="unit">J</span></label><input id="casQc2" type="number" step="any" value="300" /></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcCascaded()">Solve Combined Efficiency</button></div>
+          <div class="out-box" id="casOut"></div>
+        </div>
+
+        <!-- Entropy Calculator (Exam Q18!) -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Entropy Change ΔS &amp; Second Law Checker</h2>
+            <span class="card-sub">System, Surroundings &amp; Universe (Explains Exam Q18!)</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Mode</label>
+              <select id="entMode">
+                <option value="gas" selected>Ideal Gas (n, d, T₁→T₂, V₁→V₂)</option>
+                <option value="iso">Isothermal Reservoir (Q at T)</option>
+                <option value="heat">Solid/Liquid Heating (m·c·ln(T₂/T₁))</option>
+              </select>
+            </div>
+            <div class="field"><label>n (mol) / m (kg) / Q (J)</label><input id="entA" type="number" step="any" value="1" /></div>
+            <div class="field"><label>d (3 or 5) / c (J/kgK)</label><input id="entB" type="number" step="any" value="5" /></div>
+            <div class="field"><label>T₁ <span class="unit">K</span></label><input id="entT1" type="number" step="any" value="300" /></div>
+            <div class="field"><label>T₂ <span class="unit">K</span></label><input id="entT2" type="number" step="any" value="300" /></div>
+            <div class="field"><label>V₁ <span class="unit">m³</span></label><input id="entV1" type="number" step="any" value="2" /></div>
+            <div class="field"><label>V₂ <span class="unit">m³</span></label><input id="entV2" type="number" step="any" value="1" /></div>
+            <div class="field"><label>Process Reversibility</label>
+              <select id="entRev"><option value="rev" selected>Reversible (slow, in eq. with reservoir)</option><option value="irrev">Irreversible (spontaneous / free exp.)</option></select>
+            </div>
+          </div>
+          <div class="btn-row"><button class="btn btn-primary" onclick="calcEntropy()">Compute ΔS_sys &amp; ΔS_univ</button></div>
+          <div class="out-box" id="entOut"></div>
+        </div>
+      </div>
+
+      <details class="note-block">
+        <summary>Complete Notes &amp; Sign Conventions — 1st &amp; 2nd Laws of Thermodynamics</summary>
+        <div class="note-body">
+          <div class="callout trap"><strong>DTU Sign Convention (CRITICAL!):</strong> <code>ΔE = Q − W</code> where <strong>Q &gt; 0</strong> is heat ADDED to the gas and <strong>W = ∫p dV &gt; 0</strong> is work DONE BY the gas (expansion: V₂ &gt; V₁). Compression (V₂ &lt; V₁) gives W &lt; 0 (work done ON the gas).</div>
+          <div class="formula-grid">
+            <div class="f-card"><div class="f-name">4 Key Processes (Ideal Gas)</div><div class="f-eq">Isobaric: W = pΔV, Q = nC_P ΔT<br>Isochoric: W = 0, Q = ΔE = nC_V ΔT<br>Isothermal: ΔE = 0, Q = W = nRT·ln(V₂/V₁)<br>Adiabatic: Q = 0, pV^γ = const, TV^(γ−1) = const</div><div class="f-note">Adiabatic work: W = −ΔE = nC_V(T₁−T₂) = (p₁V₁ − p₂V₂)/(γ − 1).</div></div>
+            <div class="f-card"><div class="f-name">Engines, Refrigerators &amp; Heat Pumps</div><div class="f-eq">e = W/|Q_H| = 1 − |Q_C|/|Q_H| ≤ 1 − T_C/T_H<br>K_R = |Q_C|/|W| ≤ T_C/(T_H − T_C)<br>K_P = |Q_H|/|W| = K_R + 1 ≤ T_H/(T_H − T_C)</div><div class="f-note">ALWAYS convert T_C and T_H to Kelvin before computing Carnot efficiency or COP!</div></div>
+            <div class="f-card"><div class="f-name">Entropy &amp; 2nd Law (Exam Q18!)</div><div class="f-eq">ΔS = ∫(dQ_rev / T) &nbsp;|&nbsp; ΔS_universe ≥ 0</div><div class="f-note">Slow isothermal compression of ideal gas in thermal equilibrium with reservoir: ΔS_gas = nR·ln(V₂/V₁) &lt; 0, ΔS_surr = −ΔS_gas &gt; 0, so ΔS_universe = 0 (constant)!</div></div>
+          </div>
+        </div>
+      </details>
+    </section>
+

@@ -1,0 +1,74 @@
+      <!-- PANE 3: CHARGED PARTICLE TRAJECTORY IN 1- OR 2-REGION B-FIELDS -->
+      <div class="diag-pane" id="dg-btraj">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Charged Particle Trajectory in 1- or 2-Region B-Fields</h2>
+            <span class="card-sub">Draws curved/spiral paths and auto-deduces sign of q, B₁/B₂ directions, |B₁| vs |B₂|, dB/dt &amp; rectangular box exit (Dec 2025 Q21–22, Dec 2024 Q21 &amp; Q25, Training Q20)</span>
+          </div>
+          <div class="diag-split">
+            <canvas id="dgBtCanvas" class="diag-canvas" style="height:370px"></canvas>
+            <div>
+              <div class="form-grid" style="margin-bottom:8px">
+                <div class="field"><label>Entry velocity v</label>
+                  <select id="dgBtV" onchange="drawDgBtraj()">
+                    <option value="up" selected>Up (↑ +y)</option>
+                    <option value="down">Down (↓ −y)</option>
+                    <option value="right">Right (→ +x)</option>
+                    <option value="left">Left (← −x)</option>
+                  </select>
+                </div>
+                <div class="field"><label>What is known in Region 1?</label>
+                  <select id="dgBtKnow" onchange="drawDgBtraj()">
+                    <option value="B1_in" selected>B₁ is INTO plane (⊗)</option>
+                    <option value="B1_out">B₁ is OUT of plane (⊙)</option>
+                    <option value="q_pos">Charge is positive (+q)</option>
+                    <option value="q_neg">Charge is negative (−q / e⁻)</option>
+                  </select>
+                </div>
+                <div class="field"><label>Region 1 curvature</label>
+                  <select id="dgBtC1" onchange="drawDgBtraj()">
+                    <option value="left" selected>Curves LEFT (relative to v)</option>
+                    <option value="right">Curves RIGHT (relative to v)</option>
+                    <option value="spiral_in_right">Inward spiral curving RIGHT</option>
+                    <option value="spiral_in_left">Inward spiral curving LEFT</option>
+                    <option value="ccw_circle">Full CCW circle (↺)</option>
+                  </select>
+                </div>
+                <div class="field"><label>Region 2 curvature (opt)</label>
+                  <select id="dgBtC2" onchange="drawDgBtraj()">
+                    <option value="none">No Region 2 (single B)</option>
+                    <option value="right" selected>Curves RIGHT (opposite bend)</option>
+                    <option value="left">Curves LEFT (opposite bend)</option>
+                  </select>
+                </div>
+                <div class="field"><label>Relative radius in Region 2</label>
+                  <select id="dgBtRad" onchange="drawDgBtraj()">
+                    <option value="r2_lt_r1" selected>Smaller (r₂ &lt; r₁)</option>
+                    <option value="r2_eq_r1">Equal (r₂ = r₁)</option>
+                    <option value="r2_gt_r1">Larger (r₂ &gt; r₁)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary btn-sm" onclick="drawDgBtraj()">Deduce &amp; Draw</button>
+                <button class="btn btn-sm" onclick="presetDgBt2025Q21()">Dec 2025 Q21–22</button>
+                <button class="btn btn-sm" onclick="presetDgBt2024Q25()">Dec 2024 Q25 (Spiral e⁻)</button>
+                <button class="btn btn-sm" onclick="presetDgBt2024Q21()">Dec 2024 Q21 (CCW e⁻)</button>
+                <button class="btn btn-sm" onclick="presetDgBtTrainQ20()">Training Q20 (Cl⁻ Box)</button>
+              </div>
+              <div class="out-box" id="dgBtOut"></div>
+              <hr style="border:none;border-top:1px solid var(--border);margin:10px 0" />
+              <div style="font-size:12px;font-weight:700;margin-bottom:4px">Optional Rectangular B-Box Exit Calculator (Training 2025 Q20 Cl⁻)</div>
+              <div class="form-grid">
+                <div class="field"><label>Mass <span class="unit">u (Cl⁻=35.45)</span></label><input id="dgBoxM" type="number" step="any" value="35.45" /></div>
+                <div class="field"><label>Speed v <span class="unit">m/s</span></label><input id="dgBoxV" type="number" step="any" value="2.76e4" /></div>
+                <div class="field"><label>B field <span class="unit">T</span></label><input id="dgBoxB" type="number" step="any" value="1.0" /></div>
+                <div class="field"><label>Box W × H <span class="unit">cm</span></label><input id="dgBoxWH" type="text" value="5, 10" /></div>
+              </div>
+              <div class="btn-row"><button class="btn btn-sm" onclick="calcBBox()">Check Exit Side &amp; r</button></div>
+              <div class="out-box" id="dgBoxOut"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+

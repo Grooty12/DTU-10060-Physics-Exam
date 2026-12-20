@@ -1,0 +1,39 @@
+<!-- ================= RIGHT SCRATCHPAD & UNIT DRAWER ================= -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="scratchDrawer" aria-label="Scientific Calculator Scratchpad">
+  <div class="drawer-head">
+    <div>
+      <strong style="font-size:15px">Scientific Scratchpad &amp; Constants</strong>
+      <div style="font-size:11.5px; color:var(--ink-muted)">Pre-loaded: g, G, c, R, kB, NA, e, me, mp, eps0, mu0, kC, sigma, atm, pi</div>
+    </div>
+    <button class="btn btn-sm" id="closeScratchBtn">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="field">
+      <label>Expression (press Enter to evaluate • supports ^, sind, cosd, tand, sqrt, ln, log10)</label>
+      <input id="scrInput" type="text" placeholder="e.g. sqrt(2*e*200/mp) or 1.35*atm*3.2e-3/(0.02*R)" />
+    </div>
+    <div class="btn-row" style="margin-top:0">
+      <button class="btn btn-primary btn-sm" onclick="evalScratch()">Evaluate (=)</button>
+      <button class="btn btn-sm" onclick="clearScratch()">Clear History</button>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:5px">
+      <button class="pill-btn mono" onclick="insScr('g')">g</button>
+      <button class="pill-btn mono" onclick="insScr('R')">R</button>
+      <button class="pill-btn mono" onclick="insScr('kB')">kB</button>
+      <button class="pill-btn mono" onclick="insScr('e')">e</button>
+      <button class="pill-btn mono" onclick="insScr('me')">me</button>
+      <button class="pill-btn mono" onclick="insScr('mp')">mp</button>
+      <button class="pill-btn mono" onclick="insScr('eps0')">eps0</button>
+      <button class="pill-btn mono" onclick="insScr('mu0')">mu0</button>
+      <button class="pill-btn mono" onclick="insScr('kC')">kC</button>
+      <button class="pill-btn mono" onclick="insScr('G')">G</button>
+      <button class="pill-btn mono" onclick="insScr('c')">c</button>
+      <button class="pill-btn mono" onclick="insScr('sigma')">sigma</button>
+      <button class="pill-btn mono" onclick="insScr('atm')">atm</button>
+      <button class="pill-btn mono" onclick="insScr('pi')">pi</button>
+      <button class="pill-btn mono" onclick="insScr('ans')">ans</button>
+    </div>
+    <div id="scrHistory" style="display:flex; flex-direction:column; gap:6px; font-size:13px"></div>
+  </div>
+</aside>

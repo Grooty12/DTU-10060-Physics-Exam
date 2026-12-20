@@ -1,0 +1,69 @@
+      <!-- PANE 7: KINEMATICS Δv COMPASS, STACKED x/v/a GRAPHS & 2D COLLISION -->
+      <div class="diag-pane" id="dg-kin">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Kinematics Δv / Braking Compass, Stacked x(t)/v(t)/a(t) &amp; 2D Collision Drawer</h2>
+            <span class="card-sub">Solves Dec 2025 Q3, June 2026 Q5, June 2025 Q6 (Bird), May 2017 Q1, and Summer 2024 Q11 (2D Collision)</span>
+          </div>
+          <div class="form-grid" style="margin-bottom:10px;max-width:440px">
+            <div class="field"><label>Tool Mode</label>
+              <select id="dgKinMode" onchange="toggleDgKinMode(); drawDgKin();">
+                <option value="dv" selected>Δv = v₂ − v₁ &amp; Curved-Road Braking</option>
+                <option value="xva">Stacked x(t), v(t), a(t) Graph Matcher</option>
+                <option value="col2d">2D Momentum / Collision Vector Triangle</option>
+              </select>
+            </div>
+          </div>
+          <div class="diag-split">
+            <canvas id="dgKinCanvas" class="diag-canvas" style="height:370px"></canvas>
+            <div>
+              <div id="dgKinDvBox">
+                <div class="form-grid" style="margin-bottom:8px">
+                  <div class="field"><label>Sub-type</label>
+                    <select id="dgDvSub" onchange="drawDgKin()">
+                      <option value="turn" selected>Turn: v₁ → v₂ (Δv = v₂ − v₁)</option>
+                      <option value="circle">Circular Road (Braking / Speeding)</option>
+                    </select>
+                  </div>
+                  <div class="field"><label>v₁ Angle <span class="unit">deg (0=→, 90=↑)</span></label><input id="dgDvA1" type="number" value="0" /></div>
+                  <div class="field"><label>v₁ Speed</label><input id="dgDvM1" type="number" step="any" value="1" /></div>
+                  <div class="field"><label>v₂ Angle (or center dir)</label><input id="dgDvA2" type="number" value="-90" /></div>
+                  <div class="field"><label>v₂ Speed (or a_t: −1=brake)</label><input id="dgDvM2" type="number" step="any" value="1" /></div>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-sm" onclick="drawDgKin()">Compute &amp; Draw</button>
+                  <button class="btn btn-sm" onclick="presetDgKin2025Q3()">Dec 2025 Q3 (→ to ↓)</button>
+                  <button class="btn btn-sm" onclick="presetDgKin2026Q5()">June 2026 Q5 (Brake Curve)</button>
+                </div>
+              </div>
+              <div id="dgKinXvaBox" style="display:none">
+                <div class="field" style="margin-bottom:8px">
+                  <label>Piecewise <code>v(t)</code> vertices (<code>t, v</code>) OR click preset:</label>
+                  <textarea id="dgXvaPts" rows="4">0, 0
+2, 4
+4, 4
+6, 0</textarea>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-sm" onclick="drawDgKin()">Plot Stacked x, v, a</button>
+                  <button class="btn btn-sm" onclick="presetDgXvaBird()">June 2025 Q6 (Diving Bird)</button>
+                  <button class="btn btn-sm" onclick="presetDgXvaThrow()">Vertical Throw Up</button>
+                </div>
+              </div>
+              <div id="dgKinColBox" style="display:none">
+                <div class="form-grid" style="margin-bottom:8px">
+                  <div class="field"><label>m_A / m_B <span class="unit">kg</span></label><input id="dgColM" type="text" value="1, 1" /></div>
+                  <div class="field"><label>v_A,i (vx, vy)</label><input id="dgColVai" type="text" value="2, 0" /></div>
+                  <div class="field"><label>v_B,i (vx, vy)</label><input id="dgColVbi" type="text" value="0, 2" /></div>
+                  <div class="field"><label>v_A,f (vx, vy)</label><input id="dgColVaf" type="text" value="0.5, 1.5" /></div>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-sm" onclick="drawDgKin()">Solve v_B,f &amp; Draw</button>
+                </div>
+              </div>
+              <div class="out-box" id="dgKinOut"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+

@@ -1,45 +1,50 @@
 # AGENTS.md — DTU 10060 Physics Exam Toolkit
 
-This repository contains an offline, single-file interactive exam toolkit and study reference for **DTU 10060 (and 10063) Physics**, alongside source lecture slides and past exam PDFs.
+This repository contains the modular source code and zero-dependency builder for an offline, single-file interactive exam toolkit and study reference for **DTU 10060 (and 10063) Physics**, alongside source lecture slides and past exam PDFs.
 
 ---
 
 ## 1. Repository Layout
 
-- `DTU_10060_Physics_Exam_Toolkit-2.html` — The main deliverable (~7,100 lines): a 100% self-contained HTML/CSS/JS application with physics calculators, interactive `<canvas>` diagrams, ODE solvers, unit converter, scratchpad, formula sheets, and worked exam solutions.
-- `Slides/` — **Read-only** reference material (Spring mechanics L1–L13, Autumn thermodynamics/gravitation/EM E00–E13, and `202412 - Exam.pdf`).
+- `build.py` — Zero-dependency Python 3 script that assembles `src/` into a single self-contained offline HTML file at `dist/DTU_10060_Physics_Exam_Toolkit.html`.
+- `dist/` — **Gitignored** build output (`dist/DTU_10060_Physics_Exam_Toolkit.html`). Never commit compiled files in `dist/`.
+- `src/` — Modular source files (edit these!):
+  - `src/index.template.html` — Document shell (`<head>`, `<style>`, layout placeholders, `<script>`).
+  - `src/styles/` — Split CSS (`01-theme.css`, `02-layout.css`, `03-components.css`, `04-diagrams.css`).
+  - `src/html/layout/` — Shared shell chrome (`topbar.html`, `sidebar.html`, `drawer.html`).
+  - `src/html/modules/` — One HTML file per physics module (`00-overview.html`, `00b-diagrams.html`, `01-kinematics.html` … `12-exam.html`).
+  - `src/html/diagrams/` — One HTML file per Visual Diagram Studio pane (`01-elec.html` … `11-efield.html`).
+  - `src/js/core/` — Physical constants, helpers, and canvas plotting (`01-constants-helpers.js`, `02-canvas-plot.js`).
+  - `src/js/modules/` — One JS solver file per module (`00-overview.js` … `11-mag.js`, `11b-em-extras.js`).
+  - `src/js/exams/` — Past exam datasets & hub (`01-exam-2024.js`, `02-exam-2025.js`, `03-exam-patterns.js`, `04-exam-hub.js`).
+  - `src/js/diagrams/` — Diagram engine (`00-engine.js`) + one JS file per sketchpad (`01-elec.js` … `11-efield.js`).
+  - `src/js/app/` — Global search/navigation/theme (`01-search-nav-theme.js`) and `DOMContentLoaded` startup (`02-init.js`).
+- `Slides/` — **Read-only** reference material (Spring mechanics L1–L13, Autumn thermo/gravitation/EM E00–E13, and `202412 - Exam.pdf`).
   - **Never modify, rename, or delete files in `Slides/`** unless explicitly requested.
 
-### Quick Section Map (`DTU_10060_Physics_Exam_Toolkit-2.html`)
+### How `build.py` Discovers Files
 
-Because the file is large, locate sections by banner comments (`<!-- ====`, `// ----------`) and read/edit targeted line ranges instead of loading the entire file:
+`build.py` concatenates files in sorted filename order within each folder (`01-...`, `02-...`, etc.) in these JS stages:
+`core` → `modules` → `exams` → `diagrams` → `app`.
 
-| Section | Approximate Location |
-| --- | --- |
-| CSS design system (light/dark themes, layout, diagram studio) | `<style>` (top of file) |
-| Top bar & left sidebar navigation (`data-mod="mod-..."`) | `<!-- ================= TOP BAR ================= -->` |
-| Modules `00`, `DG` (Visual Diagram Studio), `01`–`12` | `<!-- ==================== MODULE ... ==================== -->` |
-| Right scratchpad & unit converter drawer | `<!-- ================= RIGHT SCRATCHPAD & UNIT DRAWER ================= -->` |
-| `PHYS` constants, helpers (`$`, `num`, `fmt`, `formatDTU`, `evalMath`), `drawPlot` | `<script>` → `// ---------- CONSTANTS & HELPERS ----------` |
-| Module `00`–`12` solver logic & Dec 2024 exam solutions | `// ---------- MODULE 00 ...` through `// ---------- MODULE 12 ...` |
-| Visual Diagram Studio interactive canvas tools (1–11) & EM extra solvers | `// ---------- 1. 2D ELECTROSTATICS ...` through `// ---------- EM WEEK 1–6 ...` |
-| Startup wiring & default pre-computations | `// ---------- INITIALIZATION ----------` (`DOMContentLoaded`) |
+Adding a new module, diagram pane, or exam dataset does **not** require editing `build.py` — just give the new file a numbered filename in the right folder, wire its sidebar button / search entry / init call if needed, and rebuild.
 
 ---
 
 ## 2. Non-Negotiable Technical Constraints
 
 1. **100% Offline, Zero External Dependencies**
-   - The toolkit is designed for an exam environment with **no internet access** and must open cleanly from `file://`.
+   - The compiled bundle in `dist/DTU_10060_Physics_Exam_Toolkit.html` is designed for an exam environment with **no internet access** and must open cleanly from `file://`.
    - **Never** add external CDNs, remote `<script>` / `<link>` tags, web fonts, MathJax/KaTeX CDN imports, or network `fetch()` calls.
-2. **Single-File Architecture**
-   - Keep all HTML, CSS, and JavaScript inside `DTU_10060_Physics_Exam_Toolkit-2.html` unless the user explicitly asks to split files or introduce a build pipeline.
+   - Keep `build.py` 100% Python 3 standard library (no `pip install` or `npm install`).
+2. **Edit `src/`, Never `dist/`**
+   - Always make changes in `src/` and regenerate `dist/DTU_10060_Physics_Exam_Toolkit.html` with `python3 build.py`.
 3. **Light & Dark Theme Compatibility**
    - Always use the existing CSS custom properties (`--bg`, `--surface`, `--ink`, `--accent`, `--ok`, `--warn`, `--err`, `--canvas-bg`, etc.) and `getCanvasColors()` for `<canvas>` rendering so both `data-theme="light"` and `data-theme="dark"` remain legible.
 4. **Reuse Existing Helpers & Conventions**
-   - Use the shared utilities: `$()`, `num()`, `isNum()`, `fmt()`, `formatDTU()`, `evalMath()`, `resGrid()`, `setOut()`, `clearInputs()`, `drawPlot()`, and `getCanvasColors()`.
-   - Pre-compute sensible defaults inside `DOMContentLoaded` so every calculator displays valid live output on load.
-   - When adding a new module, solver, or formula card, make sure it is reachable from sidebar navigation and searchable via `runSearch()`.
+   - Use the shared utilities from `src/js/core/`: `$()`, `num()`, `isNum()`, `fmt()`, `formatDTU()`, `evalMath()`, `resGrid()`, `setOut()`, `clearInputs()`, `drawPlot()`, and `getCanvasColors()`.
+   - Pre-compute sensible defaults inside `src/js/app/02-init.js` (`DOMContentLoaded`) so every calculator displays valid live output on load.
+   - When adding a new module, solver, or formula card, add its sidebar button in `src/html/layout/sidebar.html` and search entry in `src/js/app/01-search-nav-theme.js`.
 
 ---
 
@@ -61,25 +66,20 @@ Because the file is large, locate sections by banner comments (`<!-- ====`, `// 
 
 ## 4. Verification Checklist (Before Finishing Any Edit)
 
-After editing `DTU_10060_Physics_Exam_Toolkit-2.html`:
+After editing files in `src/`:
 
-1. **JavaScript Syntax Check**: Extract the `<script>` block and validate syntax with Node:
+1. **Build + Automated Checks** (offline URL guard + `node --check` JS syntax validation):
    ```bash
-   python3 -c '
-   import re
-   html = open("DTU_10060_Physics_Exam_Toolkit-2.html", encoding="utf-8").read()
-   scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, re.S)
-   open("/tmp/toolkit_check.js", "w", encoding="utf-8").write("\n".join(scripts))
-   ' && node --check /tmp/toolkit_check.js && rm -f /tmp/toolkit_check.js
+   python3 build.py --check
    ```
-2. **Offline Guard Check**: Confirm no external resource tags (`http://` or `https://` in `src=`, `href=`, or `@import`) were introduced.
-3. **Physics Spot-Check**: Verify modified formulas/solvers with an independent `python3` calculation on at least one realistic DTU exam test case (including edge cases).
-4. **Runtime Smoke Check**: Ensure `DOMContentLoaded` executes cleanly without console errors and that modified UI/canvas elements render properly in both light and dark themes.
+2. **Physics Spot-Check**: Verify modified formulas/solvers with an independent `python3` calculation on at least one realistic DTU exam test case (including edge cases).
+3. **Runtime Smoke Check**: Open `dist/DTU_10060_Physics_Exam_Toolkit.html` in a browser (via `file://`) and verify modified UI/canvas elements render cleanly in both light and dark themes with zero console errors.
 
 ---
 
-## 5. Git & Collaboration Hygiene
+## 5. Git & Team Collaboration Hygiene
 
-- Keep commits focused and descriptive (e.g., `Add Dec 2025 worked solutions`, `Fix Lenz law canvas direction in Module 11`).
-- Do not commit temporary check scripts, browser dumps, or unrelated scratch files.
+- Work on a short-lived feature branch per module or task (e.g., `fix/lenz-canvas`, `feat/exam-2026`) and merge via pull requests to minimize conflicts.
+- Keep commits focused and scoped to the relevant `src/` files.
+- Never commit `dist/`, temporary check scripts, browser dumps, or unrelated scratch files.
 - Never rewrite history or force-push to `main` unless explicitly instructed.

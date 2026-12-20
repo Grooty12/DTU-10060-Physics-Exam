@@ -1,0 +1,54 @@
+      <!-- PANE 1: 2D ELECTROSTATICS CHARGE & MULTI-PROBE SKETCHPAD -->
+      <div class="diag-pane active" id="dg-elec">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">2D Electrostatics Charge &amp; Multi-Probe Sketchpad</h2>
+            <span class="card-sub">Click canvas to place charges/probes • Auto-deduces E, V ranking, ∇V, force &amp; work on ±q₀ (Dec 2025 Q19, EM W1–W2, Training Q18)</span>
+          </div>
+          <div class="diag-split">
+            <div>
+              <canvas id="dgElecCanvas" class="diag-canvas interactive" style="height:370px"></canvas>
+              <div style="font-size:11.5px;color:var(--ink-muted);margin-top:6px">Legend: <span style="color:#dc2626;font-weight:700">+q (red)</span> • <span style="color:#2563eb;font-weight:700">−q (blue)</span> • <span style="color:#1d4ed8;font-weight:700">→ E</span> • <span style="color:#b45309;font-weight:700">⇢ ∇V = −E</span> • <span style="color:#047857;font-weight:700">→ F(q₀)</span>. Snaps to 0.25 grid.</div>
+            </div>
+            <div>
+              <div class="form-grid" style="margin-bottom:8px">
+                <div class="field"><label>Canvas Click Mode</label>
+                  <select id="dgElecClick">
+                    <option value="pos" selected>Add +q charge</option>
+                    <option value="neg">Add −q charge</option>
+                    <option value="probe">Add Probe ×</option>
+                    <option value="del">Delete nearest item</option>
+                  </select>
+                </div>
+                <div class="field"><label>Charge magnitude |q| <span class="unit">units</span></label><input id="dgElecQ" type="number" step="any" value="1" /></div>
+                <div class="field"><label>Test charge q₀ sign</label>
+                  <select id="dgElecTestQ" onchange="drawDgElec()">
+                    <option value="-1" selected>Negative (−q₀, e.g. e⁻)</option>
+                    <option value="1">Positive (+q₀)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:8px">
+                <label>Source charges: <code>q, x, y</code> (one per line)</label>
+                <textarea id="dgElecList" rows="4">1, 0, 1
+-1, -0.8660254, -0.5
+-1, 0.8660254, -0.5</textarea>
+              </div>
+              <div class="field" style="margin-bottom:8px">
+                <label>Probe points ×: <code>Label, x, y</code> (one per line)</label>
+                <textarea id="dgElecProbes" rows="2">X, 0, 0</textarea>
+              </div>
+              <div class="btn-row" style="margin-top:4px">
+                <button class="btn btn-primary btn-sm" onclick="drawDgElec()">Analyze &amp; Redraw</button>
+                <button class="btn btn-sm" onclick="presetDgElec2025Q19()">Dec 2025 Q19</button>
+                <button class="btn btn-sm" onclick="presetDgElecW2Ex1()">EM W2 Ex 1 (A–D)</button>
+                <button class="btn btn-sm" onclick="presetDgElecW1Ex1()">EM W1 Ex 1</button>
+                <button class="btn btn-sm" onclick="presetDgElecW2Ex6()">EM W2 Ex 6</button>
+                <button class="btn btn-sm" onclick="clearDgElec()">Clear</button>
+              </div>
+              <div class="out-box" id="dgElecOut"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+

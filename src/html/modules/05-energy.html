@@ -1,0 +1,93 @@
+    <!-- ==================== MODULE 05: WORK, ENERGY & COLLISIONS ==================== -->
+    <section class="module" id="mod-energy">
+      <div class="mod-header">
+        <div>
+          <h1>Work, Energy, Lennard-Jones, Momentum &amp; Collisions</h1>
+          <p>Work-energy theorem with springs &amp; friction, Lennard-Jones potential, 1D/2D elastic &amp; inelastic collisions, and double-block penetration.</p>
+        </div>
+        <span class="mod-lectures">Spring L8, L9 &amp; L10 • Exam Q8</span>
+      </div>
+
+      <div class="grid-2">
+        <!-- Work-Energy Conservation -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Mechanical Energy Conservation (Gravity + Spring + Friction)</h2>
+            <span class="card-sub">½mv₁² + mgy₁ + ½kx₁² + W_other = ½mv₂² + mgy₂ + ½kx₂²</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Mass m <span class="unit">kg</span></label><input id="enM" type="number" step="any" value="2" /></div>
+            <div class="field"><label>Spring k <span class="unit">N/m</span></label><input id="enK" type="number" step="any" value="0" /></div>
+            <div class="field"><label>v₁ <span class="unit">m/s</span></label><input id="enV1" type="number" step="any" value="0" /></div>
+            <div class="field"><label>y₁ <span class="unit">m</span></label><input id="enY1" type="number" step="any" value="5" /></div>
+            <div class="field"><label>x₁ (spring) <span class="unit">m</span></label><input id="enX1" type="number" step="any" value="0" /></div>
+            <div class="field"><label>y₂ <span class="unit">m</span></label><input id="enY2" type="number" step="any" value="0" /></div>
+            <div class="field"><label>x₂ (spring) <span class="unit">m</span></label><input id="enX2" type="number" step="any" value="0" /></div>
+            <div class="field"><label>W_other (e.g. −f_k·d) <span class="unit">J</span></label><input id="enW" type="number" step="any" value="0" /></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-primary" onclick="calcEnergy()">Solve Final Speed v₂</button></div>
+          <div class="out-box" id="enOut"></div>
+        </div>
+
+        <!-- 1D Collisions (Elastic, Inelastic, Docking, 2-Block) -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">1D Collision &amp; Docking Solver</h2>
+            <span class="card-sub">Solves Elastic, Completely Inelastic (Exam Q8), and Partial (e)</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>m₁ <span class="unit">kg</span></label><input id="colM1" type="number" step="any" value="7500" /></div>
+            <div class="field"><label>v₁ (initial) <span class="unit">m/s or km/h</span></label><input id="colV1" type="number" step="any" value="10" /></div>
+            <div class="field"><label>m₂ <span class="unit">kg</span></label><input id="colM2" type="number" step="any" value="30000" /></div>
+            <div class="field"><label>v₂ (initial) <span class="unit">same unit</span></label><input id="colV2" type="number" step="any" value="0" /></div>
+            <div class="field"><label>Restitution e <span class="unit">0=stick, 1=elastic</span></label><input id="colE" type="number" step="any" value="0" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcCollision()">Solve Collision</button>
+            <button class="btn btn-sm" onclick="presetColQ8()">Dec 2024 Q8 (Docking)</button>
+            <button class="btn btn-sm" onclick="document.getElementById('colE').value=1; calcCollision();">Set Elastic (e=1)</button>
+          </div>
+          <div class="out-box" id="colOut"></div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Double-Block Bullet Penetration (Repetition Slide p.10–11)</div>
+          <div class="form-grid">
+            <div class="field"><label>Bullet m <span class="unit">kg</span></label><input id="blkM" type="number" step="any" value="0.01" /></div>
+            <div class="field"><label>v_bullet <span class="unit">m/s</span></label><input id="blkV" type="number" step="any" value="400" /></div>
+            <div class="field"><label>Block M₁ <span class="unit">kg</span></label><input id="blkM1" type="number" step="any" value="1" /></div>
+            <div class="field"><label>Block M₂ <span class="unit">kg</span></label><input id="blkM2" type="number" step="any" value="2" /></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcDoubleBlock()">Solve v₁ &amp; v₂</button></div>
+          <div class="out-box" id="blkOut"></div>
+        </div>
+      </div>
+
+      <!-- Lennard-Jones Potential (L9) -->
+      <div class="card" style="margin-top:16px">
+        <div class="card-head">
+          <h2 class="card-title">Lennard-Jones Potential Explorer (Lecture 9)</h2>
+          <span class="card-sub">U(x) = 4U₀[(x₀/x)¹² − (x₀/x)⁶] &nbsp;|&nbsp; F(x) = −dU/dx</span>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>U₀ <span class="unit">J (e.g. 1.7e-21)</span></label><input id="ljU0" type="number" step="any" value="1.7e-21" /></div>
+          <div class="field"><label>x₀ <span class="unit">nm (e.g. 0.34)</span></label><input id="ljX0" type="number" step="any" value="0.34" /></div>
+          <div class="field"><label>Query distance x <span class="unit">nm</span></label><input id="ljX" type="number" step="any" value="0.40" /></div>
+        </div>
+        <div class="btn-row"><button class="btn btn-primary" onclick="calcLJ()">Compute U(x), F(x) &amp; Equilibrium</button></div>
+        <div class="out-box" id="ljOut"></div>
+        <canvas id="ljCanvas" class="plot" style="height:210px"></canvas>
+      </div>
+
+      <details class="note-block">
+        <summary>Complete Notes &amp; Formulas — Work, Energy &amp; Momentum</summary>
+        <div class="note-body">
+          <div class="formula-grid">
+            <div class="f-card"><div class="f-name">Work &amp; Power</div><div class="f-eq">W = F·s·cosφ = ∫F·dl &nbsp;|&nbsp; P = dW/dt = F·v</div><div class="f-note">Work-Energy Theorem: W_tot = ΔK = ½mv₂² − ½mv₁². 1 kWh = 3.6 MJ.</div></div>
+            <div class="f-card"><div class="f-name">Conservative Forces &amp; Potential</div><div class="f-eq">F_x(x) = −dU(x)/dx &nbsp;|&nbsp; ΔU = −W_cons</div><div class="f-note">Stable equilibrium where dU/dx = 0 and d²U/dx² &gt; 0 (local minimum of U). Turning points where E = U(x).</div></div>
+            <div class="f-card"><div class="f-name">Momentum &amp; Impulse</div><div class="f-eq">p = mv &nbsp;|&nbsp; K = p²/(2m) &nbsp;|&nbsp; J = ∫Fdt = Δp</div><div class="f-note">Momentum is conserved whenever ΣF_ext = 0. Elastic collisions conserve BOTH p and K; inelastic collisions conserve p ONLY!</div></div>
+            <div class="f-card"><div class="f-name">1D Elastic Collision Formulas</div><div class="f-eq">v₁f = [(m₁−m₂)v₁ + 2m₂v₂]/(m₁+m₂)<br>v₂f = [2m₁v₁ + (m₂−m₁)v₂]/(m₁+m₂)</div><div class="f-note">Relative speed reverses: v₂f − v₁f = −(v₂ − v₁).</div></div>
+          </div>
+        </div>
+      </details>
+    </section>
+
