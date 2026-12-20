@@ -116,6 +116,83 @@
         </div>
       </div>
 
+      <div class="grid-2" style="margin-top:16px">
+        <!-- Generic Calorimetry & Two-Body Thermal Mixing Solver -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Generic Calorimetry &amp; Two-Body Thermal Mixing</h2>
+            <span class="card-sub">Solve for ANY unknown in Q = mcΔT + mL or two-body mixing ΣmcΔT = 0 (with ΔS_mix!)</span>
+          </div>
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Single Substance: Q = m·c·(T_f − T_i) + m·L (leave ONE blank)</div>
+          <div class="form-grid">
+            <div class="field"><label>Mass m</label>
+              <div class="input-unit-row"><input id="gcM" type="number" step="any" value="0.5" placeholder="blank = solve" /><select id="gcMu"><option value="1" selected>kg</option><option value="1e-3">g</option></select></div>
+            </div>
+            <div class="field"><label>Specific Heat c <span class="unit">J/(kg·K)</span></label><input id="gcC" type="number" step="any" value="385" placeholder="blank = solve" /></div>
+            <div class="field"><label>T_i <span class="unit">°C</span></label><input id="gcTi" type="number" step="any" value="20" placeholder="blank = solve" /></div>
+            <div class="field"><label>T_f <span class="unit">°C</span></label><input id="gcTf" type="number" step="any" value="100" placeholder="blank = solve" /></div>
+            <div class="field"><label>Latent Heat L <span class="unit">kJ/kg (0=none)</span></label><input id="gcL" type="number" step="any" value="0" placeholder="±kJ/kg" /></div>
+            <div class="field"><label>Heat Q</label>
+              <div class="input-unit-row"><input id="gcQ" type="number" step="any" placeholder="blank = solve" /><select id="gcQu"><option value="1">J</option><option value="1e3" selected>kJ</option><option value="1e6">MJ</option></select></div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm btn-primary" onclick="calcGenCal()">Solve Q = mcΔT + mL</button>
+            <button class="btn btn-sm" onclick="$('gcC').value='4186';calcGenCal()">Water (4186)</button>
+            <button class="btn btn-sm" onclick="$('gcC').value='900';calcGenCal()">Al (900)</button>
+            <button class="btn btn-sm" onclick="$('gcC').value='385';calcGenCal()">Cu (385)</button>
+          </div>
+          <div class="out-box" id="gcOut"></div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Two-Body Thermal Mixing: m₁c₁(T_eq − T₁) + m₂c₂(T_eq − T₂) = 0 (leave ONE blank)</div>
+          <div class="form-grid">
+            <div class="field"><label>m₁ <span class="unit">kg</span></label><input id="mixM1" type="number" step="any" value="0.25" placeholder="blank = solve" /></div>
+            <div class="field"><label>c₁ <span class="unit">J/(kg·K)</span></label><input id="mixC1" type="number" step="any" value="385" placeholder="blank = solve" /></div>
+            <div class="field"><label>T₁ <span class="unit">°C</span></label><input id="mixT1" type="number" step="any" value="95" placeholder="blank = solve" /></div>
+            <div class="field"><label>m₂ <span class="unit">kg</span></label><input id="mixM2" type="number" step="any" value="0.50" placeholder="blank = solve" /></div>
+            <div class="field"><label>c₂ <span class="unit">J/(kg·K)</span></label><input id="mixC2" type="number" step="any" value="4186" placeholder="blank = solve" /></div>
+            <div class="field"><label>T₂ <span class="unit">°C</span></label><input id="mixT2" type="number" step="any" value="20" placeholder="blank = solve" /></div>
+            <div class="field"><label>T_eq <span class="unit">°C (blank = solve)</span></label><input id="mixTeq" type="number" step="any" placeholder="blank = solve" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm btn-primary" onclick="calcThermalMix()">Solve Mixing &amp; ΔS_univ</button>
+            <button class="btn btn-sm" onclick="presetMixCopper()">Hot Cu in Water</button>
+          </div>
+          <div class="out-box" id="mixOut"></div>
+        </div>
+
+        <!-- Mean Free Path, Mean Free Time & Inverse Kinetic Speeds -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Mean Free Path λ, Mean Free Time τ &amp; Inverse v_rms</h2>
+            <span class="card-sub">λ = k_B T / (4√2 π r² p), τ = λ / v_rms — leave ANY ONE of (T, p, r, λ) blank!</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Temperature T</label>
+              <div class="input-unit-row"><input id="mfpT" type="number" step="any" value="300" placeholder="blank = solve" /><select id="mfpTu"><option value="K" selected>K</option><option value="C">°C</option></select></div>
+            </div>
+            <div class="field"><label>Pressure p</label>
+              <div class="input-unit-row"><input id="mfpP" type="number" step="any" value="1" placeholder="blank = solve" /><select id="mfpPu"><option value="1">Pa</option><option value="1e3">kPa</option><option value="1e5">bar</option><option value="101325" selected>atm</option></select></div>
+            </div>
+            <div class="field"><label>Molecular Radius r</label>
+              <div class="input-unit-row"><input id="mfpR" type="number" step="any" value="150" placeholder="blank = solve" /><select id="mfpRu"><option value="1e-12" selected>pm</option><option value="1e-10">Å</option><option value="1e-9">nm</option><option value="1">m</option></select></div>
+            </div>
+            <div class="field"><label>Mean Free Path λ</label>
+              <div class="input-unit-row"><input id="mfpLam" type="number" step="any" placeholder="blank = solve" /><select id="mfpLamu"><option value="1e-9" selected>nm</option><option value="1e-6">μm</option><option value="1e-3">mm</option><option value="1">m</option></select></div>
+            </div>
+            <div class="field"><label>Molar Mass M <span class="unit">g/mol (opt, for τ)</span></label><input id="mfpM" type="number" step="any" value="28.97" placeholder="blank = solve from v_rms" /></div>
+            <div class="field"><label>Target v_rms <span class="unit">m/s (opt, solves T or M)</span></label><input id="mfpVrms" type="number" step="any" placeholder="optional" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcMfp()">Solve λ, τ &amp; Kinetic Speeds</button>
+            <button class="btn btn-sm" onclick="presetMfpAir()">Air at STP (N₂/O₂)</button>
+            <button class="btn btn-sm" onclick="presetMfpVac()">High Vacuum (10⁻⁶ Pa)</button>
+          </div>
+          <div class="out-box" id="mfpOut"></div>
+        </div>
+      </div>
+
       <details class="note-block">
         <summary>Complete Notes &amp; Formulas — Temperature, Heat &amp; Kinetic Theory</summary>
         <div class="note-body">

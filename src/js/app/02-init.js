@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
   runOde1D(); calcOscillator(); runDragProj();
   calcEnergy(); calcCollision(); calcDoubleBlock(); calcLJ();
   presetMoiHole(); calcRolling(); calcAngCons(); calcAngParticles(); calcFlywheel();
-  calcIdealGas(); calcCombinedGas(); calcKineticGas(); calcWaterHeating(); calcExpansion(); calcHeatTransfer();
+  calcIdealGas(); calcCombinedGas(); calcKineticGas(); calcWaterHeating(); calcExpansion(); calcHeatTransfer(); calcGenCal(); calcThermalMix(); calcMfp();
   calcPvBuilder(); calcThermoProcess(); calcPvCycle(); calcEngines(); calcCascaded(); calcEntropy();
   calcGrav(); calcElliptical();
   calcCharges(); calcFieldDist(); calcEFieldFall(); calcResRatio(); calcWire(); calcOhm(); calcResNet();
