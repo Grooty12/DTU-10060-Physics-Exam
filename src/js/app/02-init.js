@@ -52,7 +52,9 @@ document.addEventListener('DOMContentLoaded', () => {
   $('globalG').addEventListener('change', calcInvProj);
   $('globalGCustom').addEventListener('input', calcInvProj);
   calcErrorProp(); calcStats(); calcCompare(); calcMultiInst(); calcCurveFit(); calcDimCheck(); calcNaturalScale();
-  calcIncline(); calcPulley(); calcDrag(); calcConical(); calcSpring(); calcStacked(); calcMovPulley();
+  calcIncline(); calcPulley(); calcDrag(); calcConical(); calcSpring(); calcStacked(); calcMovPulley(); calcBanked();
+  $('globalG').addEventListener('change', calcBanked);
+  $('globalGCustom').addEventListener('input', calcBanked);
   runOde1D(); calcOscillator(); calcPhysPend(); runDragProj();
   $('globalG').addEventListener('change', calcPhysPend);
   $('globalGCustom').addEventListener('input', calcPhysPend);
