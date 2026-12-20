@@ -56,7 +56,9 @@ document.addEventListener('DOMContentLoaded', () => {
   calcIdealGas(); calcCombinedGas(); calcKineticGas(); calcWaterHeating(); calcExpansion(); calcHeatTransfer();
   calcPvBuilder(); calcThermoProcess(); calcPvCycle(); calcEngines(); calcCascaded(); calcEntropy();
   calcGrav(); calcElliptical();
-  calcCharges(); calcFieldDist(); calcEFieldFall(); calcResRatio(); calcWire(); calcOhm(); calcResNet();
+  calcCharges(); calcFieldDist(); calcEFieldFall(); calcResRatio(); calcWire(); calcOhm(); calcResNet(); calcEFieldMotion(); calcElecDipole();
+  $('globalG').addEventListener('change', calcEFieldMotion);
+  $('globalGCustom').addEventListener('input', calcEFieldMotion);
   calcRHR(); calcVelSelector(); calcBField(); calcLenz(); calcFaraday(); calcFourWires(); calcLoopWire();
   calcEmW1(); calcHvdc(); calcMetalN(); calcEmW3(); calcEmW5(); calcEmW6();
   drawDgElec();
