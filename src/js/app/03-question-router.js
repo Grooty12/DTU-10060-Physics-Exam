@@ -11,19 +11,27 @@ const QR = (() => {
     s = s.normalize('NFKC');                             // µ→μ, ℃→°C, Ω-sign→Ω, ²→2, ⁻→−, full-width → ASCII
     s = s.replace(/[​-‍⁠﻿­]/g, '').replace(/[−–—]/g, '-').replace(/[×✕]/g, ' x ').replace(/∗/g, '*');
     s = s.replace(/\*\*/g, '^');                         // Python-style powers
+    // Typst math: upright("m/s"), "kg", 10^(-19), frac(1, 2), 1.6 times 10, plus.minus, degree.c, k Omega
+    s = s.replace(/\b(?:upright|bold|italic|op|vec|hat|arrow|overline|abs|norm|text|lr|serif|sans|cal)\(([^()]*)\)/g, ' $1 ');
+    s = s.replace(/\bfrac\(([^(),]*),([^()]*)\)/g, ' $1 / $2 ').replace(/\b(?:sqrt|root)\(/g, ' sqrt(');
+    s = s.replace(/([\^_])\(([^()]*)\)/g, '$1$2').replace(/"/g, '');
+    s = s.replace(/\bplus\.minus\b|\bminus\.plus\b/g, '±').replace(/\bdegree\.c\b/g, '°C').replace(/\bdegree\.f\b|\bdegree\b(?=\s*[CcKk]\b)/g, '°');
+    s = s.replace(/(\d)\s*(?:times|dot|dot\.op|ast)\s*(?=10\b)/g, '$1 x ');
+    s = s.replace(/\\Omega\b/g, ' ohm ').replace(/(\d\s*(?:[kMmG]\s*)?)Omega\b/g, '$1ohm');   // Ω (Typst/LaTeX), not ω
     s = s.replace(/\^\s*\{?\s*\\circ\s*\}?/g, '°').replace(/\\circ/g, '°').replace(/\\(?:degree|textdegree)/g, '°');
     s = s.replace(/\\(?:text|mathrm|mathbf|boldsymbol|vec|hat|operatorname)\s*\{([^}]*)\}/g, ' $1 ');
     s = s.replace(/\\frac\s*\{([^}]*)\}\s*\{([^}]*)\}/g, ' $1 / $2 ');
     s = s.replace(/\\(cdot|times|quad|qquad|left|right|,|;|!)/g, ' ');
     s = s.replace(/\\(omega|alpha|theta|mu|rho|sigma|tau|epsilon|varepsilon|lambda|gamma|phi|pi|delta|Delta|Omega)\b/gi, ' $1 ');
     s = s.replace(/[${}\\]/g, ' ');
-    s = s.replace(/\s+/g, ' ');                          // copied math puts each glyph on its own line
+    s = s.replace(/±|\+\/-|\+-(?=\s*\d)/g, ' ± plus minus ').replace(/\s+/g, ' ');                          // copied math puts each glyph on its own line
     s = s.replace(/ω/g, ' omega ').replace(/α/g, ' alpha ').replace(/θ/g, ' theta ').replace(/μ/g, ' mu ')
          .replace(/ρ/g, ' rho ').replace(/σ/g, ' sigma ').replace(/τ/g, ' tau ').replace(/ε/g, ' epsilon ')
          .replace(/λ/g, ' lambda ').replace(/γ/g, ' gamma ').replace(/Δ|δ/g, ' delta ').replace(/Ω/g, ' ohm ');
     s = s.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'oe').replace(/å/g, 'aa').replace(/é/g, 'e');
     s = s.replace(/(\d)\s*e\s*([-+]?\d+)\b/g, '$1 x 10^$2');                       // 1.6e-19 → 1.6 x 10^-19
     s = s.replace(/(\d\s*)mu\s+(?=[a-z]{1,3}\b)/g, '$1mu');                         // "5 μ C" → "5 muc" (micro prefix)
+    s = s.replace(/(\d\s*)([kmg])\s+ohm\b/g, '$1$2ohm');                         // "4.7 k Ω" → 4.7 kohm
     s = s.replace(/°\s*c\b|\bdeg(?:rees?)?\s*(?:c\b|celsius\b)|\bcelsius\b|\bfahrenheit\b/g, ' degc ')
          .replace(/°\s*k\b/g, ' k ').replace(/°/g, ' deg ');
     return s;
