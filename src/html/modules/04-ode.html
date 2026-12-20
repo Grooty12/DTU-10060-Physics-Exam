@@ -48,6 +48,7 @@
           <div class="card">
             <div class="card-head">
               <h2 class="card-title">Harmonic Oscillator &amp; Physical Pendulum Quick Calc</h2>
+              <span class="card-sub">Damped/driven SHM (ω_damped, Q, φ) + Generic Physical Pendulum T₀ = 2π√(I / mgd)</span>
             </div>
             <div class="form-grid">
               <div class="field"><label>Mass m <span class="unit">kg</span></label><input id="oscM" type="number" step="any" value="1" /></div>
@@ -58,6 +59,23 @@
             </div>
             <div class="btn-row"><button class="btn btn-primary" onclick="calcOscillator()">Compute SHM &amp; Resonance</button></div>
             <div class="out-box" id="oscOut"></div>
+
+            <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
+            <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Physical &amp; Simple Pendulum: T₀ = 2π√(I / (m·g·d)) — leave ONE of (I, m, d, T₀) blank</div>
+            <div class="form-grid">
+              <div class="field"><label>Moment of Inertia I <span class="unit">kg·m²</span></label><input id="ppI" type="number" step="any" value="0.33333333" placeholder="blank = solve" /></div>
+              <div class="field"><label>Mass m <span class="unit">kg</span></label><input id="ppM" type="number" step="any" value="1" placeholder="blank = solve" /></div>
+              <div class="field"><label>Pivot–CM dist d <span class="unit">m</span></label><input id="ppD" type="number" step="any" value="0.5" placeholder="blank = solve" /></div>
+              <div class="field"><label>Small-Angle Period T₀ <span class="unit">s</span></label><input id="ppT" type="number" step="any" placeholder="blank = solve" /></div>
+              <div class="field"><label>Release Angle θ₀ <span class="unit">deg (opt, large-angle)</span></label><input id="ppAng" type="number" step="any" value="45" /></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-primary" onclick="calcPhysPend()">Solve Physical Pendulum</button>
+              <button class="btn btn-sm" onclick="presetPpRod()">Rod at End (Q4)</button>
+              <button class="btn btn-sm" onclick="presetPpSimple()">Simple (L=1 m)</button>
+              <button class="btn btn-sm" onclick="presetPpDisk()">Disk at Rim (R=0.5 m)</button>
+            </div>
+            <div class="out-box" id="ppOut"></div>
           </div>
 
           <div class="card">
