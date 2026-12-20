@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
   presetMoiHole(); calcRolling(); calcAngCons(); calcAngParticles(); calcFlywheel();
   calcIdealGas(); calcCombinedGas(); calcKineticGas(); calcWaterHeating(); calcExpansion(); calcHeatTransfer();
   calcPvBuilder(); calcThermoProcess(); calcPvCycle(); calcEngines(); calcCascaded(); calcEntropy();
-  calcGrav(); calcElliptical();
+  calcGrav(); calcElliptical(); calcOrbInv(); calcGravEnergy();
   calcCharges(); calcFieldDist(); calcEFieldFall(); calcResRatio(); calcWire(); calcOhm(); calcResNet();
   calcRHR(); calcVelSelector(); calcBField(); calcLenz(); calcFaraday(); calcFourWires(); calcLoopWire();
   calcEmW1(); calcHvdc(); calcMetalN(); calcEmW3(); calcEmW5(); calcEmW6();
