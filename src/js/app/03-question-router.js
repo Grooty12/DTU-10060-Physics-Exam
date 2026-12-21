@@ -1285,6 +1285,9 @@ const QR = (() => {
       for (const [fname] of FIELD_CFG) {
         let raw = c[fname] || '';
         if (fname === 'ui') raw = raw.replace(UI_NOISE, ' ');
+        // Flatten numeric LaTeX subscripts in card markup ($v_1$ -> $v1$, matching NFKC v₁ -> v1) so
+        // arbitrary variable-index labels don't falsely match unrelated exam questions or form bigrams.
+        if (fname !== 'profile') raw = raw.replace(/\$([^$]+)\$/g, (_, m) => '$' + m.replace(/_\{?(\d+)\}?/g, '$1') + '$');
         // Do NOT run raw PHRASES regexes on curated 'profile' (prevents cross-domain leakage like vandret->ph_heat) or 'ui'
         const toks = docTokens(raw, {
           keepSynthetic: fname === 'profile',
@@ -1447,7 +1450,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = QR;
 const QRUI = (() => {
   const MIN_WORDS = 7;          // shorter input goes to keyword search unless it looks like a physics problem
   let router = null, targets = null, warned = false;
-  const txt = el => (el ? el.textContent : '').replace(/\s+/g, ' ').trim();
+  // Drop KaTeX's hidden MathML layer so post-render textContent doesn't double rendered glyphs with raw TeX.
+  const txt = el => {
+    if (!el) return '';
+    if (el.querySelector && el.querySelector('.katex-mathml')) {
+      const clone = el.cloneNode(true);
+      clone.querySelectorAll('.katex-mathml').forEach(n => n.remove());
+      return clone.textContent.replace(/\s+/g, ' ').trim();
+    }
+    return el.textContent.replace(/\s+/g, ' ').trim();
+  };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // Split a card into one section per result box, so every sub-calculator is its own target.
