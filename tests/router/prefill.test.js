@@ -578,4 +578,21 @@ test.describe('prefill regressions', () => {
     assert.equal(fmRs.get('rsTau').numValue, 12);
     assert.equal(fmRs.get('rsTau').unit, 'N·m');
   });
+
+  test('emOut fills y0 = H/2 only when the text says midway, and clears the stale y0 otherwise', () => {
+    const pNo = QRP.planPrefill('A 2.0 g particle with charge 3.0 uC enters between plates separated by 0.50 m with 200 V across them.', BY_KEY.get('emOut'));
+    const fmNo = fillMap(pNo);
+    assert.equal(fmNo.get('emH').numValue, 0.5);
+    assert.equal(fmNo.get('emField').numValue, 400);
+    assert.equal(fmNo.has('emY0'), false);
+    assert.ok(pNo.clearIds.includes('emY0'));
+
+    const pDa = QRP.planPrefill('Et elektron sendes ind midt imellem to plader med afstanden 2,0 cm og spændingsforskellen 100 V.', BY_KEY.get('emOut'));
+    const fmDa = fillMap(pDa);
+    assert.equal(fmDa.get('emH').numValue, 0.02);
+    assert.equal(fmDa.get('emField').numValue, 5000);
+    assert.equal(fmDa.get('emY0').numValue, 0.01);
+    assert.equal(fmDa.get('emY0').unit, fmDa.get('emH').unit);
+    assert.equal(pDa.clearIds.includes('emY0'), false);
+  });
 });
