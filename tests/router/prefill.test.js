@@ -926,4 +926,81 @@ test.describe('new solver modes (prefill + solver)', () => {
     assert.match(solveEm({ ...base, emVx: '0' }).text, /Needs v₀x > 0/);
     assert.doesNotMatch(solveEm({ ...base, emVx: '0' }).text, /NaN/);
   });
+
+  const OHM_DEFAULTS = { ohmMode: 'dc', ohmV: '12', ohmI: '', ohmR: '4', ohmP: '', ohmC: '100', ohmCu: '1e-6', ohmT: '', ohmTu: '1', ohmVc: '' };
+  const solveOhm = v => runCard(['src/js/modules/10-elec.js'], v, 'calcOhm()', 'ohmOut');
+
+  test('RC discharge (EN): "charged to 12 V and disconnected ... discharges" -> tau = 0.1034 s, E_R(0.10 s) = 2.895 mJ', () => {
+    // python3: tau = 2200*47e-6 = 0.1034 s; x = e^(-0.1/tau); V_C = 4.5621 V; I = 2.0737e-3 A; U = 4.8911e-4 J; U0 = 3.384e-3 J; U0(1-x^2) = 2.8949e-3 J
+    const q = String.raw`A capacitor with capacitance $C = 47\ \mu\mathrm{F}$ is charged to a voltage of $12\ \mathrm{V}$ and disconnected from the source. At $t = 0$ it is connected across a resistor $R = 2.2\ \mathrm{k\Omega}$ and discharges through it. How much energy is dissipated in the resistor during the first $0.10\ \mathrm{s}$ of the discharge?`;
+    assert.equal(QR.makeFieldRouter(L.makeDocs(CARDS, QR.PROFILES))(q)[0].key, 'ohmOut');
+    const plan = QRP.planPrefill(q, BY_KEY.get('ohmOut'));
+    const fm = fillMap(plan);
+    assert.equal(selMap(plan).get('ohmMode'), 'discharge');
+    assert.equal(fm.get('ohmV').numValue, 12);
+    assert.equal(fm.get('ohmR').numValue, 2200);
+    assert.equal(fm.get('ohmC').numValue, 47);
+    assert.equal(fm.get('ohmC').unitSelectVal, '1e-6');
+    assert.equal(fm.get('ohmT').numValue, 0.1);
+    const out = solveOhm(afterPlan(plan, OHM_DEFAULTS));
+    assert.equal(out.cls, 'out-box ok');
+    near(num(out.text, '$\\tau = RC$ '), 0.1034, 1e-6, 'tau');
+    near(num(out.text, 'e^{-t/RC}$ '), 4.5621, 1e-4, 'V_C(t)');
+    near(num(out.text, '\\frac{V_0}{R} e^{-t/RC}$ '), 2.0737e-3, 1e-7, 'I(t)');
+    near(num(out.text, 'V_C(t)^2$ '), 4.8911e-4, 1e-8, 'U(t)');
+    near(num(out.text, 'U_0(1 - e^{-2t/RC})$ '), 2.8949e-3, 1e-7, 'dissipated');
+  });
+
+  test('RC charging (DA): 220 nF, 1,5 MΩ, emf 9,0 V, "før spændingen ... er 6,0 V" -> t = 0.36254 s; guards', () => {
+    // python3: tau = 0.33 s; t = -tau ln(1 - 6/9) = 0.362542 s; Q = 1.32e-6 C; U = 3.96e-6 J; dissipated 7.92e-6 J (matches numeric ∫I²R dt); delivered 1.188e-5 J
+    const q = 'En kondensator med kapacitansen 220 nF oplades gennem en modstand på 1,5 MΩ fra et batteri med emf 9,0 V. Hvor lang tid går der, før spændingen over kondensatoren er 6,0 V?';
+    assert.equal(QR.makeFieldRouter(L.makeDocs(CARDS, QR.PROFILES))(q)[0].key, 'ohmOut');
+    const plan = QRP.planPrefill(q, BY_KEY.get('ohmOut'));
+    const fm = fillMap(plan);
+    assert.equal(selMap(plan).get('ohmMode'), 'charge');
+    assert.deepEqual(['ohmV', 'ohmR', 'ohmC', 'ohmVc'].map(id => fm.get(id)?.numValue), [9, 1.5e6, 220, 6]);
+    assert.equal(fm.get('ohmC').unitSelectVal, '1e-9');
+    assert.ok(plan.clearIds.includes('ohmT'));
+    const v = afterPlan(plan, OHM_DEFAULTS);
+    const out = solveOhm(v);
+    near(num(out.text, '$\\tau = RC$ '), 0.33, 1e-9, 'tau');
+    near(num(out.text, '\\ln(1 - V_C/\\varepsilon)$ '), 0.36254, 1e-5, 't');
+    near(num(out.text, 'C\\,V_C(t)$ '), 1.32e-6, 1e-10, 'Q');
+    near(num(out.text, 'V_C(t)^2$ '), 3.96e-6, 1e-10, 'U');
+    near(num(out.text, '(1 - e^{-2t/RC})$ '), 7.92e-6, 1e-10, 'dissipated');
+    near(num(out.text, 'C\\varepsilon^2(1 - e^{-t/RC})$ '), 1.188e-5, 1e-9, 'delivered');
+
+    // Non-physical input: V_C >= ε when charging, V_C > V0 or <= 0 when discharging, negative t, R or C <= 0
+    assert.match(solveOhm({ ...v, ohmVc: '9' }).text, /0 ≤ V_C < ε/);
+    assert.equal(solveOhm({ ...v, ohmVc: '12' }).cls, 'out-box err');
+    assert.equal(solveOhm({ ...v, ohmMode: 'discharge', ohmVc: '0' }).cls, 'out-box err');
+    assert.equal(solveOhm({ ...v, ohmMode: 'discharge', ohmVc: '10' }).cls, 'out-box err');
+    assert.equal(solveOhm({ ...v, ohmVc: '', ohmT: '-1' }).cls, 'out-box err');
+    assert.equal(solveOhm({ ...v, ohmC: '0' }).cls, 'out-box err');
+    assert.doesNotMatch(solveOhm({ ...v, ohmVc: '', ohmT: '' }).text, /NaN|—/);
+  });
+
+  test('RC: two voltages split into V0 and target; "90% of the emf" target; ms time unit; DC questions keep Ohm mode', () => {
+    // python3: t = 470e-6*22e3*ln(9/3) = 11.3597 s; EN: tau = 0.047 s, V_C(30 ms) = 12(1 - e^(-0.03/0.047)) = 5.6617 V
+    const pDis = QRP.planPrefill('A 470 µF capacitor charged to 9.0 V discharges through a 22 kΩ resistor. How long until the voltage has dropped to 3.0 V?', BY_KEY.get('ohmOut'));
+    const fmD = fillMap(pDis);
+    assert.equal(fmD.get('ohmV').numValue, 9);
+    assert.equal(fmD.get('ohmVc').numValue, 3);
+    near(num(solveOhm(afterPlan(pDis, OHM_DEFAULTS)).text, '\\ln(V_0/V_C)$ '), 11.3597, 1e-3, 't');
+
+    const pMs = QRP.planPrefill('An RC circuit with R = 10 kΩ and C = 4.7 µF is connected to a 12 V battery at t = 0. Find the voltage across the capacitor after 30 ms.', BY_KEY.get('ohmOut'));
+    const fmMs = fillMap(pMs);
+    assert.equal(fmMs.get('ohmT').numValue, 30);
+    assert.equal(fmMs.get('ohmT').unitSelectVal, '1e-3');
+    near(num(solveOhm(afterPlan(pMs, OHM_DEFAULTS)).text, '(1 - e^{-t/RC})$ '), 5.6617, 1e-4, 'V_C(30 ms)');
+
+    const pPct = QRP.planPrefill('A capacitor of 100 µF is charged through 5 kΩ by a 6 V source. How long does it take to reach 90% of the emf?', BY_KEY.get('ohmOut'));
+    assert.equal(fillMap(pPct).get('ohmVc').numValue, 5.4);
+
+    const pDc = QRP.planPrefill('A 12 V battery drives 3 A through a resistor. Find the power.', BY_KEY.get('ohmOut'));
+    assert.equal(selMap(pDc).has('ohmMode'), false);
+    assert.equal(pDc.fills.some(f => ['ohmC', 'ohmT', 'ohmVc'].includes(f.id)), false);
+    const outDc = solveOhm(afterPlan(pDc, OHM_DEFAULTS));
+    near(num(outDc.text, 'Power $P$ '), 36, 1e-9, 'P');
+  });
 });

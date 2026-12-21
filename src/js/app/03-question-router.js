@@ -208,7 +208,7 @@ const QR_PROFILES = {
   dpDipOut: 'ph_dipole ph_efield electric dipole moment torque potential energy uniform electric field p e sin cos',
   rrOut: 'ph_circuit eq_res_ratio resistance ratio two wires same material length diameter ratio resistivity r_a r_b which wire larger resistance',
   wrOut: 'ph_circuit resistivity temperature coefficient resistance at higher temperature drift velocity electrons current density wire cross section copper wire u_resist u_temp',
-  ohmOut: 'ph_circuit ohm law current voltage power resistor dissipated u_voltage u_current u_resist u_power',
+  ohmOut: 'ph_circuit ohm law current voltage power resistor dissipated u_voltage u_current u_resist u_power rc circuit capacitor capacitance charging discharging discharges time constant tau exponential microfarad kondensator kapacitans oplades aflades opladning afladning tidskonstant',
   pceOut: 'ph_circuit ph_potential potential difference delta v e d current charge per second electron count energy dissipated p delta t',
   resNetOut: 'ph_circuit series parallel resistors equivalent resistance combination network resistors connected',
   hvOut: 'ph_circuit hvdc high voltage direct current power line transmission loss cable resistance power transmitted kv km',
