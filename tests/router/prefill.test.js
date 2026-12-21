@@ -344,6 +344,15 @@ test.describe('past exam prefill verification (dev.json)', () => {
     assert.equal(ctf.get('cmpX'), '9.75, 0.08');
     assert.equal(ctf.get('cmpY'), '9.82, 0.01');
     assert.equal(selMap(pCmp).get('cmpMode'), 'two');
+
+    // PDF math italic letters (𝐿, 𝑡) + exact zero-uncertainty givens + shared-L average velocity
+    const qPdf = 'Two objects travel the same distance, 𝐿 = 10.00 ± 0.10 m. The first travels in 𝑡 = 2 s, the second in 𝑡 = 5 s. What is the uncertainty on the average velocity?';
+    const pPdf = QRP.planPrefill(qPdf, BY_KEY.get('errOut'));
+    const ptf = new Map(pPdf.textFills.map(x => [x.id, x.value]));
+    assert.ok(ptf.get('errVars').includes('L = 10, 0.1'));
+    assert.ok(ptf.get('errVars').includes('t = 2, 0'));
+    assert.ok(ptf.get('errVars').includes('t2 = 5, 0'));
+    assert.equal(ptf.get('errExpr'), '0.5 * (L/t + L/t2)');
   });
 
   test('Dec 2024 Q12 (igOut — Ideal Gas Law: 1.35 atm, 3.2 L, 0.02 mol)', () => {

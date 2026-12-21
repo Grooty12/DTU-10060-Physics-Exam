@@ -33,6 +33,8 @@ const QRPrefill = (() => {
       if (enParas.length) raw = enParas.join('\n\n');
     }
     let s = raw;
+    // Normalize Unicode Mathematical Alphanumeric Symbols (PDF copy-paste: 𝐿 -> L, 𝑡 -> t, 𝑣 -> v, 𝛿 -> δ)
+    s = s.replace(/[\u{1D400}-\u{1D7FF}]/gu, c => c.normalize('NFKC'));
     s = s.replace(/[∘˚º]/g, '°');
     s = s.replace(/µ/g, 'μ').replace(/℃/g, '°C').replace(/Ω/g, 'Ω');
     s = s.replace(/[\u200b-\u200d\u2060\ufeff\u00ad]/g, '');
@@ -1191,6 +1193,9 @@ const QRPrefill = (() => {
 
   function inferErrFormula(low, varNames) {
     const has = k => varNames.includes(k);
+    if (has('L') && has('t') && has('t2') && /\b(?:average\s+velocity|average\s+speed|gennemsnitshastighed)\b/.test(low)) {
+      return '0.5 * (L/t + L/t2)';
+    }
     if (has('v0') && has('h') && has('g') && /\b(?:hit(?:s)?\s+the\s+ground|landing\s+time|thrown\s+vertically|at\s+what\s+time)\b/.test(low)) {
       return '(v0 + sqrt(v0^2 + 2*g*h)) / g';
     }
@@ -1235,6 +1240,13 @@ const QRPrefill = (() => {
           varNames.push(name);
           lines.push(`${name} = ${cleanNum(Math.abs(q.siVal))}, ${cleanNum(q.siUnc)}`);
         }
+        // Also include exact (zero-uncertainty) explicit numeric givens from the stem (e.g. t = 2 s, t2 = 5 s)
+        for (const q of qs) {
+          if (q.siUnc !== null || q.implicit || q.isGravity) continue;
+          const name = makeVarName(q, used);
+          varNames.push(name);
+          lines.push(`${name} = ${cleanNum(Math.abs(q.siVal))}, 0`);
+        }
       } else {
         // Relative % uncertainties with named variables (e.g. "resistivity rho: 1%, length l: 2%, area A: 2%")
         const pctQs = qs.filter(q => q.dim === 'pct' && q.siVal > 0);
@@ -1250,12 +1262,14 @@ const QRPrefill = (() => {
         return { key: card.key, fills: [], textFills: [], selects: [], clearIds: [], filledCount: 0, totalVars: 0, summary: '' };
       }
       const textFills = [{ id: 'errVars', label: 'Variables', value: lines.join('\n') }];
+      const clearIds = [];
       const expr = inferErrFormula(low, varNames);
       if (expr) textFills.push({ id: 'errExpr', label: 'Formula', value: expr });
+      else clearIds.push('errExpr');
       const filledCount = varNames.length + (expr ? 1 : 0);
       const totalVars = varNames.length + 1; // vars + formula
       const summary = lines.join('; ') + (expr ? ` | f = ${expr}` : '');
-      return { key: card.key, fills: [], textFills, selects: [], clearIds: [], filledCount, totalVars, summary };
+      return { key: card.key, fills: [], textFills, selects: [], clearIds, filledCount, totalVars, summary };
     }
 
     if (card.key === 'cmpOut') {
