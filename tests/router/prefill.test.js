@@ -255,6 +255,13 @@ test.describe('prefill smoke: quantity extraction & unit conversion', () => {
     const pElev = QRP.planPrefill('An elevator cab of M = 400 kg with person m = 100 kg accelerates downward at 3.0 m/s^2.', BY_KEY.get('pulOut'));
     assert.equal(selMap(pElev).get('pulType'), 'elevator');
     assert.equal(selMap(pElev).get('pulElevDir'), 'down');
+
+    // Worksheet follow-ups: "m/s2" without caret & "deliver 10 kW of heat" -> engQh (not engW)
+    const pMs2 = QRP.planPrefill('The largest braking acceleration for a car is 8 m/s2 from 88 km/h.', BY_KEY.get('suvOut'));
+    assert.equal(fillMap(pMs2).get('suvA').numValue, -8);
+    const pHp = QRP.planPrefill('A heat pump pumps heat from Tc = 253 K to Th = 313 K to deliver 10 kW of heat.', BY_KEY.get('engOut'));
+    assert.equal(fillMap(pHp).get('engQh').numValue, 10);
+    assert.equal(fillMap(pHp).has('engW'), false);
   });
 
   test('handles empty, malformed, and Object.prototype-key inputs without throwing', () => {
