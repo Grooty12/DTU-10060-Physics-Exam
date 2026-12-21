@@ -263,6 +263,29 @@ D, 2, 2</textarea>
             (2) <strong>Heat pump COP (`e26_13` Slide 33 typo):</strong> <code>K_P = |Q_H| / |W| = K_R + 1 ≤ T_H / (T_H − T_C)</code> (NOT <code>K_R − 1</code> or <code>|Q_C|/|W|</code>!).<br>
             (3) <strong>Signed vs Magnitude <code>Q_C, Q_H, W</code>:</strong> Using absolute magnitudes, <code>|Q_H| = |Q_C| + |W|</code> always. If using signed heat <em>into</em> a heat engine, <code>Q_H &gt; 0</code>, <code>Q_C &lt; 0</code>, and <code>W = Q_H + Q_C = |Q_H| − |Q_C|</code>.
           </div>
+          <div class="flow-chart" id="gasTempFlow" aria-label="Flowchart: does the ideal-gas temperature go up or down?">
+            <div class="flow-title">Does T go up or down? (Ideal Gas)</div>
+            <div class="flow-node flow-root">Which condition does the question give?</div>
+            <div class="flow-branches">
+              <div class="flow-col">
+                <div class="flow-node">No heat / insulated <span class="flow-tag">adiabatic, Q = 0</span></div>
+                <div class="flow-node flow-leaf">Expand: colder.<br>Compress: hotter.</div>
+                <div class="flow-foot">Trap: free expansion into vacuum does no work → T unchanged.</div>
+              </div>
+              <div class="flow-col">
+                <div class="flow-node">Constant T <span class="flow-tag">isothermal</span></div>
+                <div class="flow-node flow-leaf">Temperature unchanged</div>
+              </div>
+              <div class="flow-col">
+                <div class="flow-node">Constant p <span class="flow-tag">isobaric</span></div>
+                <div class="flow-node flow-leaf">T follows V: bigger V means hotter</div>
+              </div>
+              <div class="flow-col">
+                <div class="flow-node">Constant V <span class="flow-tag">isochoric</span></div>
+                <div class="flow-node flow-leaf">T follows p: bigger p means hotter</div>
+              </div>
+            </div>
+          </div>
           <div class="formula-grid">
             <div class="f-card"><div class="f-name">4 Key Processes (Ideal Gas)</div><div class="f-eq">Isobaric: W = pΔV, Q = nC_P ΔT<br>Isochoric: W = 0, Q = ΔE = nC_V ΔT<br>Isothermal: ΔE = 0, Q = W = nRT·ln(V₂/V₁)<br>Adiabatic: Q = 0, pV^γ = const, TV^(γ−1) = const</div><div class="f-note">Adiabatic work: W = −ΔE = nC_V(T₁−T₂) = (p₁V₁ − p₂V₂)/(γ − 1).</div></div>
             <div class="f-card"><div class="f-name">Engines, Refrigerators &amp; Heat Pumps</div><div class="f-eq">e = W/|Q_H| = 1 − |Q_C|/|Q_H| ≤ 1 − T_C/T_H<br>K_R = |Q_C|/|W| ≤ T_C/(T_H − T_C)<br>K_P = |Q_H|/|W| = K_R + 1 ≤ T_H/(T_H − T_C)</div><div class="f-note">ALWAYS convert T_C and T_H to Kelvin before computing Carnot efficiency or COP!</div></div>
