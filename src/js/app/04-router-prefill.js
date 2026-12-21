@@ -368,11 +368,16 @@ const QRPrefill = (() => {
         const ctx = inferContext(s, start, end, dim);
 
         // Skip gravitational constant declarations ("g = 9.82 m/s²", "gravitational acceleration 9.81 m/s²")
+        // UNLESS it has an explicit uncertainty (±) — needed for error propagation like Summer 2024 Q1!
+        let isGravity = false;
         if (dim === 'accel') {
           const nearG = s.slice(Math.max(0, start - 32), start).toLowerCase();
           if (ctx.symbol === 'g' || /\b(?:gravitational\s+accel|gravity|tyngdeaccel)\w*\b/.test(nearG)) {
-            claimed.push([start, end]);
-            continue;
+            isGravity = true;
+            if (unc === null) {
+              claimed.push([start, end]);
+              continue;
+            }
           }
         }
 
@@ -397,6 +402,9 @@ const QRPrefill = (() => {
           siVal = -siVal;
         }
 
+        // Convert uncertainty to the same SI scale as siVal (linear scale; temperature offset doesn't affect unc)
+        const siUnc = unc !== null ? Math.abs(toSI(rawVal + unc) - toSI(rawVal)) : null;
+
         claimed.push([start, end]);
         out.push({
           dim: effDim,
@@ -405,6 +413,8 @@ const QRPrefill = (() => {
           rawUnit: effUnit,
           tempC: effUnit === 'degc' ? rawVal : null,
           unc,
+          siUnc,
+          isGravity,
           rawSymbol: ctx.rawSymbol,
           symbol: ctx.symbol,
           roles: ctx.roles,
@@ -1123,13 +1133,157 @@ const QRPrefill = (() => {
     return { score, scaleFactor, convNote };
   }
 
-  // ---- Stage 3: Plan prefill for (question, card) — pure, deterministic, Node-testable ----
-  function planPrefill(rawQuestion, card) {
-    if (!card || !Array.isArray(card.fields) || !card.fields.length) {
-      return { key: card ? card.key : null, fills: [], selects: [], clearIds: [], filledCount: 0, totalVars: 0, summary: '' };
+  // ---- Uncertainty prefilling for errOut (Error Propagation) & cmpOut (Compare Measurements) ----
+  function makeVarName(q, used) {
+    const GREEK = { 'θ': 'theta', 'φ': 'phi', 'ω': 'omega', 'α': 'alpha', 'γ': 'gamma', 'ρ': 'rho', 'σ': 'sigma', 'μ': 'mu', 'η': 'eta', 'τ': 'tau' };
+    let base = null;
+    if (q.isGravity) base = 'g';
+    else if (q.rawSymbol) {
+      base = q.rawSymbol.replace(/[θφωαγρσμητ]/g, c => GREEK[c] || c).replace(/[^A-Za-z0-9_]/g, '');
+      if (!/^[A-Za-z]/.test(base)) base = null;
+    }
+    if (!base) {
+      const DIM_NAME = {
+        mass: 'm', vel: q.roles && q.roles.has('initial') ? 'v0' : 'v', accel: 'a',
+        pos: q.roles && q.roles.has('height') ? 'h' : (q.roles && q.roles.has('radius') ? 'r' : (q.roles && q.roles.has('length') ? 'L' : 'x')),
+        time: 't', angle: 'theta', force: 'F', energy: 'E', power: 'P', temp: 'T',
+        press: 'p', vol: 'V', mol: 'n', charge: 'q', voltage: 'V', efield: 'E',
+        current: 'I', bfield: 'B', resist: 'R', area: 'A', density: 'rho', springk: 'k',
+      };
+      base = DIM_NAME[q.dim] || 'x';
+    }
+    // Avoid reserved math function names in errOut's expression parser
+    if (/^(?:e|pi|sin|cos|tan|log|ln|exp|sqrt|abs)$/i.test(base)) base = base + '_val';
+    let name = base, k = 2;
+    while (used.has(name)) name = base + (k++);
+    used.add(name);
+    return name;
+  }
+
+  function extractUnitlessUncs(s) {
+    const out = [];
+    const re = /(?:([A-Za-zμθφωαγρσ](?:_[A-Za-z0-9]{1,3}|[012])?)\s*(?:=|≈|is)\s*)?(-?\d+(?:\.\d*)?(?:[eE][-+]?\d+)?)\s*±\s*(\d+(?:\.\d*)?(?:[eE][-+]?\d+)?)(?!\s*[A-Za-z°μΩ/])/g;
+    let m;
+    while ((m = re.exec(s)) !== null) {
+      const val = parseFloat(m[2]), unc = parseFloat(m[3]);
+      if (!Number.isFinite(val) || !Number.isFinite(unc)) continue;
+      out.push({
+        dim: 'any', siVal: val, siUnc: unc, rawVal: val, unc, isGravity: false,
+        rawSymbol: m[1] ? m[1].replace(/_/g, '') : null, symbol: m[1] ? m[1].replace(/_/g, '').toLowerCase() : null,
+        roles: new Set(), pos: m.index,
+      });
+    }
+    return out;
+  }
+
+  function inferErrFormula(low, varNames) {
+    const has = k => varNames.includes(k);
+    if (has('v0') && has('h') && has('g') && /\b(?:hit(?:s)?\s+the\s+ground|landing\s+time|thrown\s+vertically|at\s+what\s+time)\b/.test(low)) {
+      return '(v0 + sqrt(v0^2 + 2*g*h)) / g';
+    }
+    if (has('v0') && has('a') && /\b(?:stopping\s+distance|stop|braking|bremselængde)\b/.test(low)) {
+      return 'v0^2 / (2*a)';
+    }
+    if (has('h') && has('g') && !has('v0') && /\b(?:free\s*fall|dropped|fald|hit\s+the\s+ground)\b/.test(low)) {
+      return 'sqrt(2*h / g)';
+    }
+    if (has('L') && has('g') && /\b(?:pendulum|svingningstid|period)\b/.test(low)) {
+      return '2*pi*sqrt(L / g)';
+    }
+    if (has('V') && has('I') && /\b(?:resistance|modstand)\b/.test(low)) {
+      return 'V / I';
+    }
+    if (has('m') && has('v') && /\b(?:kinetic\s+energy|kinetisk\s+energi)\b/.test(low)) {
+      return '0.5 * m * v^2';
+    }
+    if (has('v') && has('r') && /\b(?:centripetal)\b/.test(low)) {
+      return 'v^2 / r';
+    }
+    return null;
+  }
+
+  function planUncertaintyPrefill(rawQuestion, card) {
+    const s = prepStem(rawQuestion);
+    const low = s.toLowerCase();
+    const qs = extractQuantities(rawQuestion);
+    // Collect all val ± unc quantities (with units first, then unitless fallback)
+    const uncQs = qs.filter(q => q.siUnc !== null && q.siUnc > 0);
+    if (!uncQs.length) {
+      for (const uq of extractUnitlessUncs(s)) uncQs.push(uq);
     }
 
-    const quantities = extractQuantities(rawQuestion);
+    if (card.key === 'errOut') {
+      const used = new Set();
+      const lines = [];
+      const varNames = [];
+      if (uncQs.length) {
+        for (const q of uncQs) {
+          const name = makeVarName(q, used);
+          varNames.push(name);
+          lines.push(`${name} = ${cleanNum(Math.abs(q.siVal))}, ${cleanNum(q.siUnc)}`);
+        }
+      } else {
+        // Relative % uncertainties with named variables (e.g. "resistivity rho: 1%, length l: 2%, area A: 2%")
+        const pctQs = qs.filter(q => q.dim === 'pct' && q.siVal > 0);
+        if (pctQs.length >= 2) {
+          for (const q of pctQs) {
+            const name = makeVarName(q, used);
+            varNames.push(name);
+            lines.push(`${name} = ?, ${cleanNum(q.siVal)}%`);
+          }
+        }
+      }
+      if (!lines.length) {
+        return { key: card.key, fills: [], textFills: [], selects: [], clearIds: [], filledCount: 0, totalVars: 0, summary: '' };
+      }
+      const textFills = [{ id: 'errVars', label: 'Variables', value: lines.join('\n') }];
+      const expr = inferErrFormula(low, varNames);
+      if (expr) textFills.push({ id: 'errExpr', label: 'Formula', value: expr });
+      const filledCount = varNames.length + (expr ? 1 : 0);
+      const totalVars = varNames.length + 1; // vars + formula
+      const summary = lines.join('; ') + (expr ? ` | f = ${expr}` : '');
+      return { key: card.key, fills: [], textFills, selects: [], clearIds: [], filledCount, totalVars, summary };
+    }
+
+    if (card.key === 'cmpOut') {
+      if (!uncQs.length) {
+        return { key: card.key, fills: [], textFills: [], selects: [], clearIds: [], filledCount: 0, totalVars: 0, summary: '' };
+      }
+      const textFills = [];
+      const selects = [];
+      const q1 = uncQs[0];
+      textFills.push({ id: 'cmpX', label: 'x_meas ± δx', value: `${cleanNum(q1.siVal)}, ${cleanNum(q1.siUnc)}` });
+      if (uncQs.length >= 2) {
+        const q2 = uncQs[1];
+        textFills.push({ id: 'cmpY', label: 'y ± δy', value: `${cleanNum(q2.siVal)}, ${cleanNum(q2.siUnc)}` });
+        selects.push({ id: 'cmpMode', value: 'two', label: 'Two Measurements' });
+      } else {
+        const refQ = qs.find(q => q.siUnc === null && !q.implicit && q.dim === q1.dim);
+        if (refQ) {
+          textFills.push({ id: 'cmpY', label: 'x_ref', value: cleanNum(refQ.siVal) });
+          selects.push({ id: 'cmpMode', value: 'ref', label: 'Single vs Reference' });
+        }
+      }
+      const summary = textFills.map(tf => `${tf.label} = ${tf.value}`).join(', ');
+      return { key: card.key, fills: [], textFills, selects, clearIds: [], filledCount: textFills.length, totalVars: 2, summary };
+    }
+    return null;
+  }
+
+  // ---- Stage 3: Plan prefill for (question, card) — pure, deterministic, Node-testable ----
+  function planPrefill(rawQuestion, card) {
+    if (!card) {
+      return { key: null, fills: [], textFills: [], selects: [], clearIds: [], filledCount: 0, totalVars: 0, summary: '' };
+    }
+    if (card.key === 'errOut' || card.key === 'cmpOut') {
+      return planUncertaintyPrefill(rawQuestion, card);
+    }
+    if (!Array.isArray(card.fields) || !card.fields.length) {
+      return { key: card.key, fills: [], textFills: [], selects: [], clearIds: [], filledCount: 0, totalVars: 0, summary: '' };
+    }
+
+    // Filter out g = 9.82 ± 0.01 m/s² on non-uncertainty cards so g never leaks into acceleration fields!
+    const quantities = extractQuantities(rawQuestion).filter(q => !q.isGravity);
     const classified = card.fields.map(classifyField).filter(Boolean);
     const { selects, revealedIds, hiddenIds } = planSelects(rawQuestion, classified, quantities);
 
@@ -1348,6 +1502,7 @@ const QRPrefill = (() => {
     return {
       key: card.key,
       fills,
+      textFills: [],
       selects,
       clearIds,
       filledCount,
@@ -1383,6 +1538,15 @@ const QRPrefill = (() => {
       const el = document.getElementById(fl.id);
       if (!el) continue;
       el.value = fl.value;
+      el.classList.add('qr-prefilled');
+      el.addEventListener('input', () => el.classList.remove('qr-prefilled'), { once: true });
+    }
+
+    // 3b. Fill matched text/textarea fields (e.g. errVars, errExpr, cmpX, cmpY)
+    for (const tf of (plan.textFills || [])) {
+      const el = document.getElementById(tf.id);
+      if (!el) continue;
+      el.value = tf.value;
       el.classList.add('qr-prefilled');
       el.addEventListener('input', () => el.classList.remove('qr-prefilled'), { once: true });
     }

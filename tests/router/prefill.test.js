@@ -318,6 +318,34 @@ test.describe('past exam prefill verification (dev.json)', () => {
     return q;
   };
 
+  test('Summer 2024 Q1 (errOut — Error Propagation: h, v0, g ± unc + vertical throw formula)', () => {
+    const q = getExam('202405:Q1');
+    const plan = QRP.planPrefill(q.text, BY_KEY.get('errOut'));
+    assert.equal(plan.filledCount, 4);
+    assert.equal(plan.totalVars, 4);
+    const tf = new Map(plan.textFills.map(x => [x.id, x.value]));
+    assert.ok(tf.get('errVars').includes('h = 1.6, 0.05'));
+    assert.ok(tf.get('errVars').includes('v0 = 4.2, 0.05'));
+    assert.ok(tf.get('errVars').includes('g = 9.82, 0.01'));
+    assert.equal(tf.get('errExpr'), '(v0 + sqrt(v0^2 + 2*g*h)) / g');
+  });
+
+  test('Error propagation trap & cmpOut two-measurement comparison', () => {
+    const qTrap = 'A student measures m = 2.50 ± 0.05 kg, initial speed v_0 = 12.0 ± 0.2 m/s, and deceleration a = 3.00 ± 0.06 m/s² until it comes to a stop. What is the stopping distance x and its uncertainty?';
+    const pErr = QRP.planPrefill(qTrap, BY_KEY.get('errOut'));
+    const tf = new Map(pErr.textFills.map(x => [x.id, x.value]));
+    assert.ok(tf.get('errVars').includes('m = 2.5, 0.05'));
+    assert.ok(tf.get('errVars').includes('v0 = 12, 0.2'));
+    assert.ok(tf.get('errVars').includes('a = 3, 0.06'));
+    assert.equal(tf.get('errExpr'), 'v0^2 / (2*a)');
+
+    const pCmp = QRP.planPrefill('Student A measures 9.75 ± 0.08 m/s² and Student B measures 9.82 ± 0.01 m/s². Are they consistent?', BY_KEY.get('cmpOut'));
+    const ctf = new Map(pCmp.textFills.map(x => [x.id, x.value]));
+    assert.equal(ctf.get('cmpX'), '9.75, 0.08');
+    assert.equal(ctf.get('cmpY'), '9.82, 0.01');
+    assert.equal(selMap(pCmp).get('cmpMode'), 'two');
+  });
+
   test('Dec 2024 Q12 (igOut — Ideal Gas Law: 1.35 atm, 3.2 L, 0.02 mol)', () => {
     const q = getExam('202412:Q12');
     const plan = QRP.planPrefill(q.text, BY_KEY.get('igOut'));
