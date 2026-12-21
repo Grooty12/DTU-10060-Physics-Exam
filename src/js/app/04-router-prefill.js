@@ -118,11 +118,11 @@ const QRPrefill = (() => {
     [String.raw`N\s*\*\s*m\b`, 'torque', v => v, 'nm', ''],
     [String.raw`mT\s*\/\s*s\b`, 'dbdt', v => v * 1e-3, 'mt/s', ''],
     [String.raw`T\s*\/\s*s\b`, 'dbdt', v => v, 't/s', ''],
-    [String.raw`rad\s*\/\s*s\^2\b`, 'angacc', v => v, 'rad/s2', ''],
-    [String.raw`mrad\s*\/\s*s\b(?!\s*\^)`, 'angvel', v => v * 1e-3, 'mrad/s', ''],
-    [String.raw`rad\s*\/\s*s\b(?!\s*\^)`, 'angvel', v => v, 'rad/s', ''],
-    [String.raw`cm\s*\/\s*s\^2\b`, 'accel', v => v * 1e-2, 'cm/s2', ''],
-    [String.raw`m\s*\/\s*s\^2\b|m\s*\/\s*s\s*\/\s*s\b|m\s*\*?\s*s\^-2\b`, 'accel', v => v, 'm/s2', ''],
+    [String.raw`rad\s*\/\s*s\s*\^?2\b`, 'angacc', v => v, 'rad/s2', ''],
+    [String.raw`mrad\s*\/\s*s\b(?!\s*\^?2)`, 'angvel', v => v * 1e-3, 'mrad/s', ''],
+    [String.raw`rad\s*\/\s*s\b(?!\s*\^?2)`, 'angvel', v => v, 'rad/s', ''],
+    [String.raw`cm\s*\/\s*s\s*\^?2\b`, 'accel', v => v * 1e-2, 'cm/s2', ''],
+    [String.raw`m\s*\/\s*s\s*\^?2\b|m\s*\/\s*s\s*\/\s*s\b|m\s*\*?\s*s\^-2\b`, 'accel', v => v, 'm/s2', ''],
     [String.raw`km\s*\/\s*[ht]\b`, 'vel', v => v / 3.6, 'km/h', 'i'],
     [String.raw`km\s*\/\s*s\b`, 'vel', v => v * 1e3, 'km/s', ''],
     [String.raw`cm\s*\/\s*s\b`, 'vel', v => v * 1e-2, 'cm/s', ''],
@@ -284,7 +284,11 @@ const QRPrefill = (() => {
     const nearTemp = (s.slice(Math.max(0, start - 22), start) + ' ' + after).toLowerCase();
     if (/\b(?:hot|warm|varm|varme|high(?:er)?\s+temp|hob|heater|absorbs?|takes?\s+in)\b/.test(nearTemp) || (dim === 'temp' && /\bsource\b/.test(nearTemp))) roles.add('hot');
     if (/\b(?:cold|cool|kold|sink|low(?:er)?\s+temp|freezer|fridge|rejects?|removes?|waste\s+heat|exhaust)\b/.test(nearTemp)) roles.add('cold');
-    if ((dim === 'energy' || dim === 'power') && /\b(?:outputs?|mechanical\s+power|work\s+done|delivers?)\b/.test(befLow)) roles.add('work_out');
+    if ((dim === 'energy' || dim === 'power') && /\b(?:outputs?|mechanical\s+power|work\s+done)\b/.test(befLow)) roles.add('work_out');
+    else if ((dim === 'energy' || dim === 'power') && /\bdelivers?\b/.test(befLow)) {
+      if (/\b(?:of\s+)?heat\b|\bvarme\b/.test(after.toLowerCase())) roles.add('hot');
+      else roles.add('work_out');
+    }
     if (dim === 'mass') {
       const nearM = s.slice(Math.max(0, start - 22), Math.min(s.length, end + 16)).toLowerCase();
       if (rawSymbol === 'M' || /\b(?:planet|star|stjerne|earth|jorden|sun|solen|central)\b/.test(befLow)) roles.add('central');
