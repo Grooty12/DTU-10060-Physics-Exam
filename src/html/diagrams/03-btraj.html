@@ -25,20 +25,20 @@
                     <option value="q_neg">Charge is negative (−q / e⁻)</option>
                   </select>
                 </div>
-                <div class="field"><label>Region 1 curvature</label>
+                <div class="field"><label>Region 1 curvature <span class="unit">particle's own turn</span></label>
                   <select id="dgBtC1" onchange="drawDgBtraj()">
-                    <option value="left" selected>Curves LEFT (relative to v)</option>
-                    <option value="right">Curves RIGHT (relative to v)</option>
-                    <option value="spiral_in_right">Inward spiral curving RIGHT</option>
-                    <option value="spiral_in_left">Inward spiral curving LEFT</option>
+                    <option value="left" selected>Turns LEFT (driver's view, rotates with v)</option>
+                    <option value="right">Turns RIGHT (driver's view, rotates with v)</option>
+                    <option value="spiral_in_right">Inward spiral turning RIGHT</option>
+                    <option value="spiral_in_left">Inward spiral turning LEFT</option>
                     <option value="ccw_circle">Full CCW circle (↺)</option>
                   </select>
                 </div>
-                <div class="field"><label>Region 2 curvature (opt)</label>
+                <div class="field"><label>Region 2 curvature (opt) <span class="unit">particle's turn</span></label>
                   <select id="dgBtC2" onchange="drawDgBtraj()">
                     <option value="none">No Region 2 (single B)</option>
-                    <option value="right" selected>Curves RIGHT (opposite bend)</option>
-                    <option value="left">Curves LEFT (opposite bend)</option>
+                    <option value="right" selected>Turns RIGHT</option>
+                    <option value="left">Turns LEFT</option>
                   </select>
                 </div>
                 <div class="field"><label>Relative radius in Region 2</label>
