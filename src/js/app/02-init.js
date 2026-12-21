@@ -40,15 +40,15 @@ document.addEventListener('DOMContentLoaded', () => {
   $('globalG').addEventListener('change', updateGravity);
   $('globalGCustom').addEventListener('input', updateGravity);
 
-  $('globalSearch').addEventListener('input', runSearch);
+  $('globalSearch').addEventListener('input', scheduleSearch);
   document.addEventListener('click', e => {
-    if (!e.target.closest('.search-wrap')) $('searchResults').classList.remove('open');
+    if (!e.target.closest('.search-wrap')) closeSearch();
   });
   document.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault(); $('globalSearch').focus(); $('globalSearch').select();
     } else if (e.key === 'Escape') {
-      $('searchResults').classList.remove('open'); closeDrawer();
+      closeSearch(); closeDrawer();
     }
   });
 
