@@ -176,7 +176,7 @@ const QR_PROFILES = {
   rsOut: 'ph_torque ph_angacc ph_rigid rotational kinematics suvat angular velocity acceleration torque work power tau i alpha u_torque u_moi',
   comOut: 'center of mass 3d coordinates point masses weighted average massemidtpunkt tyngdepunkt',
   rcOut: 'ph_angmom ph_collision ph_rigid ph_rod rotational collision bullet shot into cylinder rod disk embeds bearing axis pivot swing up height',
-  eqOut: 'ph_equilibrium ph_torque static equilibrium ladder leans frictionless wall beam two supports normal force minimum static friction tipping stige ligevaegt',
+  eqOut: 'ph_equilibrium ph_torque static equilibrium ladder leans frictionless wall beam two supports normal force minimum static friction tipping stige ligevaegt hinge hinged hinge force cable wire tension angle with the beam boom sign hangs free end bjaelke haengsel haengslet kabel snor snorkraft wiren vinkel vaeg yderste ende',
   spOut: 'ph_spool ph_rolling ph_torque yo-yo spool inner axle outer radius pulled angle critical angle reverse rolling direction',
   igOut: 'ph_idealgas eq_pvnrt ideal gas pressure volume temperature moles number of molecules container pv nrt how many moles u_pressure u_volume u_mol u_temp',
   cgOut: 'ph_idealgas eq_two_state combined gas law p1 v1 t1 p2 v2 t2 sealed rigid tank heated pressure rises increases constant volume bag expands snack bag balloon tyre state 1 state 2 final pressure u_temp u_pressure',
