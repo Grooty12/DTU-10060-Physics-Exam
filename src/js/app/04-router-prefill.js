@@ -1552,23 +1552,27 @@ const QRPrefill = (() => {
       }
     }
 
-    // Uniform E-field plates: derive E_y = ±V/d and midway y0 = H/2 when V and plate separation d are given
+    // Uniform E-field plates: derive E_y = ±V/d, and y0 = H/2 only when the question says the particle starts midway
     if (card.key === 'emOut') {
       const filledIdSet = new Set(fills.map(x => x.id));
       const hFill = fills.find(x => x.id === 'emH');
-      if (!filledIdSet.has('emField') && emSrcSel && emSrcSel.value === 'direct' && hFill && hFill.numValue > 0) {
+      // hFill.numValue is in emH's display unit; V/d needs metres, so take d from the source quantity
+      const hSrc = hFill ? workQs.find(q => q.dim === 'pos' && q.rawText === hFill.rawText) : null;
+      const hSI = hSrc ? hSrc.siVal : (hFill ? hFill.numValue : NaN);
+      if (!filledIdSet.has('emField') && emSrcSel && emSrcSel.value === 'direct' && hFill && hSI > 0) {
         const vQ = quantities.find(q => q.dim === 'voltage');
         if (vQ) {
           const negE = /\b(?:upper|top)\s+plate\s+(?:is\s+)?(?:at\s+(?:the\s+)?)?(?:higher\s+potential|positive)\b/i.test(rawQuestion);
-          const Ey = (negE ? -1 : 1) * (vQ.siVal / hFill.numValue);
+          const Ey = (negE ? -1 : 1) * (vQ.siVal / hSI);
           const valStr = cleanNum(Ey);
           fills.push({ id: 'emField', label: 'E_y', value: valStr, numValue: Number(valStr), unit: 'V/m', unitSelectId: null, unitSelectVal: null, dim: 'efield', rawText: 'V/d', implicit: false, note: 'V/d', isOptExtra: false });
         }
       }
       if (!filledIdSet.has('emY0') && hFill && hFill.numValue > 0 &&
-          (/\b(?:midway|middle|halfway|center|centre|midt\s+imellem)\b/i.test(rawQuestion) || hFill.numValue < 1.25)) {
+          /\b(?:midway|middle|halfway|cent(?:er|re)|midtvejs|midt\s+(?:i)?mellem)\b/i.test(prepStem(rawQuestion))) {
+        // y0 shares emH's input row and unit, so halve the displayed value and keep its unit
         const y0Str = cleanNum(hFill.numValue / 2);
-        fills.push({ id: 'emY0', label: 'Start y_0', value: y0Str, numValue: Number(y0Str), unit: 'm', unitSelectId: null, unitSelectVal: null, dim: 'pos', rawText: 'H/2', implicit: true, note: 'midway', isOptExtra: false });
+        fills.push({ id: 'emY0', label: 'Start y_0', value: y0Str, numValue: Number(y0Str), unit: hFill.unit, unitSelectId: null, unitSelectVal: null, dim: 'pos', rawText: 'H/2', implicit: true, note: 'midway', isOptExtra: false });
       }
     }
 
@@ -1619,6 +1623,8 @@ const QRPrefill = (() => {
       : [];
     if (card.key === 'incOut' && filledIds.has('incTargetA') && !filledIds.has('incF')) clearIds.push('incF');
     if (card.key === 'wrOut' && filledIds.has('wrRtarget') && !filledIds.has('wrDT')) clearIds.push('wrDT');
+    // A new plate gap H makes the old start height meaningless; leave y0 blank for the user when the text gives none
+    if (card.key === 'emOut' && filledIds.has('emH') && !filledIds.has('emY0')) clearIds.push('emY0');
     if (card.key === 'enOut' && filledCount >= 2) {
       for (const id of ['enY1', 'enV1', 'enV2', 'enK', 'enFd', 'enD']) {
         if (!filledIds.has(id) && !clearIds.includes(id)) clearIds.push(id);
