@@ -88,7 +88,8 @@ const QRPrefill = (() => {
 
   // ---- Unit conversion table (case-sensitive where needed; compound units before simple) ----
   // Allows DTU trailing decimal dots (e.g. "50. g", "20. N", "150. °C") and "val ± unc unit".
-  const NUM_PART = String.raw`(?<![A-Za-z0-9_.])(-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)(?:\s*±\s*(\d+(?:\.\d*)?(?:[eE][-+]?\d+)?))?\s*`;
+  // Never start at an exponent ("pi^2 L" is not 2 litres, "T^-2 s" is not -2 s)
+  const NUM_PART = String.raw`(?<![A-Za-z0-9_.^])(?<!\^-)(-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)(?:\s*±\s*(\d+(?:\.\d*)?(?:[eE][-+]?\d+)?))?\s*`;
   const END_W = String.raw`(?![A-Za-z0-9_])`;
 
   const UNIT_SPECS = [
@@ -1248,8 +1249,50 @@ const QRPrefill = (() => {
     return out;
   }
 
-  function inferErrFormula(low, varNames) {
+  // Period from a timed run of N oscillations: "t_20 = 37.1 s for 20 complete oscillations" -> T = t20/20
+  function periodSubst(s, varNames) {
+    if (varNames.includes('T')) return null;
+    const nM = s.match(/\b(\d+)\s+(?:complete\s+|full\s+|hele\s+|fulde\s+)?(?:oscillations?|swings?|periods?|cycles?|svingninger|perioder)\b/i);
+    const tVar = varNames.find(v => /^t_?\d+$/.test(v)) || (varNames.includes('t') ? 't' : null);
+    return nM && tVar && Number(nM[1]) > 0 ? `${tVar}/${Number(nM[1])}` : null;
+  }
+
+  // A formula stated in the text ("using g = 4 pi^2 L / T^2"), rewritten for errOut's parser with explicit '*'.
+  // Every identifier must be a measured variable, pi, a constant, a function, or T from a timed run; otherwise null.
+  function statedErrFormula(s, varNames) {
+    const m = s.match(/\b(?:using|use|from|via|med|formula|formlen|relation(?:en)?)\s+[A-Za-z][A-Za-z0-9_]*\s*=\s*([^=?;:]+?)(?=\s*(?:[.,;?](?:\s|$)|$)|\s+(?:with|where|and|for|when|hvor|og|med|når)\b)/i);
+    if (!m) return null;
+    const toks = m[1].match(/\d+(?:\.\d+)?(?:e[-+]?\d+)?|[A-Za-z_][A-Za-z0-9_]*|[-+*/^()]|\S/g) || [];
+    const FUNCS = new Set(['sqrt', 'sin', 'cos', 'tan', 'ln', 'log', 'exp', 'abs']);
+    const CONSTS = new Set(['g', 'G', 'eps0', 'mu0', 'kB', 'NA']); // errOut's evaluator supplies these
+    const tSub = periodSubst(s, varNames);
+    let out = '', prev = '', prevFunc = false, used = 0;
+    for (const t of toks) {
+      let tok = t, isFunc = false;
+      if (/^[A-Za-z_]/.test(t)) {
+        if (varNames.includes(t)) used++;
+        else if (t === 'pi' || CONSTS.has(t)) { /* keep */ }
+        else if (FUNCS.has(t)) isFunc = true;
+        else if (t === 'T' && tSub) { tok = `(${tSub})`; used++; }
+        else return null;
+      } else if (!/^\d/.test(t) && !/^[-+*/^()]$/.test(t)) return null;
+      // Implicit multiplication between adjacent operands ("4 pi^2 L" -> "4 * pi^2 * L")
+      if (prev && !prevFunc && /[\dA-Za-z_)]$/.test(prev) && /^[\dA-Za-z_(]/.test(tok)) out += ' *';
+      const tight = !prev || prev === '(' || prevFunc || tok === ')' || tok === '^' || prev === '^';
+      out += (tight ? '' : ' ') + tok;
+      prev = tok; prevFunc = isFunc;
+    }
+    return used ? out.trim() : null;
+  }
+
+  function inferErrFormula(low, varNames, s = low) {
     const has = k => varNames.includes(k);
+    const stated = statedErrFormula(s, varNames);
+    if (stated) return stated;
+    const tSub = periodSubst(s, varNames);
+    if (has('L') && !has('g') && (has('T') || tSub) && /\b(?:pendul\w*|svingningstid)\b/.test(low)) {
+      return has('T') ? '4 * pi^2 * L / T^2' : `4 * pi^2 * L / (${tSub})^2`;
+    }
     if (has('L') && has('t') && has('t2') && /\b(?:average\s+velocity|average\s+speed|gennemsnitshastighed)\b/.test(low)) {
       return '0.5 * (L/t + L/t2)';
     }
@@ -1325,7 +1368,7 @@ const QRPrefill = (() => {
       }
       const textFills = [{ id: 'errVars', label: 'Variables', value: lines.join('\n') }];
       const clearIds = [];
-      const expr = inferErrFormula(low, varNames);
+      const expr = inferErrFormula(low, varNames, s);
       if (expr) textFills.push({ id: 'errExpr', label: 'Formula', value: expr });
       else clearIds.push('errExpr');
       const filledCount = varNames.length + (expr ? 1 : 0);
