@@ -1068,7 +1068,7 @@ const QRPrefill = (() => {
           selects.push({ id: 'emSrc', value: 'plates', label: 'Parallel Plates' });
         }
       }
-      if (f.id === 'emGrav' && /\b(?:neglect\s+gravity|ignore\s+gravity|no\s+gravity|uden\s+tyngdekraft)\b/.test(low) && optVals.has('0')) {
+      if (f.id === 'emGrav' && /\b(?:(?:neglect|ignore|disregard)(?:ing)?\s+(?:the\s+)?(?:effects?\s+of\s+)?gravity|gravity\s+(?:is\s+|can\s+be\s+)?(?:negligible|neglected|ignored)|no\s+gravity|uden\s+tyngdekraft\w*|(?:se\s+bort\s+fra|ignorer|negliger)\s+tyngde\w*|tyngde\w*\s+(?:kan\s+)?(?:negligeres|ignoreres|ses\s+bort\s+fra))\b/.test(low) && optVals.has('0')) {
         selects.push({ id: 'emGrav', value: '0', label: 'No gravity' });
       }
       if (f.id === 'cpMode' && /\b(?:gravity|tyngdekraft|horizontal\s+e|both)\b/.test(low) && optVals.has('both')) {
@@ -1638,6 +1638,16 @@ const QRPrefill = (() => {
           const valStr = cleanNum(Ey);
           fills.push({ id: 'emField', label: 'E_y', value: valStr, numValue: Number(valStr), unit: 'V/m', unitSelectId: null, unitSelectVal: null, dim: 'efield', rawText: 'V/d', implicit: false, note: 'V/d', isOptExtra: false });
         }
+      }
+      // Named particle without its own mass/charge: use the m_e / m_p and e unit options, not the 50 g demo particle
+      const lowEm = prepStem(rawQuestion).toLowerCase();
+      const part = /\b(?:electrons?|elektron(?:en|er)?)\b/.test(lowEm) ? { m: '9.1093837e-31', mLab: 'm_e', q: '-1' }
+        : /\b(?:protons?|proton(?:en|er)?)\b/.test(lowEm) ? { m: '1.6726219e-27', mLab: 'm_p', q: '1' } : null;
+      if (part && !filledIdSet.has('emM')) {
+        fills.push({ id: 'emM', label: 'Mass m', value: '1', numValue: 1, unit: part.mLab, unitSelectId: 'emMu', unitSelectVal: part.m, dim: 'mass', rawText: part.mLab, implicit: true, note: part.mLab, isOptExtra: false });
+      }
+      if (part && !filledIdSet.has('emQ')) {
+        fills.push({ id: 'emQ', label: 'Charge q', value: part.q, numValue: Number(part.q), unit: 'e', unitSelectId: 'emQu', unitSelectVal: '1.602176634e-19', dim: 'charge', rawText: `${part.q} e`, implicit: true, note: `${part.q} e`, isOptExtra: false });
       }
       if (!filledIdSet.has('emY0') && hFill && hFill.numValue > 0 &&
           /\b(?:midway|middle|halfway|cent(?:er|re)|midtvejs|midt\s+(?:i)?mellem)\b/i.test(prepStem(rawQuestion))) {

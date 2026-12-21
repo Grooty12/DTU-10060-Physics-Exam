@@ -744,4 +744,23 @@ test.describe('prefill regressions', () => {
     const qs = QRP.extractQuantities('Elektronens fart er v = 2,0·10⁷ m/s og ladningen er q = 1,6 × 10⁻¹⁹ C; trykket er 2,5e5 Pa.');
     assert.deepEqual(qs.map(q => [q.dim, q.siVal]), [['vel', 2e7], ['charge', 1.6e-19], ['press', 2.5e5]]);
   });
+
+  test('emOut: a named electron/proton without mass or charge uses m_e/m_p and e, and Danish "se bort fra tyngdekraften"', () => {
+    const pDa = QRP.planPrefill('Et elektron sendes ind midt imellem to plader med afstanden 2,0 cm og spændingsforskellen 100 V. Elektronens fart er 2,0·10^7 m/s. Se bort fra tyngdekraften.', BY_KEY.get('emOut'));
+    const fm = fillMap(pDa), sm = selMap(pDa);
+    assert.equal(fm.get('emM').numValue, 1);
+    assert.equal(fm.get('emM').unitSelectVal, '9.1093837e-31');
+    assert.equal(fm.get('emQ').numValue, -1);
+    assert.equal(fm.get('emQ').unitSelectVal, '1.602176634e-19');
+    assert.equal(fm.get('emVx').numValue, 2e7);
+    assert.equal(sm.get('emGrav'), '0');
+    const pP = QRP.planPrefill('A proton enters a uniform field E = 3.0 kV/m with speed 1.0e5 m/s. Gravity can be neglected.', BY_KEY.get('emOut'));
+    assert.equal(fillMap(pP).get('emM').unitSelectVal, '1.6726219e-27');
+    assert.equal(fillMap(pP).get('emQ').numValue, 1);
+    assert.equal(selMap(pP).get('emGrav'), '0');
+    // An explicit mass and charge win over the particle name (Blind Batch 2 Q3 keeps q = -1.60e-19 C)
+    const pX = QRP.planPrefill('An electron (mass m = 9.11e-31 kg, charge q = -1.60e-19 C) enters E = 1000 V/m.', BY_KEY.get('emOut'));
+    assert.ok(Math.abs(fillMap(pX).get('emQ').numValue + 1.6e-19) < 1e-24);
+    assert.equal(fillMap(pX).get('emM').unitSelectVal, '1');
+  });
 });
