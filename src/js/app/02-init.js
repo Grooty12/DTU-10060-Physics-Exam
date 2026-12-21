@@ -65,6 +65,9 @@ document.addEventListener('DOMContentLoaded', () => {
   calcCharges(); calcFieldDist(); calcEFieldFall(); calcResRatio(); calcWire(); calcOhm(); calcResNet(); calcEFieldMotion(); calcElecDipole(); calcChargedPendulum(); calcPotCurEnergy();
   calcRHR(); calcVelSelector(); calcBField(); calcLenz(); calcFaraday(); calcFourWires(); calcLoopWire(); calcMagForceDipole(); calcHallSpec(); calcMultiWireB(); calcMagBalance(); calcInhomLoop();
   calcEmW1(); calcHvdc(); calcMetalN(); calcEmW3(); calcEmW5(); calcEmW6();
+  // Index authored DOM before KaTeX replaces math delimiters with MathML + HTML spans.
+  if (typeof QRUI !== 'undefined') QRUI.build();
+  renderMath(document.body);
   drawDgElec();
 
   const snap = v => Math.round(v * 4) / 4;
