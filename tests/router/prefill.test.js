@@ -723,4 +723,20 @@ test.describe('prefill regressions', () => {
     const pw = QRP.planPrefill('Using P = U^2/R where U = (230 ± 2) V and R = (50 ± 1) ohm.', BY_KEY.get('errOut'));
     assert.equal(pw.textFills.find(t => t.id === 'errExpr').value, 'U^2 / R');
   });
+
+  test('every global function name is declared once (a later duplicate silently replaces a card button handler)', () => {
+    const path = require('node:path');
+    const dirs = ['core', 'modules', 'exams', 'diagrams', 'app'].map(d => path.join(L.ROOT, 'src', 'js', d));
+    const seen = new Map(), dups = [];
+    for (const dir of dirs) {
+      for (const file of fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort()) {
+        const src = fs.readFileSync(path.join(dir, file), 'utf8');
+        for (const m of src.matchAll(/^function\s+([A-Za-z0-9_$]+)\s*\(/gm)) {
+          if (seen.has(m[1])) dups.push(`${m[1]} (${seen.get(m[1])} and ${file})`);
+          else seen.set(m[1], file);
+        }
+      }
+    }
+    assert.deepEqual(dups, []);
+  });
 });

@@ -413,7 +413,7 @@ function calcEFieldMotion() {
   }
   setOut('emOut', resGrid(items), 'ok');
 }
-function preset2025Q20() {
+function presetEm2025Q20() {
   $('emSrc').value = 'sheet'; $('emField').value = '5';
   $('emM').value = '50'; $('emMu').value = '1e-3';
   $('emQ').value = '1'; $('emQu').value = '1e-6';
