@@ -123,6 +123,45 @@
   details.note-block[open] summary::after { content: "−"; }
   details.note-block .note-body { padding: 14px 16px; border-top: 1px solid var(--border); font-size: 13.5px; }
 
+  /* Simple top-down flowchart (offline, no Mermaid): root → branches → leaves */
+  .flow-chart {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; margin: 12px 0;
+  }
+  .flow-title { font-size: 12px; font-weight: 700; color: var(--ink-2); margin-bottom: 8px; }
+  .flow-node {
+    background: var(--surface); border: 1px solid var(--border-strong); border-radius: 6px;
+    padding: 7px 9px; font-size: 12.5px; font-weight: 600; color: var(--ink); text-align: center;
+  }
+  .flow-root { max-width: 340px; margin: 0 auto; border-color: var(--accent); color: var(--accent); }
+  .flow-leaf { background: var(--accent-soft); border-color: var(--accent-border); font-weight: 700; }
+  .flow-tag { display: block; font-size: 11px; font-weight: 500; color: var(--ink-muted); }
+  .flow-branches {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    margin-top: 18px; padding-top: 14px; border-top: 2px solid var(--border-strong); position: relative;
+  }
+  /* trunk from root down to the branch bar */
+  .flow-branches::before {
+    content: ""; position: absolute; left: 50%; top: -20px; height: 18px;
+    border-left: 2px solid var(--border-strong);
+  }
+  .flow-col { display: flex; flex-direction: column; align-items: stretch; position: relative; }
+  /* drop from the branch bar into each condition box */
+  .flow-col::before {
+    content: ""; position: absolute; left: 50%; top: -14px; height: 14px;
+    border-left: 2px solid var(--border-strong);
+  }
+  .flow-col > .flow-node + .flow-node { margin-top: 16px; position: relative; }
+  .flow-col > .flow-node + .flow-node::before {
+    content: "▼"; position: absolute; left: 50%; top: -15px; transform: translateX(-50%);
+    font-size: 10px; line-height: 1; color: var(--ink-muted);
+  }
+  .flow-foot { font-size: 11px; color: var(--warn); margin-top: 6px; text-align: center; }
+  @media (max-width: 760px) {
+    .flow-branches { grid-template-columns: repeat(2, 1fr); row-gap: 22px; border-top: none; }
+    .flow-branches::before, .flow-col::before { display: none; }
+  }
+
   /* Exam cards */
   .exam-q {
     border: 1px solid var(--border); border-radius: 9px; background: var(--surface);
