@@ -65,7 +65,7 @@
                 <option value="vt">v(t) Velocity (m/s) → Displacement &amp; Distance x</option>
               </select>
             </div>
-            <div class="field"><label>Initial position x₀ <span class="unit">m</span></label><input id="graphX0" type="number" step="any" value="0" /></div>
+            <div class="field"><label>Initial position x₀ <span class="unit">m (both modes)</span></label><input id="graphX0" type="number" step="any" value="0" /></div>
           </div>
           <div class="field">
             <label>Vertices: one <code>t, y</code> per line (for step jumps, repeat same <code>t</code> on two lines!)</label>
@@ -75,7 +75,7 @@
 2, 0.5</textarea>
           </div>
           <div class="form-grid" style="margin-top:8px">
-            <div class="field"><label>Known initial v₀ (or x₀ in v-t)</label><input id="graphInit" type="number" step="any" value="0" placeholder="blank if final known" /></div>
+            <div class="field"><label>Known initial v₀ <span class="unit">m/s (a(t) mode)</span></label><input id="graphInit" type="number" step="any" value="0" placeholder="blank if v_f known" /></div>
             <div class="field"><label>Known final v_f (if v₀ blank)</label><input id="graphFinal" type="number" step="any" placeholder="optional" /></div>
           </div>
           <div class="btn-row">
@@ -119,6 +119,7 @@
           <div class="form-grid">
             <div class="field"><label>v₀ <span class="unit">m/s</span></label><input id="projV0" type="number" step="any" value="25" /></div>
             <div class="field"><label>Launch angle θ₀ <span class="unit">deg</span></label><input id="projAng" type="number" step="any" value="40" /></div>
+            <div class="field"><label>Initial x₀ <span class="unit">m (opt)</span></label><input id="projX0" type="number" step="any" value="0" /></div>
             <div class="field"><label>Initial height y₀ <span class="unit">m</span></label><input id="projY0" type="number" step="any" value="0" /></div>
             <div class="field"><label>Landing height y_f <span class="unit">m</span></label><input id="projYf" type="number" step="any" value="0" /></div>
             <div class="field"><label>Query at time t <span class="unit">s (opt)</span></label><input id="projTq" type="number" step="any" placeholder="optional" /></div>
@@ -129,6 +130,19 @@
           </div>
           <div class="out-box" id="projOut"></div>
           <canvas id="projCanvas" class="plot"></canvas>
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Multi-Trajectory Overlay &amp; Target Matcher (uses x₀, y₀, y_f above)</div>
+          <div class="form-grid">
+            <div class="field"><label>v₀ list <span class="unit">m/s (comma-sep)</span></label><input id="projMultiV0" type="text" placeholder="e.g. 15, 20, 25" /></div>
+            <div class="field"><label>θ₀ list <span class="unit">deg (comma-sep)</span></label><input id="projMultiAng" type="text" placeholder="e.g. 30, 45, 60" /></div>
+            <div class="field"><label>Target x_t <span class="unit">m (opt)</span></label><input id="projTargX" type="number" step="any" placeholder="optional" /></div>
+            <div class="field"><label>Target y_t <span class="unit">m (opt)</span></label><input id="projTargY" type="number" step="any" placeholder="optional" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm btn-primary" onclick="calcProjectileFamily()">Overlay &amp; Match Family</button>
+            <button class="btn btn-sm" onclick="clearInputs(['projMultiV0','projMultiAng','projTargX','projTargY']); setOut('projFamOut','');">Clear Family</button>
+          </div>
+          <div class="out-box" id="projFamOut"></div>
         </div>
 
         <!-- Circular & Relative Motion -->
@@ -138,8 +152,12 @@
             <span class="card-sub">Enter any 2 of r, v, T (or rpm), a_c — e.g. centrifuge radius from rpm &amp; "8500 g"</span>
           </div>
           <div class="form-grid">
-            <div class="field"><label>Radius r <span class="unit">m</span></label><input id="circR" type="number" step="any" value="2" /></div>
-            <div class="field"><label>Speed v <span class="unit">m/s</span></label><input id="circV" type="number" step="any" value="6" /></div>
+            <div class="field"><label>Radius r</label>
+              <div class="input-unit-row"><input id="circR" type="number" step="any" value="2" /><select id="circRu"><option value="1" selected>m</option><option value="1e-2">cm</option><option value="1e-3">mm</option><option value="1e3">km</option></select></div>
+            </div>
+            <div class="field"><label>Speed v</label>
+              <div class="input-unit-row"><input id="circV" type="number" step="any" value="6" /><select id="circVu"><option value="1" selected>m/s</option><option value="0.2777777778">km/h</option><option value="0.01">cm/s</option></select></div>
+            </div>
             <div class="field"><label>Period T <span class="unit">s</span></label><input id="circT" type="number" step="any" placeholder="blank" /></div>
             <div class="field"><label>OR rotation rate <span class="unit">rpm</span></label><input id="circRpm" type="number" step="any" placeholder="blank" /></div>
             <div class="field"><label>Centripetal a_c</label>
