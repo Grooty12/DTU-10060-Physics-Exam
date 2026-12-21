@@ -39,11 +39,19 @@
                   <option value="pressure">Pressure</option>
                   <option value="energy">Energy</option>
                   <option value="volume">Volume</option>
+                  <option value="area">Area</option>
                   <option value="speed">Speed</option>
+                  <option value="force">Force</option>
+                  <option value="power">Power</option>
                   <option value="temp">Temperature</option>
                   <option value="angle">Angle / Angular Speed</option>
+                  <option value="freq">Frequency / Angular</option>
+                  <option value="time">Time</option>
                   <option value="length">Length</option>
                   <option value="mass">Mass</option>
+                  <option value="density">Density</option>
+                  <option value="bfield">Magnetic Field</option>
+                  <option value="charge">Electric Charge</option>
                 </select>
               </div>
               <div class="field">
@@ -84,26 +92,26 @@
 
       <div class="card" style="margin-top:16px">
         <div class="card-head">
-          <h2 class="card-title">Danish ↔ English Physics Glossary (From Lecture Notes)</h2>
-          <span class="card-sub">Essential for reading DTU Danish slides &amp; English exams</span>
+          <div>
+            <h2 class="card-title">English ↔ Danish Physics Glossary (Ordliste Fysik + EM / Stats)</h2>
+            <span class="card-sub">All 65 official entries from <code>ordliste_fysik.pdf</code> + supplemental EM, stats &amp; thermo terms</span>
+          </div>
+          <span class="card-sub mono" id="glossaryCount"></span>
         </div>
-        <div class="tbl-wrap">
-          <table class="data-tbl">
-            <thead><tr><th>Danish (Slides)</th><th>English (Exam)</th><th>Danish (Slides)</th><th>English (Exam)</th></tr></thead>
-            <tbody>
-              <tr><td>Impuls / Bevægelsesmængde</td><td>Linear Momentum (p = mv)</td><td>Kraftens impuls</td><td>Impulse (J = Δp = FΔt)</td></tr>
-              <tr><td>Kraftmoment</td><td>Torque (τ = r × F)</td><td>Impulsmoment / Vinkelmoment</td><td>Angular Momentum (L = r × p = Iω)</td></tr>
-              <tr><td>Inertimoment</td><td>Moment of Inertia (I)</td><td>Parallelaksesætningen</td><td>Parallel-Axis Theorem (I = Icm + Md²)</td></tr>
-              <tr><td>Gnidning / Friktion (statisk/kinetisk)</td><td>Friction (static / kinetic)</td><td>Snorkraft / Normalkraft</td><td>Tension / Normal force</td></tr>
-              <tr><td>Skråplan / Trisse</td><td>Inclined plane / Pulley</td><td>Ren rulning (uden glidning)</td><td>Rolling without slipping</td></tr>
-              <tr><td>Fejlophobningsloven</td><td>Law of Error Propagation</td><td>Afhængige / Uafhængige usikkerheder</td><td>Dependent / Independent uncertainties</td></tr>
-              <tr><td>Standardafvigelse / Middelværdi</td><td>Standard deviation / Mean</td><td>Usikkerhed på middelværdi</td><td>SDOM (s / √N)</td></tr>
-              <tr><td>Varmekapacitet / Smeltevarme</td><td>Heat capacity / Latent heat of fusion</td><td>Isobar / Isochor / Isoterm / Adiabatisk</td><td>Isobaric / Isochoric / Isothermal / Adiabatic</td></tr>
-              <tr><td>Varmemaskine / Kølemaskine / Varmepumpe</td><td>Heat engine / Refrigerator / Heat pump</td><td>Ydelsesfaktor (K)</td><td>Coefficient of Performance (COP)</td></tr>
-              <tr><td>Undvigelseshastighed / Omløbstid</td><td>Escape velocity / Orbital period</td><td>Modstand / Resistivitet / Spænding</td><td>Resistance / Resistivity / Voltage</td></tr>
-              <tr><td>Strømførende ledning / Spole</td><td>Current-carrying wire / Solenoid</td><td>Elektromotorisk kraft (emf)</td><td>Electromotive force (ε)</td></tr>
-            </tbody>
+        <div class="btn-row" style="margin-top:0; margin-bottom:10px">
+          <input id="glossarySearch" type="text" placeholder="Filter English, Danish, or type (e.g. torque, impuls, vektor, emf)..." oninput="filterGlossary()" style="flex:1; min-width:220px; padding:7px 10px; border-radius:6px; border:1px solid var(--border-strong); background:var(--surface-2); color:var(--ink); font-size:13px;" />
+          <button class="pill-btn active" data-gfilter="all" onclick="setGlossaryScope('all')">All</button>
+          <button class="pill-btn" data-gfilter="official" onclick="setGlossaryScope('official')">Official (65)</button>
+          <button class="pill-btn" data-gfilter="extra" onclick="setGlossaryScope('extra')">EM / Stats / Extra</button>
+        </div>
+        <div class="tbl-wrap" style="max-height:460px; overflow-y:auto">
+          <table class="data-tbl" id="glossaryTable">
+            <thead><tr><th>English</th><th>Danish (<strong>bold</strong> = preferred in PDF)</th><th>Type</th></tr></thead>
+            <tbody></tbody>
           </table>
+        </div>
+        <div style="margin-top:8px; font-size:11.5px; color:var(--ink-muted)">
+          Source errata preserved verbatim from <code>ordliste_fysik.pdf</code>: <em>bevægelsesmændemoment</em> (std: <em>bevægelsesmængdemoment</em>), <em>Isocor</em> (std: <em>Isokor</em>), and <em>Normal en skalar...</em> (std: <em>Normalt</em>).
         </div>
       </div>
     </section>

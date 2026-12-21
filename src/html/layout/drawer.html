@@ -4,7 +4,7 @@
   <div class="drawer-head">
     <div>
       <strong style="font-size:15px">Scientific Scratchpad &amp; Constants</strong>
-      <div style="font-size:11.5px; color:var(--ink-muted)">Pre-loaded: g, G, c, R, kB, NA, e, me, mp, eps0, mu0, kC, sigma, atm, pi</div>
+      <div style="font-size:11.5px; color:var(--ink-muted)">Pre-loaded: g, g0, G, c, R, kB, NA, e, me, mp, mn, u, eps0, mu0, kC, sigma, atm, ME, RE, MS, AU, pi</div>
     </div>
     <button class="btn btn-sm" id="closeScratchBtn">✕</button>
   </div>
@@ -21,9 +21,12 @@
       <button class="pill-btn mono" onclick="insScr('g')">g</button>
       <button class="pill-btn mono" onclick="insScr('R')">R</button>
       <button class="pill-btn mono" onclick="insScr('kB')">kB</button>
+      <button class="pill-btn mono" onclick="insScr('NA')">NA</button>
       <button class="pill-btn mono" onclick="insScr('e')">e</button>
       <button class="pill-btn mono" onclick="insScr('me')">me</button>
       <button class="pill-btn mono" onclick="insScr('mp')">mp</button>
+      <button class="pill-btn mono" onclick="insScr('mn')">mn</button>
+      <button class="pill-btn mono" onclick="insScr('u')">u</button>
       <button class="pill-btn mono" onclick="insScr('eps0')">eps0</button>
       <button class="pill-btn mono" onclick="insScr('mu0')">mu0</button>
       <button class="pill-btn mono" onclick="insScr('kC')">kC</button>
@@ -31,9 +34,54 @@
       <button class="pill-btn mono" onclick="insScr('c')">c</button>
       <button class="pill-btn mono" onclick="insScr('sigma')">sigma</button>
       <button class="pill-btn mono" onclick="insScr('atm')">atm</button>
+      <button class="pill-btn mono" onclick="insScr('ME')">ME</button>
+      <button class="pill-btn mono" onclick="insScr('RE')">RE</button>
+      <button class="pill-btn mono" onclick="insScr('MS')">MS</button>
+      <button class="pill-btn mono" onclick="insScr('AU')">AU</button>
       <button class="pill-btn mono" onclick="insScr('pi')">pi</button>
       <button class="pill-btn mono" onclick="insScr('ans')">ans</button>
     </div>
     <div id="scrHistory" style="display:flex; flex-direction:column; gap:6px; font-size:13px"></div>
+
+    <hr style="border:none; border-top:1px solid var(--border); margin:4px 0" />
+    <div>
+      <strong style="font-size:13.5px">Quick Unit Converter</strong>
+      <div class="form-grid" style="margin-top:8px; grid-template-columns:1fr 1fr">
+        <div class="field">
+          <label>Category</label>
+          <select id="drUcCat" onchange="populateDrawerUnits()">
+            <option value="pressure">Pressure</option>
+            <option value="energy">Energy</option>
+            <option value="volume">Volume</option>
+            <option value="area">Area</option>
+            <option value="speed">Speed</option>
+            <option value="force">Force</option>
+            <option value="power">Power</option>
+            <option value="temp">Temperature</option>
+            <option value="angle">Angle / Angular</option>
+            <option value="freq">Frequency / Angular</option>
+            <option value="time">Time</option>
+            <option value="length">Length</option>
+            <option value="mass">Mass</option>
+            <option value="density">Density</option>
+            <option value="bfield">Magnetic Field</option>
+            <option value="charge">Electric Charge</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Value</label>
+          <input id="drUcVal" type="number" step="any" value="1" oninput="updateDrawerUnitConv()" />
+        </div>
+        <div class="field">
+          <label>From</label>
+          <select id="drUcFrom" onchange="updateDrawerUnitConv()"></select>
+        </div>
+        <div class="field">
+          <label>To</label>
+          <select id="drUcTo" onchange="updateDrawerUnitConv()"></select>
+        </div>
+      </div>
+      <div class="out-box ok mono" id="drUcOut" style="margin-top:8px; padding:8px 10px; font-weight:700; font-size:13.5px;"></div>
+    </div>
   </div>
 </aside>
