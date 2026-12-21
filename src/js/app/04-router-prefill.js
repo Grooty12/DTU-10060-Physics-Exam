@@ -454,7 +454,7 @@ const QRPrefill = (() => {
       [/(?:μ_?k|mu_?k)\s*(?:=|≈|is)?\s*(\d+(?:\.\d*)?)(?![eE][-+]?\d)/gi, 'mu', 'muk', ['kinetic']],
       [/\bstatic\s+friction(?:\s+coeff(?:icient)?)?(?:\s+(?:is|of|=|på))?\s*(\d+(?:\.\d*)?)/gi, 'mu', 'mus', ['static']],
       [/\bkinetic\s+friction(?:\s+coeff(?:icient)?)?(?:\s+(?:is|of|=|på))?\s*(\d+(?:\.\d*)?)/gi, 'mu', 'muk', ['kinetic']],
-      [/(?:(?:coefficient\s+of\s+friction|friction\s+coefficient|friktionskoefficient\w*)\s*(?:is|of|=|på)?\s*|(?:^|[^A-Za-z])μ\s*(?:=|≈)\s*)(\d+(?:\.\d*)?)(?![eE][-+]?\d)/gi, 'mu', 'mu', []],
+      [/(?:(?:coefficient\s+of\s+(?:static\s+)?friction|friction\s+coefficient|friktionskoefficient\w*)\s*(?:is|of|=|på|er)?\s*|(?:^|[^A-Za-z])μ\s*(?:=|≈)\s*)(\d+(?:\.\d*)?)(?![eE][-+]?\d)/gi, 'mu', 'mu', []],
       [/(?:γ|gamma)\s*(?:=|≈)\s*(\d+(?:\.\d*)?)/gi, 'gamma', 'gamma', []],
       [/(?:C_?D|drag\s+coeff(?:icient)?)\s*(?:=|≈|is|of)?\s*(\d+(?:\.\d*)?)/gi, 'cd', 'cd', []],
       [/\bemissivity\s*(?:e\s*)?(?:=|≈|is|of)?\s*(\d+(?:\.\d*)?)/gi, 'emiss', 'e', []],
@@ -495,7 +495,9 @@ const QRPrefill = (() => {
       out.push({ dim: 'vel', siVal: 0, rawVal: 0, rawUnit: 'm/s', tempC: null, unc: null, rawSymbol: 'v', symbol: 'v', roles: new Set(['final']), implicit: true, pos: 99991, rawText: 'stops (0 m/s)' });
       out.push({ dim: 'angvel', siVal: 0, rawVal: 0, rawUnit: 'rad/s', tempC: null, unc: null, rawSymbol: 'ω', symbol: 'ω', roles: new Set(['final']), implicit: true, pos: 99991, rawText: 'stops (0 rad/s)' });
     }
-    if (/\b(?:frictionless|smooth|glat|gnidningsfri\w*|friktionsfri\w*|(?:no|zero|without|ingen|uden)\s+(?:friction|friktion|gnidning))\b/.test(low)) {
+    // Zero friction stated in prose: "friktionen mellem dæk og vej er nul", "friction is negligible", "se bort fra friktion"
+    const ZERO_FRICTION = /\b(?:friction|friktion(?:en)?|gnidning(?:en)?)\b[^.;?]{0,40}?\b(?:is\s+|er\s+)?(?:zero|nul|0(?![.,]\d)|negligible|neglected|ignored|ignoreres|negligeres|kan\s+ses\s+bort\s+fra)\b|\b(?:neglect(?:ing)?|ignor(?:e|ing)|se\s+bort\s+fra|ignorer)\s+(?:all\s+|any\s+)?(?:the\s+)?(?:friction|friktion(?:en)?|gnidning(?:en)?)\b/;
+    if (/\b(?:frictionless|smooth|glat|gnidningsfri\w*|friktionsfri\w*|(?:no|zero|without|ingen|uden)\s+(?:friction|friktion|gnidning))\b/.test(low) || ZERO_FRICTION.test(low)) {
       // "frictionless wall" / "glat væg" only zeroes the wall's friction (and "smooth floor" only the floor's)
       const FR = String.raw`(?:frictionless|smooth|glat(?:te)?|gnidningsfri[a-zæøå]*|friktionsfri[a-zæøå]*)`;
       const surf = [...low.matchAll(new RegExp(String.raw`\b${FR}\s+(?:vertical\s+|lodrette?\s+)?([a-zæøå]+)|\b([a-zæøå]+)\s+(?:is|er)\s+(?:completely\s+|helt\s+)?${FR}`, 'g'))].map(m =>
@@ -904,7 +906,7 @@ const QRPrefill = (() => {
   // ---- Blank-to-solve cards & conditional field reveals ----
   const CLEAR_UNFILLED_CARDS = new Set([
     'suvOut', 'igOut', 'cgOut', 'oiOut', 'engOut',
-    'geOut', 'rsOut', 'circOut', 'ohmOut', 'bpOut', 'tpOut',
+    'geOut', 'rsOut', 'circOut', 'ohmOut', 'bpOut', 'tpOut', 'bnkOut',
   ]);
   const KEEP_DEFAULT_IDS = new Set(['suvX0', 'enY2', 'enX1', 'enX2', 'enI', 'enW1', 'enW2', 'enWother', 'tpN', 'tpP1']);
 
