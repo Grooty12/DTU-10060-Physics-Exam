@@ -37,15 +37,15 @@
                 <option value="0,-1,0">−y (Down ↓)</option>
                 <option value="1,0,0">+x (Right →)</option>
                 <option value="-1,0,0">−x (Left ←)</option>
-                <option value="0,0,1">+z (Out of screen ⊙)</option>
-                <option value="0,0,-1">−z (Into screen ⊗)</option>
+                <option value="0,0,1">+z (Out of page ⊙)</option>
+                <option value="0,0,-1">−z (Into page ⊗)</option>
                 <option value="custom">Custom 3D (use box below)</option>
               </select>
             </div>
             <div class="field"><label id="rhrLblB">Vector $\vec{B}$ ($B$ or $F$)</label>
               <select id="rhrB" onchange="syncRhrVecFromSel('B')">
-                <option value="0,0,1" selected>+z (Out of screen ⊙)</option>
-                <option value="0,0,-1">−z (Into screen ⊗)</option>
+                <option value="0,0,1" selected>+z (Out of page ⊙)</option>
+                <option value="0,0,-1">−z (Into page ⊗)</option>
                 <option value="1,0,0">+x (Right →)</option>
                 <option value="-1,0,0">−x (Left ←)</option>
                 <option value="0,1,0">+y (Up ↑)</option>
@@ -146,8 +146,8 @@
           <div class="form-grid">
             <div class="field"><label>External $\vec{B}$ Direction</label>
               <select id="lenzB" onchange="calcLenz()">
-                <option value="out" selected>Out of screen (⊙, +z)</option>
-                <option value="in">Into screen (⊗, −z)</option>
+                <option value="out" selected>Out of page (⊙, +z)</option>
+                <option value="in">Into page (⊗, −z)</option>
                 <option value="zero">B = 0 (crossing zero)</option>
               </select>
             </div>

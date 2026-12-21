@@ -6,7 +6,7 @@ function vecName(v) {
   const dirs = [];
   if (Math.abs(x) > 1e-9) dirs.push(x > 0 ? '+x (Right →)' : '−x (Left ←)');
   if (Math.abs(y) > 1e-9) dirs.push(y > 0 ? '+y (Up ↑)' : '−y (Down ↓)');
-  if (Math.abs(z) > 1e-9) dirs.push(z > 0 ? '+z (Out of screen ⊙)' : '−z (Into screen ⊗)');
+  if (Math.abs(z) > 1e-9) dirs.push(z > 0 ? '+z (Out of page ⊙)' : '−z (Into page ⊗)');
   return dirs.join(' + ');
 }
 
@@ -286,7 +286,7 @@ function calcLenz() {
     return;
   }
 
-  let effectivePos = true; // true => dBz/dt > 0 (+z = out of screen ⊙)
+  let effectivePos = true; // true => dBz/dt > 0 (+z = out of page ⊙)
   let caseTxt = '';
   if (chg === 'pos') { effectivePos = true; caseTxt = 'dB_z/dt > 0 (more ⊙ / less ⊗)'; }
   else if (chg === 'neg') { effectivePos = false; caseTxt = 'dB_z/dt < 0 (less ⊙ / more ⊗)'; }
@@ -300,7 +300,7 @@ function calcLenz() {
     caseTxt = `B ${bDir === 'out' ? '⊙ OUT' : '⊗ INTO'}, |B| DECREASING`;
   }
 
-  const bInd = effectivePos ? 'INTO screen (⊗, −z)' : 'OUT of screen (⊙, +z)';
+  const bInd = effectivePos ? 'INTO page (⊗, −z)' : 'OUT of page (⊙, +z)';
   const curDir = effectivePos ? 'CLOCKWISE (↻)' : 'ANTI-CLOCKWISE / CCW (↺)';
   const activeKey = bDir === 'zero' ? '' : `${bDir}_${effectivePos === (bDir === 'out') ? 'inc' : 'dec'}`;
   const hi = k => k === activeKey ? ' style="font-weight:700;color:var(--accent)"' : '';
@@ -566,7 +566,7 @@ function calcInhomLoop() {
 function calcFourWires() {
   const I1 = num('sqW1'), I2 = num('sqW2'), I3 = num('sqW3');
   if (![I1, I2, I3].every(isNum)) { setOut('sqWOut', 'Enter signed currents for Wires #1, #2, and #3.', 'err'); return; }
-  // +z = OUT of screen (⊙), -z = INTO screen (⊗) at square center:
+  // +z = OUT of page (⊙), -z = INTO page (⊗) at square center:
   // Left wire (#1, +Up) -> INTO (-I1); Right wire (#2, +Up) -> OUT (+I2); Top wire (#3, +Right) -> INTO (-I3); Bottom wire (#4, +Right) -> OUT (+I4)
   const b1 = -I1, b2 = +I2, b3 = -I3;
   const sum123 = b1 + b2 + b3;
