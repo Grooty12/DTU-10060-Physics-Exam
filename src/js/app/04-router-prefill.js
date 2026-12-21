@@ -121,7 +121,7 @@ const QRPrefill = (() => {
     [String.raw`kg\s*\/\s*s\b`, 'damping', v => v, 'kg/s', ''],
     [String.raw`kg\s*\*?\s*m\^2\b`, 'moi', v => v, 'kgm2', ''],
     [String.raw`kN\s*\*\s*m\b`, 'torque', v => v * 1e3, 'knm', ''],
-    [String.raw`N\s*\*\s*m\b`, 'torque', v => v, 'nm', ''],
+    [String.raw`N\s*\*\s*m\b`, 'torque', v => v, 'n*m', ''],
     [String.raw`mT\s*\/\s*s\b`, 'dbdt', v => v * 1e-3, 'mt/s', ''],
     [String.raw`T\s*\/\s*s\b`, 'dbdt', v => v, 't/s', ''],
     [String.raw`rad\s*\/\s*s\s*\^?2\b`, 'angacc', v => v, 'rad/s2', ''],
@@ -527,7 +527,7 @@ const QRPrefill = (() => {
     'g/mol': v => v, 'kg/mol': v => v / 1e3, '1/k': v => v, '1/s': v => v, '1/m3': v => v, '1/m': v => v,
     'kg/m3': v => v, 'g/cm3': v => v / 1e3, 'kg/s': v => v, 'mj/m3': v => v / 1e6, 'ohmm': v => v,
     'c/m2': v => v, 'uc/m2': v => v * 1e6, 'c/m': v => v, 'uc/m': v => v * 1e6, 'cm_dip': v => v, 'j/t': v => v,
-    'kgm2': v => v, 'nm': v => v, 'pas': v => v, 't/s': v => v, 'rad/s': v => v, 'rad/s2': v => v,
+    'kgm2': v => v, 'n*m': v => v, 'pas': v => v, 't/s': v => v, 'rad/s': v => v, 'rad/s2': v => v,
     'pam6/mol2': v => v, 'm3/mol': v => v, rpm: v => v, pct: v => v, '': v => v,
   };
 
@@ -554,7 +554,7 @@ const QRPrefill = (() => {
     'g/mol': 'g/mol', 'kg/mol': 'kg/mol', '1/k': '1/K', '1/s': 's⁻¹', '1/m3': 'm⁻³', '1/m': 'm⁻¹',
     'kg/m3': 'kg/m³', 'g/cm3': 'g/cm³', 'kg/s': 'kg/s', 'mj/m3': 'MJ/m³', 'ohmm': 'Ω·m',
     'c/m2': 'C/m²', 'uc/m2': 'μC/m²', 'c/m': 'C/m', 'uc/m': 'μC/m', 'cm_dip': 'C·m', 'j/t': 'J/T',
-    kgm2: 'kg·m²', nm: 'N·m', pas: 'Pa·s', 't/s': 'T/s', 'rad/s': 'rad/s', 'rad/s2': 'rad/s²',
+    kgm2: 'kg·m²', 'n*m': 'N·m', pas: 'Pa·s', 't/s': 'T/s', 'rad/s': 'rad/s', 'rad/s2': 'rad/s²',
     'pam6/mol2': 'Pa·m⁶/mol²', 'm3/mol': 'm³/mol', rpm: 'rpm', '': '',
   };
 
@@ -595,7 +595,7 @@ const QRPrefill = (() => {
       [/^g\s*\/\s*cm\^3$/i, 'density', 'g/cm3'],
       [/^kg\s*\/\s*s$/i, 'damping', 'kg/s'],
       [/^kg\*?m\^2$/i, 'moi', 'kgm2'],
-      [/^N\*m$/i, 'torque', 'nm'],
+      [/^N\*m$/i, 'torque', 'n*m'],
       [/^T\s*\/\s*s$/i, 'dbdt', 't/s'],
       [/^rad\s*\/\s*s\^2$/i, 'angacc', 'rad/s2'],
       [/^rad\s*\/\s*s$/i, 'angvel', 'rad/s'],

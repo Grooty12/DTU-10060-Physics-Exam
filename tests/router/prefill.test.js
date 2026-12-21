@@ -561,3 +561,21 @@ test.describe('past exam prefill verification (dev.json)', () => {
     assert.ok(Math.abs(fm.get('farL').numValue - Math.PI * 0.06 * 0.06) < 1e-5, `expected A=pi*0.06^2, got ${fm.get('farL')?.numValue}`);
   });
 });
+
+// ------------------------------------------------------------------------------------------------
+// 4. Regression tests for fixed prefill bugs
+// ------------------------------------------------------------------------------------------------
+test.describe('prefill regressions', () => {
+  test('nanometre and N·m map to separate unit codes (ljOut nm, rsOut torque)', () => {
+    const pLj = QRP.planPrefill('Two atoms interact via a Lennard-Jones potential with U0 = 1.7e-21 J and x0 = 0.34 nm. Find the force at distance x = 0.40 nm.', BY_KEY.get('ljOut'));
+    const fmLj = fillMap(pLj);
+    assert.equal(fmLj.get('ljX0').numValue, 0.34);
+    assert.equal(fmLj.get('ljX0').unit, 'nm');
+    assert.equal(fmLj.get('ljX').numValue, 0.4);
+
+    const pRs = QRP.planPrefill('A wheel with I = 2.0 kg m^2 starts from rest and a torque of 12 N·m acts for 3 s.', BY_KEY.get('rsOut'));
+    const fmRs = fillMap(pRs);
+    assert.equal(fmRs.get('rsTau').numValue, 12);
+    assert.equal(fmRs.get('rsTau').unit, 'N·m');
+  });
+});
