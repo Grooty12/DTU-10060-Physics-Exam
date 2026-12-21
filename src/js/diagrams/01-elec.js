@@ -74,14 +74,14 @@ function drawDgElec() {
     const gvDir = compassLabel(-pr.Ex, -pr.Ey);
     const vSgn = Math.abs(pr.V) < 1e-5 ? '0' : pr.V > 0 ? '> 0 (+)' : '< 0 (−)';
     const fNegDir = compassLabel(-pr.Ex, -pr.Ey);
-    const wNeg = Math.abs(pr.V) < 1e-5 ? 'W=0' : (-pr.V > 0 ? 'W>0' : 'W<0');
-    const wPos = Math.abs(pr.V) < 1e-5 ? 'W=0' : (pr.V > 0 ? 'W>0' : 'W<0');
+    const wNeg = Math.abs(pr.V) < 1e-5 ? 'W<sub>ext</sub> = 0' : (-pr.V > 0 ? 'W<sub>ext</sub> > 0' : 'W<sub>ext</sub> < 0');
+    const wPos = Math.abs(pr.V) < 1e-5 ? 'W<sub>ext</sub> = 0' : (pr.V > 0 ? 'W<sub>ext</sub> > 0' : 'W<sub>ext</sub> < 0');
     rows += `<tr class="mono">
       <td><strong>${pr.lbl}</strong></td>
       <td>${fmt(pr.V, 4)} <span class="badge-dir ${pr.V > 1e-5 ? 'ok' : pr.V < -1e-5 ? 'err' : ''}">${vSgn}</span></td>
-      <td style="font-family:inherit;font-size:11.5px"><strong>${eDir}</strong><br><span style="color:var(--ink-muted)">|E|=${fmt(pr.Emag, 3)}</span></td>
+      <td style="font-family:inherit;font-size:11.5px"><strong>${eDir}</strong><br><span style="color:var(--ink-muted)">|<b>E</b>| = ${fmt(pr.Emag, 3)}</span></td>
       <td style="font-family:inherit;font-size:11.5px"><strong>${gvDir}</strong></td>
-      <td style="font-family:inherit;font-size:11.5px">−q₀: <strong>${fNegDir}</strong>, ${wNeg}<br>+q₀: <strong>${eDir}</strong>, ${wPos}</td>
+      <td style="font-family:inherit;font-size:11.5px">−q<sub>0</sub>: <strong>${fNegDir}</strong>, ${wNeg}<br>+q<sub>0</sub>: <strong>${eDir}</strong>, ${wPos}</td>
     </tr>`;
   });
 
@@ -91,14 +91,14 @@ function drawDgElec() {
     const parts = [];
     for (let i = 0; i < sorted.length; i++) {
       if (i > 0) parts.push(Math.abs(sorted[i - 1].V - sorted[i].V) < 1e-4 ? ' = ' : ' > ');
-      parts.push(`V_${sorted[i].lbl}`);
+      parts.push(`V<sub>${sorted[i].lbl}</sub>`);
     }
     rankHtml = `<div class="callout ok" style="margin:6px 0 8px;padding:7px 10px;font-size:12.5px"><strong>Potential Ranking:</strong> <code style="font-size:13px">${parts.join('')}</code></div>`;
   }
   const q0Note = q0 < 0
-    ? `At ${probeResults[0].lbl}: <strong>∇U = −F(−q₀) = ${compassLabel(probeResults[0].Ex, probeResults[0].Ey)}</strong>.`
-    : `At ${probeResults[0].lbl}: <strong>∇U = −F(+q₀) = ${compassLabel(-probeResults[0].Ex, -probeResults[0].Ey)}</strong>.`;
-  setOut('dgElecOut', `${rankHtml}<div class="tbl-wrap"><table class="data-tbl"><thead><tr><th>Probe</th><th>V (kq/a)</th><th>E-field</th><th>∇V (= −E)</th><th>Force &amp; W_ext</th></tr></thead><tbody>${rows}</tbody></table></div><div style="font-size:11.5px;color:var(--ink-2);margin-top:6px">${q0Note} (Zero potential at ∞.)</div>`, 'ok');
+    ? `At ${probeResults[0].lbl}: <strong>∇U = −F(−q<sub>0</sub>) = ${compassLabel(probeResults[0].Ex, probeResults[0].Ey)}</strong>.`
+    : `At ${probeResults[0].lbl}: <strong>∇U = −F(+q<sub>0</sub>) = ${compassLabel(-probeResults[0].Ex, -probeResults[0].Ey)}</strong>.`;
+  setOut('dgElecOut', `${rankHtml}<div class="tbl-wrap"><table class="data-tbl"><thead><tr><th>Probe</th><th>V (k·q/a)</th><th>E-field</th><th>∇V (= −E)</th><th>Force &amp; W<sub>ext</sub></th></tr></thead><tbody>${rows}</tbody></table></div><div style="font-size:11.5px;color:var(--ink-2);margin-top:6px">${q0Note} (Zero potential at ∞.)</div>`, 'ok');
 }
 function presetDgElec2025Q19() {
   $('dgElecList').value = '1, 0, 1\n-1, -0.8660254, -0.5\n-1, 0.8660254, -0.5';
