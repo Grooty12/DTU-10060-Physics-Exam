@@ -654,4 +654,33 @@ test.describe('prefill regressions', () => {
     assert.deepEqual(qs.map(q => [q.dim, q.siVal]), [['mol', 0.5], ['energy', 1660]]);
     assert.match(QRP.prepStem(String.raw`$R = 8{,}314\ \mathrm{J/(mol\,K)}$`), /R = 8\.314 /);
   });
+
+  test('tpOut: adiabatic compression to "en tredjedel af startvolumenet" -> ratio mode, V2/V1 = 1/3, diatomic, n kept', () => {
+    // python3: T2 = 290*3**0.4 = 450.04 K, W_on = 0.5*(5/2)*8.31446*(T2-290) = 1663.3 J
+    const q = String.raw`En cylinder indeholder $n = 0{,}50\ \mathrm{mol}$ af en ideal to-atomig gas ved temperaturen $T_1 = 290\ \mathrm{K}$. Gassen komprimeres adiabatisk og reversibelt, indtil volumenet er en tredjedel af startvolumenet. Antag at gassens molære varmekapacitet ved konstant volumen er $C_V = \tfrac{5}{2}R$, med $R = 8{,}314\ \mathrm{J/(mol\,K)}$.`;
+    const plan = QRP.planPrefill(q, BY_KEY.get('tpOut'));
+    const fm = fillMap(plan), sm = selMap(plan);
+    assert.equal(sm.get('tpType'), 'adiab_ratio');
+    assert.equal(sm.get('tpD'), '5');
+    assert.equal(fm.get('tpT1').numValue, 290);
+    assert.equal(fm.get('tpN').numValue, 0.5);
+    assert.ok(Math.abs(fm.get('tpVratio').numValue - 1 / 3) < 1e-6);
+    assert.ok(plan.clearIds.includes('tpP1'), 'stale demo p1 must be cleared in ratio mode');
+
+    const cases = [
+      ['An ideal gas is compressed adiabatically to a third of its initial volume from 300 K.', 1 / 3],
+      ['Volumet halveres adiabatisk; T1 = 20 °C og gassen er luft.', 0.5],
+      ['2.0 mol of helium expands adiabatically, doubling its volume, from 400 K.', 2],
+      ['The gas expands adiabatically until its volume is tripled, starting at 300 K.', 3],
+      ['Gassen udvider sig adiabatisk, så rumfanget fordobles. T_1 = 300 K.', 2],
+      ['A gas is compressed adiabatically to one half of its original volume at 300 K.', 0.5],
+    ];
+    for (const [text, ratio] of cases) {
+      const p = QRP.planPrefill(text, BY_KEY.get('tpOut'));
+      assert.equal(selMap(p).get('tpType'), 'adiab_ratio', text);
+      assert.ok(Math.abs(fillMap(p).get('tpVratio').numValue - ratio) < 1e-6, text);
+    }
+    assert.equal(selMap(QRP.planPrefill('An ideal gas with C_V = 3/2 R is compressed adiabatically to half its volume.', BY_KEY.get('tpOut'))).get('tpD'), '3');
+    assert.equal(selMap(QRP.planPrefill('A gas with C_p = 7/2 R is compressed adiabatically to half its volume.', BY_KEY.get('tpOut'))).get('tpD'), '5');
+  });
 });
