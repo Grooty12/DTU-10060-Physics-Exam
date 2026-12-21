@@ -5,72 +5,138 @@ function calcEnergy() {
   const cSpec = num('enC');
   let k = num('enK'), v1 = isNum(num('enV1')) ? num('enV1') * vU : NaN, y1 = num('enY1'), x1 = num('enX1');
   let v2 = isNum(num('enV2')) ? num('enV2') * vU : NaN, y2 = num('enY2'), x2 = num('enX2'), W = num('enW');
+  let I = $('enI') ? num('enI') : 0, w1 = $('enW1') ? num('enW1') : 0, w2 = $('enW2') ? num('enW2') : 0;
+  const Fd = $('enFd') ? num('enFd') : NaN, dist = $('enDist') ? num('enDist') : NaN;
+  const hasDrag = isNum(Fd) && isNum(dist);
+  if (hasDrag && (Fd < 0 || dist < 0)) { setOut('enOut', 'Drag force F_d and distance d must be ≥ 0.', 'err'); return; }
   if (!isNum(m) || m <= 0) { setOut('enOut', 'Mass m must be > 0.', 'err'); return; }
+  if (isNum(I) && I < 0) { setOut('enOut', 'Moment of inertia I must be ≥ 0.', 'err'); return; }
 
-  const vars = [k, v1, y1, x1, v2, y2, x2, W];
+  const Wdrag = hasDrag ? -Fd * dist : 0;
+  const vars = hasDrag ? [k, v1, y1, x1, v2, y2, x2, I, w1, w2] : [k, v1, y1, x1, v2, y2, x2, W, I, w1, w2];
   const blanks = vars.filter(v => !isNum(v)).length;
-  if (blanks !== 1) {
-    setOut('enOut', 'Leave EXACTLY ONE of (k, v₁, y₁, x₁, v₂, y₂, x₂, W_other) blank to solve.', 'err');
+
+  // Direct constant-drag warming check (e.g. Training 2025 Q13): all state vars filled, F_d & d given
+  if (hasDrag && blanks === 0) {
+    const E1 = 0.5 * m * v1 * v1 + 0.5 * I * w1 * w1 + m * g * y1 + 0.5 * k * x1 * x1;
+    const E2 = 0.5 * m * v2 * v2 + 0.5 * I * w2 * w2 + m * g * y2 + 0.5 * k * x2 * x2;
+    const items = [
+      ['Drag/Friction Work W_nc = −F_d·d', `${fmt(Wdrag, 5)} J (${fmt(Wdrag / 1e3, 4)} kJ)`, true],
+      ['Thermal Energy Q = |W_nc| = F_d·d', `${fmt(-Wdrag, 5)} J (${fmt(-Wdrag / 1e3, 4)} kJ)`, true],
+      ['Mechanical Energy E₁ → E₂', `${fmt(E1, 5)} J → ${fmt(E2, 5)} J`]
+    ];
+    if (isNum(cSpec) && cSpec > 0) {
+      items.push(['Temperature Rise ΔT = |W_nc|/(m·c)', `${fmt(-Wdrag / (m * cSpec), 5)} K (°C)`, true]);
+    }
+    setOut('enOut', resGrid(items), 'ok');
     return;
   }
 
+  if (blanks !== 1) {
+    setOut('enOut', hasDrag
+      ? 'With F_d & d set (W_nc = −F_d·d), leave 0 or 1 of (k, v₁, y₁, x₁, v₂, y₂, x₂, I, ω₁, ω₂) blank.'
+      : 'Leave EXACTLY ONE of (k, v₁, y₁, x₁, v₂, y₂, x₂, W_other, I, ω₁, ω₂) blank to solve.', 'err');
+    return;
+  }
+
+  const Wuse = hasDrag ? Wdrag : W;
   let solvedLbl = '', solvedVal = '';
   if (!isNum(v2)) {
-    const E1 = 0.5 * m * v1 * v1 + m * g * y1 + 0.5 * k * x1 * x1;
-    const K2 = E1 + W - (m * g * y2 + 0.5 * k * x2 * x2);
-    if (K2 < 0) { setOut('enOut', `Impossible! Final K₂ = ${fmt(K2)} J < 0 (not enough energy to reach state 2).`, 'err'); return; }
+    const E1 = 0.5 * m * v1 * v1 + 0.5 * I * w1 * w1 + m * g * y1 + 0.5 * k * x1 * x1;
+    const K2 = E1 + Wuse - (0.5 * I * w2 * w2 + m * g * y2 + 0.5 * k * x2 * x2);
+    if (K2 < 0) {
+      if (hasDrag) {
+        const items = [
+          ['Drag/Friction Work W_nc = −F_d·d', `${fmt(Wdrag, 5)} J (${fmt(Wdrag / 1e3, 4)} kJ)`, true],
+          ['Thermal Energy Q = |W_nc| = F_d·d', `${fmt(-Wdrag, 5)} J (${fmt(-Wdrag / 1e3, 4)} kJ)`, true],
+          ['Note (v₂ unsolved)', `F_d·d (${fmt(-Wdrag, 4)} J) > E₁ (${fmt(E1, 4)} J), so K₂ < 0`]
+        ];
+        if (isNum(cSpec) && cSpec > 0) {
+          items.push(['Temperature Rise ΔT = |W_nc|/(m·c)', `${fmt(-Wdrag / (m * cSpec), 5)} K (°C)`, true]);
+        }
+        setOut('enOut', resGrid(items), 'warn');
+        return;
+      }
+      setOut('enOut', `Impossible! Final K₂,trans = ${fmt(K2)} J < 0 (not enough energy to reach state 2).`, 'err');
+      return;
+    }
     v2 = Math.sqrt(2 * K2 / m);
     solvedLbl = 'Final Speed v₂'; solvedVal = `${fmt(v2, 5)} m/s (${fmt(v2 * 3.6, 4)} km/h)`;
   } else if (!isNum(v1)) {
-    const E2 = 0.5 * m * v2 * v2 + m * g * y2 + 0.5 * k * x2 * x2;
-    const K1 = E2 - W - (m * g * y1 + 0.5 * k * x1 * x1);
-    if (K1 < 0) { setOut('enOut', `Impossible! Required K₁ = ${fmt(K1)} J < 0.`, 'err'); return; }
+    const E2 = 0.5 * m * v2 * v2 + 0.5 * I * w2 * w2 + m * g * y2 + 0.5 * k * x2 * x2;
+    const K1 = E2 - Wuse - (0.5 * I * w1 * w1 + m * g * y1 + 0.5 * k * x1 * x1);
+    if (K1 < 0) { setOut('enOut', `Impossible! Required K₁,trans = ${fmt(K1)} J < 0.`, 'err'); return; }
     v1 = Math.sqrt(2 * K1 / m);
     solvedLbl = 'Initial Speed v₁'; solvedVal = `${fmt(v1, 5)} m/s (${fmt(v1 * 3.6, 4)} km/h)`;
-  } else if (!isNum(W)) {
-    const E1 = 0.5 * m * v1 * v1 + m * g * y1 + 0.5 * k * x1 * x1;
-    const E2 = 0.5 * m * v2 * v2 + m * g * y2 + 0.5 * k * x2 * x2;
+  } else if (!hasDrag && !isNum(W)) {
+    const E1 = 0.5 * m * v1 * v1 + 0.5 * I * w1 * w1 + m * g * y1 + 0.5 * k * x1 * x1;
+    const E2 = 0.5 * m * v2 * v2 + 0.5 * I * w2 * w2 + m * g * y2 + 0.5 * k * x2 * x2;
     W = E2 - E1;
     solvedLbl = 'Non-Conservative Work W_other = E₂ − E₁'; solvedVal = `${fmt(W, 5)} J (${fmt(W / 1e3, 4)} kJ)`;
   } else if (!isNum(y2)) {
-    const E1 = 0.5 * m * v1 * v1 + m * g * y1 + 0.5 * k * x1 * x1;
-    y2 = (E1 + W - 0.5 * m * v2 * v2 - 0.5 * k * x2 * x2) / (m * g);
+    const E1 = 0.5 * m * v1 * v1 + 0.5 * I * w1 * w1 + m * g * y1 + 0.5 * k * x1 * x1;
+    y2 = (E1 + Wuse - 0.5 * m * v2 * v2 - 0.5 * I * w2 * w2 - 0.5 * k * x2 * x2) / (m * g);
     solvedLbl = 'Final Height y₂'; solvedVal = `${fmt(y2, 5)} m`;
   } else if (!isNum(y1)) {
-    const E2 = 0.5 * m * v2 * v2 + m * g * y2 + 0.5 * k * x2 * x2;
-    y1 = (E2 - W - 0.5 * m * v1 * v1 - 0.5 * k * x1 * x1) / (m * g);
+    const E2 = 0.5 * m * v2 * v2 + 0.5 * I * w2 * w2 + m * g * y2 + 0.5 * k * x2 * x2;
+    y1 = (E2 - Wuse - 0.5 * m * v1 * v1 - 0.5 * I * w1 * w1 - 0.5 * k * x1 * x1) / (m * g);
     solvedLbl = 'Initial Height y₁'; solvedVal = `${fmt(y1, 5)} m`;
   } else if (!isNum(x2)) {
     if (k <= 0) { setOut('enOut', 'Spring constant k must be > 0 to solve for x₂.', 'err'); return; }
-    const E1 = 0.5 * m * v1 * v1 + m * g * y1 + 0.5 * k * x1 * x1;
-    const Us2 = E1 + W - 0.5 * m * v2 * v2 - m * g * y2;
+    const E1 = 0.5 * m * v1 * v1 + 0.5 * I * w1 * w1 + m * g * y1 + 0.5 * k * x1 * x1;
+    const Us2 = E1 + Wuse - 0.5 * m * v2 * v2 - 0.5 * I * w2 * w2 - m * g * y2;
     if (Us2 < 0) { setOut('enOut', `Impossible! Final spring energy U_s2 = ${fmt(Us2)} J < 0.`, 'err'); return; }
     x2 = Math.sqrt(2 * Us2 / k);
     solvedLbl = 'Final Spring Stretch |x₂|'; solvedVal = `${fmt(x2, 5)} m`;
   } else if (!isNum(x1)) {
     if (k <= 0) { setOut('enOut', 'Spring constant k must be > 0 to solve for x₁.', 'err'); return; }
-    const E2 = 0.5 * m * v2 * v2 + m * g * y2 + 0.5 * k * x2 * x2;
-    const Us1 = E2 - W - 0.5 * m * v1 * v1 - m * g * y1;
+    const E2 = 0.5 * m * v2 * v2 + 0.5 * I * w2 * w2 + m * g * y2 + 0.5 * k * x2 * x2;
+    const Us1 = E2 - Wuse - 0.5 * m * v1 * v1 - 0.5 * I * w1 * w1 - m * g * y1;
     if (Us1 < 0) { setOut('enOut', `Impossible! Initial spring energy U_s1 = ${fmt(Us1)} J < 0.`, 'err'); return; }
     x1 = Math.sqrt(2 * Us1 / k);
     solvedLbl = 'Initial Spring Stretch |x₁|'; solvedVal = `${fmt(x1, 5)} m`;
   } else if (!isNum(k)) {
     const dx2 = 0.5 * (x2 * x2 - x1 * x1);
     if (Math.abs(dx2) < 1e-12) { setOut('enOut', 'Cannot solve for k when |x₁| = |x₂|.', 'err'); return; }
-    k = (0.5 * m * (v1 * v1 - v2 * v2) + m * g * (y1 - y2) + W) / dx2;
+    k = (0.5 * m * (v1 * v1 - v2 * v2) + 0.5 * I * (w1 * w1 - w2 * w2) + m * g * (y1 - y2) + Wuse) / dx2;
     if (k < 0) { setOut('enOut', `Solved k = ${fmt(k, 4)} N/m < 0 — check energies/signs.`, 'err'); return; }
     solvedLbl = 'Spring Constant k'; solvedVal = `${fmt(k, 5)} N/m`;
+  } else if (!isNum(w2)) {
+    if (I <= 0) { setOut('enOut', 'Moment of inertia I must be > 0 to solve for ω₂.', 'err'); return; }
+    const E1 = 0.5 * m * v1 * v1 + 0.5 * I * w1 * w1 + m * g * y1 + 0.5 * k * x1 * x1;
+    const Kr2 = E1 + Wuse - (0.5 * m * v2 * v2 + m * g * y2 + 0.5 * k * x2 * x2);
+    if (Kr2 < 0) { setOut('enOut', `Impossible! Final rotational K₂,rot = ${fmt(Kr2)} J < 0.`, 'err'); return; }
+    w2 = Math.sqrt(2 * Kr2 / I);
+    solvedLbl = 'Final Angular Speed |ω₂|'; solvedVal = `${fmt(w2, 5)} rad/s`;
+  } else if (!isNum(w1)) {
+    if (I <= 0) { setOut('enOut', 'Moment of inertia I must be > 0 to solve for ω₁.', 'err'); return; }
+    const E2 = 0.5 * m * v2 * v2 + 0.5 * I * w2 * w2 + m * g * y2 + 0.5 * k * x2 * x2;
+    const Kr1 = E2 - Wuse - (0.5 * m * v1 * v1 + m * g * y1 + 0.5 * k * x1 * x1);
+    if (Kr1 < 0) { setOut('enOut', `Impossible! Required initial K₁,rot = ${fmt(Kr1)} J < 0.`, 'err'); return; }
+    w1 = Math.sqrt(2 * Kr1 / I);
+    solvedLbl = 'Initial Angular Speed |ω₁|'; solvedVal = `${fmt(w1, 5)} rad/s`;
+  } else if (!isNum(I)) {
+    const dw2 = 0.5 * (w2 * w2 - w1 * w1);
+    if (Math.abs(dw2) < 1e-12) { setOut('enOut', 'Cannot solve for I when |ω₁| = |ω₂|.', 'err'); return; }
+    I = (0.5 * m * (v1 * v1 - v2 * v2) + m * g * (y1 - y2) + 0.5 * k * (x1 * x1 - x2 * x2) + Wuse) / dw2;
+    if (I < 0) { setOut('enOut', `Solved I = ${fmt(I, 4)} kg·m² < 0 — check energies/signs.`, 'err'); return; }
+    solvedLbl = 'Moment of Inertia I'; solvedVal = `${fmt(I, 5)} kg·m²`;
   }
 
-  const E1 = 0.5 * m * v1 * v1 + m * g * y1 + 0.5 * k * x1 * x1;
-  const E2 = 0.5 * m * v2 * v2 + m * g * y2 + 0.5 * k * x2 * x2;
+  const E1 = 0.5 * m * v1 * v1 + 0.5 * I * w1 * w1 + m * g * y1 + 0.5 * k * x1 * x1;
+  const E2 = 0.5 * m * v2 * v2 + 0.5 * I * w2 * w2 + m * g * y2 + 0.5 * k * x2 * x2;
+  const Wfinal = hasDrag ? Wdrag : W;
   const items = [
     [solvedLbl, solvedVal, true],
     ['Mechanical Energy E₁ → E₂', `${fmt(E1, 5)} J → ${fmt(E2, 5)} J`],
-    ['Thermal Energy Generated (−W_other)', `${fmt(-W, 5)} J (${fmt(-W / 1e3, 4)} kJ)`]
+    ['Thermal Energy Generated (−W_nc)', `${fmt(-Wfinal, 5)} J (${fmt(-Wfinal / 1e3, 4)} kJ)`]
   ];
-  if (isNum(cSpec) && cSpec > 0 && W < 0) {
-    items.push(['Temperature Rise ΔT = |W_nc|/(m·c)', `${fmt(-W / (m * cSpec), 5)} K (°C)`, true]);
+  if (I > 0 && (w1 !== 0 || w2 !== 0)) {
+    items.push(['Rotational KE ½Iω₁² → ½Iω₂²', `${fmt(0.5 * I * w1 * w1, 4)} J → ${fmt(0.5 * I * w2 * w2, 4)} J`]);
+  }
+  if (hasDrag && isNum(W) && W !== 0) items.push(['Note', 'Used W_nc = −F_d·d (ignored W_other field).']);
+  if (isNum(cSpec) && cSpec > 0 && Wfinal < 0) {
+    items.push(['Temperature Rise ΔT = |W_nc|/(m·c)', `${fmt(-Wfinal / (m * cSpec), 5)} K (°C)`, true]);
   }
   setOut('enOut', resGrid(items), 'ok');
 }
@@ -78,13 +144,15 @@ function presetTrain25Q6() {
   $('enM').value = '95.3'; $('enVu').value = '1'; $('enK').value = '0';
   $('enV1').value = '0'; $('enY1').value = '130'; $('enX1').value = '0';
   $('enV2').value = '28'; $('enY2').value = '0'; $('enX2').value = '0';
+  if ($('enI')) { $('enI').value = '0'; $('enW1').value = '0'; $('enW2').value = '0'; $('enFd').value = ''; $('enDist').value = ''; }
   $('enW').value = ''; $('enC').value = '';
   calcEnergy();
 }
 function presetDec25Q8() {
-  $('enM').value = '75'; $('enVu').value = '0.2777777778'; $('enK').value = '0';
+  $('enM').value = '70'; $('enVu').value = '0.2777777778'; $('enK').value = '0';
   $('enV1').value = '45'; $('enY1').value = '0'; $('enX1').value = '0';
   $('enV2').value = '30'; $('enY2').value = '5'; $('enX2').value = '0';
+  if ($('enI')) { $('enI').value = '0'; $('enW1').value = '0'; $('enW2').value = '0'; $('enFd').value = ''; $('enDist').value = ''; }
   $('enW').value = ''; $('enC').value = '';
   calcEnergy();
 }
@@ -140,11 +208,15 @@ function presetColHeadOn() {
 
 function calcDoubleBlock() {
   const m = num('blkM'), v = num('blkV'), M1 = num('blkM1'), M2 = num('blkM2');
+  if (![m, v, M1, M2].every(isNum) || m <= 0 || M1 <= 0 || M2 <= 0) {
+    setOut('blkOut', 'Enter positive masses m, M₁, M₂ and valid bullet speed v.', 'err'); return;
+  }
   const v2 = (m / (M1 + M2 + m)) * v;
   const v1 = ((M2 + m) / (M1 + M2 + m)) * v;
   setOut('blkOut', resGrid([
     ['Bullet speed after M₁: v₁', `${fmt(v1)} m/s`, true],
-    ['Common speed of M₁ & (M₂+m): v₂', `${fmt(v2)} m/s`, true]
+    ['Common speed of M₁ & (M₂+m): v₂', `${fmt(v2)} m/s`, true],
+    ['Assumption', 'Frictionless surface; M₁ and (M₂+m) reach equal final speed v₂']
   ]), 'ok');
 }
 
@@ -209,11 +281,18 @@ function presetJune25Q10() {
   calcPendLaunch();
 }
 
-// ---------- Spring release / explosion from rest (June 2025 Q11) ----------
-// Total momentum stays 0: m_A v_A = m_B v_B (opposite directions); spring energy → kinetic energy.
+// ---------- Two-Body Explosion / Decay / Spring Release (June 2025 Q11 & Q12) ----------
+// Total momentum stays 0: m_A v_A = m_B v_B (opposite directions); released energy → kinetic energy.
 function calcSpringRelease() {
-  const mA = num('srMA'), mB = num('srMB'), mode = $('srMode').value;
-  if (!isNum(mA) || !isNum(mB) || mA <= 0 || mB <= 0) { setOut('srOut', 'Enter both masses (> 0).', 'err'); return; }
+  const muRaw = $('srMu')?.value || '1';
+  const mScale = muRaw === 'u' ? PHYS.u : parseFloat(muRaw);
+  const euRaw = $('srEu')?.value || '1';
+  const eScale = euRaw === 'e' ? PHYS.e : (euRaw === 'MeV' ? 1e6 * PHYS.e : parseFloat(euRaw));
+  const eUnitLbl = $('srEu')?.options[$('srEu').selectedIndex]?.text || 'J';
+
+  const mARaw = num('srMA'), mBRaw = num('srMB'), mode = $('srMode').value;
+  if (!isNum(mARaw) || !isNum(mBRaw) || mARaw <= 0 || mBRaw <= 0) { setOut('srOut', 'Enter both masses (> 0).', 'err'); return; }
+  const mA = mARaw * mScale, mB = mBRaw * mScale;
   let vA, vB, E;
   if (mode === 'vB' || mode === 'vA') {
     const known = num('srV');
@@ -221,22 +300,95 @@ function calcSpringRelease() {
     if (mode === 'vB') { vB = known; vA = mB * vB / mA; } else { vA = known; vB = mA * vA / mB; }
     E = 0.5 * mA * vA * vA + 0.5 * mB * vB * vB;
   } else {
-    E = mode === 'E' ? num('srE') : 0.5 * num('srK') * num('srX') ** 2;
-    if (!isNum(E) || E < 0) { setOut('srOut', mode === 'E' ? 'Enter the stored energy E ≥ 0.' : 'Enter spring constant k and compression x.', 'err'); return; }
+    E = mode === 'E' ? num('srE') * eScale : 0.5 * num('srK') * num('srX') ** 2;
+    if (!isNum(E) || E < 0) { setOut('srOut', mode === 'E' ? 'Enter the released energy E ≥ 0.' : 'Enter spring constant k and compression x.', 'err'); return; }
     // E = ½mA vA² + ½mB vB², mA vA = mB vB  ⇒  vA = √(2E·mB / (mA(mA + mB)))
     vA = Math.sqrt(2 * E * mB / (mA * (mA + mB))); vB = mA * vA / mB;
   }
+  const KA = 0.5 * mA * vA * vA, KB = 0.5 * mB * vB * vB;
+  const fracA = E > 0 ? KA / E : mB / (mA + mB);
+  const fracB = E > 0 ? KB / E : mA / (mA + mB);
+  const eDisp = x => euRaw === '1' ? `${fmt(x)} J` : `${fmt(x / eScale)} ${eUnitLbl} (${fmt(x)} J)`;
   setOut('srOut', resGrid([
-    ['Speed of A', `${fmt(vA)} m/s (opposite to B)`, true],
-    ['Speed of B', `${fmt(vB)} m/s`, true],
+    ['Speed of A / Speed of B', `v_A = ${fmt(vA)} m/s | v_B = ${fmt(vB)} m/s (opposite)`, true],
+    ['KE Split K_A / K_B', `K_A = ${eDisp(KA)} | K_B = ${eDisp(KB)}`, true],
+    ['Fractional Split K_A/E & K_B/E', `${fmt(fracA, 4)} (${(fracA * 100).toFixed(2)}%) / ${fmt(fracB, 4)} (${(fracB * 100).toFixed(2)}%)`, true],
     ['Momentum p_A = p_B', `${fmt(mA * vA)} kg·m/s (total = 0)`],
-    ['K_A / K_B', `${fmt(0.5 * mA * vA * vA)} J / ${fmt(0.5 * mB * vB * vB)} J (ratio m_B/m_A = ${fmt(mB / mA, 4)})`],
-    ['Spring energy released', `${fmt(E)} J`]
+    ['Mass ratio m_B / m_A (= K_A / K_B)', fmt(mB / mA, 4)],
+    ['Total Energy Released E', eDisp(E)]
   ]), 'ok');
 }
 function presetJune25Q11() {
-  $('srMA').value = '2.00'; $('srMB').value = '6.00'; $('srMode').value = 'vB'; $('srV').value = '1.00';
+  $('srMA').value = '2.00'; $('srMB').value = '6.00'; $('srMu').value = '1';
+  $('srMode').value = 'vB'; $('srV').value = '1.00'; $('srEu').value = '1';
   calcSpringRelease();
+}
+function presetAlphaDecay() {
+  $('srMA').value = '4'; $('srMB').value = '222'; $('srMu').value = 'u';
+  $('srMode').value = 'E'; $('srE').value = '5'; $('srEu').value = 'MeV';
+  calcSpringRelease();
+}
+
+// ---------- Ballistic Pendulum (L10 Slide 31) ----------
+function calcBallisticPend() {
+  const g = PHYS.g;
+  let m = num('bpM'), M = num('bpMB'), vb = num('bpVb'), va = num('bpVa');
+  let h = num('bpH'), th = num('bpTh'), L = num('bpL');
+  if (isNum(m) && m <= 0) { setOut('bpOut', 'Bullet mass m must be > 0.', 'err'); return; }
+  if (isNum(M) && M <= 0) { setOut('bpOut', 'Block mass M must be > 0.', 'err'); return; }
+  if (isNum(vb) && vb < 0) { setOut('bpOut', 'Bullet speed v_b must be ≥ 0.', 'err'); return; }
+  if (isNum(va) && va < 0) { setOut('bpOut', 'v_after must be ≥ 0.', 'err'); return; }
+  if (isNum(h) && h < 0) { setOut('bpOut', 'Height h_max must be ≥ 0.', 'err'); return; }
+  if (isNum(L) && L <= 0) { setOut('bpOut', 'String length L must be > 0.', 'err'); return; }
+  if (isNum(th) && (th < 0 || th > 180)) { setOut('bpOut', 'Angle θ_max must be between 0° and 180°.', 'err'); return; }
+
+  for (let iter = 0; iter < 5; iter++) {
+    if (!isNum(h) && isNum(L) && isNum(th)) h = L * (1 - Math.cos(th * Math.PI / 180));
+    if (!isNum(th) && isNum(h) && isNum(L)) {
+      if (h > 2 * L) { setOut('bpOut', `h_max = ${fmt(h)} m > 2L = ${fmt(2 * L)} m — swings over the top!`, 'err'); return; }
+      th = Math.acos(Math.max(-1, Math.min(1, 1 - h / L))) * 180 / Math.PI;
+    }
+    if (!isNum(L) && isNum(h) && isNum(th) && th > 0) {
+      const denom = 1 - Math.cos(th * Math.PI / 180);
+      if (denom > 1e-12) L = h / denom;
+    }
+    if (!isNum(va) && isNum(h)) va = Math.sqrt(2 * g * h);
+    if (!isNum(h) && isNum(va)) h = (va * va) / (2 * g);
+    if (!isNum(vb) && isNum(m) && isNum(M) && isNum(va)) vb = ((m + M) / m) * va;
+    if (!isNum(va) && isNum(m) && isNum(M) && isNum(vb)) va = (m / (m + M)) * vb;
+    if (!isNum(m) && isNum(M) && isNum(vb) && isNum(va)) {
+      if (vb <= va) { setOut('bpOut', 'Need v_b > v_after to solve for bullet mass m.', 'err'); return; }
+      m = (M * va) / (vb - va);
+    }
+    if (!isNum(M) && isNum(m) && isNum(vb) && isNum(va)) {
+      if (va <= 0) { setOut('bpOut', 'Need v_after > 0 to solve for block mass M.', 'err'); return; }
+      M = m * (vb / va - 1);
+    }
+  }
+  if (![m, M, vb, va, h].every(isNum)) {
+    setOut('bpOut', 'Insufficient inputs — provide enough knowns among (m, M, v_b, v_after, h_max, θ_max, L).', 'err');
+    return;
+  }
+  const Ki = 0.5 * m * vb * vb, Ka = 0.5 * (m + M) * va * va;
+  const lossPct = Ki > 0 ? ((Ki - Ka) / Ki) * 100 : 0;
+  const rows = [
+    ['Bullet Speed v_b', `${fmt(vb, 5)} m/s`, true],
+    ['Combined Speed v_after', `${fmt(va, 5)} m/s`, true],
+    ['Max Height h_max', `${fmt(h, 5)} m (${fmt(h * 100, 4)} cm)`, true],
+    ['Masses (m_bullet, M_block)', `m = ${fmt(m, 5)} kg | M = ${fmt(M, 5)} kg`],
+    ['KE Lost in Impact', `${fmt(Ki - Ka, 4)} J (${fmt(lossPct, 3)}% lost; Ki=${fmt(Ki, 4)} → Kf=${fmt(Ka, 4)} J)`]
+  ];
+  if (isNum(th)) rows.push(['Max Swing Angle θ_max', `${fmt(th, 4)}°`]);
+  if (isNum(L)) {
+    rows.push(['Tension Right After Impact', `${fmt((m + M) * (g + va * va / L), 5)} N`]);
+    if (h > 2 * L) rows.push(['Warning', 'h_max > 2L — pendulum swings over the top!']);
+  }
+  setOut('bpOut', resGrid(rows), 'ok');
+}
+function presetBallistic() {
+  $('bpM').value = '0.01'; $('bpMB').value = '2'; $('bpVb').value = '';
+  $('bpVa').value = ''; $('bpH').value = '0.08'; $('bpTh').value = ''; $('bpL').value = '1.0';
+  calcBallisticPend();
 }
 
 function calcImpulse2D() {

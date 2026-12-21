@@ -3,7 +3,9 @@ let moiParts = [];
 function partInertia(shape, M, r1, r2, d) {
   let icm = 0;
   if (shape === 'disk') icm = 0.5 * M * r1 * r1;
+  else if (shape === 'cyl_d') icm = 0.25 * M * r1 * r1 + (1 / 12) * M * r2 * r2;
   else if (shape === 'hoop') icm = M * r1 * r1;
+  else if (shape === 'hoop_d') icm = 0.5 * M * r1 * r1;
   else if (shape === 'annular') icm = 0.5 * M * (r1 * r1 + r2 * r2);
   else if (shape === 'rod_c') icm = (1 / 12) * M * r1 * r1;
   else if (shape === 'rod_e') icm = (1 / 3) * M * r1 * r1;
@@ -45,6 +47,9 @@ function presetMoiHole() {
 
 function calcRolling() {
   const c = parseFloat($('rollC').value), ang = num('rollAng'), h = num('rollH'), M = num('rollM'), R = num('rollR'), g = PHYS.g;
+  if (![c, ang, h, M, R].every(isNum) || M <= 0 || R <= 0 || h < 0 || ang <= 0 || ang >= 90) {
+    setOut('rollOut', 'Enter M > 0, R > 0, h ≥ 0, and incline angle θ ∈ (0°, 90°).', 'err'); return;
+  }
   const rad = ang * Math.PI / 180;
   const a = g * Math.sin(rad) / (1 + c);
   const v = Math.sqrt(2 * g * h / (1 + c));
@@ -110,9 +115,13 @@ function calcAngParticles() {
     const p = l.split(/[,\s]+/);
     if (p.length < 8) continue;
     const lbl = p[0], m = +p[1], rx = +p[2], ry = +p[3], rz = +p[4], vx = +p[5], vy = +p[6], vz = +p[7];
+    if (![m, rx, ry, rz, vx, vy, vz].every(isNum) || m < 0) continue;
     const Lx = m * (ry * vz - rz * vy), Ly = m * (rz * vx - rx * vz), Lz = m * (rx * vy - ry * vx);
     const Lmag = Math.hypot(Lx, Ly, Lz);
     rows.push({ lbl, Lx, Ly, Lz, Lmag });
+  }
+  if (!rows.length) {
+    setOut('angPartsOut', 'Enter at least 1 valid line: Label, m, rx, ry, rz, vx, vy, vz (with m ≥ 0).', 'err'); return;
   }
   const sorted = [...rows].sort((a, b) => a.Lmag - b.Lmag);
   const rankStr = sorted.map(r => `${r.lbl} (${fmt(r.Lmag, 4)})`).join('  <  ');
@@ -129,27 +138,60 @@ function presetQ10() {
 
 function applyFwPreset() {
   const m = $('fwMat').value;
+  if ($('fwRpmOp')) $('fwRpmOp').value = '';
   if (m === 'steel') { $('fwRho').value = 7850; $('fwSig').value = 1000; $('fwR').value = 0.5; $('fwM').value = 50; }
+  else if (m === 'carbon1600') { $('fwRho').value = 1600; $('fwSig').value = 1600; $('fwR').value = 0.5; $('fwM').value = 50; }
   else if (m === 'carbon') { $('fwRho').value = 1600; $('fwSig').value = 3500; $('fwR').value = 0.5; $('fwM').value = 50; }
   else if (m === 'titanium') { $('fwRho').value = 4500; $('fwSig').value = 900; $('fwR').value = 0.5; $('fwM').value = 50; }
-  else if (m === 'jet') { $('fwRho').value = 7850; $('fwSig').value = 500; $('fwR').value = 4.5; $('fwM').value = 775000; }
+  else if (m === 'jet') { $('fwRho').value = 7850; $('fwSig').value = 500; $('fwR').value = 4.5; $('fwM').value = 775000; if ($('fwRpmOp')) $('fwRpmOp').value = 225; }
   calcFlywheel();
 }
 function calcFlywheel() {
   const rho = num('fwRho'), sigMPa = num('fwSig'), R = num('fwR'), m = num('fwM'), shape = $('fwShape').value;
+  const rpmOp = $('fwRpmOp') ? num('fwRpmOp') : NaN;
+  if (![rho, sigMPa, R, m].every(isNum) || rho <= 0 || sigMPa <= 0 || R <= 0 || m <= 0) {
+    setOut('fwOut', 'Enter positive density ρ, max stress σ_max, radius R, and mass m.', 'err'); return;
+  }
+  if (isNum(rpmOp) && rpmOp < 0) {
+    setOut('fwOut', 'Operating RPM must be ≥ 0 (or leave blank).', 'err'); return;
+  }
   const sig = sigMPa * 1e6;
   const vRimMax = Math.sqrt(sig / rho);
   const wMax = vRimMax / R;
   const rpmMax = wMax * 60 / (2 * Math.PI);
   const K = shape === 'rim' ? 0.5 : 0.25;
   const eSpec = K * sig / rho; // J/kg
+  const eVol = K * sig; // J/m³ (thin rim: σ/2; solid disk approx: σ/4)
   const Etot = eSpec * m;
-  setOut('fwOut', resGrid([
+  const items = [
     ['Max Rim Speed √(σ/ρ)', `${fmt(vRimMax)} m/s`],
-    ['Max ω_max / RPM', `${fmt(wMax)} rad/s (${fmt(rpmMax, 4)} rpm)`, true],
-    ['Energy Density E/m', `${fmt(eSpec / 1e3)} kJ/kg (${fmt(eSpec / 3600)} Wh/kg)`, true],
-    ['Total Stored Energy', `${fmt(Etot / 1e6)} MJ (${fmt(Etot / 3.6e6)} kWh)`]
-  ]), 'ok');
+    ['Burst Limit ω_max / RPM', `${fmt(wMax)} rad/s (${fmt(rpmMax, 4)} rpm)`, true],
+    ['Specific Energy E/m = K·σ/ρ', `${fmt(eSpec / 1e3)} kJ/kg (${fmt(eSpec / 3600)} Wh/kg)`, true],
+    ['Volumetric Energy E/V = K·σ', `${fmt(eVol / 1e6)} MJ/m³${shape === 'rim' ? ' (= σ/2)' : ` (thin-rim σ/2 = ${fmt(sig / 2e6)} MJ/m³)`}`, true],
+    ['Burst-Limit Stored Energy', `${fmt(Etot / 1e6)} MJ (${fmt(Etot / 3.6e6)} kWh)`]
+  ];
+  if (isNum(rpmOp)) {
+    const wOp = rpmOp * 2 * Math.PI / 60;
+    const I = (shape === 'rim' ? 1 : 0.5) * m * R * R;
+    const Eop = 0.5 * I * wOp * wOp;
+    const sigOp = rho * R * R * wOp * wOp;
+    items.push([
+      `Operating Energy @ ${fmt(rpmOp, 4)} rpm`,
+      `${Eop >= 1e9 ? fmt(Eop / 1e9, 4) + ' GJ' : fmt(Eop / 1e6, 4) + ' MJ'} (σ_rim = ${fmt(sigOp / 1e6, 4)} MPa, SF = ${sigOp > 0 ? fmt(sig / sigOp, 3) : '∞'})`,
+      true
+    ]);
+  }
+  const mat = $('fwMat')?.value;
+  if (mat === 'carbon' || mat === 'carbon1600') {
+    items.push(['Note (Carbon Fiber)', 'L13 slides cite ~1600 MPa; high-grade filament reaches ~3500 MPa.']);
+  }
+  if (shape === 'disk') {
+    items.push(['Note (Solid Disk)', 'Uses L13 approximation K = 0.25 (exact flat-disk burst K ≈ 0.30).']);
+  }
+  if (mat === 'jet') {
+    items.push(['Note (JET Flywheel)', 'Real JET (775 t, 225 rpm) stores ~3.75 GJ (rim-weighted I ≈ 0.86·mR²); preset uses R = 4.5 m with selected shape.']);
+  }
+  setOut('fwOut', resGrid(items), 'ok');
 }
 
 
@@ -229,6 +271,7 @@ function calcRotSuvat() {
     setOut('rsOut', 'Enter at least 3 of (Δθ, ω₀, ω, α, t) — or 2 plus (I, τ).', 'err');
     return;
   }
+  let wFromSq = false, w0FromSq = false;
   for (let iter = 0; iter < 5; iter++) {
     if (!isNum(w) && isNum(w0) && isNum(a) && isNum(t)) w = w0 + a * t;
     if (!isNum(w0) && isNum(w) && isNum(a) && isNum(t)) w0 = w - a * t;
@@ -245,12 +288,12 @@ function calcRotSuvat() {
     if (!isNum(w) && isNum(w0) && isNum(a) && isNum(th)) {
       const sq = w0 * w0 + 2 * a * th;
       if (sq < 0) { setOut('rsOut', 'No real ω (ω₀² + 2αΔθ < 0).', 'err'); return; }
-      w = Math.sqrt(sq);
+      w = Math.sqrt(sq); wFromSq = sq > 0;
     }
     if (!isNum(w0) && isNum(w) && isNum(a) && isNum(th)) {
       const sq = w * w - 2 * a * th;
       if (sq < 0) { setOut('rsOut', 'No real ω₀ (ω² − 2αΔθ < 0).', 'err'); return; }
-      w0 = Math.sqrt(sq);
+      w0 = Math.sqrt(sq); w0FromSq = sq > 0;
     }
     if (!isNum(t) && isNum(w0) && isNum(a) && isNum(th) && a !== 0) {
       const disc = w0 * w0 + 2 * a * th;
@@ -259,11 +302,20 @@ function calcRotSuvat() {
       if (ts.length) t = Math.min(...ts);
     }
   }
+  const w0Txt = w0FromSq ? `±${fmt(Math.abs(w0), 4)}` : fmt(w0, 4);
+  const wTxt = wFromSq ? `±${fmt(Math.abs(w), 4)}` : fmt(w, 4);
   const items = [
     ['Angle Δθ', `${fmt(th, 5)} rad (${fmt(th / (2 * Math.PI), 4)} rev = ${fmt(th * 180 / Math.PI, 4)}°)`, !isNum(num('rsTh'))],
-    ['Initial ω₀ / Final ω', `${fmt(w0, 4)} → ${fmt(w, 4)} rad/s (${fmt(w * 60 / (2 * Math.PI), 4)} rpm)`, !isNum(num('rsW0')) || !isNum(num('rsW'))],
+    ['Initial ω₀ / Final ω', `${w0Txt} → ${wTxt} rad/s (${fmt(w * 60 / (2 * Math.PI), 4)} rpm)`, !isNum(num('rsW0')) || !isNum(num('rsW'))],
     ['Angular Accel α / Time t', `α = ${fmt(a, 5)} rad/s² | t = ${fmt(t, 5)} s`, !isNum(num('rsA')) || !isNum(num('rsT'))]
   ];
+  if (wFromSq) {
+    const tAlt = a !== 0 ? (-w - w0) / a : NaN;
+    items.push(['±√ Branch (ω² = ω₀² + 2αΔθ)', `ω = +${fmt(w, 4)} (t = ${fmt(t, 4)} s) or −${fmt(w, 4)} rad/s${isNum(tAlt) ? ` (t = ${fmt(tAlt, 4)} s)` : ''}`]);
+  } else if (w0FromSq) {
+    const tAlt = a !== 0 ? (w + w0) / a : NaN;
+    items.push(['±√ Branch (ω₀² = ω² − 2αΔθ)', `ω₀ = +${fmt(w0, 4)} (t = ${fmt(t, 4)} s) or −${fmt(w0, 4)} rad/s${isNum(tAlt) ? ` (t = ${fmt(tAlt, 4)} s)` : ''}`]);
+  }
   if (isNum(I) && I > 0) {
     const tau = I * a;
     const W = tau * th;
@@ -306,6 +358,8 @@ function calcCom3D() {
 
 function calcRotColl() {
   const m = num('rcM'), v = num('rcV'), R = num('rcR'), I = num('rcI'), w0 = num('rcW0') || 0;
+  const Mtot = $('rcMtot') ? num('rcMtot') : NaN;
+  const dcm = $('rcDcm') ? num('rcDcm') : NaN;
   if (![m, v, R, I].every(isNum) || m < 0 || I <= 0) { setOut('rcOut', 'Enter non-negative m and positive I_body.', 'err'); return; }
   const Li = m * v * R + I * w0;
   const If = I + m * R * R;
@@ -313,10 +367,154 @@ function calcRotColl() {
   const Ki = 0.5 * m * v * v + 0.5 * I * w0 * w0;
   const Kf = 0.5 * If * wf * wf;
   const lossPct = Ki > 0 ? ((Ki - Kf) / Ki) * 100 : 0;
-  setOut('rcOut', resGrid([
+  const items = [
     ['Conserved L = mvR_⊥ + Iω₀', `${fmt(Li, 5)} kg·m²/s`],
     ['Final Inertia I_f = I + mR_⊥²', `${fmt(If, 5)} kg·m²`],
     ['Final Angular Speed ω_f', `${fmt(wf, 5)} rad/s`, true],
     ['Kinetic Energy K_i → K_f', `${fmt(Ki, 4)} → ${fmt(Kf, 4)} J (${fmt(lossPct, 3)}% lost)`, true]
-  ]), 'ok');
+  ];
+  if (isNum(Mtot) && Mtot > 0) {
+    const dh = Kf / (Mtot * PHYS.g);
+    items.push(['Post-Collision Swing Δh_cm', `${fmt(dh, 5)} m (${fmt(dh * 100, 4)} cm)`, true]);
+    if (isNum(dcm) && dcm > 0) {
+      if (dh > 2 * dcm) {
+        items.push(['Swing Angle θ_max', `> 180° — swings over the top (Δh = ${fmt(dh, 4)} > 2·d_cm = ${fmt(2 * dcm, 4)} m)`]);
+      } else {
+        const thMax = Math.acos(Math.max(-1, Math.min(1, 1 - dh / dcm))) * 180 / Math.PI;
+        items.push(['Max Swing Angle θ_max', `${fmt(thMax, 4)}° (cosθ = 1 − Δh/d_cm)`, true]);
+      }
+    }
+  }
+  setOut('rcOut', resGrid(items), 'ok');
+}
+
+// ---------- Static Equilibrium: Horizontal Beam & Leaning Ladder ----------
+function calcStaticEq() {
+  const mode = $('eqMode')?.value || 'beam', L = num('eqL'), mb = num('eqMb'), g = PHYS.g;
+  if ($('eqBeamFields')) $('eqBeamFields').style.display = mode === 'beam' ? '' : 'none';
+  if ($('eqLadderFields')) $('eqLadderFields').style.display = mode === 'ladder' ? '' : 'none';
+  if (!isNum(L) || L <= 0 || !isNum(mb) || mb < 0) {
+    setOut('eqOut', 'Enter positive length L and non-negative beam/ladder mass.', 'err'); return;
+  }
+
+  if (mode === 'beam') {
+    const xA = num('eqXa'), xB = num('eqXb'), unit = $('eqLoadUnit')?.value || 'N';
+    if (!isNum(xA) || !isNum(xB) || Math.abs(xB - xA) < 1e-12) {
+      setOut('eqOut', 'Enter distinct support positions x_A ≠ x_B.', 'err'); return;
+    }
+    const lines = ($('eqLoads')?.value || '').trim().split('\n').map(l => l.trim()).filter(Boolean);
+    const loads = [];
+    for (const l of lines) {
+      const p = l.split(/[\s,;]+/).map(Number);
+      if (p.length >= 2 && isNum(p[0]) && isNum(p[1])) {
+        loads.push({ F: unit === 'kg' ? p[0] * g : p[0], x: p[1] });
+      }
+    }
+    const Wbeam = mb * g;
+    const sumF = Wbeam + loads.reduce((s, ld) => s + ld.F, 0);
+    const sumTauA = Wbeam * (L / 2 - xA) + loads.reduce((s, ld) => s + ld.F * (ld.x - xA), 0);
+    const RB = sumTauA / (xB - xA);
+    const RA = sumF - RB;
+    const items = [
+      [`Support Reaction R_A (at x=${fmt(xA, 4)} m)`, `${fmt(RA, 5)} N${RA < 0 ? ' ⚠ downward (tips off unless bolted!)' : ''}`, true],
+      [`Support Reaction R_B (at x=${fmt(xB, 4)} m)`, `${fmt(RB, 5)} N${RB < 0 ? ' ⚠ downward (tips off unless bolted!)' : ''}`, true],
+      ['Beam Weight m·g (at L/2)', `${fmt(Wbeam, 4)} N`],
+      ['Total Load ΣF_down (= R_A + R_B)', `${fmt(sumF, 5)} N (${loads.length} point load${loads.length === 1 ? '' : 's'})`],
+      ['Check Στ_A', `${fmt(RB * (xB - xA) - sumTauA, 3)} N·m (≈ 0)`]
+    ];
+    setOut('eqOut', resGrid(items), RA < 0 || RB < 0 ? 'err' : 'ok');
+    return;
+  }
+
+  // Leaning ladder mode
+  const thDeg = num('eqTh'), mp = isNum(num('eqMp')) ? num('eqMp') : 0, dp = isNum(num('eqDp')) ? num('eqDp') : L / 2;
+  const muw = isNum(num('eqMuw')) ? num('eqMuw') : 0, mufCheck = num('eqMuf');
+  if (!isNum(thDeg) || thDeg <= 0 || thDeg >= 90) { setOut('eqOut', 'Ladder angle θ must be strictly between 0° and 90°.', 'err'); return; }
+  if (mp < 0 || dp < 0 || dp > L || muw < 0) { setOut('eqOut', 'Ensure m_p ≥ 0, 0 ≤ d ≤ L, and wall μ_w ≥ 0.', 'err'); return; }
+  if (mb === 0 && mp === 0) { setOut('eqOut', 'Enter positive ladder mass and/or person mass.', 'err'); return; }
+  const rad = thDeg * Math.PI / 180, tanT = Math.tan(rad);
+  const Wtot = (mb + mp) * g;
+  const Weff = g * (mb / 2 + mp * (dp / L));
+  const Nw = Weff / (tanT + muw);
+  const fw = muw * Nw;
+  const Nf = Wtot - fw;
+  const ff = Nw;
+  const muFmin = ff / Nf;
+  const items = [
+    ['Min Floor Friction μ_f,min', `${fmt(muFmin, 5)}${mp === 0 && muw === 0 ? ' (= 1/(2 tanθ))' : ''}`, true],
+    ['Wall Normal N_w (= floor f_f)', `${fmt(Nw, 5)} N`, true],
+    ['Floor Normal N_f / Wall Friction f_w', `N_f = ${fmt(Nf, 4)} N | f_w = ${fmt(fw, 4)} N`],
+    ['Total Weight (m_L + m_p)g', `${fmt(Wtot, 4)} N`]
+  ];
+  if (isNum(mufCheck) && mufCheck >= 0) {
+    const holds = mufCheck + 1e-12 >= muFmin;
+    items.push([`With floor μ_f = ${fmt(mufCheck, 4)}`, holds ? 'HOLDS (does not slip)' : 'SLIPS DOWN!', true]);
+    if (mufCheck > 0) {
+      const NwMax = mufCheck * Wtot / (1 + mufCheck * muw);
+      const tanMin = (Weff / NwMax) - muw;
+      if (tanMin > 0) {
+        items.push(['Critical Min Angle θ_min', `${fmt(Math.atan(tanMin) * 180 / Math.PI, 4)}°`]);
+      } else {
+        items.push(['Critical Min Angle θ_min', 'Any θ > 0° (wall friction holds)']);
+      }
+      if (mp > 0) {
+        const WeffMax = NwMax * (tanT + muw);
+        const dMax = ((WeffMax / g - mb / 2) / mp) * L;
+        items.push(['Max Person Climb d_max', dMax < 0 ? 'Slips even with person at base (d = 0)' : dMax >= L ? `Full length L = ${fmt(L, 4)} m (safe to top)` : `${fmt(dMax, 4)} m (${fmt(dMax / L * 100, 3)}% of L)`]);
+      }
+    }
+  }
+  setOut('eqOut', resGrid(items), 'ok');
+}
+function presetLadder() {
+  $('eqMode').value = 'ladder'; $('eqL').value = '5'; $('eqMb').value = '20';
+  $('eqTh').value = '60'; $('eqMp').value = '0'; $('eqDp').value = '2.5'; $('eqMuw').value = '0'; $('eqMuf').value = '';
+  calcStaticEq();
+}
+
+// ---------- Yo-Yo / Spool Pulled at Angle (L12 Slides 24–28) ----------
+function calcSpool() {
+  const R = num('spR'), r = num('spRi'), M = num('spM'), F = num('spF');
+  const Iov = $('spI') ? num('spI') : NaN;
+  const cSel = parseFloat($('spC')?.value || '0.5');
+  const exit = $('spExit')?.value || 'bottom';
+  const ref = $('spRef')?.value || 'horiz';
+  const angIn = num('spAng');
+  if (![R, r, M, F, angIn].every(isNum) || R <= 0 || r <= 0 || r > R || M <= 0 || F < 0) {
+    setOut('spOut', 'Enter R > 0, 0 < r ≤ R, M > 0, F ≥ 0, and pull angle.', 'err'); return;
+  }
+  const Icm = isNum(Iov) && Iov > 0 ? Iov : cSel * M * R * R;
+  const c = Icm / (M * R * R);
+  // Convert pull angle to θ_h measured above the horizontal (0° = right, 90° = straight up)
+  const thDeg = ref === 'vert' ? 90 - angIn : angIn;
+  const th = thDeg * Math.PI / 180;
+  const cosT = Math.cos(th), sinT = Math.sin(th);
+  const sExit = exit === 'bottom' ? 1 : -1; // bottom: r_eff = +r (can reverse); top: r_eff = -r (always forward)
+
+  const tauP = F * (R * cosT - sExit * r); // CW positive about ground contact P
+  const alpha = tauP / (Icm + M * R * R);
+  const aCm = R * alpha; // +x right
+  const fs = M * aCm - F * cosT; // +x right
+  const N = M * PHYS.g - F * sinT;
+  const muMin = N > 0 ? Math.abs(fs) / N : NaN;
+
+  const dir = Math.abs(aCm) < 1e-12 ? 'NO ROLLING (pure static equilibrium at θ_crit!)'
+    : aCm > 0 ? 'Rolls RIGHT (toward pull, CW)'
+    : 'Rolls LEFT (away from pull / unwinding, CCW)';
+  const items = [
+    ['Roll Direction & State', dir, true],
+    ['Linear Accel a_cm (+ right)', `${fmt(aCm, 5)} m/s²`, true],
+    ['Angular Accel α (CW +)', `${fmt(alpha, 5)} rad/s²`, true],
+    ['Static Friction f_s (+ right)', `${fmt(fs, 5)} N (${fs < 0 ? '← left' : fs > 0 ? '→ right' : 'zero'})`],
+    ['Normal Force N / Min μ_s', N >= 0 ? `N = ${fmt(N, 4)} N | μ_s,min = ${fmt(muMin, 4)}` : `⚠ LIFTOFF (N = ${fmt(N, 4)} N < 0)`]
+  ];
+  if (exit === 'bottom') {
+    const thCritH = Math.acos(r / R) * 180 / Math.PI;
+    const phiCritV = Math.asin(r / R) * 180 / Math.PI;
+    items.push(['Critical Roll-Reversal Angle', `θ_crit = arccos(r/R) = ${fmt(thCritH, 4)}° from horiz  |  φ_crit = arcsin(r/R) = ${fmt(phiCritV, 4)}° from vert`, true]);
+  } else {
+    items.push(['Top-of-Axle Pull', 'No reversal for forward pull (θ_h < 90°): always rolls toward pull!']);
+  }
+  items.push(['Shape Factor c = I_cm/(MR²)', `${fmt(c, 4)} (I_cm = ${fmt(Icm, 5)} kg·m²)`]);
+  setOut('spOut', resGrid(items), N < 0 ? 'err' : 'ok');
 }

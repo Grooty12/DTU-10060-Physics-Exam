@@ -4,36 +4,64 @@ function calcIdealGas() {
   const vRaw = num('igV'), vU = parseFloat($('igVu').value);
   const nRaw = num('igN'), nU = $('igNu').value;
   const tRaw = num('igT'), tU = $('igTu').value;
+  const mRaw = num('igMass'), mU = $('igMassU') ? parseFloat($('igMassU').value) : 1e-3;
+  const M_g = num('igMolar');
+
   let p = isNum(pRaw) ? pRaw * pU : NaN;
   let V = isNum(vRaw) ? vRaw * vU : NaN;
   let n = isNum(nRaw) ? (nU === 'mol' ? nRaw : nRaw / PHYS.NA) : NaN;
+  let usedMassM = false;
+  if (!isNum(n) && isNum(mRaw) && isNum(M_g)) {
+    if (mRaw <= 0 || M_g <= 0) { setOut('igOut', 'Mass m and molar mass M must be > 0.', 'err'); return; }
+    n = (mRaw * mU) / (M_g * 1e-3);
+    usedMassM = true;
+  }
   let T = isNum(tRaw) ? (tU === 'K' ? tRaw : tRaw + 273.15) : NaN;
+
+  if (isNum(p) && p <= 0) { setOut('igOut', 'Pressure p must be > 0.', 'err'); return; }
+  if (isNum(V) && V <= 0) { setOut('igOut', 'Volume V must be > 0.', 'err'); return; }
+  if (isNum(n) && n <= 0) { setOut('igOut', 'Amount n (or N) must be > 0.', 'err'); return; }
+  if (isNum(T) && T <= 0) { setOut('igOut', 'Temperature T must be > 0 K (−273.15 °C).', 'err'); return; }
+
   const blanks = [p, V, n, T].filter(x => !isNum(x)).length;
-  if (blanks !== 1) { setOut('igOut', 'Leave EXACTLY ONE of (p, V, n, T) blank to solve.', 'err'); return; }
+  if (blanks !== 1) { setOut('igOut', 'Leave EXACTLY ONE of (p, V, n, T) blank to solve (or enter m & M with n blank to solve p, V, or T).', 'err'); return; }
   if (!isNum(p)) p = n * PHYS.R * T / V;
   else if (!isNum(V)) V = n * PHYS.R * T / p;
   else if (!isNum(n)) n = p * V / (PHYS.R * T);
   else if (!isNum(T)) T = p * V / (n * PHYS.R);
-  setOut('igOut', resGrid([
-    ['Pressure p', `${fmt(p)} Pa (${fmt(p / PHYS.atm, 4)} atm)`, !isNum(pRaw)],
+  const items = [
+    ['Pressure p', `${fmt(p)} Pa (${fmt(p / PHYS.atm, 4)} atm | ${fmt(p / 133.322387415, 4)} mmHg)`, !isNum(pRaw)],
     ['Volume V', `${fmt(V)} m³ (${fmt(V * 1e3, 4)} L)`, !isNum(vRaw)],
-    ['Amount n / N', `${fmt(n, 5)} mol (${fmt(n * PHYS.NA, 4)} molec.)`, !isNum(nRaw)],
+    ['Amount n / N', `${fmt(n, 5)} mol (${fmt(n * PHYS.NA, 4)} molec.)`, !isNum(nRaw) && !usedMassM],
     ['Temperature T', `${fmt(T, 5)} K (${fmt(T - 273.15, 4)} °C)`, !isNum(tRaw)]
-  ]), 'ok');
+  ];
+  if (isNum(M_g) && M_g > 0) {
+    const mKg = n * M_g * 1e-3;
+    const rho = mKg / V;
+    items.push(['Gas Mass m / Density ρ', `${fmt(mKg * 1e3, 4)} g (${fmt(rho, 4)} kg/m³)`, usedMassM]);
+  }
+  setOut('igOut', resGrid(items), 'ok');
 }
 function presetQ12() {
   $('igP').value = '1.35'; $('igPu').value = '101325';
   $('igV').value = '3.20'; $('igVu').value = '1e-3';
   $('igN').value = '0.0200'; $('igNu').value = 'mol';
   $('igT').value = ''; $('igTu').value = 'K';
+  if ($('igMass')) $('igMass').value = '';
+  if ($('igMolar')) $('igMolar').value = '';
   calcIdealGas();
 }
 
 function calcCombinedGas() {
-  let p1 = num('cgP1'), V1 = num('cgV1'), T1c = num('cgT1');
-  let p2 = num('cgP2'), V2 = num('cgV2'), T2c = num('cgT2');
-  let T1 = isNum(T1c) ? T1c + 273.15 : NaN;
-  let T2 = isNum(T2c) ? T2c + 273.15 : NaN;
+  let p1 = num('cgP1'), V1 = num('cgV1'), T1raw = num('cgT1');
+  let p2 = num('cgP2'), V2 = num('cgV2'), T2raw = num('cgT2');
+  const tu = $('cgTu') ? $('cgTu').value : 'C';
+  let T1 = isNum(T1raw) ? (tu === 'K' ? T1raw : T1raw + 273.15) : NaN;
+  let T2 = isNum(T2raw) ? (tu === 'K' ? T2raw : T2raw + 273.15) : NaN;
+  if ([p1, V1, T1, p2, V2, T2].filter(isNum).some(x => x <= 0)) {
+    setOut('cgOut', 'All pressures, volumes, and absolute temperatures (K) must be > 0.', 'err');
+    return;
+  }
   const blanks = [p1, V1, T1, p2, V2, T2].filter(x => !isNum(x)).length;
   if (blanks !== 1) { setOut('cgOut', 'Leave EXACTLY ONE of (p₁, V₁, T₁, p₂, V₂, T₂) blank to solve.', 'err'); return; }
   let solvedName = '', solvedVal = '';
@@ -52,11 +80,16 @@ function calcCombinedGas() {
 function preset2025Q11() {
   $('cgP1').value = '1.0'; $('cgV1').value = '250'; $('cgT1').value = '10';
   $('cgP2').value = ''; $('cgV2').value = '350'; $('cgT2').value = '22';
+  if ($('cgTu')) $('cgTu').value = 'C';
   calcCombinedGas();
 }
 
 function calcKineticGas() {
   const T = num('ktT'), M_g = num('ktM'), d = parseFloat($('ktD').value);
+  if (!isNum(T) || !isNum(M_g) || T <= 0 || M_g <= 0) {
+    setOut('ktOut', 'Enter positive T (K) and molar mass M (g/mol).', 'err');
+    return;
+  }
   const M = M_g * 1e-3; // kg/mol
   const vmp = Math.sqrt(2 * PHYS.R * T / M);
   const vav = Math.sqrt(8 * PHYS.R * T / (Math.PI * M));
@@ -73,11 +106,14 @@ function calcKineticGas() {
 
 function calcWaterHeating() {
   const m = num('calM'), T1 = num('calT1'), T2 = num('calT2');
-  const P = num('calP') || 1000;
-  const cop = isNum(num('calCop')) && num('calCop') > 0 ? num('calCop') : 1;
+  const P = num('calP');
+  const cop = num('calCop');
+  const cWraw = $('calCw') ? num('calCw') : 4186;
   const phase = $('calPhase') ? $('calPhase').value : 'auto';
-  if (![m, T1, T2].every(isNum) || m <= 0) { setOut('calOut', 'Enter valid m, T₁, T₂.', 'err'); return; }
-  const cIce = 2100, Lf = 334000, cW = 4186, Lv = 2256000, cS = 2010;
+  if (![m, T1, T2].every(isNum) || m <= 0) { setOut('calOut', 'Enter valid m > 0, T₁, T₂.', 'err'); return; }
+  if (!isNum(cWraw) || cWraw <= 0) { setOut('calOut', 'Specific heat c_w must be > 0 J/(kg·K).', 'err'); return; }
+  if (!isNum(cop) || cop <= 0) { setOut('calOut', 'COP / K_R must be > 0 (use 1 for electric heater).', 'err'); return; }
+  const cIce = 2100, Lf = 334000, cW = cWraw, Lv = 2256000, cS = 2010;
   const dir = T2 >= T1 ? 1 : -1;
   const lo = Math.min(T1, T2), hi = Math.max(T1, T2);
   let Q_ice = 0, Q_melt = 0, Q_liq = 0, Q_boil = 0, Q_stm = 0;
@@ -87,50 +123,129 @@ function calcWaterHeating() {
   if ((lo < 100 && hi > 100) || (phase === 'boil' && lo <= 100 && hi >= 100)) Q_boil = m * Lv;
   if (hi > 100) Q_stm = m * cS * (hi - Math.max(lo, 100));
   const Qtot = dir * (Q_ice + Q_melt + Q_liq + Q_boil + Q_stm);
-  const Qdot = P * cop;
-  const time = Math.abs(Qtot) / Qdot;
-  setOut('calOut', resGrid([
-    ['Total Heat Q (|Q|)', `${fmt(Qtot / 1e3, 5)} kJ (${fmt(Math.abs(Qtot) / 1e6, 4)} MJ)`, true],
-    [`Heat Rate Q̇ = P·COP (${P}×${cop})`, `${fmt(Qdot, 5)} W`],
-    ['Required Time t = |Q| / Q̇', `${fmt(time, 5)} s = ${fmt(time / 60, 4)} min`, true],
-    ['Sensible Liquid / Latent Freeze (0°C)', `${fmt(dir * Q_liq / 1e3, 4)} / ${fmt(dir * Q_melt / 1e3, 4)} kJ`],
-    ['Ice / Boil (100°C) / Steam', `${fmt(dir * Q_ice / 1e3, 3)} / ${fmt(dir * Q_boil / 1e3, 3)} / ${fmt(dir * Q_stm / 1e3, 3)} kJ`]
-  ]), 'ok');
+  const items = [
+    ['Total Heat Q (|Q|)', `${fmt(Qtot / 1e3, 5)} kJ (${fmt(Math.abs(Qtot) / 1e6, 4)} MJ)`, true]
+  ];
+  if (isNum(P) && P > 0) {
+    const Qdot = P * cop;
+    const time = Math.abs(Qtot) / Qdot;
+    items.push([`Heat Rate Q̇ = P·COP (${fmt(P, 4)}×${fmt(cop, 3)})`, `${fmt(Qdot, 5)} W`]);
+    items.push(['Required Time t = |Q| / Q̇', `${fmt(time, 5)} s = ${fmt(time / 60, 4)} min`, true]);
+  } else {
+    items.push(['Time t = |Q| / (P·COP)', 'Enter Electric Power P > 0 W for heating/cooling time']);
+  }
+  items.push(['Sensible Liquid / Latent Freeze (0°C)', `${fmt(dir * Q_liq / 1e3, 4)} / ${fmt(dir * Q_melt / 1e3, 4)} kJ`]);
+  items.push(['Ice / Boil (100°C) / Steam', `${fmt(dir * Q_ice / 1e3, 3)} / ${fmt(dir * Q_boil / 1e3, 3)} / ${fmt(dir * Q_stm / 1e3, 3)} kJ`]);
+  setOut('calOut', resGrid(items), isNum(P) && P <= 0 ? 'warn' : 'ok');
 }
 function preset2025Q10() {
   $('calM').value = '1'; $('calT1').value = '20'; $('calT2').value = '0';
   $('calPhase').value = 'freeze'; $('calP').value = '150'; $('calCop').value = '2.50';
+  if ($('calCw')) $('calCw').value = '4186';
   calcWaterHeating();
 }
 
 function calcExpansion() {
-  const L0 = num('expL0'), a = num('expA'), dT = num('expDT');
-  const dL = a * L0 * dT, dA = 2 * a * L0 * dT, dV = 3 * a * L0 * dT;
+  const L0 = num('expL0'), a = num('expA'), bRaw = $('expB') ? num('expB') : NaN, dT = num('expDT');
+  if (!isNum(L0) || !isNum(a) || !isNum(dT) || L0 <= 0) {
+    setOut('expOut', 'Enter positive L₀/V₀ and numeric α, ΔT.', 'err');
+    return;
+  }
+  const hasBeta = isNum(bRaw);
+  const beta = hasBeta ? bRaw : 3 * a;
+  const dL = a * L0 * dT, dA = 2 * a * L0 * dT, dV = beta * L0 * dT;
   setOut('expOut', resGrid([
     ['Linear ΔL (L_f)', `${fmt(dL)} (${fmt(L0 + dL, 6)})`, true],
-    ['Area ΔA (if A₀=input)', `${fmt(dA)} (+${fmt(2 * a * dT * 100, 3)}%)`],
-    ['Volume ΔV (β=3α)', `${fmt(dV)} (+${fmt(3 * a * dT * 100, 3)}%)`]
+    ['Area ΔA (if A₀=input)', `${fmt(dA)} (${fmt(2 * a * dT * 100, 3)}%)`],
+    [`Volume ΔV (β=${hasBeta ? fmt(beta, 4) : '3α'})`, `${fmt(dV)} (${fmt(beta * dT * 100, 3)}%)`, hasBeta]
   ]), 'ok');
 }
 
 function calcHeatTransfer() {
-  const A = num('htA'), Th = num('htTh'), Tc = num('htTc'), k = num('htK'), d = num('htD'), e = num('htE');
-  const Pcond = k * A * (Th - Tc) / d;
-  const Prad = A * e * PHYS.sigma * Math.pow(Th, 4);
-  const PradNet = A * e * PHYS.sigma * (Math.pow(Th, 4) - Math.pow(Tc, 4));
+  let P = $('htP') ? num('htP') : NaN;
+  const Araw = num('htA');
+  const diam = $('htDiam') ? num('htDiam') : NaN;
+  const tu = $('htTu') ? $('htTu').value : 'K';
+  let ThRaw = num('htTh'), TcRaw = num('htTc');
+  let dTraw = $('htDT') ? num('htDT') : NaN;
+  let k = num('htK'), d = num('htD'), e = num('htE');
+
+  const hasDiam = isNum(diam);
+  if (hasDiam && diam <= 0) { setOut('htOut', 'Diameter D must be > 0.', 'err'); return; }
+  let A = hasDiam ? Math.PI * (diam * diam) / 4 : Araw;
+
+  if (isNum(k) && k <= 0) { setOut('htOut', 'Thermal conductivity k₁ must be > 0.', 'err'); return; }
+  if (isNum(A) && A <= 0) { setOut('htOut', 'Area A must be > 0.', 'err'); return; }
+  if (isNum(d) && d <= 0) { setOut('htOut', 'Thickness d₁ must be > 0.', 'err'); return; }
+  if (isNum(P) && P === 0) { setOut('htOut', 'Power P must be non-zero when solving conduction unknowns.', 'err'); return; }
+
+  const toK = x => isNum(x) ? (tu === 'K' ? x : x + 273.15) : NaN;
+  let ThK = toK(ThRaw), TcK = toK(TcRaw);
+  let dT = isNum(dTraw) ? dTraw : (isNum(ThK) && isNum(TcK) ? ThK - TcK : NaN);
+
+  const condBlanks = [P, k, A, d, dT].filter(x => !isNum(x)).length;
+  if (condBlanks > 1) {
+    setOut('htOut', 'Leave AT MOST ONE of (P, k₁, A/D, d₁, ΔT) blank to solve conduction.', 'err');
+    return;
+  }
+
+  let solvedTag = '';
+  if (!isNum(P)) {
+    P = k * A * dT / d;
+    solvedTag = 'P';
+  } else if (!isNum(k)) {
+    if (dT === 0) { setOut('htOut', 'Cannot solve for k₁ when ΔT = 0.', 'err'); return; }
+    k = P * d / (A * dT);
+    if (k <= 0) { setOut('htOut', `Solved k₁ = ${fmt(k, 4)} ≤ 0 — check signs of P and ΔT = T_h − T_c.`, 'err'); return; }
+    solvedTag = 'k';
+  } else if (!isNum(A)) {
+    if (dT === 0) { setOut('htOut', 'Cannot solve for A when ΔT = 0.', 'err'); return; }
+    A = P * d / (k * dT);
+    if (A <= 0) { setOut('htOut', `Solved A = ${fmt(A, 4)} ≤ 0 — check signs of P and ΔT.`, 'err'); return; }
+    solvedTag = 'A';
+  } else if (!isNum(d)) {
+    d = k * A * dT / P;
+    if (d <= 0) { setOut('htOut', `Solved d₁ = ${fmt(d, 4)} ≤ 0 — check signs of P and ΔT.`, 'err'); return; }
+    solvedTag = 'd';
+  } else if (!isNum(dT)) {
+    dT = P * d / (k * A);
+    if (!isNum(ThK) && isNum(TcK)) ThK = TcK + dT;
+    else if (!isNum(TcK) && isNum(ThK)) TcK = ThK - dT;
+    solvedTag = 'dT';
+  }
+
+  const Deq = 2 * Math.sqrt(A / Math.PI);
   const items = [
-    ['Single-Layer Conduction k₁AΔT/d₁', `${fmt(Pcond)} W`, true],
-    ['Emitted Radiation AeσT_h⁴', `${fmt(Prad)} W`],
-    ['Net Radiation Aeσ(T_h⁴−T_c⁴)', `${fmt(PradNet)} W`, true]
+    ['Conduction Power P = k₁AΔT/d₁', `${fmt(P, 5)} W (R_th = ${fmt(d / (k * A), 4)} K/W)`, solvedTag === 'P' || solvedTag === ''],
+    ['k₁ / d₁ / ΔT', `k₁=${fmt(k, 4)} W/(m·K) | d₁=${fmt(d, 4)} m | ΔT=${fmt(dT, 4)} K`, solvedTag === 'k' || solvedTag === 'd' || solvedTag === 'dT'],
+    ['Area A (equiv. D)', `${fmt(A, 5)} m² (D = ${fmt(Deq, 4)} m)${hasDiam ? ' [from D]' : ''}`, solvedTag === 'A']
   ];
+  if (solvedTag === 'dT' && isNum(ThK) && isNum(TcK)) {
+    items.push(['T_hot / T_cold', `${fmt(ThK, 4)} K (${fmt(ThK - 273.15, 3)} °C) / ${fmt(TcK, 4)} K (${fmt(TcK - 273.15, 3)} °C)`, true]);
+  }
+
+  if (isNum(ThK) && isNum(TcK) && isNum(e)) {
+    if (ThK <= 0 || TcK <= 0) {
+      items.push(['Radiation Warning', 'T_hot and T_cold must be > 0 K for Stefan-Boltzmann T⁴ law!']);
+    } else if (e < 0 || e > 1) {
+      items.push(['Radiation Warning', 'Emissivity e must be between 0 and 1.']);
+    } else {
+      const Prad = A * e * PHYS.sigma * Math.pow(ThK, 4);
+      const PradNet = A * e * PHYS.sigma * (Math.pow(ThK, 4) - Math.pow(TcK, 4));
+      const radLbl = PradNet >= 0 ? 'emitted' : 'absorbed';
+      items.push(['Emitted Radiation AeσT_h⁴', `${fmt(Prad)} W`]);
+      items.push(['Net Radiation Aeσ(T_h⁴−T_c⁴)', `${fmt(PradNet)} W (net ${radLbl})`, true]);
+    }
+  }
+
   const k2raw = ($('htK2')?.value || '').trim();
-  if (k2raw) {
+  if (k2raw && isNum(ThK) && isNum(TcK)) {
     const parts = k2raw.split(/[,\s]+/).map(Number);
     if (parts.length >= 2 && isNum(parts[0]) && isNum(parts[1]) && parts[0] > 0 && parts[1] > 0) {
       const [k2, d2] = parts;
       const R1 = d / (k * A), R2 = d2 / (k2 * A);
-      const Pser = (Th - Tc) / (R1 + R2);
-      const Tj = Th - Pser * R1;
+      const Pser = (ThK - TcK) / (R1 + R2);
+      const Tj = ThK - Pser * R1;
       items.push(['Series 2-Layer Heat Flow P_series', `${fmt(Pser, 5)} W (R_th = ${fmt(R1 + R2, 4)} K/W)`, true]);
       items.push(['Junction Temperature T_junction', `${fmt(Tj, 5)} K (${fmt(Tj - 273.15, 4)} °C)`, true]);
     }
@@ -143,22 +258,25 @@ function calcGenCal() {
   const c = num('gcC'), Ti = num('gcTi'), Tf = num('gcTf');
   const L_kJ = num('gcL');
   const Lsign = $('gcLsign') ? parseFloat($('gcLsign').value) : 1;
-  const L = isNum(L_kJ) ? (L_kJ < 0 ? L_kJ : Lsign * L_kJ) * 1e3 : 0; // J/kg (honors explicit minus or selector)
   const qRaw = num('gcQ'), qU = parseFloat($('gcQu').value);
 
   let m = isNum(mRaw) ? mRaw * mU : NaN;
   let Q = isNum(qRaw) ? qRaw * qU : NaN;
+  let L = isNum(L_kJ) ? (L_kJ < 0 ? L_kJ : Lsign * L_kJ) * 1e3 : NaN;
 
-  const blanks = [m, c, Ti, Tf, Q].filter(x => !isNum(x)).length;
+  const blanks = [m, c, Ti, Tf, L, Q].filter(x => !isNum(x)).length;
   if (blanks !== 1) {
-    setOut('gcOut', 'Leave EXACTLY ONE of (m, c, T_i, T_f, Q) blank to solve.', 'err');
+    setOut('gcOut', 'Leave EXACTLY ONE of (m, c, T_i, T_f, L, Q) blank to solve.', 'err');
     return;
   }
 
-  let solvedC = c, solvedTi = Ti, solvedTf = Tf;
+  let solvedC = c, solvedTi = Ti, solvedTf = Tf, solvedL = L;
   if (!isNum(Q)) {
     if (m <= 0 || c <= 0) { setOut('gcOut', 'Mass m and specific heat c must be > 0.', 'err'); return; }
     Q = m * c * (Tf - Ti) + m * L;
+  } else if (!isNum(L)) {
+    if (m <= 0 || c < 0) { setOut('gcOut', 'Mass m must be > 0 and c ≥ 0 to solve for L.', 'err'); return; }
+    solvedL = (Q - m * c * (Tf - Ti)) / m;
   } else if (!isNum(m)) {
     const denom = c * (Tf - Ti) + L;
     if (Math.abs(denom) < 1e-12) { setOut('gcOut', 'Cannot solve for m when c·ΔT + L = 0.', 'err'); return; }
@@ -178,21 +296,123 @@ function calcGenCal() {
 
   const dT = solvedTf - solvedTi;
   const Qsens = m * solvedC * dT;
-  const Qlat = m * L;
+  const Qlat = m * solvedL;
   setOut('gcOut', resGrid([
     ['Total Heat Q', `${fmt(Q, 5)} J (${fmt(Q / 1e3, 4)} kJ)`, !isNum(qRaw)],
     ['Mass m', `${fmt(m, 5)} kg (${fmt(m * 1e3, 4)} g)`, !isNum(mRaw)],
     ['Specific Heat c', `${fmt(solvedC, 5)} J/(kg·K)`, !isNum(c)],
+    ['Latent Heat L', `${fmt(solvedL / 1e3, 5)} kJ/kg (${fmt(solvedL, 5)} J/kg)`, !isNum(L_kJ)],
     ['T_i → T_f (ΔT)', `${fmt(solvedTi, 4)} °C → ${fmt(solvedTf, 4)} °C (ΔT = ${fmt(dT, 4)} K)`, !isNum(Ti) || !isNum(Tf)],
     ['Sensible / Latent Split', `${fmt(Qsens / 1e3, 4)} kJ / ${fmt(Qlat / 1e3, 4)} kJ`]
   ]), 'ok');
 }
 
+function onMixModeChange() {
+  const mode = $('mixMode') ? $('mixMode').value : 'simple';
+  const showPhase = mode !== 'simple';
+  if ($('mixTeqField')) $('mixTeqField').style.display = showPhase ? 'none' : '';
+  if ($('mixLField')) $('mixLField').style.display = showPhase ? '' : 'none';
+  if ($('mixTmField')) $('mixTmField').style.display = showPhase ? '' : 'none';
+  if ($('mixCLiqField')) $('mixCLiqField').style.display = showPhase ? '' : 'none';
+  if ($('mixLblM1')) {
+    $('mixLblM1').innerHTML = mode === 'melt' ? 'm₁ (ice/solid) <span class="unit">kg</span>' : mode === 'condense' ? 'm₁ (steam/vapor) <span class="unit">kg</span>' : 'm₁ <span class="unit">kg</span>';
+  }
+  if ($('mixLblC1')) {
+    $('mixLblC1').innerHTML = mode === 'melt' ? 'c₁ (solid) <span class="unit">J/(kg·K)</span>' : mode === 'condense' ? 'c₁ (vapor) <span class="unit">J/(kg·K)</span>' : 'c₁ <span class="unit">J/(kg·K)</span>';
+  }
+  calcThermalMix();
+}
+
 function calcThermalMix() {
+  const mode = $('mixMode') ? $('mixMode').value : 'simple';
   let m1 = num('mixM1'), c1 = num('mixC1'), T1 = num('mixT1');
   let m2 = num('mixM2'), c2 = num('mixC2'), T2 = num('mixT2');
-  let Teq = num('mixTeq');
 
+  if (mode === 'melt' || mode === 'condense') {
+    const L = num('mixL') * 1e3; // kJ/kg -> J/kg
+    const Tm = num('mixTm');
+    const c1After = num('mixCLiq');
+    if (![m1, c1, T1, m2, c2, T2, L, Tm, c1After].every(isNum) || m1 <= 0 || m2 <= 0 || c1 <= 0 || c2 <= 0 || c1After <= 0 || L <= 0) {
+      setOut('mixOut', 'Enter positive m₁, m₂, c₁, c₂, c₁\', L, and valid temperatures T₁, T₂, T_m/T_b.', 'err');
+      return;
+    }
+    const T1K = T1 + 273.15, T2K = T2 + 273.15, TmK = Tm + 273.15;
+    if (T1K <= 0 || T2K <= 0 || TmK <= 0) { setOut('mixOut', 'All temperatures must be > −273.15 °C (0 K).', 'err'); return; }
+
+    if (mode === 'melt') {
+      if (T1 > Tm || T2 < Tm) { setOut('mixOut', 'For melting mode, need solid T₁ ≤ T_m and warm liquid T₂ ≥ T_m.', 'err'); return; }
+      const QwarmIce = m1 * c1 * (Tm - T1);
+      const QmeltAll = m1 * L;
+      const QcoolLiqToTm = m2 * c2 * (T2 - Tm);
+      let regime = '', Teq = Tm, mMelted = 0, dS1 = 0, dS2 = 0;
+      if (QcoolLiqToTm < QwarmIce) {
+        regime = 'All ice stays solid (liquid cools below T_m — assuming liquid c₂ stays constant)';
+        Teq = (m1 * c1 * T1 + m2 * c2 * T2) / (m1 * c1 + m2 * c2);
+        const TeqK = Teq + 273.15;
+        dS1 = m1 * c1 * Math.log(TeqK / T1K);
+        dS2 = m2 * c2 * Math.log(TeqK / T2K);
+      } else if (QcoolLiqToTm <= QwarmIce + QmeltAll) {
+        mMelted = (QcoolLiqToTm - QwarmIce) / L;
+        regime = `PARTIAL MELT at T_m = ${fmt(Tm, 4)} °C`;
+        Teq = Tm;
+        dS1 = m1 * c1 * Math.log(TmK / T1K) + mMelted * L / TmK;
+        dS2 = m2 * c2 * Math.log(TmK / T2K);
+      } else {
+        mMelted = m1;
+        Teq = Tm + (QcoolLiqToTm - QwarmIce - QmeltAll) / (m1 * c1After + m2 * c2);
+        const TeqK = Teq + 273.15;
+        regime = 'COMPLETE MELT (all solid turns to liquid)';
+        dS1 = m1 * c1 * Math.log(TmK / T1K) + m1 * L / TmK + m1 * c1After * Math.log(TeqK / TmK);
+        dS2 = m2 * c2 * Math.log(TeqK / T2K);
+      }
+      const dSuniv = dS1 + dS2;
+      setOut('mixOut', resGrid([
+        ['Regime', regime, true],
+        ['Equilibrium Temp T_eq', `${fmt(Teq, 5)} °C (${fmt(Teq + 273.15, 5)} K)`, true],
+        ['Mass Melted / Solid Left', `${fmt(mMelted, 5)} kg / ${fmt(m1 - mMelted, 5)} kg`],
+        ['Heat: Warm Ice / Melt All / Available', `${fmt(QwarmIce / 1e3, 3)} / ${fmt(QmeltAll / 1e3, 3)} / ${fmt(QcoolLiqToTm / 1e3, 3)} kJ`],
+        ['ΔS₁ / ΔS₂ / ΔS_univ', `${fmt(dS1, 4)} / ${fmt(dS2, 4)} / ${fmt(dSuniv, 5)} J/K`, true]
+      ]), 'ok');
+      return;
+    } else {
+      if (T1 < Tm || T2 > Tm) { setOut('mixOut', 'For condensing mode, need vapor T₁ ≥ T_b and cool liquid T₂ ≤ T_b.', 'err'); return; }
+      const QcoolVap = m1 * c1 * (T1 - Tm);
+      const QcondAll = m1 * L;
+      const QwarmLiqToTm = m2 * c2 * (Tm - T2);
+      let regime = '', Teq = Tm, mCond = 0, dS1 = 0, dS2 = 0;
+      if (QwarmLiqToTm < QcoolVap) {
+        regime = 'Vapor remains gas (heats liquid past T_b — check boiling of body 2!)';
+        Teq = (m1 * c1 * T1 + m2 * c2 * T2) / (m1 * c1 + m2 * c2);
+        const TeqK = Teq + 273.15;
+        dS1 = m1 * c1 * Math.log(TeqK / T1K);
+        dS2 = m2 * c2 * Math.log(TeqK / T2K);
+      } else if (QwarmLiqToTm <= QcoolVap + QcondAll) {
+        mCond = (QwarmLiqToTm - QcoolVap) / L;
+        regime = `PARTIAL CONDENSATION at T_b = ${fmt(Tm, 4)} °C`;
+        Teq = Tm;
+        dS1 = m1 * c1 * Math.log(TmK / T1K) - mCond * L / TmK;
+        dS2 = m2 * c2 * Math.log(TmK / T2K);
+      } else {
+        mCond = m1;
+        Teq = Tm - (QwarmLiqToTm - QcoolVap - QcondAll) / (m1 * c1After + m2 * c2);
+        const TeqK = Teq + 273.15;
+        regime = 'COMPLETE CONDENSATION (all vapor turns to liquid)';
+        dS1 = m1 * c1 * Math.log(TmK / T1K) - m1 * L / TmK + m1 * c1After * Math.log(TeqK / TmK);
+        dS2 = m2 * c2 * Math.log(TeqK / T2K);
+      }
+      const dSuniv = dS1 + dS2;
+      setOut('mixOut', resGrid([
+        ['Regime', regime, true],
+        ['Equilibrium Temp T_eq', `${fmt(Teq, 5)} °C (${fmt(Teq + 273.15, 5)} K)`, true],
+        ['Mass Condensed / Vapor Left', `${fmt(mCond, 5)} kg / ${fmt(m1 - mCond, 5)} kg`],
+        ['Heat: Cool Vapor / Cond. All / Needed', `${fmt(QcoolVap / 1e3, 3)} / ${fmt(QcondAll / 1e3, 3)} / ${fmt(QwarmLiqToTm / 1e3, 3)} kJ`],
+        ['ΔS₁ / ΔS₂ / ΔS_univ', `${fmt(dS1, 4)} / ${fmt(dS2, 4)} / ${fmt(dSuniv, 5)} J/K`, true]
+      ]), 'ok');
+      return;
+    }
+  }
+
+  let Teq = num('mixTeq');
   const vars = [m1, c1, T1, m2, c2, T2, Teq];
   const blanks = vars.filter(x => !isNum(x)).length;
   if (blanks !== 1) {
@@ -225,7 +445,7 @@ function calcThermalMix() {
     if (m2 <= 0) { setOut('mixOut', 'T_eq must lie strictly between T₁ and T₂ for positive mass m₂.', 'err'); return; }
     solvedLbl = 'Solved Mass m₂'; solvedVal = `${fmt(m2, 5)} kg (${fmt(m2 * 1e3, 4)} g)`;
   } else if (!isNum(c2)) {
-    if (m1 <= 0 || c1 <= 0 || m2 <= 0 || Math.abs(Teq - T2) < 1e-12) { setOut('mixOut', 'Invalid inputs (need T_eq ≠ T₂ and positive m₁, c₁, m₂).', 'err'); return; }
+    if (m1 <= 0 || c1 <= 0 || m2 <= 0 || Math.abs(Teq - T2) < 1e-12) { setOut('mixOut', 'Invalid inputs (need T_eq ≠ T₂ and positive m₁, m₂, c₁).', 'err'); return; }
     c2 = -m1 * c1 * (Teq - T1) / (m2 * (Teq - T2));
     if (c2 <= 0) { setOut('mixOut', 'T_eq must lie strictly between T₁ and T₂ for positive specific heat c₂.', 'err'); return; }
     solvedLbl = 'Solved Specific Heat c₂'; solvedVal = `${fmt(c2, 5)} J/(kg·K)`;
@@ -253,10 +473,25 @@ function calcThermalMix() {
   ]), 'ok');
 }
 function presetMixCopper() {
+  if ($('mixMode')) $('mixMode').value = 'simple';
   $('mixM1').value = '0.25'; $('mixC1').value = '385'; $('mixT1').value = '95';
   $('mixM2').value = '0.50'; $('mixC2').value = '4186'; $('mixT2').value = '20';
   $('mixTeq').value = '';
-  calcThermalMix();
+  onMixModeChange();
+}
+function presetMixIce() {
+  $('mixMode').value = 'melt';
+  $('mixM1').value = '0.15'; $('mixC1').value = '2100'; $('mixT1').value = '-10';
+  $('mixM2').value = '0.50'; $('mixC2').value = '4186'; $('mixT2').value = '25';
+  $('mixL').value = '334'; $('mixTm').value = '0'; $('mixCLiq').value = '4186';
+  onMixModeChange();
+}
+function presetMixSteam() {
+  $('mixMode').value = 'condense';
+  $('mixM1').value = '0.05'; $('mixC1').value = '2010'; $('mixT1').value = '100';
+  $('mixM2').value = '1.00'; $('mixC2').value = '4186'; $('mixT2').value = '20';
+  $('mixL').value = '2256'; $('mixTm').value = '100'; $('mixCLiq').value = '4186';
+  onMixModeChange();
 }
 
 function calcMfp() {
@@ -344,5 +579,116 @@ function presetMfpVac() {
   $('mfpLam').value = ''; $('mfpLamu').value = '1';
   $('mfpM').value = '28.97'; $('mfpVrms').value = '';
   calcMfp();
+}
+
+function applyVdwPreset() {
+  const presets = {
+    co2: ['0.3640', '4.267e-5'],
+    h2o: ['0.5536', '3.049e-5'],
+    n2: ['0.1408', '3.913e-5'],
+    o2: ['0.1378', '3.183e-5'],
+    ideal: ['0', '0']
+  };
+  const [a, b] = presets[$('vdwPreset').value] || presets.co2;
+  $('vdwA').value = a;
+  $('vdwB').value = b;
+  calcVanDerWaals();
+}
+
+function calcVanDerWaals() {
+  const n = num('vdwN'), vRaw = num('vdwV'), vU = parseFloat($('vdwVu').value);
+  const a = num('vdwA'), b = num('vdwB');
+  const pRaw = num('vdwP'), pU = parseFloat($('vdwPu').value);
+  const tRaw = num('vdwT'), tU = $('vdwTu').value;
+
+  if (![n, vRaw, a, b].every(isNum) || n <= 0 || vRaw <= 0 || a < 0 || b < 0) {
+    setOut('vdwOut', 'Enter positive n, V and non-negative a, b.', 'err');
+    return;
+  }
+  const V = vRaw * vU;
+  if (V <= n * b) {
+    setOut('vdwOut', `Invalid volume: V (${fmt(V, 4)} m³) must be strictly greater than excluded volume n·b (${fmt(n * b, 4)} m³).`, 'err');
+    return;
+  }
+
+  let p = isNum(pRaw) ? pRaw * pU : NaN;
+  let T = isNum(tRaw) ? (tU === 'K' ? tRaw : tRaw + 273.15) : NaN;
+  const blanks = [p, T].filter(x => !isNum(x)).length;
+  if (blanks !== 1) {
+    setOut('vdwOut', 'Leave EXACTLY ONE of (p, T) blank to solve.', 'err');
+    return;
+  }
+
+  const cohTerm = a * (n / V) * (n / V);
+  const vEff = V - n * b;
+  let solvedP = false;
+  if (!isNum(p)) {
+    if (T <= 0) { setOut('vdwOut', 'Temperature T must be > 0 K.', 'err'); return; }
+    p = (n * PHYS.R * T) / vEff - cohTerm;
+    solvedP = true;
+  } else {
+    if (p <= 0) { setOut('vdwOut', 'Pressure p must be > 0.', 'err'); return; }
+    T = ((p + cohTerm) * vEff) / (n * PHYS.R);
+  }
+
+  const pIdeal = (n * PHYS.R * T) / V;
+  const TIdeal = (p * V) / (n * PHYS.R);
+  const diffPct = solvedP ? ((p - pIdeal) / pIdeal) * 100 : ((T - TIdeal) / TIdeal) * 100;
+  const warnNeg = p <= 0 || T <= 0;
+
+  setOut('vdwOut', resGrid([
+    ['VdW Pressure p', `${fmt(p, 5)} Pa (${fmt(p / PHYS.atm, 4)} atm)`, solvedP],
+    ['VdW Temperature T', `${fmt(T, 5)} K (${fmt(T - 273.15, 4)} °C)`, !solvedP],
+    [solvedP ? 'Ideal Gas p_ideal = nRT/V' : 'Ideal Gas T_ideal = pV/(nR)', solvedP ? `${fmt(pIdeal, 5)} Pa (${fmt(pIdeal / PHYS.atm, 4)} atm)` : `${fmt(TIdeal, 5)} K (${fmt(TIdeal - 273.15, 4)} °C)`],
+    ['Real vs Ideal Deviation', `${diffPct >= 0 ? '+' : ''}${fmt(diffPct, 4)}% (${solvedP ? 'Δp = ' + fmt(p - pIdeal, 4) + ' Pa' : 'ΔT = ' + fmt(T - TIdeal, 4) + ' K'})`, true],
+    ['Attraction Term a(n/V)² / nb/V', `${fmt(cohTerm, 4)} Pa | nb/V = ${fmt(n * b / V * 100, 3)}%`]
+  ]), warnNeg ? 'warn' : 'ok');
+}
+function presetVdwSolveT() {
+  $('vdwPreset').value = 'co2'; $('vdwA').value = '0.3640'; $('vdwB').value = '4.267e-5';
+  $('vdwN').value = '1'; $('vdwV').value = '1'; $('vdwVu').value = '1e-3';
+  $('vdwP').value = '22'; $('vdwPu').value = '101325'; $('vdwT').value = ''; $('vdwTu').value = 'K';
+  calcVanDerWaals();
+}
+
+function calcTwoGas() {
+  const nA = num('tgNa'), MA_g = num('tgMa'), dA = parseFloat($('tgDa').value), TAraw = num('tgTa'), VA = num('tgVa');
+  const nB = num('tgNb'), MB_g = num('tgMb'), dB = parseFloat($('tgDb').value), TBraw = num('tgTb'), VB = num('tgVb');
+  const tu = $('tgTu') ? $('tgTu').value : 'K';
+  const TA = tu === 'K' ? TAraw : TAraw + 273.15;
+  const TB = tu === 'K' ? TBraw : TBraw + 273.15;
+
+  if (![nA, MA_g, TA, VA, nB, MB_g, TB, VB].every(x => isNum(x) && x > 0)) {
+    setOut('tgOut', 'All values (n, M, V, and absolute T in K) must be strictly positive.', 'err');
+    return;
+  }
+  const MA = MA_g * 1e-3, MB = MB_g * 1e-3;
+  const stats = (n, M, d, T, V_L) => {
+    const V = V_L * 1e-3;
+    return {
+      vrms: Math.sqrt(3 * PHYS.R * T / M),
+      vav: Math.sqrt(8 * PHYS.R * T / (Math.PI * M)),
+      vmp: Math.sqrt(2 * PHYS.R * T / M),
+      p: n * PHYS.R * T / V,
+      E: 0.5 * d * n * PHYS.R * T
+    };
+  };
+  const A = stats(nA, MA, dA, TA, VA);
+  const B = stats(nB, MB, dB, TB, VB);
+  const cmp = (a, b) => Math.abs(a - b) / Math.max(a, b) < 1e-6 ? 'A = B' : a > b ? 'A > B' : 'A < B';
+
+  setOut('tgOut', resGrid([
+    ['v_rms: A / B (Ratio A/B)', `${fmt(A.vrms, 4)} / ${fmt(B.vrms, 4)} m/s  (${fmt(A.vrms / B.vrms, 4)}×, ${cmp(A.vrms, B.vrms)})`, true],
+    ['v_av: A / B', `${fmt(A.vav, 4)} / ${fmt(B.vav, 4)} m/s  (${fmt(A.vav / B.vav, 4)}×)`],
+    ['v_mp: A / B', `${fmt(A.vmp, 4)} / ${fmt(B.vmp, 4)} m/s  (${fmt(A.vmp / B.vmp, 4)}×)`],
+    ['Pressure p: A / B (Ratio A/B)', `${fmt(A.p, 4)} / ${fmt(B.p, 4)} Pa  (${fmt(A.p / B.p, 4)}×, ${cmp(A.p, B.p)})`, true],
+    ['Internal Energy E_int = (d/2)nRT', `${fmt(A.E / 1e3, 4)} / ${fmt(B.E / 1e3, 4)} kJ  (${fmt(A.E / B.E, 4)}×, ${cmp(A.E, B.E)})`, true]
+  ]), 'ok');
+}
+function presetTwoGasQ12() {
+  $('tgNa').value = '5'; $('tgMa').value = '2.016'; $('tgDa').value = '5'; $('tgTa').value = '300'; $('tgVa').value = '10';
+  $('tgNb').value = '10'; $('tgMb').value = '32.00'; $('tgDb').value = '5'; $('tgTb').value = '300'; $('tgVb').value = '10';
+  if ($('tgTu')) $('tgTu').value = 'K';
+  calcTwoGas();
 }
 

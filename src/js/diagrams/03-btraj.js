@@ -102,7 +102,7 @@ function presetDgBt2024Q21() {
 function presetDgBtTrainQ20() {
   $('dgBtV').value = 'right'; $('dgBtKnow').value = 'q_neg'; $('dgBtC1').value = 'right';
   $('dgBtC2').value = 'none';
-  $('dgBoxM').value = '35.45'; $('dgBoxV').value = '2.76e4'; $('dgBoxB').value = '1.0'; $('dgBoxWH').value = '5, 10';
+  $('dgBoxM').value = '35'; $('dgBoxV').value = '2.76e4'; $('dgBoxB').value = '1.0'; $('dgBoxWH').value = '5, 10';
   drawDgBtraj();
 }
 

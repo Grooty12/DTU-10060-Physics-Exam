@@ -1,11 +1,24 @@
 // ---------- EM WEEK 1–6 EXTRA NUMERIC SOLVERS ----------
 function calcEmW1() {
   const q1 = num('ew1Q1'), r1 = num('ew1R1'), r2 = num('ew1R2'), rmin = num('ew1Rmin'), mu = num('ew1MassU');
-  const q2 = -q1 * (r2 / r1) ** 2;
-  const v = isNum(rmin) && rmin > 0 ? Math.sqrt((PHYS.kC * PHYS.e * PHYS.e) / (mu * PHYS.u * rmin)) : NaN;
+  const layout = $('ew1Layout') ? $('ew1Layout').value : 'between';
+  if (![q1, r1, r2].every(isNum) || r1 <= 0 || r2 < 0) {
+    setOut('ew1Out', 'Enter numeric q₁, strictly positive r₁ > 0, and r₂ ≥ 0.', 'err');
+    return;
+  }
+  const q2 = (layout === 'between' ? +1 : -1) * q1 * (r2 / r1) ** 2;
+  const note = layout === 'between' ? 'same sign as q₁ (opposing forces cancel)' : 'opposite sign to q₁ (push & pull cancel)';
+  let vTxt = '—';
+  if (isNum(rmin)) {
+    if (rmin <= 0 || !isNum(mu) || mu <= 0) {
+      vTxt = 'invalid (need r_min > 0, mass > 0)';
+    } else {
+      vTxt = `${fmt(Math.sqrt((PHYS.kC * PHYS.e * PHYS.e) / (mu * PHYS.u * rmin)), 4)} m/s`;
+    }
+  }
   setOut('ew1Out', resGrid([
-    ['Balanced q₂ (zero F on test q)', `${fmt(q2, 4)} nC (opposite sign if between, check layout)`, true],
-    ['Head-on Speed v (2 equal +e ions)', isNum(v) ? `${fmt(v, 4)} m/s` : '—']
+    ['Balanced q₂ (zero F on test q)', `${fmt(q2, 4)} nC (${note})`, true],
+    ['Head-on Speed v (2 equal +e ions)', vTxt]
   ]), 'ok');
 }
 function calcHvdc() {

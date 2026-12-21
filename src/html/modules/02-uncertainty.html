@@ -13,6 +13,36 @@
           <h2 class="card-title">General Error Propagation Engine (Supports <code>%</code> &amp; Unknown Values <code>?</code>!)</h2>
           <span class="card-sub">Independent (quadrature) &amp; Dependent (worst-case) + Relative % + Error Components + DTU 1-2-3 Rounding</span>
         </div>
+        <div class="field" style="margin-bottom:10px">
+          <label>Quick Physics Formula Template <span class="unit">(auto-fills formula + variables — just edit numbers!)</span></label>
+          <select id="errTpl" onchange="applyErrTemplate()">
+            <option value="">— Pick a common DTU 10060 formula template —</option>
+            <optgroup label="Kinematics &amp; Mechanics">
+              <option value="throw_time">Vertical throw landing time: t = (v₀ + √(v₀² + 2gh)) / g</option>
+              <option value="freefall_time">Free-fall time from rest: t = √(2h / g)</option>
+              <option value="proj_range">Level projectile range (deg): R = v₀² sin(2θ) / g</option>
+              <option value="pendulum_T">Simple pendulum period: T = 2π√(L / g)</option>
+              <option value="pendulum_g">Gravity from pendulum: g = 4π²L / T²</option>
+              <option value="kinetic_E">Kinetic energy: K = ½ m v²</option>
+              <option value="centripetal">Centripetal acceleration: a_c = v² / r</option>
+              <option value="incline_a">Incline acceleration (deg): a = g sin(θ)</option>
+            </optgroup>
+            <optgroup label="Geometry &amp; Density">
+              <option value="dens_cyl">Cylinder density: ρ = m / (π r² h)</option>
+              <option value="dens_sph">Sphere density: ρ = m / (⁴⁄₃ π r³)</option>
+            </optgroup>
+            <optgroup label="Thermodynamics &amp; Gravitation">
+              <option value="ideal_p">Ideal gas pressure: p = n R T / V</option>
+              <option value="cond_P">Heat conduction power: P = k A (T_h − T_c) / d</option>
+              <option value="orbit_v">Circular orbit speed: v = √(G M / r)</option>
+            </optgroup>
+            <optgroup label="Electromagnetism">
+              <option value="wire_R">Wire resistance (relative %): R = ρ l / A</option>
+              <option value="ohm_P">Electrical power: P = V² / R</option>
+              <option value="vel_sel">Velocity selector B-field: B = E / v</option>
+            </optgroup>
+          </select>
+        </div>
         <div class="field">
           <label>Formula f(vars) — supports + - * / ^, sin, cos, tan, sqrt, log, ln, exp, pi (angles in rad unless <code>*pi/180</code>)</label>
           <input id="errExpr" type="text" value="rho * l / A" />
@@ -71,6 +101,7 @@ C: 1.05, 2.2, 0.40, 1.25, 0.60, 0.50, 1.7</textarea>
             <button class="btn btn-primary" onclick="calcCurveFit()">Fit Linear &amp; Power Law</button>
           </div>
           <div class="out-box" id="fitOut"></div>
+          <canvas id="fitResCanvas" class="plot" style="height:175px"></canvas>
         </div>
       </div>
 
@@ -96,10 +127,17 @@ C: 1.05, 2.2, 0.40, 1.25, 0.60, 0.50, 1.7</textarea>
           <div class="out-box" id="statOut"></div>
 
           <hr style="border:none; border-top:1px solid var(--border); margin:14px 0" />
-          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:8px">Compare Two Measurements (Standard Score) &amp; Analog/Digital Width</div>
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:8px">Compare Measurements (Standard Score) &amp; Analog/Digital Width</div>
           <div class="form-grid">
-            <div class="field"><label>x ± δx</label><input id="cmpX" type="text" value="9.75, 0.08" /></div>
-            <div class="field"><label>y ± δy</label><input id="cmpY" type="text" value="9.82, 0.01" /></div>
+            <div class="field">
+              <label>Mode</label>
+              <select id="cmpMode" onchange="calcCompare()">
+                <option value="two">Two Measurements |x−y|/√(δx²+δy²)</option>
+                <option value="ref">Single vs Reference (signed std_score)</option>
+              </select>
+            </div>
+            <div class="field"><label>x_meas ± δx_meas</label><input id="cmpX" type="text" value="9.75, 0.08" /></div>
+            <div class="field"><label>y ± δy (or exact x_ref)</label><input id="cmpY" type="text" value="9.82, 0.01" /></div>
             <div class="field"><label>Scale Interval Width</label><input id="instW" type="number" step="any" value="0.1" /></div>
           </div>
           <div class="btn-row">
@@ -112,7 +150,7 @@ C: 1.05, 2.2, 0.40, 1.25, 0.60, 0.50, 1.7</textarea>
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">Dimensional Analysis &amp; Natural Scales Solver</h2>
-            <span class="card-sub">Check expression units &amp; solve dimensional matrix [M, L, T]</span>
+            <span class="card-sub">Check expression units &amp; solve dimensional matrix [M, L, T, I]</span>
           </div>
           <div class="field">
             <label>Check dimensions of ANY expression (e.g. <code>v^2/g</code>, <code>v/g</code>, <code>sqrt(l/g)</code>, <code>m*g/(B*l)</code>)</label>
@@ -129,22 +167,38 @@ C: 1.05, 2.2, 0.40, 1.25, 0.60, 0.50, 1.7</textarea>
           <hr style="border:none; border-top:1px solid var(--border); margin:14px 0" />
           <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Solve Natural Scale X = Aᵃ · Bᵇ · Cᶜ (e.g., find Time or Length scale from v, g)</div>
           <div class="form-grid">
-            <div class="field"><label>Target Dimension</label>
+            <div class="field"><label>Target Dimension [M,L,T,I]</label>
               <select id="dimTarget">
-                <option value="0,1,0">Length [L]</option>
-                <option value="0,0,1">Time [T]</option>
-                <option value="1,0,0">Mass [M]</option>
-                <option value="0,1,-1">Speed [L·T⁻¹]</option>
-                <option value="0,1,-2">Acceleration [L·T⁻²]</option>
-                <option value="1,1,-2">Force [M·L·T⁻²]</option>
-                <option value="1,2,-2">Energy [M·L²·T⁻²]</option>
+                <option value="0,1,0,0">Length [L]</option>
+                <option value="0,0,1,0">Time [T]</option>
+                <option value="1,0,0,0">Mass [M]</option>
+                <option value="0,1,-1,0">Speed [L·T⁻¹]</option>
+                <option value="0,1,-2,0">Acceleration [L·T⁻²]</option>
+                <option value="1,1,-1,0">Momentum [M·L·T⁻¹]</option>
+                <option value="1,2,0,0">Moment of Inertia [M·L²]</option>
+                <option value="1,2,-1,0">Angular Mom. [M·L²·T⁻¹]</option>
+                <option value="1,1,-2,0">Force [M·L·T⁻²]</option>
+                <option value="1,2,-2,0">Energy [M·L²·T⁻²]</option>
+                <option value="1,2,-3,0">Power [M·L²·T⁻³]</option>
+                <option value="0,0,0,1">Current [I]</option>
+                <option value="0,0,1,1">Charge [T·I]</option>
+                <option value="1,2,-3,-1">Voltage / EMF [M·L²·T⁻³·I⁻¹]</option>
+                <option value="1,2,-3,-2">Resistance [M·L²·T⁻³·I⁻²]</option>
+                <option value="1,1,-3,-1">Electric Field [M·L·T⁻³·I⁻¹]</option>
+                <option value="1,0,-2,-1">Magnetic Field [M·T⁻²·I⁻¹]</option>
+                <option value="1,2,-2,-1">Magnetic Flux [M·L²·T⁻²·I⁻¹]</option>
               </select>
             </div>
-            <div class="field"><label>Base Vars (2 or 3, comma sep)</label><input id="dimBases" type="text" value="v, g" /></div>
+            <div class="field"><label>Base Vars (2–4, comma sep)</label><input id="dimBases" type="text" value="v, g" /></div>
+          </div>
+          <div style="font-size:11.5px; color:var(--ink-muted); margin-top:4px">
+            Disambiguated aliases: <code>I</code> (current), <code>I_moi</code> (ML²), <code>p</code> (pressure), <code>p_mom</code> (MLT⁻¹), <code>L_ang</code> (ML²T⁻¹), <code>R</code> (resistance), <code>R_len</code> (L), <code>E</code> (E-field), <code>E_en</code> (energy), <code>V</code> (voltage), <code>V_vol</code> (L³), <code>T</code> / <code>T_time</code> (time).
           </div>
           <div class="btn-row">
             <button class="btn btn-sm btn-primary" onclick="calcNaturalScale()">Find Natural Scale</button>
-            <button class="btn btn-sm" onclick="document.getElementById('dimBases').value='m, g, k_lin'; calcNaturalScale();">L4 Drag (m, g, k_lin)</button>
+            <button class="btn btn-sm" onclick="document.getElementById('dimTarget').value='0,0,1,0'; document.getElementById('dimBases').value='m, g, k_lin'; calcNaturalScale();">L4 Drag (T from m, g, k_lin)</button>
+            <button class="btn btn-sm" onclick="document.getElementById('dimTarget').value='1,0,-2,-1'; document.getElementById('dimBases').value='mu0, I, r'; calcNaturalScale();">EM: B(mu0, I, r)</button>
+            <button class="btn btn-sm" onclick="document.getElementById('dimTarget').value='1,1,-2,0'; document.getElementById('dimBases').value='B, I, l'; calcNaturalScale();">EM: F(B, I, l)</button>
           </div>
           <div class="out-box" id="dimScaleOut"></div>
         </div>
@@ -157,7 +211,15 @@ C: 1.05, 2.2, 0.40, 1.25, 0.60, 0.50, 1.7</textarea>
             <div class="f-card"><div class="f-name">DTU 1-2-3 Rounding Rule</div><div class="f-eq">First sig fig of δx is 1, 2, or 3 → keep 2 sig figs<br>First sig fig is 4–9 → keep 1 sig fig</div><div class="f-note">Match decimal places of best estimate x to δx! Example: 0.2652 ± 0.0260 → 0.265 ± 0.026.</div></div>
             <div class="f-card"><div class="f-name">Independent vs Dependent (CRITICAL!)</div><div class="f-eq">Indep: δf = √[ Σ (∂f/∂xᵢ · δxᵢ)² ]<br>Dep (worst-case): δf = Σ |∂f/∂xᵢ| · δxᵢ</div><div class="f-note"><strong>EXAM TRAP (Q2):</strong> If the SAME measured quantity L appears in two terms (e.g., v₁=L/t₁ and v₂=L/t₂), write f directly in terms of L BEFORE propagating! That automatically treats the shared variable L as correlated!</div></div>
             <div class="f-card"><div class="f-name">Statistics &amp; Distributions</div><div class="f-eq">s_x = √[ Σ(xᵢ−x̄)² / (N−1) ] &nbsp;|&nbsp; δx̄ = s_x / √N<br>Analog (triangle): width / √24<br>Digital (uniform): width / √12</div><div class="f-note">Combined random + systematic: δx = √(δx_rand² + δx_sys²). Normal dist: 1σ=68%, 2σ=95%, 3σ=99.7%.</div></div>
-            <div class="f-card"><div class="f-name">Z-Score (Standard Score)</div><div class="f-eq">z = |x − y| / √(δx² + δy²)</div><div class="f-note">z &lt; 2: Good agreement • 2 &lt; z &lt; 3: Grey zone • z &gt; 3: Reject / significant discrepancy.</div></div>
+            <div class="f-card"><div class="f-name">Z-Score (Standard Score)</div><div class="f-eq">Two meas: z = |x − y| / √(δx² + δy²)<br>Single vs ref: std_score = (x_meas − x_ref) / δx_meas</div><div class="f-note">z &lt; 2: Good agreement • 2 &lt; z &lt; 3: Grey zone • z &gt; 3: Reject / significant discrepancy.</div></div>
+          </div>
+          <div class="callout trap" style="margin-top:12px; margin-bottom:0">
+            <strong>Official Slide / Booklet Errata (Watch Out!):</strong>
+            <ul style="margin:6px 0 0 18px; padding:0">
+              <li><strong>L3 Slide 6:</strong> Relative-error formula has a repeated <code>(δx/|x|)²</code> typo — each variable should contribute its <em>own</em> relative term <code>(δxᵢ/|xᵢ|)²</code>.</li>
+              <li><strong>DTU Booklet §6:</strong> Mislabelled <em>"independent"</em> directly above the dependent/worst-case linear product sum (<code>Σ |∂f/∂xᵢ|·δxᵢ</code>).</li>
+              <li><strong>Python <code>uncertainties.ufloat.std_score(ref)</code> (L4 Slide 10):</strong> Computes <code>(ref − x_meas) / δx_meas</code>, which has the <strong>opposite sign</strong> of the course definition <code>(x_meas − x_ref) / δx_meas</code>!</li>
+            </ul>
           </div>
         </div>
       </details>

@@ -76,6 +76,32 @@ function calcErrorProp() {
   html += '</tbody></table></div>';
   setOut('errOut', html, 'ok');
 }
+const ERR_TEMPLATES = {
+  throw_time:    { expr: '(v0 + sqrt(v0^2 + 2*g*h)) / g', vars: 'h = 1.60, 0.05\nv0 = 4.20, 0.05\ng = 9.82, 0.01' },
+  freefall_time: { expr: 'sqrt(2*h / g)',                  vars: 'h = 2.00, 0.02\ng = 9.82, 0.01' },
+  proj_range:    { expr: 'v0^2 * sin(2*th*pi/180) / g',    vars: 'v0 = 15.0, 0.3\nth = 45.0, 1.0\ng = 9.82, 0.01' },
+  pendulum_T:    { expr: '2*pi*sqrt(L / g)',               vars: 'L = 1.00, 0.01\ng = 9.82, 0.01' },
+  pendulum_g:    { expr: '4*pi^2*L / T^2',                 vars: 'L = 1.00, 0.005\nT = 2.005, 0.010' },
+  kinetic_E:     { expr: '0.5 * m * v^2',                  vars: 'm = 2.00, 0.05\nv = 5.00, 0.10' },
+  centripetal:   { expr: 'v^2 / r',                        vars: 'v = 10.0, 0.2\nr = 2.50, 0.05' },
+  incline_a:     { expr: 'g * sin(th*pi/180)',             vars: 'g = 9.82, 0.01\nth = 30.0, 0.5' },
+  dens_cyl:      { expr: 'm / (pi * r^2 * h)',             vars: 'm = 0.250, 0.002\nr = 0.020, 0.0005\nh = 0.080, 0.001' },
+  dens_sph:      { expr: 'm / ((4/3) * pi * r^3)',         vars: 'm = 0.500, 0.005\nr = 0.025, 0.0005' },
+  ideal_p:       { expr: 'n * R * T / V',                  vars: 'n = 1.00, 0.01\nR = 8.31446, 0\nT = 300.0, 1.0\nV = 0.025, 0.0005' },
+  cond_P:        { expr: 'k * A * (Th - Tc) / d',          vars: 'k = 50.2, 0.5\nA = 0.007854, 0.0002\nTh = 150, 1\nTc = 25, 0.5\nd = 0.020, 0.001' },
+  orbit_v:       { expr: 'sqrt(G * M / r)',                vars: 'G = 6.6743e-11, 0\nM = 5.972e24, 0.01e24\nr = 6.771e6, 0.01e6' },
+  wire_R:        { expr: 'rho * l / A',                    vars: 'rho = ?, 1%\nl = ?, 2%\nA = ?, 2%' },
+  ohm_P:         { expr: 'V^2 / R',                        vars: 'V = 12.0, 0.1\nR = 100, 2' },
+  vel_sel:       { expr: 'E / v',                          vars: 'E = 1.129e5, 0.01e5\nv = 1.959e5, 0.02e5' }
+};
+function applyErrTemplate() {
+  const key = $('errTpl')?.value;
+  const tpl = ERR_TEMPLATES[key];
+  if (!tpl) return;
+  $('errExpr').value = tpl.expr;
+  $('errVars').value = tpl.vars;
+  calcErrorProp();
+}
 function presetErr2025Q4() {
   $('errExpr').value = 'rho * l / A';
   $('errVars').value = 'rho = ?, 1%\nl = ?, 2%\nA = ?, 2%';
@@ -184,6 +210,8 @@ function calcCurveFit() {
   if (isNum(lin.dy)) {
     items.push(['Linear Residual Std δy & RSS', `δy = ${fmt(lin.dy, 4)} (ddof=2) | RSS = ${fmt(lin.rss, 4)}`]);
   }
+  const linRes = xs.map((x, i) => ys[i] - (lin.m * x + lin.b));
+  let pwrData = null;
   if (xs.every(v => v > 0) && ys.every(v => v > 0)) {
     const pwr = linReg(xs.map(Math.log), ys.map(Math.log));
     const A = Math.exp(pwr.b);
@@ -191,8 +219,48 @@ function calcCurveFit() {
     const pStr = isNum(pwr.dm) ? formatDTU(pwr.m, pwr.dm) : fmt(pwr.m, 4);
     const aStr = isNum(dA) ? formatDTU(A, dA) : fmt(A, 4);
     items.unshift(['Power Law y = A · xᵖ', `A = ${aStr},  p = ${pStr}  (R² = ${fmt(pwr.r2, 5)})`, true]);
+    const pwrFit = xs.map(x => A * Math.pow(x, pwr.m));
+    pwrData = { A, p: pwr.m, fit: pwrFit, res: ys.map((y, i) => y - pwrFit[i]) };
   }
-  setOut('fitOut', resGrid(items), 'ok');
+
+  // Residual sign-change / curvature check for linear fit (L4 Slides 22-28)
+  const order = xs.map((x, i) => i).sort((a, b) => xs[a] - xs[b]);
+  const sortedLinRes = order.map(i => linRes[i]);
+  let signChanges = 0;
+  for (let k = 1; k < sortedLinRes.length; k++) {
+    if (sortedLinRes[k] * sortedLinRes[k - 1] < 0) signChanges++;
+  }
+  let curvNote = '';
+  if (xs.length >= 4) {
+    const r0 = sortedLinRes[0], rn = sortedLinRes[sortedLinRes.length - 1];
+    const rMid = sortedLinRes[Math.floor(sortedLinRes.length / 2)];
+    if (r0 * rn > 0 && r0 * rMid < 0 && signChanges <= 2) {
+      curvNote = `<div class="callout trap" style="margin:10px 0 0; font-size:12px"><strong>Systematic Curvature Detected (Linear Fit):</strong> Only ${signChanges} residual sign change(s) with both endpoints opposite the middle — linear model misses curvature! Compare with Power Law residuals below.</div>`;
+    }
+  }
+
+  let tbl = `<div class="tbl-wrap" style="margin-top:10px; max-height:200px; overflow-y:auto"><table class="data-tbl">
+    <thead><tr><th>i</th><th>xᵢ</th><th>yᵢ</th><th>Lin f(xᵢ)</th><th>Lin rᵢ = yᵢ−f</th>${pwrData ? '<th>Pwr f(xᵢ)</th><th>Pwr rᵢ</th>' : ''}</tr></thead><tbody>`;
+  order.forEach((idx, row) => {
+    const fx = lin.m * xs[idx] + lin.b;
+    tbl += `<tr class="mono"><td>${row + 1}</td><td>${fmt(xs[idx], 4)}</td><td>${fmt(ys[idx], 4)}</td><td>${fmt(fx, 4)}</td><td><strong>${fmt(linRes[idx], 3)}</strong></td>${pwrData ? `<td>${fmt(pwrData.fit[idx], 4)}</td><td>${fmt(pwrData.res[idx], 3)}</td>` : ''}</tr>`;
+  });
+  tbl += '</tbody></table></div>';
+  setOut('fitOut', resGrid(items) + curvNote + tbl, 'ok');
+
+  const plotSeries = [{
+    name: 'Linear residual rᵢ',
+    pts: order.map(i => [xs[i], linRes[i]]),
+    labels: order.map(i => [xs[i], linRes[i], ''])
+  }];
+  if (pwrData) {
+    plotSeries.push({
+      name: 'Power residual rᵢ',
+      pts: order.map(i => [xs[i], pwrData.res[i]]),
+      dashed: true
+    });
+  }
+  drawPlot('fitResCanvas', plotSeries, { xlabel: 'x', ylabel: 'Residual rᵢ = yᵢ − f(xᵢ)' });
 }
 
 function calcStats() {
@@ -228,17 +296,47 @@ function calcStats() {
 }
 
 function calcCompare() {
-  const a = $('cmpX').value.split(/[,\s]+/).map(Number);
-  const b = $('cmpY').value.split(/[,\s]+/).map(Number);
+  const mode = $('cmpMode')?.value || 'two';
+  const a = $('cmpX').value.trim().split(/[,\s]+/).filter(Boolean).map(Number);
+  const b = $('cmpY').value.trim().split(/[,\s]+/).filter(Boolean).map(Number);
   const w = num('instW');
   const items = [];
-  if (a.length >= 2 && b.length >= 2 && isNum(a[0]) && isNum(a[1]) && isNum(b[0]) && isNum(b[1])) {
+  let extraWarn = '';
+  const verdictFor = zAbs => zAbs < 2 ? 'GOOD (consistent, |z| < 2)' : zAbs < 3 ? 'GREY ZONE (2 ≤ |z| < 3)' : 'REJECT (inconsistent, |z| ≥ 3)';
+
+  if (mode === 'ref') {
+    if (a.length >= 2 && b.length >= 1 && isNum(a[0]) && isNum(a[1]) && isNum(b[0])) {
+      if (a[1] <= 0) {
+        setOut('cmpOut', 'Measurement uncertainty δx_meas must be strictly positive (> 0).', 'err');
+        return;
+      }
+      const xMeas = a[0], dxMeas = a[1], xRef = b[0];
+      const diff = xMeas - xRef;
+      const stdScore = diff / dxMeas;
+      const pyScore = -stdScore;
+      const signStr = stdScore > 0 ? '+' : '';
+      const pySignStr = pyScore > 0 ? '+' : '';
+      items.push(['Signed Residual (x_meas − x_ref)', `${diff > 0 ? '+' : ''}${fmt(diff, 5)} (± ${fmt(dxMeas, 4)})`]);
+      items.push(['Signed std_score = (x_meas − x_ref)/δx', `${signStr}${fmt(stdScore, 4)} → ${verdictFor(Math.abs(stdScore))}`, true]);
+      items.push(['Python ufloat.std_score(ref) [flipped!]', `${pySignStr}${fmt(pyScore, 4)} (ref − x_meas)/δx`]);
+      extraWarn = `<div class="callout trap" style="margin:10px 0 0; font-size:12px"><strong>Sign Convention Warning (L4 Slide 10):</strong> DTU defines <code>std_score = (x_meas − x_ref) / δx_meas = ${signStr}${fmt(stdScore, 4)}</code>. Python's <code>uncertainties.ufloat.std_score(ref)</code> returns the <strong>opposite sign</strong> <code>(ref − x_meas) / δx_meas = ${pySignStr}${fmt(pyScore, 4)}</code>!${b.length >= 2 && isNum(b[1]) && b[1] > 0 ? ' <em>(Note: δy ignored in single-vs-ref mode.)</em>' : ''}</div>`;
+    }
+  } else if (a.length >= 2 && b.length >= 2 && isNum(a[0]) && isNum(a[1]) && isNum(b[0]) && isNum(b[1])) {
+    if (a[1] < 0 || b[1] < 0) {
+      setOut('cmpOut', 'Uncertainties δx and δy must be non-negative.', 'err');
+      return;
+    }
     const dz = Math.hypot(a[1], b[1]);
     if (dz > 0) {
       const z = Math.abs(a[0] - b[0]) / dz;
-      const verdict = z < 2 ? 'GOOD (consistent, z < 2)' : z < 3 ? 'GREY ZONE (2 < z < 3)' : 'REJECT (inconsistent, z > 3)';
       items.push(['Difference |x − y|', `${fmt(Math.abs(a[0] - b[0]))} ± ${fmt(dz)}`]);
-      items.push(['Standard Score z', `${fmt(z, 3)} → ${verdict}`, true]);
+      items.push(['Standard Score z', `${fmt(z, 3)} → ${verdictFor(z)}`, true]);
+      if (b[1] === 0 && a[1] > 0) {
+        const sSigned = (a[0] - b[0]) / a[1];
+        const sSign = sSigned > 0 ? '+' : '';
+        items.push(['Signed std_score (x_meas − x_ref)/δx', `${sSign}${fmt(sSigned, 4)}`]);
+        extraWarn = `<div class="callout trap" style="margin:10px 0 0; font-size:12px"><strong>Exact Reference Detected (δy = 0):</strong> DTU signed <code>std_score = ${sSign}${fmt(sSigned, 4)}</code>. Python <code>ufloat.std_score(ref)</code> returns the opposite sign <code>${-sSigned > 0 ? '+' : ''}${fmt(-sSigned, 4)}</code> (L4 Slide 10).</div>`;
+      }
     }
   }
   if (isNum(w) && w > 0) {
@@ -247,21 +345,24 @@ function calcCompare() {
     items.push(['Analog (Triangular) δ = w/√24', `${fmt(dTri, 4)} (65% at 1δ | 95% at ±${fmt(1.90 * dTri, 4)} | 100% at ±${fmt(0.5 * w, 4)})`]);
     items.push(['Digital (Uniform) δ = w/√12', `${fmt(dRect, 4)} (58% at 1δ | 95% at ±${fmt(1.65 * dRect, 4)} | 100% at ±${fmt(0.5 * w, 4)})`]);
   }
-  if (!items.length) { setOut('cmpOut', 'Enter valid x ± δx, y ± δy (with nonzero δ) or positive width w.', 'err'); return; }
-  setOut('cmpOut', resGrid(items), 'ok');
+  if (!items.length) { setOut('cmpOut', 'Enter valid x ± δx, y ± δy (or x_ref in ref mode) or positive width w.', 'err'); return; }
+  setOut('cmpOut', resGrid(items) + extraWarn, 'ok');
 }
 
 // Dimensional analysis dictionary [M, L, T, I]
 const DIM_DICT = {
   m: [1, 0, 0, 0], M: [1, 0, 0, 0],
   l: [0, 1, 0, 0], L: [0, 1, 0, 0], x: [0, 1, 0, 0], h: [0, 1, 0, 0], r: [0, 1, 0, 0], d: [0, 1, 0, 0], R_len: [0, 1, 0, 0],
-  t: [0, 0, 1, 0], T_time: [0, 0, 1, 0],
+  t: [0, 0, 1, 0], T: [0, 0, 1, 0], T_time: [0, 0, 1, 0],
   v: [0, 1, -1, 0], c: [0, 1, -1, 0],
   a: [0, 1, -2, 0], g: [0, 1, -2, 0],
   F: [1, 1, -2, 0],
   E_en: [1, 2, -2, 0], W: [1, 2, -2, 0], K: [1, 2, -2, 0], U: [1, 2, -2, 0], tau: [1, 2, -2, 0],
   P: [1, 2, -3, 0],
   p: [1, -1, -2, 0], sigma_s: [1, -1, -2, 0],
+  p_mom: [1, 1, -1, 0],
+  I_moi: [1, 2, 0, 0],
+  L_ang: [1, 2, -1, 0],
   rho: [1, -3, 0, 0], A: [0, 2, 0, 0], V_vol: [0, 3, 0, 0],
   k: [1, 0, -2, 0], k_spr: [1, 0, -2, 0], k_lin: [1, 0, -1, 0], D_drag: [1, -1, 0, 0],
   eta: [1, -1, -1, 0], omega: [0, 0, -1, 0], f: [0, 0, -1, 0],
@@ -301,7 +402,7 @@ function parseDimExpr(expr) {
       pos += m[0].length;
       if (!isNaN(Number(m[0]))) base = [0, 0, 0, 0];
       else if (DIM_DICT[m[0]]) base = [...DIM_DICT[m[0]]];
-      else throw new Error(`Unknown variable "${m[0]}". Try: m, l, h, t, v, g, a, F, P, p, rho, k, k_lin, G, q, I, V, R, E, B`);
+      else throw new Error(`Unknown variable "${m[0]}". Try: m, l, R_len, t, T, v, g, F, E_en, p, p_mom, I_moi, L_ang, V_vol, rho, k, k_lin, G, q, I, V, R, E, B, mu0, eps0`);
     }
     if (s[pos] === '^') {
       pos++;
@@ -331,8 +432,11 @@ function identifyDim(v) {
     '0,0,0,0': 'Dimensionless', '1,0,0,0': 'Mass [kg]', '0,1,0,0': 'Length [m]', '0,0,1,0': 'Time [s]',
     '0,0,-1,0': 'Frequency [Hz / s⁻¹]', '0,1,-1,0': 'Speed / Velocity [m/s]', '0,1,-2,0': 'Acceleration [m/s²]',
     '1,1,-2,0': 'Force [N]', '1,2,-2,0': 'Energy / Work / Torque [J]', '1,2,-3,0': 'Power [W]',
-    '1,-1,-2,0': 'Pressure / Stress [Pa]', '1,1,-1,0': 'Momentum [kg·m/s]', '0,0,0,1': 'Current [A]',
-    '0,0,1,1': 'Charge [C]', '1,2,-3,-1': 'Voltage / EMF [V]', '1,0,-2,-1': 'Magnetic Field B [T]'
+    '1,-1,-2,0': 'Pressure / Stress [Pa]', '1,1,-1,0': 'Momentum [kg·m/s]', '1,2,0,0': 'Moment of Inertia [kg·m²]',
+    '1,2,-1,0': 'Angular Momentum [kg·m²/s]', '0,2,0,0': 'Area [m²]', '0,3,0,0': 'Volume [m³]',
+    '1,-3,0,0': 'Density [kg/m³]', '0,0,0,1': 'Current [A]', '0,0,1,1': 'Charge [C]',
+    '1,2,-3,-1': 'Voltage / EMF [V]', '1,2,-3,-2': 'Resistance [Ω]', '1,1,-3,-1': 'Electric Field E [V/m]',
+    '1,0,-2,-1': 'Magnetic Field B [T]', '1,2,-2,-1': 'Magnetic Flux Φ [Wb]'
   };
   return map[sig] || 'Derived quantity';
 }
@@ -366,31 +470,56 @@ function solveLinear3(A, b) {
   return M.map(r => r[n]);
 }
 
+function rowSubsets(n, k) {
+  const out = [];
+  const rec = (start, cur) => {
+    if (cur.length === k) { out.push([...cur]); return; }
+    for (let i = start; i <= n - (k - cur.length); i++) {
+      cur.push(i);
+      rec(i + 1, cur);
+      cur.pop();
+    }
+  };
+  rec(0, []);
+  return out;
+}
+
 function calcNaturalScale() {
   const target = $('dimTarget').value.split(',').map(Number);
+  while (target.length < 4) target.push(0);
   const bases = $('dimBases').value.split(/[,\s]+/).filter(Boolean);
-  if (bases.length < 2 || bases.length > 3) { setOut('dimScaleOut', 'Enter 2 or 3 base variables (e.g. "v, g" or "m, g, k_lin").', 'err'); return; }
+  if (bases.length < 2 || bases.length > 4) { setOut('dimScaleOut', 'Enter 2, 3, or 4 base variables (e.g. "v, g", "m, g, k_lin", or "mu0, I, r").', 'err'); return; }
   const cols = bases.map(b => DIM_DICT[b]);
-  if (cols.some(c => !c)) { setOut('dimScaleOut', 'Unknown base variable in list.', 'err'); return; }
-
-  // Select active rows matching bases.length
-  let sol = null;
-  if (bases.length === 3) {
-    const A = [[cols[0][0], cols[1][0], cols[2][0]], [cols[0][1], cols[1][1], cols[2][1]], [cols[0][2], cols[1][2], cols[2][2]]];
-    sol = solveLinear3(A, target);
-  } else {
-    // Try all 2-row subsets and verify 3rd row
-    const pairs = [[1, 2], [0, 1], [0, 2]];
-    for (const [r1, r2] of pairs) {
-      const s = solveLinear3([[cols[0][r1], cols[1][r1]], [cols[0][r2], cols[1][r2]]], [target[r1], target[r2]]);
-      if (s) {
-        const r3 = 3 - r1 - r2;
-        if (Math.abs(cols[0][r3] * s[0] + cols[1][r3] * s[1] - target[r3]) < 1e-9) { sol = s; break; }
-      }
-    }
+  if (cols.some(c => !c)) {
+    const bad = bases.filter(b => !DIM_DICT[b]).join(', ');
+    setOut('dimScaleOut', `Unknown base variable(s): ${bad}. Try aliases like I_moi, p_mom, L_ang, R_len, E_en, V_vol, T, mu0, eps0.`, 'err');
+    return;
   }
-  if (!sol) { setOut('dimScaleOut', 'Target dimension cannot be formed uniquely from these base variables.', 'err'); return; }
+
+  // Search all k-row subsets among all 4 dimensions [M, L, T, I] and verify ALL 4 rows
+  const subsets = rowSubsets(4, bases.length);
+  let sol = null, usedRows = null;
+  for (const rows of subsets) {
+    const A = rows.map(r => cols.map(c => c[r]));
+    const b = rows.map(r => target[r]);
+    const s = solveLinear3(A, b);
+    if (!s) continue;
+    let ok = true;
+    for (let r = 0; r < 4; r++) {
+      let lhs = 0;
+      for (let j = 0; j < cols.length; j++) lhs += cols[j][r] * s[j];
+      if (Math.abs(lhs - target[r]) > 1e-9) { ok = false; break; }
+    }
+    if (ok) { sol = s; usedRows = rows; break; }
+  }
+  if (!sol) { setOut('dimScaleOut', 'Target dimension cannot be formed uniquely from these base variables in [M, L, T, I].', 'err'); return; }
+  const dimNames = ['M', 'L', 'T', 'I'];
   const expr = bases.map((b, i) => Math.abs(sol[i]) < 1e-9 ? '' : (Math.abs(sol[i] - 1) < 1e-9 ? b : `${b}^(${fmt(sol[i], 3)})`)).filter(Boolean).join(' · ') || '1';
-  setOut('dimScaleOut', resGrid([['Natural Scale Expression', expr, true]]), 'ok');
+  const expStr = bases.map((b, i) => `${b}: ${fmt(sol[i], 3)}`).join(', ');
+  const rowStr = usedRows.map(r => dimNames[r]).join(', ');
+  setOut('dimScaleOut', resGrid([
+    ['Natural Scale Expression', expr, true],
+    ['Exponents & Basis Rows', `${expStr}  (rows: [${rowStr}])`]
+  ]), 'ok');
 }
 

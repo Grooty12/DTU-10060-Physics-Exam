@@ -28,6 +28,7 @@ function calcSuvat() {
   const known = [dx, v0, v, a, t].filter(isNum).length;
   if (known < 3) { setOut('suvOut', 'Please enter at least 3 of (x, v₀, v, a, t) — F<sub>net</sub> &amp; m together count as a.', 'err'); return; }
 
+  let vFromSq = false, v0FromSq = false;
   for (let iter = 0; iter < 5; iter++) {
     if (!isNum(v) && isNum(v0) && isNum(a) && isNum(t)) v = v0 + a * t;
     if (!isNum(v0) && isNum(v) && isNum(a) && isNum(t)) v0 = v - a * t;
@@ -38,11 +39,11 @@ function calcSuvat() {
     if (!isNum(t) && isNum(dx) && isNum(v0) && isNum(v) && (v0 + v) !== 0) t = 2 * dx / (v0 + v);
     if (!isNum(v) && isNum(v0) && isNum(a) && isNum(dx)) {
       const disc = v0 * v0 + 2 * a * dx;
-      if (disc >= 0) v = Math.sqrt(disc);
+      if (disc >= 0) { v = Math.sqrt(disc); vFromSq = disc > 0; }
     }
     if (!isNum(v0) && isNum(v) && isNum(a) && isNum(dx)) {
       const disc = v * v - 2 * a * dx;
-      if (disc >= 0) v0 = Math.sqrt(disc);
+      if (disc >= 0) { v0 = Math.sqrt(disc); v0FromSq = disc > 0; }
     }
     if (!isNum(a) && isNum(v) && isNum(v0) && isNum(dx) && dx !== 0) a = (v * v - v0 * v0) / (2 * dx);
     if (!isNum(a) && isNum(dx) && isNum(v0) && isNum(t) && t !== 0) a = 2 * (dx - v0 * t) / (t * t);
@@ -71,14 +72,33 @@ function calcSuvat() {
     }
   }
 
+  const v0Disp = v0FromSq
+    ? `±${fmt(Math.abs(v0))} m/s (±${fmt(Math.abs(v0) * 3.6, 4)} km/h)`
+    : `${fmt(v0)} m/s (${fmt(v0 * 3.6, 4)} km/h)`;
+  const vDisp = vFromSq
+    ? `±${fmt(Math.abs(v))} m/s (±${fmt(Math.abs(v) * 3.6, 4)} km/h)`
+    : `${fmt(v)} m/s (${fmt(v * 3.6, 4)} km/h)`;
   const rows = [
     ['Displacement Δx', `${fmt(dx)} m (${fmt(dx / 1e3, 4)} km)`, true],
     ['Final x', `${fmt(x)} m`],
-    ['v₀', `${fmt(v0)} m/s (${fmt(v0 * 3.6, 4)} km/h)`],
-    ['v (final)', `${fmt(v)} m/s (${fmt(v * 3.6, 4)} km/h)`, true],
+    ['v₀', v0Disp],
+    ['v (final)', vDisp, true],
     [aFromForce ? 'Acceleration a = F/m' : 'Acceleration a', `${fmt(a)} m/s² (${fmt(a / PHYS.g, 3)} g)`],
     ['Time t', `${fmt(t)} s (${fmt(t / 60, 3)} min)`, true]
   ];
+  if (vFromSq) {
+    const tAlt = a !== 0 ? (-v - v0) / a : NaN;
+    rows.push([
+      '±√ Branch (v² = v₀² + 2aΔx)',
+      `v = +${fmt(v)} m/s (t = ${fmt(t)} s) or −${fmt(v)} m/s${isNum(tAlt) ? ` (t = ${fmt(tAlt)} s${tAlt < 0 ? ', before t=0' : ''})` : ''}`
+    ]);
+  } else if (v0FromSq) {
+    const tAlt = a !== 0 ? (v - (-v0)) / a : NaN;
+    rows.push([
+      '±√ Branch (v₀² = v² − 2aΔx)',
+      `v₀ = +${fmt(v0)} m/s (t = ${fmt(t)} s) or −${fmt(v0)} m/s${isNum(tAlt) ? ` (t = ${fmt(tAlt)} s${tAlt < 0 ? ', before t=0' : ''})` : ''}`
+    ]);
+  }
   if (isNum(F) && isNum(m)) {
     rows.push(['Net force F = ma', `${fmt(F)} N (${fmt(F / 1e3, 4)} kN)`]);
     rows.push(['Mass m', `${fmt(m)} kg`]);
@@ -170,13 +190,14 @@ function calcGraphIntegral() {
         dist += 0.5 * Math.abs(v1) * dt * frac + 0.5 * Math.abs(v2) * dt * (1 - frac);
       }
     }
-    const baseX0 = isNum(initIn) ? initIn : x0;
+    const baseX0 = x0;
     const items = [
       ['Displacement Δx (Signed Area)', `${fmt(signedArea, 5)} m`, true],
       ['Total Distance Traveled ∫|v|dt', `${fmt(dist, 5)} m`, true],
       ['Final Position x_f = x₀ + Δx', `${fmt(baseX0 + signedArea, 5)} m`]
     ];
     if (isNum(finIn)) items.push(['Initial x₀ (from x_f − Δx)', `${fmt(finIn - signedArea, 5)} m`]);
+    if (isNum(initIn) && initIn !== 0) items.push(['Note', 'In v(t) mode, initial position comes from x₀ above (v₀ field ignored).']);
     setOut('graphOut', resGrid(items), 'ok');
     drawPlot('graphCanvas', [{ name: 'v(t) [m/s]', pts, fillZero: true }], { xlabel: 't (s)', ylabel: 'v(t) [m/s]' });
     return;
@@ -243,6 +264,7 @@ function presetQ1() {
 function calcMeet1D() {
   const x1 = num('m1X0'), v1 = num('m1V0'), a1 = num('m1A');
   const x2 = num('m2X0'), v2 = num('m2V0'), a2 = num('m2A');
+  if (![x1, v1, a1, x2, v2, a2].every(isNum)) { setOut('meetOut', 'Enter x₀, v₀, and a for both objects.', 'err'); return; }
   const A = 0.5 * (a1 - a2), B = v1 - v2, C = x1 - x2;
   let roots = [];
   if (Math.abs(A) < 1e-12) {
@@ -253,16 +275,19 @@ function calcMeet1D() {
       roots.push((-B + Math.sqrt(disc)) / (2 * A), (-B - Math.sqrt(disc)) / (2 * A));
     }
   }
-  const posRoots = roots.filter(t => t > 1e-9).sort((a, b) => a - b);
+  const posRoots = roots.filter(t => t > 1e-9).sort((a, b) => a - b)
+    .filter((t, i, arr) => i === 0 || Math.abs(t - arr[i - 1]) > 1e-7);
   if (!posRoots.length) { setOut('meetOut', 'Objects do not meet for t > 0.', 'err'); return; }
-  const t = posRoots[0];
-  const xm = x1 + v1 * t + 0.5 * a1 * t * t;
-  const v1f = v1 + a1 * t, v2f = v2 + a2 * t;
-  setOut('meetOut', resGrid([
-    ['Meeting Time t', `${fmt(t, 5)} s`, true],
-    ['Meeting Position x', `${fmt(xm, 5)} m`, true],
-    ['Velocities at meeting (v₁, v₂)', `${fmt(v1f, 4)} / ${fmt(v2f, 4)} m/s`]
-  ]), 'ok');
+  const items = [];
+  posRoots.forEach((t, idx) => {
+    const xm = x1 + v1 * t + 0.5 * a1 * t * t;
+    const v1f = v1 + a1 * t, v2f = v2 + a2 * t;
+    const lbl = posRoots.length > 1 ? `Meeting #${idx + 1}: t${idx + 1}` : 'Meeting Time t';
+    items.push([lbl, `${fmt(t, 5)} s`, true]);
+    items.push([posRoots.length > 1 ? `Position x(t${idx + 1})` : 'Meeting Position x', `${fmt(xm, 5)} m`, idx === 0]);
+    items.push([posRoots.length > 1 ? `Velocities at t${idx + 1} (v₁, v₂)` : 'Velocities at meeting (v₁, v₂)', `${fmt(v1f, 4)} / ${fmt(v2f, 4)} m/s`]);
+  });
+  setOut('meetOut', resGrid(items), 'ok');
 }
 function presetMeet2025() {
   $('m1X0').value = '0'; $('m1V0').value = '50'; $('m1A').value = (-PHYS.g).toFixed(2);
@@ -271,14 +296,17 @@ function presetMeet2025() {
 }
 
 function calcProjectile() {
-  const v0 = num('projV0'), ang = num('projAng'), y0 = num('projY0'), yf = num('projYf'), g = PHYS.g;
-  if (![v0, ang, y0, yf].every(isNum)) { setOut('projOut', 'Fill v₀, angle, y₀, and y_f.', 'err'); return; }
+  const v0 = num('projV0'), ang = num('projAng'), x0 = isNum(num('projX0')) ? num('projX0') : 0;
+  const y0 = num('projY0'), yf = num('projYf'), g = PHYS.g;
+  if (![v0, ang, y0, yf].every(isNum) || v0 < 0) { setOut('projOut', 'Fill v₀ (≥ 0), angle, y₀, and y_f.', 'err'); return; }
   const rad = ang * Math.PI / 180;
   const vx = v0 * Math.cos(rad), vy0 = v0 * Math.sin(rad);
   const disc = vy0 * vy0 - 2 * g * (yf - y0);
   if (disc < 0) { setOut('projOut', 'Projectile never reaches landing height y_f!', 'err'); return; }
   const tFlight = (vy0 + Math.sqrt(disc)) / g;
+  if (tFlight < 0) { setOut('projOut', 'Landing height y_f is only reached for t < 0 (check y₀, y_f, θ₀).', 'err'); return; }
   const range = vx * tFlight;
+  const xEnd = x0 + range;
   const tPeak = Math.max(0, vy0 / g);
   const yMax = y0 + vy0 * tPeak - 0.5 * g * tPeak * tPeak;
   const vyEnd = vy0 - g * tFlight;
@@ -287,37 +315,141 @@ function calcProjectile() {
 
   const items = [
     ['Time of Flight T', `${fmt(tFlight)} s`, true],
-    ['Horizontal Range R', `${fmt(range)} m`, true],
+    ['Horizontal Range R (x_f)', `${fmt(range)} m${x0 !== 0 ? ` (x_f = ${fmt(xEnd)} m)` : ''}`, true],
     ['Max Height y_max', `${fmt(yMax)} m`],
-    ['Impact Speed |v_f|', `${fmt(vEnd)} m/s`],
-    ['Impact Angle', `${fmt(angEnd)}°`],
+    ['Impact Speed |v_f| / Angle', `${fmt(vEnd)} m/s @ ${fmt(angEnd)}°`],
     ['v₀x / v₀y', `${fmt(vx)} / ${fmt(vy0)} m/s`]
   ];
   const tq = num('projTq');
   if (isNum(tq)) {
-    const xq = vx * tq, yq = y0 + vy0 * tq - 0.5 * g * tq * tq;
-    items.push([`At t=${tq}s: (x, y)`, `(${fmt(xq)}, ${fmt(yq)}) m`]);
+    const xq = x0 + vx * tq, yq = y0 + vy0 * tq - 0.5 * g * tq * tq;
+    const vyq = vy0 - g * tq, vq = Math.hypot(vx, vyq), angq = Math.atan2(vyq, vx) * 180 / Math.PI;
+    items.push([`At t=${fmt(tq, 4)}s: (x, y)`, `(${fmt(xq)}, ${fmt(yq)}) m`]);
+    items.push([`Velocity at t=${fmt(tq, 4)}s`, `(${fmt(vx)}, ${fmt(vyq)}) m/s | |v|=${fmt(vq)} @ ${fmt(angq)}°`]);
   }
   const xq = num('projXq');
-  if (isNum(xq) && vx !== 0) {
-    const tAtX = xq / vx;
-    const yAtX = y0 + vy0 * tAtX - 0.5 * g * tAtX * tAtX;
-    items.push([`At x=${xq}m: y(x)`, `${fmt(yAtX)} m (t=${fmt(tAtX)}s)`]);
+  if (isNum(xq)) {
+    if (Math.abs(vx) < 1e-12) {
+      items.push([`At x=${fmt(xq, 4)}m`, 'Undefined (vertical launch: v₀x = 0)']);
+    } else {
+      const tAtX = (xq - x0) / vx;
+      const yAtX = y0 + vy0 * tAtX - 0.5 * g * tAtX * tAtX;
+      const vyAtX = vy0 - g * tAtX, vAtX = Math.hypot(vx, vyAtX), angAtX = Math.atan2(vyAtX, vx) * 180 / Math.PI;
+      items.push([`At x=${fmt(xq, 4)}m: y(x)`, `${fmt(yAtX)} m (t=${fmt(tAtX)}s)`]);
+      items.push([`Velocity at x=${fmt(xq, 4)}m`, `(${fmt(vx)}, ${fmt(vyAtX)}) m/s | |v|=${fmt(vAtX)} @ ${fmt(angAtX)}°`]);
+    }
   }
   setOut('projOut', resGrid(items), 'ok');
 
   const pts = [];
   for (let i = 0; i <= 70; i++) {
     const ti = tFlight * i / 70;
-    pts.push([vx * ti, y0 + vy0 * ti - 0.5 * g * ti * ti]);
+    pts.push([x0 + vx * ti, y0 + vy0 * ti - 0.5 * g * ti * ti]);
   }
   drawPlot('projCanvas', [{ name: 'Trajectory y(x)', pts }], { xlabel: 'x (m)', ylabel: 'y (m)' });
 }
 
+function calcProjectileFamily() {
+  const x0 = isNum(num('projX0')) ? num('projX0') : 0;
+  const y0 = isNum(num('projY0')) ? num('projY0') : 0;
+  const yf = isNum(num('projYf')) ? num('projYf') : 0;
+  const g = PHYS.g;
+  const parseList = (id, fallback) => {
+    const raw = ($(id)?.value || '').trim();
+    if (!raw) return [fallback];
+    return raw.split(/[\s,;]+/).map(Number).filter(isNum);
+  };
+  const vList = parseList('projMultiV0', num('projV0')).filter(v => v >= 0);
+  const aList = parseList('projMultiAng', num('projAng'));
+  if (!vList.length || !aList.length) {
+    setOut('projFamOut', 'Enter comma-separated v₀ list and/or θ₀ list (or fill main v₀, θ₀).', 'err');
+    return;
+  }
+  const tx = num('projTargX'), ty = num('projTargY');
+  const hasTarget = isNum(tx) && isNum(ty);
+  const palette = ['#2563eb', '#059669', '#d97706', '#dc2626', '#7c3aed', '#0891b2', '#be185d', '#65a30d', '#ea580c', '#4f46e5'];
+
+  const curves = [];
+  for (const v0 of vList) {
+    for (const ang of aList) {
+      if (curves.length >= 24) break;
+      const rad = ang * Math.PI / 180;
+      const vx = v0 * Math.cos(rad), vy0 = v0 * Math.sin(rad);
+      const disc = vy0 * vy0 - 2 * g * (yf - y0);
+      if (disc < 0) continue;
+      const tFlight = (vy0 + Math.sqrt(disc)) / g;
+      if (tFlight <= 0) continue;
+      const pts = [];
+      const N = 80;
+      let minDist = Infinity, tBest = 0, yAtTx = NaN;
+      for (let i = 0; i <= N; i++) {
+        const ti = tFlight * i / N;
+        const xi = x0 + vx * ti, yi = y0 + vy0 * ti - 0.5 * g * ti * ti;
+        pts.push([xi, yi]);
+        if (hasTarget) {
+          const d = Math.hypot(xi - tx, yi - ty);
+          if (d < minDist) { minDist = d; tBest = ti; }
+        }
+      }
+      if (hasTarget && Math.abs(vx) > 1e-12) {
+        const tt = (tx - x0) / vx;
+        if (tt >= 0 && tt <= tFlight * 1.0001) yAtTx = y0 + vy0 * tt - 0.5 * g * tt * tt;
+      }
+      const range = vx * tFlight;
+      const tPeak = Math.max(0, vy0 / g);
+      const yMax = y0 + vy0 * tPeak - 0.5 * g * tPeak * tPeak;
+      curves.push({
+        label: `v₀=${fmt(v0, 4)}, θ=${fmt(ang, 4)}°`,
+        v0, ang, tFlight, range, yMax, pts,
+        minDist: hasTarget ? minDist : NaN,
+        tBest,
+        yErr: hasTarget && isNum(yAtTx) ? yAtTx - ty : NaN
+      });
+    }
+  }
+  if (!curves.length) {
+    setOut('projFamOut', 'No trajectories reach landing height y_f for the given lists.', 'err');
+    return;
+  }
+
+  const showLegend = curves.length <= 6;
+  const series = curves.map((c, idx) => ({
+    name: showLegend ? c.label : '',
+    pts: c.pts,
+    color: palette[idx % palette.length],
+    width: hasTarget && curves.length > 1 ? 1.8 : 2.1
+  }));
+  if (hasTarget) {
+    const best = [...curves].sort((a, b) => a.minDist - b.minDist)[0];
+    const bestIdx = curves.indexOf(best);
+    series[bestIdx].width = 3.2;
+    series.push({
+      name: showLegend ? 'Target' : '',
+      pts: [[tx, ty]],
+      color: '#dc2626',
+      labels: [[tx, ty, `Target (${fmt(tx, 3)}, ${fmt(ty, 3)})`]]
+    });
+  }
+  drawPlot('projCanvas', series, { xlabel: 'x (m)', ylabel: 'y (m)' });
+
+  const sorted = hasTarget ? [...curves].sort((a, b) => a.minDist - b.minDist) : curves;
+  let html = `<div class="card-sub" style="margin-bottom:6px">Plotted <strong>${curves.length}</strong> trajectories${curves.length === 24 ? ' (capped at 24)' : ''}${hasTarget ? ` — ranked by closest distance to (${fmt(tx, 4)}, ${fmt(ty, 4)}) m:` : ':'}</div>`;
+  html += `<div class="tbl-wrap"><table class="data-tbl"><thead><tr><th>#</th><th>(v₀, θ₀)</th><th>T (s)</th><th>Range (m)</th><th>y_max (m)</th>${hasTarget ? '<th>Min Dist (m)</th><th>Δy at x_t (m)</th>' : ''}</tr></thead><tbody>`;
+  sorted.forEach((c, i) => {
+    const hi = hasTarget && i === 0 ? ' style="font-weight:700;color:var(--ok)"' : '';
+    html += `<tr class="mono"${hi}><td>${i + 1}</td><td>${c.label}</td><td>${fmt(c.tFlight, 4)}</td><td>${fmt(c.range, 4)}</td><td>${fmt(c.yMax, 4)}</td>${hasTarget ? `<td>${fmt(c.minDist, 4)}</td><td>${isNum(c.yErr) ? fmt(c.yErr, 4) : '—'}</td>` : ''}</tr>`;
+  });
+  html += '</tbody></table></div>';
+  setOut('projFamOut', html, 'ok');
+}
+
 function calcCircular() {
   // Any 2 of (r, v, ω from T or rpm, a_c) determine the rest: v = ωr, a_c = v²/r = ω²r
-  let r = num('circR'), v = num('circV');
-  const T0 = num('circT'), rpm0 = num('circRpm'), at = num('circAt') || 0;
+  const rU = parseFloat($('circRu')?.value || '1');
+  const vU = parseFloat($('circVu')?.value || '1');
+  let r = isNum(num('circR')) ? num('circR') * rU : NaN;
+  let v = isNum(num('circV')) ? num('circV') * vU : NaN;
+  const T0 = num('circT'), rpm0 = num('circRpm'), at = isNum(num('circAt')) ? num('circAt') : 0;
   const acU = $('circAcU')?.value === 'g' ? PHYS.g : 1;
   const acIn = isNum(num('circAc')) ? num('circAc') * acU : NaN;
   const pos = x => isNum(x) && x > 0;
@@ -332,15 +464,16 @@ function calcCircular() {
   else if (pos(r) && pos(acIn)) { v = Math.sqrt(acIn * r); w = v / r; }
   else if (pos(v) && pos(acIn)) { r = v * v / acIn; w = v / r; }
   else { r = acIn / (w * w); v = w * r; }
-  const ac = v * v / r, T = 2 * Math.PI / w, f = 1 / T, atot = Math.hypot(ac, at);
+  const ac = v * v / r, T = 2 * Math.PI / w, f = 1 / T, alpha = at / r, atot = Math.hypot(ac, at);
   const rows = [
     ['Radius r', `${fmt(r)} m (${fmt(r * 100, 4)} cm)`, true],
-    ['Speed v', `${fmt(v)} m/s`],
+    ['Speed v', `${fmt(v)} m/s (${fmt(v * 3.6, 4)} km/h)`],
     ['Period T / Freq f', `${fmt(T)} s / ${fmt(f)} Hz`],
     ['Rotation rate', `${fmt(f * 60)} rpm`],
     ['Angular speed ω', `${fmt(w)} rad/s`],
     ['Centripetal a_c', `${fmt(ac)} m/s² (${fmt(ac / PHYS.g, 4)} g)`, true],
-    ['Total |a|', `${fmt(atot)} m/s²`]
+    ['Angular accel α = a_t / r', `${fmt(alpha)} rad/s²`],
+    ['Total |a| = √(a_c² + a_t²)', `${fmt(atot)} m/s²`]
   ];
   if (pos(T0) && pos(rpm0) && Math.abs(60 / T0 - rpm0) / rpm0 > 1e-3) rows.push(['Note', 'Both T and rpm given — used T']);
   if (pos(acIn) && Math.abs(ac - acIn) / acIn > 1e-3) rows.push(['Note', 'Over-determined — a_c input ignored']);
@@ -348,7 +481,7 @@ function calcCircular() {
 }
 function presetJune25Q7() {
   // Centrifuge: 10000 rpm, a_c = 8500 g ⇒ r = a_c/ω² ≈ 7.6 cm (answer C)
-  $('circR').value = ''; $('circV').value = ''; $('circT').value = '';
+  $('circR').value = ''; $('circRu').value = '1'; $('circV').value = ''; $('circVu').value = '1'; $('circT').value = '';
   $('circRpm').value = '10000'; $('circAc').value = '8500'; $('circAcU').value = 'g'; $('circAt').value = '0';
   calcCircular();
 }

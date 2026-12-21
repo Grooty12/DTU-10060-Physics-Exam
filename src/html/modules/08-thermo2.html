@@ -52,11 +52,12 @@ A -> D, adiabatic, V=3.0</textarea>
           </div>
           <div class="form-grid">
             <div class="field"><label>Process Type</label>
-              <select id="tpType">
+              <select id="tpType" onchange="onTpTypeChange()">
                 <option value="isobaric" selected>Isobaric (Constant p)</option>
                 <option value="isochoric">Isochoric (Constant V)</option>
                 <option value="isothermal">Isothermal (Constant T)</option>
                 <option value="adiabatic">Adiabatic (Q = 0)</option>
+                <option value="adiab_ratio">Adiabatic Ratio-Only (V₂/V₁ or %ΔV, custom γ)</option>
               </select>
             </div>
             <div class="field"><label>Gas Type (d)</label>
@@ -66,17 +67,25 @@ A -> D, adiabatic, V=3.0</textarea>
                 <option value="6">Polyatomic (d=6, γ=4/3)</option>
               </select>
             </div>
-            <div class="field"><label>Moles n <span class="unit">mol</span></label><input id="tpN" type="number" step="any" value="0.78" /></div>
-            <div class="field"><label>p₁ <span class="unit">Pa (opt)</span></label><input id="tpP1" type="number" step="any" value="1500" /></div>
-            <div class="field"><label>V₁ <span class="unit">m³ (opt)</span></label><input id="tpV1" type="number" step="any" placeholder="auto from p,T" /></div>
-            <div class="field"><label>T₁ <span class="unit">K (74°C=347.15)</span></label><input id="tpT1" type="number" step="any" value="347.15" /></div>
-            <div class="field"><label>p₂ <span class="unit">Pa (opt)</span></label><input id="tpP2" type="number" step="any" placeholder="auto" /></div>
-            <div class="field"><label>V₂ <span class="unit">m³ (opt)</span></label><input id="tpV2" type="number" step="any" value="0.85" /></div>
-            <div class="field"><label>T₂ <span class="unit">K (opt)</span></label><input id="tpT2" type="number" step="any" placeholder="auto" /></div>
+            <div class="field"><label>Temp Unit (°C / K)</label>
+              <select id="tpTu"><option value="K" selected>K</option><option value="C">°C</option></select>
+            </div>
+            <div class="field"><label>Custom γ <span class="unit">(opt; overrides d)</span></label><input id="tpGamma" type="number" step="any" placeholder="auto from d" /></div>
+            <div class="field" id="tpNField"><label>Moles n <span class="unit">mol</span></label><input id="tpN" type="number" step="any" value="0.78" /></div>
+            <div class="field" id="tpP1Field"><label>p₁ <span class="unit">Pa (opt)</span></label><input id="tpP1" type="number" step="any" value="1500" /></div>
+            <div class="field" id="tpV1Field"><label>V₁ <span class="unit">m³ (opt)</span></label><input id="tpV1" type="number" step="any" placeholder="auto from p,T" /></div>
+            <div class="field" id="tpT1Field"><label>T₁ <span class="unit">(K or °C)</span></label><input id="tpT1" type="number" step="any" value="347.15" /></div>
+            <div class="field" id="tpP2Field"><label>p₂ <span class="unit">Pa (opt)</span></label><input id="tpP2" type="number" step="any" placeholder="auto" /></div>
+            <div class="field" id="tpV2Field"><label>V₂ <span class="unit">m³ (opt)</span></label><input id="tpV2" type="number" step="any" value="0.85" /></div>
+            <div class="field" id="tpT2Field"><label>T₂ <span class="unit">(opt)</span></label><input id="tpT2" type="number" step="any" placeholder="auto" /></div>
+            <div class="field" id="tpVratioField" style="display:none"><label>Volume Ratio V₂/V₁ <span class="unit">(opt)</span></label><input id="tpVratio" type="number" step="any" placeholder="e.g. 0.5 or 2" /></div>
+            <div class="field" id="tpVpctField" style="display:none"><label>OR Volume % Change <span class="unit">(e.g. −20)</span></label><input id="tpVpct" type="number" step="any" placeholder="e.g. -20" /></div>
+            <div class="field" id="tpPratioField" style="display:none"><label>OR Pressure Ratio p₂/p₁ <span class="unit">(opt)</span></label><input id="tpPratio" type="number" step="any" placeholder="optional" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="calcThermoProcess()">Solve Process (W, Q, ΔE, ΔS)</button>
             <button class="btn btn-sm" onclick="presetQ15()">Load Dec 2024 Q15</button>
+            <button class="btn btn-sm" onclick="presetAdiabRatio2025()">202506 Q18 (Ratio)</button>
           </div>
           <div class="out-box" id="tpOut"></div>
         </div>
@@ -94,6 +103,10 @@ A -> D, adiabatic, V=3.0</textarea>
             <div class="field"><label>Moles n <span class="unit">mol (opt, for ΔS J/K)</span></label><input id="cycN" type="number" step="any" placeholder="optional" /></div>
             <div class="field"><label>Close Loop?</label>
               <select id="cycClose"><option value="1" selected>Yes (Closed Cycle)</option><option value="0">No (Open Path)</option></select>
+            </div>
+            <div class="field"><label>Ref. Vertex <span class="unit">(opt, for all Tᵢ)</span></label><input id="cycRefV" type="text" placeholder="e.g. A" /></div>
+            <div class="field"><label>Ref. Temp T_ref <span class="unit">(opt)</span></label>
+              <div class="input-unit-row"><input id="cycRefT" type="number" step="any" placeholder="optional" /><select id="cycRefTu"><option value="K" selected>K</option><option value="C">°C</option></select></div>
             </div>
           </div>
           <div class="field">
@@ -181,35 +194,75 @@ D, 2, 2</textarea>
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">Entropy Change ΔS &amp; Second Law Checker</h2>
-            <span class="card-sub">System, Surroundings &amp; Universe (Explains Exam Q18!)</span>
+            <span class="card-sub">System, Surroundings &amp; Universe (2024 Q18, Training 2025 Q14, e26_04 Ex 4.7!)</span>
           </div>
           <div class="form-grid">
-            <div class="field"><label>Mode</label>
-              <select id="entMode">
-                <option value="gas" selected>Ideal Gas (n, d, T₁→T₂, V₁→V₂)</option>
+            <div class="field" style="grid-column:span 2"><label>Mode</label>
+              <select id="entMode" onchange="onEntModeChange()">
+                <option value="gas" selected>Ideal Gas (n, d, T₁→T₂, V₁→V₂ + isothermal W_on/W_by)</option>
                 <option value="iso">Isothermal Reservoir (Q at T)</option>
                 <option value="heat">Solid/Liquid Heating (m·c·ln(T₂/T₁))</option>
+                <option value="phase">Phase-Change + Warming (mL/T_m + mc·ln(T_f/T_m) + Reservoir)</option>
               </select>
             </div>
-            <div class="field"><label>n (mol) / m (kg) / Q (J)</label><input id="entA" type="number" step="any" value="1" /></div>
-            <div class="field"><label>d (3 or 5) / c (J/kgK)</label><input id="entB" type="number" step="any" value="5" /></div>
-            <div class="field"><label>T₁ <span class="unit">K</span></label><input id="entT1" type="number" step="any" value="300" /></div>
-            <div class="field"><label>T₂ <span class="unit">K</span></label><input id="entT2" type="number" step="any" value="300" /></div>
-            <div class="field"><label>V₁ <span class="unit">m³</span></label><input id="entV1" type="number" step="any" value="2" /></div>
-            <div class="field"><label>V₂ <span class="unit">m³</span></label><input id="entV2" type="number" step="any" value="1" /></div>
-            <div class="field"><label>Process Reversibility</label>
-              <select id="entRev"><option value="rev" selected>Reversible (slow, in eq. with reservoir)</option><option value="irrev">Irreversible (spontaneous / free exp.)</option></select>
+            <div class="field"><label>Temp Unit</label>
+              <select id="entTu"><option value="K" selected>K</option><option value="C">°C</option></select>
+            </div>
+            <div class="field"><label id="entLblA">n (mol)</label><input id="entA" type="number" step="any" value="1" /></div>
+            <div class="field" id="entBField"><label id="entLblB">d (3, 5, 6)</label><input id="entB" type="number" step="any" value="5" /></div>
+            <div class="field"><label id="entLblT1">T₁</label><input id="entT1" type="number" step="any" value="300" /></div>
+            <div class="field" id="entT2Field"><label id="entLblT2">T₂</label><input id="entT2" type="number" step="any" value="300" /></div>
+            <div class="field" id="entV1Field"><label>V₁ <span class="unit">m³</span></label><input id="entV1" type="number" step="any" value="2" /></div>
+            <div class="field" id="entV2Field"><label>V₂ <span class="unit">m³</span></label><input id="entV2" type="number" step="any" value="1" /></div>
+            <div class="field" id="entLField" style="display:none"><label>Latent Heat L <span class="unit">kJ/kg (+melt/−freeze)</span></label><input id="entL" type="number" step="any" value="334" /></div>
+            <div class="field" id="entTresField" style="display:none"><label>Reservoir Temp T_res <span class="unit">(same unit)</span></label><input id="entTres" type="number" step="any" value="293.15" /></div>
+            <div class="field" id="entRevField"><label>Process Reversibility</label>
+              <select id="entRev"><option value="rev" selected>Reversible (slow, in eq. with reservoir)</option><option value="irrev">Irreversible (isolated / free expansion)</option></select>
             </div>
           </div>
-          <div class="btn-row"><button class="btn btn-primary" onclick="calcEntropy()">Compute ΔS_sys &amp; ΔS_univ</button></div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcEntropy()">Compute ΔS_sys &amp; ΔS_univ</button>
+            <button class="btn btn-sm" onclick="presetEntIceMelt()">Ice Melt (Ex 4.7)</button>
+          </div>
           <div class="out-box" id="entOut"></div>
         </div>
+      </div>
+
+      <!-- Generic Otto, Diesel & Stirling Engine Cycles (e26_04 Slide 13) -->
+      <div class="card" style="margin-top:16px">
+        <div class="card-head">
+          <h2 class="card-title">Otto, Diesel &amp; Stirling Cycle Efficiency &amp; Comparison</h2>
+          <span class="card-sub">Closed-form efficiencies from compression ratio r, cutoff ratio r_c, γ, and T_min/T_max (e26_04 Slide 13)</span>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Compression Ratio r = V_max/V_min</label><input id="ocR" type="number" step="any" value="8" /></div>
+          <div class="field"><label>Diesel Cutoff Ratio r_c = V₃/V₂</label><input id="ocRc" type="number" step="any" value="2" /></div>
+          <div class="field"><label>Adiabatic Index γ <span class="unit">(air = 1.4)</span></label><input id="ocGamma" type="number" step="any" value="1.4" /></div>
+          <div class="field"><label>Temp Unit</label>
+            <select id="ocTu"><option value="K" selected>K</option><option value="C">°C</option></select>
+          </div>
+          <div class="field"><label>T_min (T₁) <span class="unit">(opt for Stirling/states)</span></label><input id="ocTmin" type="number" step="any" value="300" /></div>
+          <div class="field"><label>T_max (T₃) <span class="unit">(opt for Stirling/states)</span></label><input id="ocTmax" type="number" step="any" value="1200" /></div>
+          <div class="field"><label>Moles n <span class="unit">mol (opt, for J)</span></label><input id="ocN" type="number" step="any" placeholder="optional" /></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="calcEngineCycle()">Compute Otto, Diesel &amp; Stirling</button>
+          <button class="btn btn-sm" onclick="$('ocR').value='8';$('ocRc').value='2';$('ocGamma').value='1.4';calcEngineCycle()">Typical Car (r=8, γ=1.4)</button>
+          <button class="btn btn-sm" onclick="$('ocR').value='18';$('ocRc').value='2.2';$('ocGamma').value='1.4';calcEngineCycle()">Diesel (r=18, r_c=2.2)</button>
+        </div>
+        <div class="out-box" id="ocOut"></div>
       </div>
 
       <details class="note-block">
         <summary>Complete Notes &amp; Sign Conventions — 1st &amp; 2nd Laws of Thermodynamics</summary>
         <div class="note-body">
           <div class="callout trap"><strong>DTU Sign Convention (CRITICAL!):</strong> <code>ΔE = Q − W</code> where <strong>Q &gt; 0</strong> is heat ADDED to the gas and <strong>W = ∫p dV &gt; 0</strong> is work DONE BY the gas (expansion: V₂ &gt; V₁). Compression (V₂ &lt; V₁) gives W &lt; 0 (work done ON the gas).</div>
+          <div class="callout warn" style="margin-top:8px">
+            <strong>Official Slide Errata &amp; Sign Conventions (Verified!):</strong><br>
+            (1) <strong>Adiabatic work sign:</strong> <code>W_adiab = (p₁V₁ − p₂V₂) / (γ − 1) = nC_V(T₁ − T₂)</code> — NOT <code>1/(1 − γ)</code> as typo'd on some slides! Check: in expansion, <code>p₁V₁ &gt; p₂V₂</code> so <code>W_by &gt; 0</code>.<br>
+            (2) <strong>Heat pump COP (`e26_13` Slide 33 typo):</strong> <code>K_P = |Q_H| / |W| = K_R + 1 ≤ T_H / (T_H − T_C)</code> (NOT <code>K_R − 1</code> or <code>|Q_C|/|W|</code>!).<br>
+            (3) <strong>Signed vs Magnitude <code>Q_C, Q_H, W</code>:</strong> Using absolute magnitudes, <code>|Q_H| = |Q_C| + |W|</code> always. If using signed heat <em>into</em> a heat engine, <code>Q_H &gt; 0</code>, <code>Q_C &lt; 0</code>, and <code>W = Q_H + Q_C = |Q_H| − |Q_C|</code>.
+          </div>
           <div class="formula-grid">
             <div class="f-card"><div class="f-name">4 Key Processes (Ideal Gas)</div><div class="f-eq">Isobaric: W = pΔV, Q = nC_P ΔT<br>Isochoric: W = 0, Q = ΔE = nC_V ΔT<br>Isothermal: ΔE = 0, Q = W = nRT·ln(V₂/V₁)<br>Adiabatic: Q = 0, pV^γ = const, TV^(γ−1) = const</div><div class="f-note">Adiabatic work: W = −ΔE = nC_V(T₁−T₂) = (p₁V₁ − p₂V₂)/(γ − 1).</div></div>
             <div class="f-card"><div class="f-name">Engines, Refrigerators &amp; Heat Pumps</div><div class="f-eq">e = W/|Q_H| = 1 − |Q_C|/|Q_H| ≤ 1 − T_C/T_H<br>K_R = |Q_C|/|W| ≤ T_C/(T_H − T_C)<br>K_P = |Q_H|/|W| = K_R + 1 ≤ T_H/(T_H − T_C)</div><div class="f-note">ALWAYS convert T_C and T_H to Kelvin before computing Carnot efficiency or COP!</div></div>

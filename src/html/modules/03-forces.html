@@ -20,7 +20,15 @@
             <div class="field"><label>Angle θ <span class="unit">deg</span></label><input id="incAng" type="number" step="any" value="30" /></div>
             <div class="field"><label>Static μ_s</label><input id="incMus" type="number" step="any" value="0.4" /></div>
             <div class="field"><label>Kinetic μ_k</label><input id="incMuk" type="number" step="any" value="0.3" placeholder="blank w/ Target a" /></div>
-            <div class="field"><label>Applied F_up slope <span class="unit">N</span></label><input id="incF" type="number" step="any" value="0" placeholder="blank w/ Target a" /></div>
+            <div class="field"><label>Applied F <span class="unit">N</span></label><input id="incF" type="number" step="any" value="0" placeholder="blank w/ Target a" /></div>
+            <div class="field"><label>F angle mode</label>
+              <select id="incFMode" onchange="calcIncline()">
+                <option value="parallel" selected>Parallel to slope (φ = 0°)</option>
+                <option value="horiz">Horizontal push (+ right/uphill)</option>
+                <option value="custom">Custom φ above slope</option>
+              </select>
+            </div>
+            <div class="field" id="incPhiField" style="display:none"><label>Angle φ <span class="unit">deg (+ lifts off)</span></label><input id="incPhi" type="number" step="any" value="0" /></div>
             <div class="field"><label>Target a (+ up) <span class="unit">m/s² (opt inverse)</span></label><input id="incTargetA" type="number" step="any" placeholder="blank = forward" /></div>
             <div class="field"><label>Motion Dir (for inverse)</label>
               <select id="incDir"><option value="down" selected>Sliding Downhill</option><option value="up">Sliding Uphill</option></select>
@@ -50,6 +58,10 @@
             <div class="field"><label>m₁ (table / left / M_cab) <span class="unit">kg</span></label><input id="pulM1" type="number" step="any" value="4" /></div>
             <div class="field"><label>m₂ (hanging / right / m_person) <span class="unit">kg</span></label><input id="pulM2" type="number" step="any" value="2" /></div>
             <div class="field"><label>μ_k (table) OR |a| (elevator) <span class="unit">m/s²</span></label><input id="pulMu" type="number" step="any" value="0.2" /></div>
+          </div>
+          <div class="form-grid" id="pulTableOpts" style="margin-top:8px">
+            <div class="field"><label>Static μ_s (table, opt)</label><input id="pulMus" type="number" step="any" placeholder="blank = μ_k" /></div>
+            <div class="field"><label>Initial v₀ away <span class="unit">m/s (opt)</span></label><input id="pulV0" type="number" step="any" placeholder="optional" /></div>
           </div>
           <div class="form-grid" id="pulElevOpts" style="display:none;margin-top:8px">
             <div class="field"><label>Elevator is moving</label>
@@ -116,7 +128,14 @@
           <div class="out-box" id="conOut"></div>
 
           <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
-          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Spring System (Two-End Stretch Q7 / Series / Parallel)</div>
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Single Spring — Solve Any of (F, k, Δx) &amp; Vertical Eq.</div>
+          <div class="form-grid">
+            <div class="field"><label>Force F <span class="unit">N (blank=solve)</span></label><input id="sprF" type="number" step="any" placeholder="blank = solve" /></div>
+            <div class="field"><label>Spring k <span class="unit">N/m (blank=solve)</span></label><input id="sprK" type="number" step="any" value="100" placeholder="blank = solve" /></div>
+            <div class="field"><label>Stretch Δx <span class="unit">m (blank=solve)</span></label><input id="sprDx" type="number" step="any" value="0.1" placeholder="blank = solve" /></div>
+            <div class="field"><label>Hanging mass m <span class="unit">kg (opt → y_eq)</span></label><input id="sprM" type="number" step="any" placeholder="optional" /></div>
+          </div>
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin:10px 0 6px">Two-End Stretch (Q7) / Series / Parallel</div>
           <div class="form-grid">
             <div class="field"><label>k₁ <span class="unit">N/m</span></label><input id="sprK1" type="number" step="any" value="100" /></div>
             <div class="field"><label>k₂ (opt) <span class="unit">N/m</span></label><input id="sprK2" type="number" step="any" value="200" /></div>
@@ -129,26 +148,33 @@
       </div>
 
       <div class="grid-2" style="margin-top:16px">
-        <!-- Stacked Blocks with Friction -->
+        <!-- Stacked Blocks with Friction (2 or 3 blocks) -->
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title">Stacked Blocks with Friction (Stick or Slip?)</h2>
-            <span class="card-sub">Push/pull the top or bottom block — June 2025 Q8</span>
+            <h2 class="card-title">Stacked Blocks with Friction (2 or 3 Blocks — Stick or Slip?)</h2>
+            <span class="card-sub">Per-block FBD force counts, slip thresholds &amp; accelerations — June 2025 Q8 &amp; May 2024 Q8–Q10</span>
           </div>
           <div class="form-grid">
-            <div class="field"><label>Force F acts on</label>
-              <select id="stkWhich" onchange="calcStacked()"><option value="top" selected>Top block</option><option value="bottom">Bottom block</option></select>
+            <div class="field"><label>Stack Size</label>
+              <select id="stkCount" onchange="calcStacked()"><option value="2" selected>2 Blocks (m₁, m₃)</option><option value="3">3 Blocks (m₁, m₂, m₃)</option></select>
             </div>
-            <div class="field"><label>Force F <span class="unit">N</span></label><input id="stkF" type="number" step="any" value="20" /></div>
-            <div class="field"><label>m_top <span class="unit">kg</span></label><input id="stkMt" type="number" step="any" value="1" /></div>
-            <div class="field"><label>m_bottom <span class="unit">kg</span></label><input id="stkMb" type="number" step="any" value="1" /></div>
-            <div class="field"><label>μ_s between blocks</label><input id="stkMus" type="number" step="any" value="0.8" /></div>
-            <div class="field"><label>μ_k between blocks</label><input id="stkMuk" type="number" step="any" value="0.5" /></div>
+            <div class="field"><label>Force F acts on</label>
+              <select id="stkWhich" onchange="calcStacked()"><option value="top" selected>Top block (m₁)</option><option value="middle" id="stkOptMid" style="display:none">Middle block (m₂)</option><option value="bottom">Bottom block (m₃)</option></select>
+            </div>
+            <div class="field"><label>Force F <span class="unit">N (→ right)</span></label><input id="stkF" type="number" step="any" value="20" /></div>
+            <div class="field"><label>m₁ (top) <span class="unit">kg</span></label><input id="stkMt" type="number" step="any" value="1" /></div>
+            <div class="field" id="stkMmField" style="display:none"><label>m₂ (middle) <span class="unit">kg</span></label><input id="stkMm" type="number" step="any" value="2" /></div>
+            <div class="field"><label>m₃ (bottom) <span class="unit">kg</span></label><input id="stkMb" type="number" step="any" value="1" /></div>
+            <div class="field"><label>μ_s (1–2 / top)</label><input id="stkMus" type="number" step="any" value="0.8" /></div>
+            <div class="field"><label>μ_k (1–2 / top)</label><input id="stkMuk" type="number" step="any" value="0.5" /></div>
+            <div class="field" id="stkMus2Field" style="display:none"><label>μ_s (2–3)</label><input id="stkMus2" type="number" step="any" value="0.4" /></div>
+            <div class="field" id="stkMuk2Field" style="display:none"><label>μ_k (2–3)</label><input id="stkMuk2" type="number" step="any" value="0.3" /></div>
             <div class="field"><label>μ floor (0 = smooth)</label><input id="stkMuf" type="number" step="any" value="0" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="calcStacked()">Solve</button>
-            <button class="btn btn-sm" onclick="presetJune25Q8()">June 2025 Q8 (F = 20 N)</button>
+            <button class="btn btn-sm" onclick="presetJune25Q8()">June 2025 Q8 (2-blk, F = 20 N)</button>
+            <button class="btn btn-sm" onclick="presetStk3()">3-Block Demo (pull middle)</button>
           </div>
           <div class="out-box" id="stkOut"></div>
         </div>
