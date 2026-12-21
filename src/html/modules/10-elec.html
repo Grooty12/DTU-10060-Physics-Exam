@@ -159,12 +159,30 @@
             <h2 class="card-title">Ohm's Law, Electric Power &amp; Series / Parallel Resistors</h2>
           </div>
           <div class="form-grid">
-            <div class="field"><label>Voltage V <span class="unit">V (opt)</span></label><input id="ohmV" type="number" step="any" value="12" /></div>
-            <div class="field"><label>Current I <span class="unit">A (opt)</span></label><input id="ohmI" type="number" step="any" placeholder="blank" /></div>
+            <div class="field"><label>Circuit</label>
+              <select id="ohmMode" onchange="calcOhm()">
+                <option value="dc" selected>Ohm's law (any 2 of V, I, R, P)</option>
+                <option value="charge">RC charging (ε through R into C)</option>
+                <option value="discharge">RC discharging (C from V₀ through R)</option>
+              </select>
+            </div>
+            <div class="field"><label>Voltage V (RC: ε or V₀) <span class="unit">V (opt)</span></label><input id="ohmV" type="number" step="any" value="12" /></div>
+            <div class="field" id="ohmIField"><label>Current I <span class="unit">A (opt)</span></label><input id="ohmI" type="number" step="any" placeholder="blank" /></div>
             <div class="field"><label>Resistance R <span class="unit">Ω (opt)</span></label><input id="ohmR" type="number" step="any" value="4" /></div>
-            <div class="field"><label>Power P <span class="unit">W (opt)</span></label><input id="ohmP" type="number" step="any" placeholder="blank" /></div>
+            <div class="field" id="ohmPField"><label>Power P <span class="unit">W (opt)</span></label><input id="ohmP" type="number" step="any" placeholder="blank" /></div>
           </div>
-          <div class="btn-row"><button class="btn btn-primary" onclick="calcOhm()">Solve Any 2 → All 4</button></div>
+          <div id="ohmRcFields" style="display:none; margin-top:8px">
+            <div class="form-grid">
+              <div class="field"><label>Capacitance $C$</label>
+                <div class="input-unit-row"><input id="ohmC" type="number" step="any" value="100" /><select id="ohmCu"><option value="1e-6" selected>μF</option><option value="1e-9">nF</option><option value="1e-12">pF</option><option value="1e-3">mF</option><option value="1">F</option></select></div>
+              </div>
+              <div class="field"><label>Time $t$ (opt)</label>
+                <div class="input-unit-row"><input id="ohmT" type="number" step="any" placeholder="blank = use V_C" /><select id="ohmTu"><option value="1" selected>s</option><option value="1e-3">ms</option><option value="1e-6">μs</option></select></div>
+              </div>
+              <div class="field"><label>Target $V_C$ <span class="unit">V (opt → solves t)</span></label><input id="ohmVc" type="number" step="any" placeholder="optional" /></div>
+            </div>
+          </div>
+          <div class="btn-row"><button class="btn btn-primary" onclick="calcOhm()">Solve Any 2 → All 4 / RC</button></div>
           <div class="out-box" id="ohmOut"></div>
 
           <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />

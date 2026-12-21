@@ -69,7 +69,7 @@ const QRPrefill = (() => {
     s = s.replace(/\s+\^\s*/g, '^');
     // Close space after unary minus ("- 4.0 m/s" -> "-4.0 m/s", "= - 20 °C" -> "= -20 °C")
     s = s.replace(/(?:^|(?<=[=(,:\s]))-\s+(?=\d)/g, '-');
-    s = s.replace(/(\d\.?)\s+([pnuμmkMGc])\s+(C(?:\/m\^2|\/m|\*m)?|Ω|T|V|A|W|J|N|Pa|Hz|s|m)\b/g, '$1 $2$3');
+    s = s.replace(/(\d\.?)\s+([pnuμmkMGc])\s+(C(?:\/m\^2|\/m|\*m)?|Ω|T|V|A|W|J|N|Pa|Hz|F|s|m)\b/g, '$1 $2$3');
     s = s.replace(/(\d\.?)\s+([pnuμmkMGc])\s+Ω/g, '$1 $2Ω');
     // Convert scientific notation: "(2.5 ± 0.1) * 10^-3", "1.6 * 10^-19", "1.6x10^-19", and PDF-broken "1.5 * 10 -19"
     s = s.replace(/\(\s*(-?(?:\d+(?:[.,]\d*)?|\.\d+))\s*±\s*((?:\d+(?:[.,]\d*)?|\.\d+))\s*\)\s*(?:\*|x)\s*10\s*\^\s*([-+]?\s*\d+)/gi,
@@ -218,6 +218,12 @@ const QRPrefill = (() => {
     // Moles
     [String.raw`mmol\b`, 'mol', v => v * 1e-3, 'mmol', ''],
     [String.raw`mol\b`, 'mol', v => v, 'mol', 'i'],
+    // Capacitance
+    [String.raw`mF\b(?!\s*\/)`, 'cap', v => v * 1e-3, 'mf', ''],
+    [String.raw`[μu]F\b(?!\s*\/)`, 'cap', v => v * 1e-6, 'uf', ''],
+    [String.raw`nF\b(?!\s*\/)`, 'cap', v => v * 1e-9, 'nf', ''],
+    [String.raw`pF\b(?!\s*\/)`, 'cap', v => v * 1e-12, 'pf', ''],
+    [String.raw`(?:F|farads?)\b(?!\s*\/)`, 'cap', v => v, 'f', ''],
     // Charge
     [String.raw`mC\b(?!\s*[/*])`, 'charge', v => v * 1e-3, 'mc', ''],
     [String.raw`[μu]C\b(?!\s*[/*])`, 'charge', v => v * 1e-6, 'uc', ''],
@@ -544,6 +550,7 @@ const QRPrefill = (() => {
     k: v => v, degc: v => v - 273.15,
     mol: v => v, mmol: v => v * 1e3,
     c: v => v, mc: v => v * 1e3, uc: v => v * 1e6, nc: v => v * 1e9, pc: v => v * 1e12,
+    f: v => v, mf: v => v * 1e3, uf: v => v * 1e6, nf: v => v * 1e9, pf: v => v * 1e12,
     v: v => v, kv: v => v / 1e3, mv: v => v * 1e3,
     a: v => v, ka: v => v / 1e3, ma: v => v * 1e3, ua: v => v * 1e6,
     t_bfield: v => v, mt: v => v * 1e3, ut: v => v * 1e6, gauss: v => v * 1e4,
@@ -572,6 +579,7 @@ const QRPrefill = (() => {
     m3: 'm³', l: 'L', ml: 'mL', cm3: 'cm³', m2: 'm²', cm2: 'cm²', mm2: 'mm²',
     k: 'K', degc: '°C', mol: 'mol', mmol: 'mmol',
     c: 'C', mc: 'mC', uc: 'μC', nc: 'nC', pc: 'pC',
+    f: 'F', mf: 'mF', uf: 'μF', nf: 'nF', pf: 'pF',
     v: 'V', kv: 'kV', mv: 'mV', a: 'A', ka: 'kA', ma: 'mA', ua: 'μA',
     t_bfield: 'T', mt: 'mT', ut: 'μT', gauss: 'G',
     ohm: 'Ω', kohm: 'kΩ', mohm_mega: 'MΩ',
@@ -677,6 +685,11 @@ const QRPrefill = (() => {
       [/^kW$/i, 'power', 'kw'],
       [/^W$/, 'power', 'w'],
       [/^mol$/i, 'mol', 'mol'],
+      [/^[μu]F$/, 'cap', 'uf'],
+      [/^nF$/, 'cap', 'nf'],
+      [/^pF$/, 'cap', 'pf'],
+      [/^mF$/, 'cap', 'mf'],
+      [/^F$/, 'cap', 'f'],
       [/^[μu]C$/i, 'charge', 'uc'],
       [/^nC$/i, 'charge', 'nc'],
       [/^mC$/, 'charge', 'mc'],
@@ -1076,6 +1089,19 @@ const QRPrefill = (() => {
           if (/\b(?:ladder|stige)\b/.test(low) && optVals.has('ladder')) {
             selects.push({ id: 'eqMode', value: 'ladder', label: 'Leaning Ladder' });
           }
+        }
+      }
+
+      // Ohm card RC modes (ohmMode): capacitor / time-constant questions; discharge when the text says so
+      if (f.id === 'ohmMode') {
+        const isRC = quantities.some(q => q.dim === 'cap') ||
+          /\b(?:capacitors?|kondensator\w*|capacitance|kapacitans|rc[- ]?(?:circuit|kreds\w*)|time\s+constant|tidskonstant\w*)\b/.test(low);
+        if (isRC && optVals.has('charge')) {
+          const dis = /\b(?:discharg\w*|aflad\w*)\b/.test(low);
+          selects.push(dis ? { id: 'ohmMode', value: 'discharge', label: 'RC discharging' } : { id: 'ohmMode', value: 'charge', label: 'RC charging' });
+          ['ohmI', 'ohmP'].forEach(id => hiddenIds.add(id));
+        } else {
+          ['ohmC', 'ohmT', 'ohmVc'].forEach(id => hiddenIds.add(id));
         }
       }
 
@@ -1565,6 +1591,16 @@ const QRPrefill = (() => {
     const hasHotField = fillableFields.some(f => f.dim === 'temp' && f.roles.has('hot'));
     const hasColdField = fillableFields.some(f => f.dim === 'temp' && f.roles.has('cold'));
     const workQs = quantities.map(q => ({ ...q, roles: new Set(q.roles) }));
+    // RC circuits: the source emf / V0 is the initial voltage; only a voltage after until/reach/drop/før/indtil is a target V_C
+    if (card.key === 'ohmOut' && selects.some(sl => sl.id === 'ohmMode' && sl.value !== 'dc')) {
+      const st = prepStem(rawQuestion).toLowerCase();
+      for (const q of workQs) {
+        if (q.dim !== 'voltage') continue;
+        const before = st.slice(Math.max(0, q.pos - 40), q.pos);
+        const isTarget = q.symbol === 'vc' || /\b(?:until|before|reach(?:es|ed)?|drop(?:s|ped)?|fall(?:s|en)?|fell|decay(?:s|ed)?|indtil|før|når|nået|faldet|falder)\b[^.?]*$/.test(before);
+        q.roles = new Set([isTarget ? 'final' : 'initial']);
+      }
+    }
     // E-field plates: tell the plate gap (-> H) from the plate length / horizontal distance (-> L)
     if (card.key === 'emOut') {
       const st = prepStem(rawQuestion).toLowerCase();
@@ -1702,6 +1738,19 @@ const QRPrefill = (() => {
         note: p.convNote,
         isOptExtra: f.isOptExtra,
       });
+    }
+
+    // RC: "charged to 90 % of the emf" -> target V_C = 0.90 ε
+    if (card.key === 'ohmOut' && selects.some(sl => sl.id === 'ohmMode' && sl.value !== 'dc')) {
+      // A lone voltage ("charged to 12 V") is the emf / V0, never a target without a source
+      const vcOnly = fills.find(x => x.id === 'ohmVc');
+      if (vcOnly && !fills.some(x => x.id === 'ohmV')) { vcOnly.id = 'ohmV'; vcOnly.label = 'Voltage V'; vcOnly.isOptExtra = false; }
+      const vFill = fills.find(x => x.id === 'ohmV');
+      const pQ = quantities.find(q => q.dim === 'pct' && q.siVal > 0 && q.siVal < 100);
+      if (vFill && pQ && !fills.some(x => x.id === 'ohmVc')) {
+        const valStr = cleanNum(vFill.numValue * pQ.siVal / 100);
+        fills.push({ id: 'ohmVc', label: 'Target V_C', value: valStr, numValue: Number(valStr), unit: 'V', unitSelectId: null, unitSelectVal: null, dim: 'voltage', rawText: pQ.rawText, implicit: false, note: `${cleanNum(pQ.siVal)} % of V`, isOptExtra: true });
+      }
     }
 
     // Hinged beam: replace the generic pairing with the sentence-by-object assignment
