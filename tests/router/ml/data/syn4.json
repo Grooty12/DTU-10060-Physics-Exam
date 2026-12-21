@@ -1,0 +1,3362 @@
+[
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "A ball is thrown from a window 1.5 m above the ground with speed 12 m/s at 30 degrees above the horizontal. Ignoring air resistance, how far horizontally from the wall does it land? A) 12.5 m B) 14.9 m C) 17.3 m D) 10.4 m",
+"vs": "ipOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "A stone leaves the top of a 20 m cliff at 18 m/s, directed 35 degrees above horizontal. Given these launch conditions, what is the horizontal distance from the base of the cliff to where it hits the sea level? A) 49 m B) 31 m C) 63 m D) 36 m",
+"vs": "ipOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "A projectile is launched from flat ground at 25 m/s at 60 degrees. How long is it in the air and what is its maximum height? A) 4.41 s and 23.9 m B) 2.21 s and 23.9 m C) 4.41 s and 12.2 m D) 5.10 s and 28.0 m",
+"vs": "ipOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "A ball is kicked from ground level at 10 m/s at 45 degrees. What horizontal distance does it cover before returning to the ground? A) 10.2 m B) 5.1 m C) 20.4 m D) 7.2 m",
+"vs": "ipOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 3. [Figure: cliff with launch point at 30 m height above a lower ledge at 8 m height; a stone is thrown horizontally off the edge] A stone is launched horizontally at 9 m/s from the cliff edge. (a) Find the time to reach the ledge. (b) Find the horizontal distance from the cliff face to the landing point. (c) Find the velocity components at impact.",
+"vs": "ipOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 7. [Figure: ground-level launcher aimed at a 3 m high fence located 25 m away horizontally] A ball is launched from ground level at 20 m/s at 30 degrees. (a) Does it clear the fence? (b) At what height does it pass over the fence? (c) Where does it land on the far side?",
+"vs": "ipOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "da",
+"text": "En bold kastes vandret fra 2,0 m højde med en fart på 9,0 m/s. Hvor langt fra kastestedet lander bolden på jorden, hvis luftmodstanden ignoreres?",
+"vs": "ipOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "da",
+"text": "En projektil skydes fra jordoverfladen med 30 m/s i en vinkel på 50 grader over vandret. Find den maksimale højde og flyvetiden.",
+"vs": "ipOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "2D projectile range from elevated launch height and landing point",
+"vs": "ipOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "projectile flight time max height launch angle elevated launch",
+"vs": "ipOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "A car accelerates uniformly from rest to 25 m/s in 8.0 s along a straight, level road. How far does it travel during this time? A) 100 m B) 200 m C) 50 m D) 78 m",
+"vs": "incOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "A train moving at 30 m/s brakes with constant acceleration of -1.5 m/s^2 along a straight track. What distance does it cover before stopping? A) 150 m B) 300 m C) 600 m D) 200 m",
+"vs": "incOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 1200 kg car on a flat, straight road must accelerate at 2.0 m/s^2. What net force must the engine provide? A) 600 N B) 2400 N C) 1200 N D) 4800 N",
+"vs": "incOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "A rocket sled starts from rest and accelerates at a constant 4 m/s^2 along a straight rail. What is its speed after 12 s? A) 48 m/s B) 24 m/s C) 3 m/s D) 144 m/s",
+"vs": "incOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 2. [Figure: horizontal track with a cart at rest at x = 0 and a marker at x = 40 m] A cart starts from rest at x = 0 and reaches the marker at x = 40 m after 4.0 s with constant acceleration. (a) Find the acceleration. (b) Find the speed at the marker. (c) If the cart has mass 0.8 kg, find the net force on it.",
+"vs": "incOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 5. [Figure: sprint lane with timing gates at the start and at 60 m] A sprinter starts from rest and accelerates uniformly over the first 60 m. (a) If the acceleration is 2.5 m/s^2, how long does the 60 m take? (b) What is her speed at the 60 m mark?",
+"vs": "incOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "da",
+"text": "En cykel accelererer jævnt fra hvile til 6,0 m/s på 4,0 s. Hvor langt kører cyklen i løbet af de 4,0 sekunder?",
+"vs": "incOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "da",
+"text": "En bil med masse 1500 kg bremser jævnt fra 20 m/s til stilstand på en strækning på 50 m ad en vandret vej. Hvad er den konstante bremseacceleration?",
+"vs": "incOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "constant acceleration displacement velocity time unit-aware solver",
+"vs": "incOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "SUVAT kinematics solver one dimension force mass acceleration",
+"vs": "incOut"
+},
+{
+"key": "cgOut",
+"style": "contrast",
+"lang": "en",
+"text": "A fixed amount of gas occupies 2.0 L at 300 K and 100 kPa. It is heated to 360 K and compressed to a pressure of 150 kPa. What is its new volume? A) 1.6 L B) 2.0 L C) 2.4 L D) 1.2 L",
+"vs": "expOut"
+},
+{
+"key": "cgOut",
+"style": "contrast",
+"lang": "en",
+"text": "A sealed snack bag holds gas at 1.00 atm and 293 K with volume 0.40 L. It is carried up a mountain where the pressure is 0.90 atm and the temperature rises to 310 K. What is the bag's new volume, assuming the gas is ideal? A) 0.47 L B) 0.36 L C) 0.42 L D) 0.55 L",
+"vs": "expOut"
+},
+{
+"key": "cgOut",
+"style": "contrast",
+"lang": "en",
+"text": "A gas sample at 50 kPa, 4.0 L and 250 K is compressed to 2.0 L and heated to 350 K. What is its final pressure? A) 140 kPa B) 100 kPa C) 70 kPa D) 35 kPa",
+"vs": "expOut"
+},
+{
+"key": "cgOut",
+"style": "contrast",
+"lang": "en",
+"text": "A gas at 2.0 atm and 300 K occupies 2.0 L. If it is brought to 1.0 atm and 400 K, what volume does it occupy? A) 5.33 L B) 1.33 L C) 3.00 L D) 8.00 L",
+"vs": "expOut"
+},
+{
+"key": "cgOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 4. [Figure: cylinder with movable piston; table listing state 1 (p1 = 120 kPa, V1 = 0.90 L, T1 = 290 K) and state 2 (V2 = 0.60 L, T2 = 340 K)] The gas in the cylinder moves from state 1 to state 2 with no change in amount. (a) Find p2. (b) Find the work if the process were isobaric instead. (c) Comment on whether the gas is ideal at these conditions.",
+"vs": "expOut"
+},
+{
+"key": "cgOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 8. [Figure: syringe with sealed air at 22 C, plunger pushed into a warm water bath at 45 C] A syringe contains 15 mL of air at 22 C and 101 kPa. The syringe is placed in a bath at 45 C with the plunger held so that the pressure stays constant. (a) Find the new volume. (b) If instead the volume is held fixed, find the new pressure.",
+"vs": "expOut"
+},
+{
+"key": "cgOut",
+"style": "contrast",
+"lang": "da",
+"text": "En luftbeholder på 5,0 L har et tryk på 2,0 bar ved 290 K. Hvad bliver trykket, hvis luften komprimeres til 4,0 L og opvarmes til 330 K?",
+"vs": "expOut"
+},
+{
+"key": "cgOut",
+"style": "contrast",
+"lang": "da",
+"text": "Et fast gasvolumen på 1,2 L har trykket 150 kPa ved 300 K. Temperaturen hæves til 420 K ved konstant volumen. Hvad er det nye tryk?",
+"vs": "expOut"
+},
+{
+"key": "cgOut",
+"style": "contrast",
+"lang": "en",
+"text": "fixed gas amount pressure volume temperature change combined gas law",
+"vs": "expOut"
+},
+{
+"key": "cgOut",
+"style": "contrast",
+"lang": "en",
+"text": "p1V1/T1 = p2V2/T2 solve for unknown pressure or volume",
+"vs": "expOut"
+},
+{
+"key": "conOut",
+"style": "contrast",
+"lang": "en",
+"text": "A bob of a conical pendulum is on a 1.2 m string that makes an angle of 25 degrees with the vertical. What is the period of its horizontal circular motion? A) 2.09 s B) 2.46 s C) 1.75 s D) 3.10 s",
+"vs": "plOut"
+},
+{
+"key": "conOut",
+"style": "contrast",
+"lang": "en",
+"text": "A rider stands against the inner wall of a rotating cylinder of radius 3.0 m. The coefficient of static friction is 0.40. What minimum angular speed keeps the rider pressed to the wall so it does not slide down? A) 2.86 rad/s B) 1.14 rad/s C) 0.40 rad/s D) 8.17 rad/s",
+"vs": "plOut"
+},
+{
+"key": "conOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 0.50 kg mass swings in a horizontal circle on a 0.80 m string held at 30 degrees from the vertical. What is the tension in the string? A) 5.66 N B) 4.91 N C) 2.45 N D) 9.81 N",
+"vs": "plOut"
+},
+{
+"key": "conOut",
+"style": "contrast",
+"lang": "en",
+"text": "A rotor of radius 2.5 m completes one revolution every 2.0 s. A 60 kg rider is pressed against the wall. What is the normal force from the wall? A) 1480 N B) 590 N C) 2960 N D) 147 N",
+"vs": "plOut"
+},
+{
+"key": "conOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 6. [Figure: horizontal circle traced by a bob on a string of length L, string making angle theta with the vertical, circle radius r] A 0.20 kg bob moves in a horizontal circle with L = 0.90 m and theta = 20 degrees. (a) Find the tension in the string. (b) Find the speed of the bob. (c) Find the period of the motion.",
+"vs": "plOut"
+},
+{
+"key": "conOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 9. [Figure: mass on a spring attached to a central post, moving in a horizontal circle of radius 0.50 m] A 0.30 kg mass rotates on a spring of natural length 0.30 m, stretched to a length of 0.50 m in its circular motion. The spring constant is 40 N/m. (a) Find the net centripetal force. (b) Find the angular speed of the mass.",
+"vs": "plOut"
+},
+{
+"key": "conOut",
+"style": "contrast",
+"lang": "da",
+"text": "En konisk pendul har en snor på 0,80 m, som danner en vinkel på 20 grader med lodret. Find perioden for kuglens vandrette cirkelbevægelse.",
+"vs": "plOut"
+},
+{
+"key": "conOut",
+"style": "contrast",
+"lang": "da",
+"text": "En kugle på 0,25 kg bevæger sig i en vandret cirkel med radius 0,60 m, og snoren danner 35 grader med lodret. Hvad er spændingen i snoren?",
+"vs": "plOut"
+},
+{
+"key": "conOut",
+"style": "contrast",
+"lang": "en",
+"text": "conical pendulum period string angle horizontal circle tension",
+"vs": "plOut"
+},
+{
+"key": "conOut",
+"style": "contrast",
+"lang": "en",
+"text": "rotor wall rider friction minimum angular speed rotating cylinder",
+"vs": "plOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "A crate on a frictionless horizontal floor accelerates at 2.5 m/s^2 when a horizontal force of 40 N is applied. What is the mass of the crate? A) 16 kg B) 100 kg C) 6.4 kg D) 0.06 kg",
+"vs": "stkOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "A cart moving at 15 m/s decelerates uniformly at 3.0 m/s^2 along a straight track. How far does it travel before stopping? A) 37.5 m B) 75 m C) 18.75 m D) 45 m",
+"vs": "stkOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "A block on a straight, smooth track speeds up from 3 m/s to 15 m/s with constant acceleration 2.4 m/s^2. How long does this take? A) 5.0 s B) 2.5 s C) 6.25 s D) 4.5 s",
+"vs": "stkOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "A tram accelerates from rest at 0.8 m/s^2 for 15 s along a straight line. What is its final speed? A) 12 m/s B) 1.25 m/s C) 18.8 m/s D) 6.0 m/s",
+"vs": "stkOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 3. [Figure: toy car on a straight track with light gates at x = 0 and x = 1.2 m] The car passes the first gate at 0.8 m/s and the second gate at 2.0 m/s with constant acceleration. (a) Find the acceleration. (b) Find the time between the gates. (c) Find the total time from rest if it started at x = 0 with v = 0.",
+"vs": "stkOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 6. [Figure: cart on a level rail with markers at 0 and 25 m; a steady force of 12 N applied to a 3.0 kg cart] The cart starts from rest at x = 0 with the force applied. (a) Find the acceleration. (b) Find its position after 2.5 s. (c) Find its speed at x = 25 m.",
+"vs": "stkOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "da",
+"text": "En motorcykel kører med 4 m/s og accelererer jævnt med 2,5 m/s^2 i 6 s langs en lige vej. Hvor langt har den kørt efter de 6 sekunder?",
+"vs": "stkOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "da",
+"text": "En vogn på 300 kg står stille, og en konstant kraft på 900 N virker på den i 10 s. Hvad er vognens hastighed og den tilbagelagte strækning?",
+"vs": "stkOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "one-dimensional constant acceleration solver final velocity displacement given time",
+"vs": "stkOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "kinematics equations with F=ma and given acceleration to find mass",
+"vs": "stkOut"
+},
+{
+"key": "mfOut",
+"style": "contrast",
+"lang": "en",
+"text": "A straight wire 0.40 m long carries a 3.0 A current perpendicular to a uniform magnetic field of 0.25 T. What is the magnetic force on the wire? A) 0.30 N B) 0.075 N C) 1.2 N D) 0.6 N",
+"vs": "circOut"
+},
+{
+"key": "mfOut",
+"style": "contrast",
+"lang": "en",
+"text": "A proton moves at 2.0 x 10^5 m/s at 60 degrees to a 0.50 T magnetic field. What is the magnitude of the magnetic force on it? A) 1.39 x 10^-14 N B) 8.0 x 10^-15 N C) 1.6 x 10^-14 N D) 2.77 x 10^-14 N",
+"vs": "circOut"
+},
+{
+"key": "mfOut",
+"style": "contrast",
+"lang": "en",
+"text": "A small current loop with magnetic dipole moment 0.05 A m^2 is placed in a uniform field of 0.80 T, with its moment at 30 degrees to the field. What is the magnitude of the torque on the loop? A) 0.020 N m B) 0.035 N m C) 0.040 N m D) 0.069 N m",
+"vs": "circOut"
+},
+{
+"key": "mfOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 0.6 m segment of wire carrying 5.0 A lies at 40 degrees to a uniform 0.12 T magnetic field. What is the force on the segment? A) 0.23 N B) 0.36 N C) 0.14 N D) 0.46 N",
+"vs": "circOut"
+},
+{
+"key": "mfOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 4. [Figure: horizontal wire carrying current into the page in a uniform field pointing out of the page, wire tilted 25 degrees to the field direction] A 0.75 m wire carries 6.0 A. The field is 0.20 T. (a) Find the magnetic force magnitude on the wire. (b) Find the direction of the force using the right-hand rule. (c) Find the force if the wire is turned parallel to B.",
+"vs": "circOut"
+},
+{
+"key": "mfOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 8. [Figure: rectangular coil with area 0.02 m^2 and 50 turns, modeled as a magnetic dipole in a 0.30 T field] The coil carries a current of 2.0 A and is aligned at 60 degrees to the field. (a) Find the dipole moment. (b) Find the torque. (c) Find the potential energy of the coil.",
+"vs": "circOut"
+},
+{
+"key": "mfOut",
+"style": "contrast",
+"lang": "da",
+"text": "En lige leder på 0,50 m fører en strøm på 4,0 A og står vinkelret på et magnetfelt på 0,30 T. Hvor stor er den magnetiske kraft på lederen?",
+"vs": "circOut"
+},
+{
+"key": "mfOut",
+"style": "contrast",
+"lang": "da",
+"text": "En elektron bevæger sig med fart 3,0 x 10^6 m/s vinkelret på et magnetfelt på 0,010 T. Hvad er størrelsen af den magnetiske kraft på elektronen?",
+"vs": "circOut"
+},
+{
+"key": "mfOut",
+"style": "contrast",
+"lang": "en",
+"text": "magnetic force on current-carrying wire at angle to uniform field",
+"vs": "circOut"
+},
+{
+"key": "mfOut",
+"style": "contrast",
+"lang": "en",
+"text": "magnetic dipole torque and potential energy in uniform field",
+"vs": "circOut"
+},
+{
+"key": "farOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 200-turn coil with cross-sectional area 0.010 m^2 sits in a field that increases uniformly from 0 to 0.50 T in 0.10 s, perpendicular to the coil. What is the magnitude of the induced EMF? A) 10 V B) 1 V C) 0.5 V D) 100 V",
+"vs": "dgIndOut"
+},
+{
+"key": "farOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 0.30 m metal rod slides at 2.0 m/s along parallel rails in a uniform field of 0.40 T, perpendicular to the plane of the rails. What is the motional EMF? A) 0.24 V B) 0.60 V C) 0.08 V D) 2.4 V",
+"vs": "dgIndOut"
+},
+{
+"key": "farOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 100-turn coil of area 0.020 m^2 rotates in a uniform field of 0.20 T at 50 Hz. What is the peak EMF? A) 125.7 V B) 62.8 V C) 6.28 V D) 251 V",
+"vs": "dgIndOut"
+},
+{
+"key": "farOut",
+"style": "contrast",
+"lang": "en",
+"text": "A Hall probe carries a current of 2.0 A in a field of 0.50 T. The conductor is 0.10 mm thick and has carrier density 8.5 x 10^28 m^-3. What is the Hall voltage? A) 0.735 uV B) 7.35 uV C) 73.5 uV D) 1.36 uV",
+"vs": "dgIndOut"
+},
+{
+"key": "farOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 5. [Figure: a coil of 80 turns and area 0.015 m^2 in a uniform field that changes at a rate given by dB/dt = 0.40 T/s] (a) Find the induced EMF. (b) Find the induced current if the coil resistance is 2.0 ohm. (c) State the direction of the induced current using Lenz's law.",
+"vs": "dgIndOut"
+},
+{
+"key": "farOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 9. [Figure: rectangular coil rotating at constant angular speed in a uniform magnetic field, with a voltmeter attached] The coil has 40 turns and area 0.05 m^2, rotating in a 0.30 T field at 60 rad/s. (a) Find the peak EMF. (b) Find the EMF when the coil plane is 30 degrees from the field.",
+"vs": "dgIndOut"
+},
+{
+"key": "farOut",
+"style": "contrast",
+"lang": "da",
+"text": "En spole med 150 vindinger og et areal på 0,020 m^2 står i et magnetfelt, der ændres med 0,30 T på 0,05 s, vinkelret på spolen. Find den inducerede EMK.",
+"vs": "dgIndOut"
+},
+{
+"key": "farOut",
+"style": "contrast",
+"lang": "da",
+"text": "En 0,20 m lang leder bevæger sig med 5,0 m/s vinkelret på et magnetfelt på 0,60 T. Hvad er den inducerede spænding over lederen?",
+"vs": "dgIndOut"
+},
+{
+"key": "farOut",
+"style": "contrast",
+"lang": "en",
+"text": "induced EMF from changing flux coil rod motional sinusoidal",
+"vs": "dgIndOut"
+},
+{
+"key": "farOut",
+"style": "contrast",
+"lang": "en",
+"text": "Hall voltage probe thickness carrier density current calculation",
+"vs": "dgIndOut"
+},
+{
+"key": "cycOut",
+"style": "contrast",
+"lang": "en",
+"text": "A gas goes around a closed rectangular cycle in the pV plane, between p = 1.0 atm and p = 3.0 atm and between V = 2 L and V = 5 L. What is the net work done by the gas over one full cycle? A) 600 J B) 300 J C) 0 J D) 1200 J",
+"vs": "pvbOut"
+},
+{
+"key": "cycOut",
+"style": "contrast",
+"lang": "en",
+"text": "A gas is taken once around a closed cycle in the pV plane in the clockwise direction. What is the sign of the net work done by the gas? A) positive B) negative C) zero D) cannot be determined",
+"vs": "pvbOut"
+},
+{
+"key": "cycOut",
+"style": "contrast",
+"lang": "en",
+"text": "A triangular closed cycle in the pV plane has corners at (100 kPa, 1 L), (300 kPa, 1 L) and (100 kPa, 4 L). What is the net work done by the gas over one cycle? A) 300 J B) 150 J C) 600 J D) 0 J",
+"vs": "pvbOut"
+},
+{
+"key": "cycOut",
+"style": "contrast",
+"lang": "en",
+"text": "A gas completes a closed cycle and returns to its starting state. What is the net change in internal energy of the gas over that cycle? A) 0 J B) positive C) negative D) equal to the net heat only",
+"vs": "pvbOut"
+},
+{
+"key": "cycOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 2. [Figure: pV diagram of a polygon cycle 1-2-3-4 with labelled corner pressures and volumes and arrows showing direction] The cycle goes from state 1 (1.0 bar, 2 L) to state 2 (3.0 bar, 2 L) to state 3 (3.0 bar, 5 L) and back to state 1 along a straight line. (a) Find the net work. (b) Find the sign of the net heat exchanged over the cycle. (c) Find the change in entropy over the cycle.",
+"vs": "pvbOut"
+},
+{
+"key": "cycOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 6. [Figure: pV diagram with a four-sided closed loop, pressure axis in kPa and volume axis in litres] A loop has corners at (200 kPa, 1 L), (400 kPa, 1 L), (400 kPa, 3 L) and (200 kPa, 3 L). (a) Find the work done by the gas over one cycle. (b) Find the net heat. (c) State whether the cycle is a heat engine or a refrigerator.",
+"vs": "pvbOut"
+},
+{
+"key": "cycOut",
+"style": "contrast",
+"lang": "da",
+"text": "Et gas gennemløber en lukket rektangulær cyklus i pV-diagrammet mellem 1,0 og 3,0 bar og mellem 2 L og 5 L. Hvad er nettoarbejdet, som gassen udfører i én cyklus?",
+"vs": "pvbOut"
+},
+{
+"key": "cycOut",
+"style": "contrast",
+"lang": "da",
+"text": "Et ideal gas gennemløber en lukket cyklus og vender tilbage til sin startstilstand. Hvad er ændringen i entropi for gassen over hele cyklussen?",
+"vs": "pvbOut"
+},
+{
+"key": "cycOut",
+"style": "contrast",
+"lang": "en",
+"text": "pV diagram polygon cycle net work heat entropy sign",
+"vs": "pvbOut"
+},
+{
+"key": "cycOut",
+"style": "contrast",
+"lang": "en",
+"text": "closed cycle net work area enclosed on pV diagram straight segments",
+"vs": "pvbOut"
+},
+{
+"key": "impOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 0.15 kg ball is struck by a bat and receives an average force of 1800 N over 3.0 ms. What is the change in its velocity? A) 36 m/s B) 12 m/s C) 5.4 m/s D) 270 m/s",
+"vs": "enOut"
+},
+{
+"key": "impOut",
+"style": "contrast",
+"lang": "en",
+"text": "A crane lifts an 800 kg load at a steady speed of 0.50 m/s. What is the mechanical power delivered by the crane? A) 3.9 kW B) 7.8 kW C) 0.39 kW D) 1.96 kW",
+"vs": "enOut"
+},
+{
+"key": "impOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 0.20 kg object moving east at 5 m/s changes its velocity to 4 m/s north. What is the magnitude of the change in momentum? A) 1.28 kg m/s B) 0.20 kg m/s C) 1.00 kg m/s D) 9.00 kg m/s",
+"vs": "enOut"
+},
+{
+"key": "impOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 0.12 kg puck at rest is struck by a stick that exerts an average force of 60 N for 0.02 s. What is the puck's final speed? A) 10 m/s B) 5 m/s C) 0.2 m/s D) 120 m/s",
+"vs": "enOut"
+},
+{
+"key": "impOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1. [Figure: force-time graph of a kick, triangular profile rising from 0 to a peak of 400 N at 0.05 s and falling back to 0] A 0.43 kg ball is kicked. (a) Find the impulse delivered. (b) Find the average force over the contact time. (c) Find the ball's speed just after the kick if it started at rest.",
+"vs": "enOut"
+},
+{
+"key": "impOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 4. [Figure: ball approaching a vertical wall at 45 degrees with speed 6 m/s and leaving at the mirrored angle with the same speed; contact lasts 0.02 s] A 0.40 kg ball hits the wall and rebounds elastically. (a) Find the change in momentum. (b) Find the average force on the ball from the wall. (c) Find the power of the wall force over the contact time.",
+"vs": "enOut"
+},
+{
+"key": "impOut",
+"style": "contrast",
+"lang": "da",
+"text": "En fodbold på 0,43 kg får en impuls på 12 N s. Hvad er boldens fart lige efter sparket, hvis den startede i ro?",
+"vs": "enOut"
+},
+{
+"key": "impOut",
+"style": "contrast",
+"lang": "da",
+"text": "En bold på 0,20 kg rammer gulvet med en fart på 6,0 m/s og springer op med 4,0 m/s. Hvad er størrelsen af impulsændringen for bolden?",
+"vs": "enOut"
+},
+{
+"key": "impOut",
+"style": "contrast",
+"lang": "en",
+"text": "2D impulse momentum change average force collision contact time",
+"vs": "enOut"
+},
+{
+"key": "impOut",
+"style": "contrast",
+"lang": "en",
+"text": "impulse from force time graph momentum change calculator",
+"vs": "enOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "A ball is thrown straight up with an initial speed of 12 m/s. How long does it take to reach its highest point? A) 1.22 s B) 2.45 s C) 0.61 s D) 6.12 s",
+"vs": "enOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "A boat moving at 8.0 m/s along a straight line decelerates uniformly at 0.50 m/s^2 for 10 s. How far does it travel? A) 55 m B) 60 m C) 40 m D) 25 m",
+"vs": "enOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "A car accelerates from rest at 2.0 m/s^2 along a straight road. What is its speed after 5.0 s? A) 10 m/s B) 2.5 m/s C) 20 m/s D) 25 m/s",
+"vs": "enOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "An object's speed drops from 25 m/s to 5 m/s over a straight-line distance of 40 m with constant deceleration. What is the magnitude of its acceleration? A) 7.5 m/s^2 B) 3.0 m/s^2 C) 15 m/s^2 D) 0.75 m/s^2",
+"vs": "enOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 3. [Figure: sled on a flat icy path with timing markers at 0 and 30 m] A sled starts from rest and passes the 30 m marker at 6.0 m/s with constant acceleration. (a) Find the acceleration. (b) Find the time to reach the marker. (c) Find the average velocity over the 30 m.",
+"vs": "enOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 7. [Figure: cart of mass 3.0 kg on a flat track with a spring scale reading 12 N pulling it forward] The cart starts from rest. (a) Find the acceleration. (b) Find the displacement after 2.0 s. (c) Find the speed after 2.0 s.",
+"vs": "enOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "da",
+"text": "En bil bremser jævnt fra 20 m/s til stilstand på 8,0 s langs en lige vej. Hvor langt kører bilen under bremsningen?",
+"vs": "enOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "da",
+"text": "En cykel har farten 2,0 m/s og accelererer jævnt med 0,50 m/s^2 i 10 s. Hvad er cyklens sluthastighed?",
+"vs": "enOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "time to reach velocity and displacement equations constant acceleration solver",
+"vs": "enOut"
+},
+{
+"key": "suvOut",
+"style": "contrast",
+"lang": "en",
+"text": "uniform acceleration kinematics final velocity displacement given time",
+"vs": "enOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "A ball is thrown from ground level at 20 m/s at 45 degrees. How far horizontally does it travel before it lands back at ground level? A) 40.8 m B) 20.4 m C) 28.8 m D) 81.5 m",
+"vs": "meetOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "A stone is thrown horizontally at 8.0 m/s from the top of a 45 m tower. How far from the base of the tower does it land? A) 24.2 m B) 8.0 m C) 3.03 m D) 36.4 m",
+"vs": "meetOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "A projectile is fired from ground level at 10 m/s at 60 degrees above horizontal. What is its maximum height above the ground? A) 3.83 m B) 0.87 m C) 7.65 m D) 5.20 m",
+"vs": "meetOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "A ball is rolled off a table edge 1.2 m above the floor with horizontal speed 8 m/s. How far horizontally from the table edge does it land? A) 3.96 m B) 9.6 m C) 0.495 m D) 2.42 m",
+"vs": "meetOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1. [Figure: bridge deck 20 m above a river; a ball is thrown horizontally from the deck] A ball leaves the bridge horizontally at 6.0 m/s. (a) Find the time to fall to the water. (b) Find the horizontal distance from the bridge to the splash point. (c) Find the impact speed.",
+"vs": "meetOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 6. [Figure: cannon on a hillside aiming at a lower target 15 m below its muzzle; launch speed 40 m/s at 35 degrees above horizontal] (a) Find the time at which the shell strikes ground level at the target. (b) Find the horizontal range to the target. (c) Find the maximum height reached above the muzzle.",
+"vs": "meetOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "da",
+"text": "En bold kastes vandret fra en 5,0 m høj bro med en fart på 12 m/s. Hvor langt fra broens fod lander bolden i vandet, når luftmodstanden ignoreres?",
+"vs": "meetOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "da",
+"text": "En projektil skydes fra jorden med en fart på 50 m/s i en vinkel på 60 grader over vandret. Hvor længe er projektilen i luften?",
+"vs": "meetOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "2D projectile trajectory landing height horizontal range vertical launch",
+"vs": "meetOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "projectile launched from ground angle find landing range",
+"vs": "meetOut"
+},
+{
+"key": "wpOut",
+"style": "contrast",
+"lang": "en",
+"text": "A constant 50 N force pulls a box 8.0 m along a horizontal floor, with the rope at 60 degrees above horizontal. How much work does the force do on the box? A) 200 J B) 346 J C) 400 J D) 100 J",
+"vs": "stkOut"
+},
+{
+"key": "wpOut",
+"style": "contrast",
+"lang": "en",
+"text": "A machine does 1500 J of work in 25 s. What is its average power? A) 60 W B) 37.5 W C) 1500 W D) 0.017 W",
+"vs": "stkOut"
+},
+{
+"key": "wpOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 120 N force acts on an object moving at 3.0 m/s, with the force 25 degrees from the direction of motion. What is the instantaneous power delivered? A) 326 W B) 360 W C) 152 W D) 40 W",
+"vs": "stkOut"
+},
+{
+"key": "wpOut",
+"style": "contrast",
+"lang": "en",
+"text": "A block slides 5.0 m across a floor while a 12 N kinetic friction force acts directly opposite its motion. What is the work done by friction? A) -60 J B) 60 J C) -12 J D) 0 J",
+"vs": "stkOut"
+},
+{
+"key": "wpOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 2. [Figure: sled pulled along level snow by a rope at 30 degrees above horizontal, tension 150 N, over 20 m] (a) Find the work done by the tension. (b) If the pull takes 10 s, find the average power. (c) Find the work if the rope were horizontal.",
+"vs": "stkOut"
+},
+{
+"key": "wpOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 5. [Figure: car on a straight road, engine force of 2000 N directed along the road, speed 15 m/s at the instant shown] (a) Find the instantaneous power delivered by the engine. (b) Find the work done by the engine over a 100 m stretch at constant force.",
+"vs": "stkOut"
+},
+{
+"key": "wpOut",
+"style": "contrast",
+"lang": "da",
+"text": "En kasse trækkes 15 m hen ad gulvet med en konstant kraft på 80 N, og rebet danner 40 grader med vandret. Hvor meget arbejde udfører kraften på kassen?",
+"vs": "stkOut"
+},
+{
+"key": "wpOut",
+"style": "contrast",
+"lang": "da",
+"text": "En motor udfører 18 kJ arbejde på 6,0 s. Hvad er motorens gennemsnitlige effekt?",
+"vs": "stkOut"
+},
+{
+"key": "wpOut",
+"style": "contrast",
+"lang": "en",
+"text": "work done by angled force over displacement and average power calculator",
+"vs": "stkOut"
+},
+{
+"key": "wpOut",
+"style": "contrast",
+"lang": "en",
+"text": "instantaneous power force velocity angle dot product physics",
+"vs": "stkOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "A ball is thrown from a balcony 12.0 m above the ground with a speed of 15 m/s at 30 degrees above the horizontal. Neglecting air resistance and using g = 9.81 m/s^2, how far from the base of the building does the ball land? (A) 25.1 m (B) 32.5 m (C) 38.9 m (D) 17.4 m (E) 45.0 m",
+"vs": "errOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "A stone is launched from ground level at 20 m/s at 45 degrees. A ledge stands 5.0 m above the launch point. Ignoring drag, at what time does the stone first reach the ledge height? (A) 0.41 s (B) 0.73 s (C) 1.44 s (D) 2.00 s (E) 2.56 s",
+"vs": "errOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "A toy rocket leaves a platform 2.0 m high at 25 m/s, 60 degrees above the horizontal. Using g = 9.81 m/s^2 and no air drag, what is its maximum height above the ground? (A) 23.9 m (B) 25.9 m (C) 21.7 m (D) 27.7 m (E) 2.0 m",
+"vs": "errOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "A pebble leaves a point 1.5 m above the ground at 12 m/s, 35 degrees above the horizontal, with no drag. How far horizontally has it travelled when it hits the ground? (A) 15.7 m (B) 11.5 m (C) 9.8 m (D) 19.4 m (E) 6.9 m",
+"vs": "errOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 3. [Figure: cliff edge with a ball launched from height 8 m at 40 degrees above horizontal toward a pit whose floor is 3 m below the launch point.] a) For v0 = 14 m/s, find the time to land in the pit. b) Find the horizontal distance to the landing point. c) Find the landing speed.",
+"vs": "errOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 5. [Figure: ramp top at 4.0 m, projectile launched at 18 m/s and 50 degrees, landing on a platform at 1.2 m height; grid with marks at x = 10 m and x = 20 m.] a) Find the x position at t = 1.0 s. b) Find the time to reach the platform height. c) Find the landing x coordinate.",
+"vs": "errOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "da",
+"text": "En bold kastes fra 1,5 m højde med 18 m/s under 30 grader over vandret. Hvor langt fra kastepunktet lander den på jorden, når luftmodstanden ignoreres?",
+"vs": "errOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "da",
+"text": "En kugle skydes fra 2 m højde med farten 20 m/s under 50 grader over vandret. Hvilken maksimal højde over jorden når den?",
+"vs": "errOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "projectile landing height differs from launch height range calculator no drag",
+"vs": "errOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "2D projectile trajectory arbitrary launch and landing height velocity angle",
+"vs": "errOut"
+},
+{
+"key": "cycOut",
+"style": "contrast",
+"lang": "en",
+"text": "A closed loop in the pV-plane passes through A (0.020 m^3, 2.0e5 Pa), B (0.050 m^3, 2.0e5 Pa) and C (0.050 m^3, 5.0e4 Pa), with C connected back to A by a straight line. What is the net work done by the gas per cycle? (A) 2.25 kJ (B) 4.5 kJ (C) 6.0 kJ (D) 1.5 kJ (E) 0 J",
+"vs": "mixOut"
+},
+{
+"key": "cycOut",
+"style": "contrast",
+"lang": "en",
+"text": "A monatomic ideal gas (d = 3) is taken around a closed triangular pV cycle and returned to its start. Which quantity is zero for the whole closed cycle? (A) heat Q (B) work W (C) entropy change of the gas (D) energy transferred to the surroundings in the isobaric leg (E) pressure at the entry point",
+"vs": "mixOut"
+},
+{
+"key": "cycOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 2.0 mol diatomic ideal gas is taken around a rectangular cycle in the pV-diagram counter-clockwise. Does the loop act as an engine or a refrigerator, and is the net work positive? (A) engine, positive (B) engine, negative (C) refrigerator, positive (D) refrigerator, negative (E) neither",
+"vs": "mixOut"
+},
+{
+"key": "cycOut",
+"style": "contrast",
+"lang": "en",
+"text": "A gas is taken around a clockwise pV loop with net work done by the gas on its surroundings of 1.8 kJ. Which statement about the sign of the net work and the cycle type is correct? (A) negative, refrigerator (B) positive, engine (C) positive, refrigerator (D) negative, engine (E) zero, engine",
+"vs": "mixOut"
+},
+{
+"key": "cycOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 4. [Figure: rectangular pV loop with vertices 1 (1.0 L, 3.0 bar), 2 (3.0 L, 3.0 bar), 3 (3.0 L, 1.0 bar), 4 (1.0 L, 1.0 bar), traversed 1 to 2 to 3 to 4 to 1.] a) Compute the net work per cycle. b) Find the net heat exchanged over the loop for a monatomic gas. c) State whether the loop acts as an engine or a refrigerator.",
+"vs": "mixOut"
+},
+{
+"key": "cycOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 2. [Figure: triangular pV loop A to B to C to A, with an isochoric leg A to B, an isothermal leg B to C and a straight leg C to A; 1 mol of monatomic gas.] a) Find the entropy change on each leg. b) Find the total entropy change over the loop. c) Explain why the total is what it is.",
+"vs": "mixOut"
+},
+{
+"key": "cycOut",
+"style": "contrast",
+"lang": "da",
+"text": "Et lukket kredsløb i et pV-diagram er et rektangel med hjørner ved 1 L og 3 L samt 1 bar og 4 bar. Er nettoarbejdet positivt eller negativt, og er kredsløbet en varmemaskine?",
+"vs": "mixOut"
+},
+{
+"key": "cycOut",
+"style": "contrast",
+"lang": "da",
+"text": "Hvad er entropiændringen for gassen efter ét fuldt kredsløb i et pV-diagram, og hvorfor?",
+"vs": "mixOut"
+},
+{
+"key": "cycOut",
+"style": "contrast",
+"lang": "en",
+"text": "pV diagram closed cycle net work engine or refrigerator sign",
+"vs": "mixOut"
+},
+{
+"key": "cycOut",
+"style": "contrast",
+"lang": "en",
+"text": "polygon pV cycle entropy change per leg ideal gas calculator",
+"vs": "mixOut"
+},
+{
+"key": "dgElecOut",
+"style": "contrast",
+"lang": "en",
+"text": "Two point charges, -2 uC at (0, 0) and +2 uC at (2 m, 0), lie in a plane. Probe points P1 = (1 m, 1 m), P2 = (1 m, 0.2 m) and P3 = (3 m, 0) are marked. Ranking the electric field magnitudes from largest to smallest, which order is correct? (A) P2, P1, P3 (B) P1, P2, P3 (C) P3, P1, P2 (D) P2, P3, P1 (E) P3, P2, P1",
+"vs": "chgOut"
+},
+{
+"key": "dgElecOut",
+"style": "contrast",
+"lang": "en",
+"text": "An electron (q = -1.6e-19 C) moves from a point where V = 12 V to a point where V = 5.0 V in a region of fixed planar charges. What is the work done by the electric field on the electron? (A) -1.1e-18 J (B) +1.1e-18 J (C) -2.6e-18 J (D) +2.6e-18 J (E) zero",
+"vs": "chgOut"
+},
+{
+"key": "dgElecOut",
+"style": "contrast",
+"lang": "en",
+"text": "Two equal and opposite charges sit on a plane at (0, 0) and (0, 0.6 m). A probe point lies on the perpendicular bisector of the pair. What is the electric potential there, relative to infinity? (A) zero (B) a maximum (C) positive and nonzero (D) negative and nonzero (E) undefined",
+"vs": "chgOut"
+},
+{
+"key": "dgElecOut",
+"style": "contrast",
+"lang": "en",
+"text": "A +1.5 nC test charge is placed at a probe point (0.4 m, 0.3 m) near two source charges in the plane, where the electric field is 2.0e3 N/C. What is the magnitude of the force on the test charge? (A) 3.0e-6 N (B) 1.3e-6 N (C) 7.5e-7 N (D) 2.0e3 N (E) 1.5e-9 N",
+"vs": "chgOut"
+},
+{
+"key": "dgElecOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 3. [Figure: square 2 m across with +3 nC charge at top-left and -3 nC charge at bottom-right, probe points A to D at the midpoints of the four sides, grid in metres.] a) Rank the field magnitudes at A to D. b) Rank the potential at A to D. c) Find the force on an electron placed at point A.",
+"vs": "chgOut"
+},
+{
+"key": "dgElecOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1. [Figure: plane with three source charges q1 = +5 nC, q2 = -2 nC and q3 = +1 nC at marked coordinates, probes 1, 2 and 3 marked, and a test charge q0 = +1 uC.] a) Which probe has the largest field magnitude. b) Find the work done by the field if q0 moves from probe 1 to probe 3. c) Find the force on the test charge at probe 2.",
+"vs": "chgOut"
+},
+{
+"key": "dgElecOut",
+"style": "contrast",
+"lang": "da",
+"text": "En elektron placeres i et punkt mellem en +3 nC og en -3 nC ladning i et plan. Hvilken kraft og hvilket arbejde får den af feltet, når den flyttes 3 cm?",
+"vs": "chgOut"
+},
+{
+"key": "dgElecOut",
+"style": "contrast",
+"lang": "da",
+"text": "Hvilket af de markerede prøvepunkter i et plan har det største potentiale, når de ligger tæt på to ladninger af modsat fortegn?",
+"vs": "chgOut"
+},
+{
+"key": "dgElecOut",
+"style": "contrast",
+"lang": "en",
+"text": "2D electrostatics sketch rank electric field probe points potential planar charges",
+"vs": "chgOut"
+},
+{
+"key": "dgElecOut",
+"style": "contrast",
+"lang": "en",
+"text": "electron force and work from field two point charges plane probes",
+"vs": "chgOut"
+},
+{
+"key": "moiOut",
+"style": "contrast",
+"lang": "en",
+"text": "A uniform solid disk of mass 2.0 kg and radius 0.30 m has a 0.10 m radius hole drilled through its centre. What is the moment of inertia about the central axis perpendicular to the disk? (A) 0.0889 kg m^2 (B) 0.0900 kg m^2 (C) 0.0111 kg m^2 (D) 0.1800 kg m^2 (E) 0.0222 kg m^2",
+"vs": "dgMoiOut"
+},
+{
+"key": "moiOut",
+"style": "contrast",
+"lang": "en",
+"text": "A uniform thin rod of mass 3.0 kg and length 1.2 m. What is its moment of inertia about an axis perpendicular to the rod located 0.40 m from its centre? (A) 0.36 kg m^2 (B) 0.48 kg m^2 (C) 0.84 kg m^2 (D) 0.12 kg m^2 (E) 1.20 kg m^2",
+"vs": "dgMoiOut"
+},
+{
+"key": "moiOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 4.0 kg uniform rectangular plate measures 0.50 m by 0.20 m. What is its moment of inertia about an axis perpendicular to its plane through its centre? (A) 0.0967 kg m^2 (B) 0.2000 kg m^2 (C) 0.0400 kg m^2 (D) 0.1333 kg m^2 (E) 0.5000 kg m^2",
+"vs": "dgMoiOut"
+},
+{
+"key": "moiOut",
+"style": "contrast",
+"lang": "en",
+"text": "A solid cylinder of mass 5.0 kg and radius 0.20 m has a 1.0 kg point mass attached at 0.50 m from the axis. What is the total moment of inertia about the cylinder axis? (A) 0.35 kg m^2 (B) 0.10 kg m^2 (C) 0.25 kg m^2 (D) 0.60 kg m^2 (E) 1.10 kg m^2",
+"vs": "dgMoiOut"
+},
+{
+"key": "moiOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 2. [Figure: a 0.8 m rod attached to a solid disk of radius 0.5 m, with a drilled hole of radius 0.1 m in the disk centred 0.2 m from the rod end.] a) Set up the composite decomposition with signs. b) Compute the total moment of inertia about the rod end. c) Explain how the hole contributes.",
+"vs": "dgMoiOut"
+},
+{
+"key": "moiOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 4. [Figure: solid cylinder with two symmetric drilled holes in its flat face, each at 0.15 m from the axis, hole radius 0.03 m.] a) Compute the moment of inertia about the cylinder axis. b) Find the parallel-axis shift needed for an axis through one hole centre. c) Comment on the sign used for the hole masses.",
+"vs": "dgMoiOut"
+},
+{
+"key": "moiOut",
+"style": "contrast",
+"lang": "da",
+"text": "Hvad er inertimomentet for en tynd stang på 0,8 kg og længde 0,6 m om en akse gennem den ene ende?",
+"vs": "dgMoiOut"
+},
+{
+"key": "moiOut",
+"style": "contrast",
+"lang": "da",
+"text": "Hvordan trækker man et boret hul fra en sammensat skive, og hvad er inertimomentet om en akse forskudt 0,2 m fra centrum?",
+"vs": "dgMoiOut"
+},
+{
+"key": "moiOut",
+"style": "contrast",
+"lang": "en",
+"text": "moment of inertia composite object subtract drilled hole negative mass",
+"vs": "dgMoiOut"
+},
+{
+"key": "moiOut",
+"style": "contrast",
+"lang": "en",
+"text": "parallel axis theorem composite rod disk inertia calculator sum of shapes",
+"vs": "dgMoiOut"
+},
+{
+"key": "wpOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 40 N force acts at 60 degrees above the horizontal on a crate that moves 8.0 m along a floor. How much work does the force do on the crate? (A) 160 J (B) 277 J (C) 320 J (D) 138 J (E) 40 J",
+"vs": "dgPulOut"
+},
+{
+"key": "wpOut",
+"style": "contrast",
+"lang": "en",
+"text": "A hoist lifts a 1.2 kN load 15 m in 20 s at constant speed. What is the average power delivered by the hoist? (A) 900 W (B) 1.2 kW (C) 18 kW (D) 75 W (E) 180 W",
+"vs": "dgPulOut"
+},
+{
+"key": "wpOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 500 N force makes a 25 degree angle with the velocity of a sled moving at 4.0 m/s. What is the instantaneous power delivered by the force? (A) 1.81 kW (B) 2.00 kW (C) 0.94 kW (D) 2.11 kW (E) 500 W",
+"vs": "dgPulOut"
+},
+{
+"key": "wpOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 5.0 kg block slides 3.0 m across a rough table with kinetic friction coefficient 0.20. What is the work done by friction on the block? (A) -29 J (B) +29 J (C) -15 J (D) +147 J (E) 0 J",
+"vs": "dgPulOut"
+},
+{
+"key": "wpOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 2. [Figure: a sled on a 20 degree ramp pulled by a rope at 35 degrees above the slope, sled displacement 12 m along the slope.] a) Find the work done by the rope force F = 150 N. b) Find the average power if the trip takes 6 s. c) Find the instantaneous power at speed 1.5 m/s.",
+"vs": "dgPulOut"
+},
+{
+"key": "wpOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1. [Figure: ladder hoist with a cable at 35 degrees above horizontal, load moving 9 m horizontally at constant speed under a 400 N cable force.] a) Compute the work done by the cable. b) Compute the average power over 3 s. c) Explain the sign of the work.",
+"vs": "dgPulOut"
+},
+{
+"key": "wpOut",
+"style": "contrast",
+"lang": "da",
+"text": "En kasse trækkes 12 m med en kraft på 80 N, der virker 30 grader over vandret. Hvor meget arbejde udfører kraften?",
+"vs": "dgPulOut"
+},
+{
+"key": "wpOut",
+"style": "contrast",
+"lang": "da",
+"text": "En motor yder konstant effekt 3 kW i 45 s. Hvor stort er det udførte arbejde?",
+"vs": "dgPulOut"
+},
+{
+"key": "wpOut",
+"style": "contrast",
+"lang": "en",
+"text": "work done by constant force at angle W = F s cos calculator",
+"vs": "dgPulOut"
+},
+{
+"key": "wpOut",
+"style": "contrast",
+"lang": "en",
+"text": "mechanical power from force and speed at angle instantaneous power",
+"vs": "dgPulOut"
+},
+{
+"key": "ilOut",
+"style": "contrast",
+"lang": "en",
+"text": "A rectangular current loop of width 0.10 m carries 2.0 A and sits in a field that is 0.30 T out of the page at its top edge and 0.12 T out of the page at its bottom edge. Including gravity on a 15 g loop, what is the net vertical force? (A) -0.111 N (B) +0.036 N (C) -0.036 N (D) +0.111 N (E) 0 N",
+"vs": "dgWireOut"
+},
+{
+"key": "ilOut",
+"style": "contrast",
+"lang": "en",
+"text": "A horizontal loop of width 8.0 cm carries 1.5 A. The field is 0.25 T at the top edge and 0.10 T at the bottom edge, both into the page. What is the magnitude of the net magnetic force on the loop? (A) 0.018 N (B) 0.030 N (C) 0.012 N (D) 0.150 N (E) 0.000 N",
+"vs": "dgWireOut"
+},
+{
+"key": "ilOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 3.0 g loop of width 0.08 m is held in a region where the field differs by 0.15 T between its top and bottom edges. What current is needed for the magnetic force to exactly balance gravity? (A) 2.45 A (B) 0.37 A (C) 4.90 A (D) 0.98 A (E) 1.23 A",
+"vs": "dgWireOut"
+},
+{
+"key": "ilOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 20 g loop of width 0.10 m carries 1.0 A where the field difference across its width is 0.20 T. Including gravity, what is the net vertical force on the loop? (A) about 0.18 N downward (B) about 0.18 N upward (C) about 0.02 N upward (D) about 0.02 N downward (E) zero",
+"vs": "dgWireOut"
+},
+{
+"key": "ilOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1. [Figure: square loop of side 0.15 m in a region where the out-of-page field decreases with height y, with B_top and B_bot marked at the edges, loop current 3.0 A counter-clockwise, loop mass 25 g.] a) Find the net vertical force including gravity. b) Find the acceleration. c) If the loop moves upward at 0.5 m/s with 0.2 ohm resistance, find the induced current.",
+"vs": "dgWireOut"
+},
+{
+"key": "ilOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 3. [Figure: magnet poles with a rectangular wire loop of width 0.12 m, field stronger above than below, loop current 2.2 A clockwise, loop mass 8 g.] a) Decide the direction of the net force. b) Find the magnitude of the magnetic force. c) Say how the answer changes if the current reverses.",
+"vs": "dgWireOut"
+},
+{
+"key": "ilOut",
+"style": "contrast",
+"lang": "da",
+"text": "En rektangulær strømsløjfe ligger i et magnetfelt, der er stærkere i toppen end i bunden. Hvad er nettokraften, når strømmen er 2 A og bredden er 0,1 m?",
+"vs": "dgWireOut"
+},
+{
+"key": "ilOut",
+"style": "contrast",
+"lang": "da",
+"text": "En lukket strømsløjfe med masse 10 g hænger i et felt, der varierer med højden. Hvilken strøm skal den have, for at den magnetiske kraft balancerer tyngden?",
+"vs": "dgWireOut"
+},
+{
+"key": "ilOut",
+"style": "contrast",
+"lang": "en",
+"text": "magnetic force on rectangular current loop nonuniform field top bottom",
+"vs": "dgWireOut"
+},
+{
+"key": "ilOut",
+"style": "contrast",
+"lang": "en",
+"text": "loop in inhomogeneous magnetic field net force gravity balance current",
+"vs": "dgWireOut"
+},
+{
+"key": "grOut",
+"style": "contrast",
+"lang": "en",
+"text": "A satellite orbits Earth at 400 km altitude (M = 5.972e24 kg, R = 6.371e6 m). What is its circular orbital speed? (A) 7.67 km/s (B) 11.2 km/s (C) 6.25 km/s (D) 9.81 km/s (E) 3.99 km/s",
+"vs": "geOut"
+},
+{
+"key": "grOut",
+"style": "contrast",
+"lang": "en",
+"text": "What is the escape speed from the surface of the Moon (M = 7.342e22 kg, R = 1.737e6 m)? (A) 2.37 km/s (B) 1.68 km/s (C) 11.2 km/s (D) 5.00 km/s (E) 0.97 km/s",
+"vs": "geOut"
+},
+{
+"key": "grOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 500 kg satellite moves in a circular orbit of radius 7000 km around Earth. What is its total mechanical energy? (A) -1.4e10 J (B) -2.8e10 J (C) +1.4e10 J (D) -7.0e6 J (E) -1.0e11 J",
+"vs": "geOut"
+},
+{
+"key": "grOut",
+"style": "contrast",
+"lang": "en",
+"text": "What is the Schwarzschild radius of a black hole of 10 solar masses? (A) about 30 km (B) about 295 km (C) about 3 km (D) about 1.5 km (E) about 3000 km",
+"vs": "geOut"
+},
+{
+"key": "grOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 3. [Figure: Earth with a satellite drawn in a circular orbit at altitude h above the surface; preset table Earth M = 5.972e24 kg, R = 6.371e6 m.] a) Find the orbital speed for h = 550 km. b) Find the orbital period. c) Find the escape speed from that orbital radius.",
+"vs": "geOut"
+},
+{
+"key": "grOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1. [Figure: table of central bodies; Mars with M = 6.417e23 kg and R = 3.390e6 m, and a 300 kg probe at 200 km altitude.] a) Compute the circular orbit speed. b) Compute the total mechanical energy of the probe. c) Compute the escape speed at the same altitude.",
+"vs": "geOut"
+},
+{
+"key": "grOut",
+"style": "contrast",
+"lang": "da",
+"text": "Hvad er undslipningshastigheden fra Mars' overflade, hvis Mars har masse 6,417e23 kg og radius 3,39e6 m?",
+"vs": "geOut"
+},
+{
+"key": "grOut",
+"style": "contrast",
+"lang": "da",
+"text": "En satellit kredser i 600 km højde over Jorden. Hvor lang tid tager én omgang?",
+"vs": "geOut"
+},
+{
+"key": "grOut",
+"style": "contrast",
+"lang": "en",
+"text": "circular orbit speed escape velocity central body preset Earth Mars",
+"vs": "geOut"
+},
+{
+"key": "grOut",
+"style": "contrast",
+"lang": "en",
+"text": "satellite altitude orbital speed period calculator Earth Moon",
+"vs": "geOut"
+},
+{
+"key": "ppOut",
+"style": "contrast",
+"lang": "en",
+"text": "A uniform rod of mass 2.0 kg and length 1.0 m pivots at one end and swings as a physical pendulum. What is its small-angle period? (A) 1.64 s (B) 2.01 s (C) 1.27 s (D) 0.82 s (E) 2.56 s",
+"vs": "odeOut"
+},
+{
+"key": "ppOut",
+"style": "contrast",
+"lang": "en",
+"text": "A physical pendulum has mass 1.5 kg, pivot-to-centre-of-mass distance 0.25 m and small-angle period 2.0 s. What is its moment of inertia about the pivot? (A) 0.37 kg m^2 (B) 0.09 kg m^2 (C) 1.23 kg m^2 (D) 0.73 kg m^2 (E) 0.12 kg m^2",
+"vs": "odeOut"
+},
+{
+"key": "ppOut",
+"style": "contrast",
+"lang": "en",
+"text": "A point mass of 0.4 kg hangs on a massless string of length 0.80 m. Using T0 = 2 pi sqrt(I/(m g d)) for the small-angle period, what is the result? (A) 1.79 s (B) 1.00 s (C) 2.50 s (D) 0.56 s (E) 3.58 s",
+"vs": "odeOut"
+},
+{
+"key": "ppOut",
+"style": "contrast",
+"lang": "en",
+"text": "A physical pendulum has I = 0.8 kg m^2, mass 2.0 kg and small-angle period 2.5 s. What is the pivot-to-centre-of-mass distance? (A) 0.26 m (B) 0.52 m (C) 0.13 m (D) 1.04 m (E) 0.40 m",
+"vs": "odeOut"
+},
+{
+"key": "ppOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 3. [Figure: uniform meter stick of mass 0.50 kg hung from a pivot at the 0.30 m mark, length 1.00 m.] a) Find I about the pivot. b) Find the small-angle period. c) Find the pivot position that gives T = 1.5 s.",
+"vs": "odeOut"
+},
+{
+"key": "ppOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1. [Figure: uniform disk of radius 0.50 m and mass 3.0 kg hung from a nail through a point on its rim.] a) Find I about the nail. b) Find the small-angle period. c) Describe how the period changes if the release angle is increased to 10 degrees.",
+"vs": "odeOut"
+},
+{
+"key": "ppOut",
+"style": "contrast",
+"lang": "da",
+"text": "En tynd stang på 1,2 m og 1,5 kg hænger fra den ene ende. Hvad er perioden for små udsving?",
+"vs": "odeOut"
+},
+{
+"key": "ppOut",
+"style": "contrast",
+"lang": "da",
+"text": "Hvor langt fra ophænget skal tyngdepunktet ligge, for at en fysisk pendul på 2 kg med I = 0,8 kg m^2 får perioden 2,5 s?",
+"vs": "odeOut"
+},
+{
+"key": "ppOut",
+"style": "contrast",
+"lang": "en",
+"text": "physical pendulum small angle period from moment of inertia pivot distance",
+"vs": "odeOut"
+},
+{
+"key": "ppOut",
+"style": "contrast",
+"lang": "en",
+"text": "pendulum period solve unknown moment of inertia mass pivot to centre",
+"vs": "odeOut"
+},
+{
+"key": "impOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 0.15 kg baseball moving at +30 m/s is struck and leaves at -40 m/s in a contact time of 2.0 ms. What is the magnitude of the average force? (A) 5.3 kN (B) 2.6 kN (C) 10.5 kN (D) 0.42 kN (E) 1.2 kN",
+"vs": "dgFbdOut"
+},
+{
+"key": "impOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 0.50 kg ball has velocity (4, 0) m/s and then (0, 3) m/s after a 0.02 s contact. What is the magnitude of the average force? (A) 125 N (B) 62.5 N (C) 25 N (D) 250 N (E) 2.5 N",
+"vs": "dgFbdOut"
+},
+{
+"key": "impOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 1200 kg car travels at 25 m/s. What is its kinetic energy? (A) 375 kJ (B) 750 kJ (C) 187.5 kJ (D) 30 MJ (E) 1.5 MJ",
+"vs": "dgFbdOut"
+},
+{
+"key": "impOut",
+"style": "contrast",
+"lang": "en",
+"text": "What impulse is required to bring a 0.80 kg cart moving at 6.0 m/s to rest? (A) 4.8 N s (B) 2.4 N s (C) 7.2 N s (D) 0.8 N s (E) 6.0 N s",
+"vs": "dgFbdOut"
+},
+{
+"key": "impOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1. [Figure: 0.20 kg ball hits a wall at 45 degrees, with incoming and outgoing velocity vectors of 10 m/s each, contact time 5 ms.] a) Find the impulse vector. b) Find the average force. c) Compare the kinetic energy before and after.",
+"vs": "dgFbdOut"
+},
+{
+"key": "impOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 3. [Figure: racket hitting a 5 g shuttlecock; incoming velocity 60 m/s horizontal, outgoing 80 m/s at 20 degrees above horizontal, contact time 4 ms.] a) Find the impulse components. b) Find the average force. c) Find the average power delivered during the contact.",
+"vs": "dgFbdOut"
+},
+{
+"key": "impOut",
+"style": "contrast",
+"lang": "da",
+"text": "En 0,4 kg bold rammer en væg med 15 m/s og sprætter tilbage med 12 m/s på 10 ms. Hvad er den gennemsnitlige kraft på bolden?",
+"vs": "dgFbdOut"
+},
+{
+"key": "impOut",
+"style": "contrast",
+"lang": "da",
+"text": "Hvilken impuls skal der til for at standse en 1200 kg bil, der kører 20 m/s?",
+"vs": "dgFbdOut"
+},
+{
+"key": "impOut",
+"style": "contrast",
+"lang": "en",
+"text": "2D impulse momentum average force contact time vector calculator",
+"vs": "dgFbdOut"
+},
+{
+"key": "impOut",
+"style": "contrast",
+"lang": "en",
+"text": "impulse change in momentum average force from velocity vectors",
+"vs": "dgFbdOut"
+},
+{
+"key": "pwOut",
+"style": "contrast",
+"lang": "en",
+"text": "A particle has potential energy U(x) = x^4 - 4x^2 in joules with x in metres. Which equilibria are stable? (A) x = 0 (B) x = +/- sqrt(2) m (C) x = +/- 2 m (D) x = 0 and x = 2 m (E) none",
+"vs": "suvOut"
+},
+{
+"key": "pwOut",
+"style": "contrast",
+"lang": "en",
+"text": "A particle moves under F(x) = 10x - 2x^2 newtons with x in metres. What is the work done as x goes from 1 m to 3 m? (A) 22.7 J (B) 27.0 J (C) 4.3 J (D) 8.0 J (E) 13.3 J",
+"vs": "suvOut"
+},
+{
+"key": "pwOut",
+"style": "contrast",
+"lang": "en",
+"text": "A potential energy U(x) = 5x^2 - 20x joules has its equilibrium at some point. What is the equilibrium position and the effective spring constant there? (A) x = 2 m, k = 10 N/m (B) x = 2 m, k = 5 N/m (C) x = 4 m, k = 10 N/m (D) x = -2 m, k = 20 N/m (E) x = 0, k = 0",
+"vs": "suvOut"
+},
+{
+"key": "pwOut",
+"style": "contrast",
+"lang": "en",
+"text": "A force F(x) = -3x^3 N acts on a particle with x in metres. What is the work done from x = 0 to x = 2 m? (A) -12 J (B) +12 J (C) -6 J (D) +6 J (E) -24 J",
+"vs": "suvOut"
+},
+{
+"key": "pwOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 2. [Figure: potential energy graph U(x) with two wells at x = -1.5 m and x = 1.5 m separated by a barrier at x = 0.] a) Find the force expression. b) Identify the equilibria. c) Determine whether each well is stable and estimate the small-oscillation frequency.",
+"vs": "suvOut"
+},
+{
+"key": "pwOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 4. [Figure: graph of a nonlinear force F(x) versus x between x = 0.5 m and x = 2.5 m, curve labelled F = 4x - x^2 N.] a) Find the work done between the two ends. b) Find the change in potential energy. c) Verify the work with numerical Simpson integration.",
+"vs": "suvOut"
+},
+{
+"key": "pwOut",
+"style": "contrast",
+"lang": "da",
+"text": "Potentialet U(x) = 3x^2 - x^3 (J) med x i meter. Hvor ligger ligevægtspunkterne?",
+"vs": "suvOut"
+},
+{
+"key": "pwOut",
+"style": "contrast",
+"lang": "da",
+"text": "Bestem arbejdet udført af kraften F(x) = 4x - x^2 fra x = 0 til x = 3 m.",
+"vs": "suvOut"
+},
+{
+"key": "pwOut",
+"style": "contrast",
+"lang": "en",
+"text": "potential energy U(x) equilibrium stability force -dU/dx calculator",
+"vs": "suvOut"
+},
+{
+"key": "pwOut",
+"style": "contrast",
+"lang": "en",
+"text": "work integral of variable force F(x) Simpson rule one dimension",
+"vs": "suvOut"
+},
+{
+"key": "dgFbdOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 4.0 kg block sits at rest on a 35 degree slope, held there by friction. Which forces form its free-body diagram? (A) weight, normal force, static friction (B) weight, normal force, applied torque (C) weight and normal force only (D) weight, tension, normal force, friction (E) weight, normal force, kinetic friction, drag",
+"vs": "eqOut"
+},
+{
+"key": "dgFbdOut",
+"style": "contrast",
+"lang": "en",
+"text": "A crate is held at rest on a horizontal floor by a rope pulling up and to the right at 30 degrees. Which compass direction does friction point? (A) left (B) right (C) up (D) down (E) zero",
+"vs": "eqOut"
+},
+{
+"key": "dgFbdOut",
+"style": "contrast",
+"lang": "en",
+"text": "A box slides up a smooth incline while being pushed up the slope. Which direction does the normal force point? (A) perpendicular, away from the surface (B) along the slope, upward (C) straight down (D) horizontal to the right (E) zero",
+"vs": "eqOut"
+},
+{
+"key": "dgFbdOut",
+"style": "contrast",
+"lang": "en",
+"text": "A block is pushed up a rough 20 degree incline at constant speed by a force parallel to the slope. Which direction does kinetic friction point? (A) down the slope (B) up the slope (C) horizontal (D) zero (E) perpendicular to the slope",
+"vs": "eqOut"
+},
+{
+"key": "dgFbdOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1. [Figure: 6 kg block on a 25 degree slope pushed up the incline by an external force; compass rose A to H; block accelerating up the slope.] a) Name each force. b) Pick compass letters for each force. c) Determine whether friction points up or down the slope.",
+"vs": "eqOut"
+},
+{
+"key": "dgFbdOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 2. [Figure: bowling ball sliding right on a rough horizontal floor, compass rose A to H showing arrow positions.] a) Pick compass letters for friction and the normal force. b) State whether the net force is zero. c) Explain what happens if the floor is smooth.",
+"vs": "eqOut"
+},
+{
+"key": "dgFbdOut",
+"style": "contrast",
+"lang": "da",
+"text": "En klods på et skråplan holdes i ro med en kraft op ad planet. Hvilken retning har normalkraften?",
+"vs": "eqOut"
+},
+{
+"key": "dgFbdOut",
+"style": "contrast",
+"lang": "da",
+"text": "Hvilke kræfter indgår i frilægningsdiagrammet for en kasse, der står stille på et vandret gulv med friktion?",
+"vs": "eqOut"
+},
+{
+"key": "dgFbdOut",
+"style": "contrast",
+"lang": "en",
+"text": "free body diagram incline block friction direction up slope compass letters",
+"vs": "eqOut"
+},
+{
+"key": "dgFbdOut",
+"style": "contrast",
+"lang": "en",
+"text": "net force zero block at rest incline friction direction matcher",
+"vs": "eqOut"
+},
+{
+"key": "ipOut",
+"style": "contrast",
+"lang": "en",
+"text": "A projectile launched from level ground lands at range R = 40 m with peak height h_max = 10 m. What launch speed is needed? (A) 19.8 m/s (B) 14.0 m/s (C) 28.0 m/s (D) 9.9 m/s (E) 39.6 m/s",
+"vs": "plOut"
+},
+{
+"key": "ipOut",
+"style": "contrast",
+"lang": "en",
+"text": "A ball launched at 30 degrees from ground level must hit a point 25 m away at ground level. What launch speed is needed? (A) 16.8 m/s (B) 12.4 m/s (C) 21.6 m/s (D) 9.5 m/s (E) 24.3 m/s",
+"vs": "plOut"
+},
+{
+"key": "ipOut",
+"style": "contrast",
+"lang": "en",
+"text": "A boat takes twice as long to go upstream as downstream over equal distances, with a river current of 2.0 m/s. What is the boat speed relative to the water? (A) 6.0 m/s (B) 4.0 m/s (C) 2.0 m/s (D) 3.0 m/s (E) 8.0 m/s",
+"vs": "plOut"
+},
+{
+"key": "ipOut",
+"style": "contrast",
+"lang": "en",
+"text": "A projectile is launched at 18 m/s from ground level toward a target at x = 20 m, y = 5 m. Which launch angle is the lower solution? (A) about 31 degrees (B) about 70 degrees (C) 45 degrees (D) 5 degrees (E) no solution",
+"vs": "plOut"
+},
+{
+"key": "ipOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1. [Figure: ball launched from ground toward a target on a raised platform at x = 30 m, y = 4 m.] a) Find the speed needed at 40 degrees. b) Find the speed needed at 60 degrees. c) Say which angle needs less speed.",
+"vs": "plOut"
+},
+{
+"key": "ipOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 3. [Figure: river 80 m wide, current arrow 1.5 m/s to the right, boat with 2.5 m/s speed relative to the water.] a) Find the heading that crosses directly. b) Find the crossing time. c) Find the downstream drift if the boat heads straight across.",
+"vs": "plOut"
+},
+{
+"key": "ipOut",
+"style": "contrast",
+"lang": "da",
+"text": "En bold skal ramme et mål 30 m væk og 4 m oppe, og den sendes af med 20 m/s. Hvilke vinkler kan bruges?",
+"vs": "plOut"
+},
+{
+"key": "ipOut",
+"style": "contrast",
+"lang": "da",
+"text": "En båd skal ro direkte over en flod med strøm 2 m/s. I hvilken retning skal den ro, hvis dens fart i vandet er 3 m/s?",
+"vs": "plOut"
+},
+{
+"key": "ipOut",
+"style": "contrast",
+"lang": "en",
+"text": "find launch speed and angle projectile hits target coordinates",
+"vs": "plOut"
+},
+{
+"key": "ipOut",
+"style": "contrast",
+"lang": "en",
+"text": "river crossing heading crosswind calculator relative velocity boat",
+"vs": "plOut"
+},
+{
+"key": "calOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 0.40 kg block of ice at -12 °C is warmed, melted, and the resulting water is heated to 25 °C. Using c_ice = 2.1 kJ/(kg K), L_f = 334 kJ/kg and c_water = 4.18 kJ/(kg K), what total heat must be supplied? (A) 0.10 MJ (B) 0.16 MJ (C) 0.19 MJ (D) 0.34 MJ",
+"vs": "graphOut"
+},
+{
+"key": "calOut",
+"style": "contrast",
+"lang": "en",
+"text": "A freezer with COP = 2.5 must remove 600 kJ of heat from 2.0 kg of water at 20 °C to turn it into ice at -5 °C. How much electrical energy does the freezer consume? (A) 240 kJ (B) 600 kJ (C) 1.5 MJ (D) 2.5 MJ",
+"vs": "graphOut"
+},
+{
+"key": "calOut",
+"style": "contrast",
+"lang": "en",
+"text": "150 g of water at 30 °C is poured into a cup and 30 g of ice at 0 °C is dropped in. Neglecting the cup, what is the final temperature of the mixture? (A) 0 °C (B) 4.6 °C (C) 12 °C (D) 18 °C",
+"vs": "graphOut"
+},
+{
+"key": "calOut",
+"style": "contrast",
+"lang": "en",
+"text": "A student plots a heating curve for 1.0 kg of ice starting at -20 °C. Which quantities are needed to find the total energy through melting and boiling up to steam at 100 °C? (A) only c_ice (B) the latent heats of fusion and vaporisation together with the specific heats (C) the slope of the curve (D) the area under the curve",
+"vs": "graphOut"
+},
+{
+"key": "calOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1.\n[Figure: insulated kettle-style container with an electric heater, thermometer, and a block of ice labelled -15 °C]\n(a) How much heat is needed to melt 0.80 kg of this ice and warm the water to 60 °C?\n(b) If the heater delivers 1.2 kW at 70 % efficiency, how long does the process take?\n(c) Explain in one line why the temperature stays at 0 °C during melting.",
+"vs": "graphOut"
+},
+{
+"key": "calOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 2.\n[Figure: schematic of a household freezer with a compressor, condenser fins, and a box containing 3.0 kg of water at 18 °C]\n(a) Find the heat that must be removed to freeze the water completely and cool the ice to -10 °C.\n(b) The freezer has a COP of 1.8. Find the electrical work required.\n(c) Estimate the time needed if the freezer removes heat at 150 W on average.",
+"vs": "graphOut"
+},
+{
+"key": "calOut",
+"style": "contrast",
+"lang": "da",
+"text": "En 0,4 kg isblok på -12 °C skal opvarmes, smeltes, og vandet varmes op til 25 °C. Hvor meget varme skal der tilføres i alt? Brug c_is = 2,1 kJ/(kg K), L_f = 334 kJ/kg og c_vand = 4,18 kJ/(kg K).",
+"vs": "graphOut"
+},
+{
+"key": "calOut",
+"style": "contrast",
+"lang": "da",
+"text": "En fryser med COP = 2,5 skal fjerne 600 kJ varme fra 2 kg vand ved 20 °C, så vandet bliver til is ved -5 °C. Hvor stor elektrisk energi bruger fryseren?",
+"vs": "graphOut"
+},
+{
+"key": "calOut",
+"style": "contrast",
+"lang": "en",
+"text": "multi-phase water heating freezing energy calculator with freezer COP and latent heat",
+"vs": "graphOut"
+},
+{
+"key": "calOut",
+"style": "contrast",
+"lang": "en",
+"text": "ice melting to boiling water total heat calculation specific heat latent heat",
+"vs": "graphOut"
+},
+{
+"key": "engOut",
+"style": "contrast",
+"lang": "en",
+"text": "A heat engine absorbs 800 J from a hot reservoir at 500 K and rejects heat to a cold reservoir at 300 K. What is the maximum possible efficiency? (A) 0.25 (B) 0.40 (C) 0.60 (D) 0.75",
+"vs": "dgThOut"
+},
+{
+"key": "engOut",
+"style": "contrast",
+"lang": "en",
+"text": "A Carnot refrigerator keeps a cold space at 273 K in a room at 298 K. What is its coefficient of performance as a refrigerator? (A) 0.92 (B) 9.1 (C) 10.9 (D) 11.9",
+"vs": "dgThOut"
+},
+{
+"key": "engOut",
+"style": "contrast",
+"lang": "en",
+"text": "A heat pump delivers 3.6 kW to a house while drawing 1.0 kW of electric power. What is its COP and how much heat is taken from the outside air? (A) 2.6 (B) 3.6 (C) 2.6 kW outside, COP 3.6 (D) 1.0 kW outside, COP 1.0",
+"vs": "dgThOut"
+},
+{
+"key": "engOut",
+"style": "contrast",
+"lang": "en",
+"text": "A real engine does 120 J of work per cycle while absorbing 400 J from its hot reservoir. What is its efficiency and how much heat does it reject per cycle? (A) 0.30, 280 J (B) 0.30, 520 J (C) 0.70, 280 J (D) 0.12, 280 J",
+"vs": "dgThOut"
+},
+{
+"key": "engOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1.\n[Figure: block diagram of a heat engine between a hot reservoir at 600 K and a cold reservoir at 320 K, arrows for Q_H, Q_C and W]\n(a) Find the maximum efficiency of this engine.\n(b) If the engine produces 2.0 kJ of work per cycle, find Q_H and Q_C for a Carnot engine.\n(c) What power is produced at 50 cycles per second?",
+"vs": "dgThOut"
+},
+{
+"key": "engOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 2.\n[Figure: two Carnot engines in series: engine 1 between 800 K and 500 K, engine 2 between 500 K and 300 K, the middle reservoir shared]\n(a) Find the overall efficiency of the cascade.\n(b) Compare it with a single Carnot engine working between 800 K and 300 K.\n(c) If the cascade absorbs 5 kJ from the 800 K reservoir, how much work is delivered?",
+"vs": "dgThOut"
+},
+{
+"key": "engOut",
+"style": "contrast",
+"lang": "da",
+"text": "En Carnot-varmepumpe arbejder mellem 280 K og 310 K. Hvad er den maksimale varmefaktor ved opvarmning?",
+"vs": "dgThOut"
+},
+{
+"key": "engOut",
+"style": "contrast",
+"lang": "da",
+"text": "En varmemaskine optager 1,2 kJ fra et varmt reservoir på 450 K og afgiver 700 J til et koldt reservoir på 300 K. Hvad er virkningsgraden, og hvor meget arbejde udføres pr. cyklus?",
+"vs": "dgThOut"
+},
+{
+"key": "engOut",
+"style": "contrast",
+"lang": "en",
+"text": "Carnot efficiency heat engine maximum from reservoir temperatures calculator",
+"vs": "dgThOut"
+},
+{
+"key": "engOut",
+"style": "contrast",
+"lang": "en",
+"text": "coefficient of performance refrigerator heat pump Carnot cold reservoir solver",
+"vs": "dgThOut"
+},
+{
+"key": "entOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 2.0 kg copper block cools from 400 K to 300 K with c = 390 J/(kg K). What is the entropy change of the block? (A) -224 J/K (B) +224 J/K (C) -0.75 kJ/K (D) 0 J/K",
+"vs": "tpOut"
+},
+{
+"key": "entOut",
+"style": "contrast",
+"lang": "en",
+"text": "500 J of heat flows directly from a 600 K reservoir to a 300 K reservoir. What is the total entropy change of the two reservoirs? (A) 0 J/K (B) 0.83 J/K (C) 1.67 J/K (D) 2.50 J/K",
+"vs": "tpOut"
+},
+{
+"key": "entOut",
+"style": "contrast",
+"lang": "en",
+"text": "0.5 mol of ideal gas expands reversibly and isothermally at 300 K from 2 L to 6 L. What is the entropy change of the gas? (A) 0 J/K (B) 4.6 J/K (C) 9.1 J/K (D) -4.6 J/K",
+"vs": "tpOut"
+},
+{
+"key": "entOut",
+"style": "contrast",
+"lang": "en",
+"text": "A process gives a total entropy change of the universe of -12 J/K. Which conclusion is correct? (A) The process is possible (B) The process is impossible by the second law (C) The process is reversible (D) The process conserves energy only if Q = 0",
+"vs": "tpOut"
+},
+{
+"key": "entOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1.\n[Figure: T-S diagram with two paths from state 1 (300 K, 0.2 kg air) to state 2 (450 K) labelled path A (isobaric) and path B (irreversible, heat leak)]\n(a) Find the entropy change between states 1 and 2 for path A using c_p = 1005 J/(kg K).\n(b) State whether the entropy change along path B is larger, smaller or equal to path A, and why.\n(c) Explain whether the heat-leak path is allowed.",
+"vs": "tpOut"
+},
+{
+"key": "entOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 2.\n[Figure: two thermal reservoirs at 500 K and 350 K joined by a metal rod carrying 2.0 kW of heat]\n(a) Compute the entropy change of each reservoir after 60 s.\n(b) Compute the total entropy change and decide whether the process is allowed.\n(c) Explain what changes if the rod is replaced by a reversible engine.",
+"vs": "tpOut"
+},
+{
+"key": "entOut",
+"style": "contrast",
+"lang": "da",
+"text": "Hvad er entropiændringen, når 3 kg vand ved 0 °C fryser til is ved 0 °C? Brug L_f = 334 kJ/kg og T = 273 K.",
+"vs": "tpOut"
+},
+{
+"key": "entOut",
+"style": "contrast",
+"lang": "da",
+"text": "En varmestrøm på 800 J går fra et reservoir på 400 K til et reservoir på 320 K. Er processen tilladt ifølge 2. hovedsætning, og hvad er den samlede entropiændring?",
+"vs": "tpOut"
+},
+{
+"key": "entOut",
+"style": "contrast",
+"lang": "en",
+"text": "entropy change calculator second law check total universe reservoirs",
+"vs": "tpOut"
+},
+{
+"key": "entOut",
+"style": "contrast",
+"lang": "en",
+"text": "reversible isothermal ideal gas entropy change nR ln volume ratio calculator",
+"vs": "tpOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 0.30 kg simple pendulum of length 1.2 m is released from rest at 40°. Using g = 9.81 m/s², what is its speed at the lowest point? (A) 1.76 m/s (B) 2.35 m/s (C) 3.07 m/s (D) 4.80 m/s",
+"vs": "dgMoiOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 2.0 kg ball slides from rest down a frictionless track from a height of 3.0 m to 1.0 m. What is its speed at the lower point? (A) 4.4 m/s (B) 6.3 m/s (C) 8.9 m/s (D) 2.0 m/s",
+"vs": "dgMoiOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "A spring-loaded launcher stores 12 J of elastic energy. A 0.20 kg block leaves the launcher on a frictionless surface. What is its speed? (A) 4.9 m/s (B) 7.7 m/s (C) 10.9 m/s (D) 24 m/s",
+"vs": "dgMoiOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 60 kg skier starts from rest at 40 m height on a frictionless slope. Taking g = 9.81 m/s², how much kinetic energy does the skier have at the bottom? (A) 0 J (B) 2.4 kJ (C) 23.5 kJ (D) 39.2 kJ",
+"vs": "dgMoiOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1.\n[Figure: curved frictionless ramp from a height h down to a horizontal section, followed by a vertical loop of radius R = 1.0 m]\n(a) For h = 2.5 m, find the speed at the bottom of the ramp.\n(b) Find the minimum height h needed for the cart to complete the loop.\n(c) Explain why the answer to (b) does not require the mass of the cart.",
+"vs": "dgMoiOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 2.\n[Figure: roller-coaster profile with hilltop heights 30 m, a valley at 12 m and a second hill at 20 m; cart starts at rest at 30 m]\n(a) Find the speed at the valley.\n(b) Find the speed on the second hill.\n(c) Can the cart clear the second hill? Justify with energy.",
+"vs": "dgMoiOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "da",
+"text": "En 0,25 kg kugle slipper fra hvile fra en højde på 1,8 m ned ad en friktionsfri bane. Hvad er farten nederst?",
+"vs": "dgMoiOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "da",
+"text": "En fjeder med k = 400 N/m sammentrykkes 0,10 m og skyder en 0,05 kg klods lodret op. Hvor højt kommer klodsen? Brug g = 9,81 m/s².",
+"vs": "dgMoiOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "mechanical energy conservation speed at bottom frictionless calculator solve unknown",
+"vs": "dgMoiOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "conservation of energy spring launch height speed calculator",
+"vs": "dgMoiOut"
+},
+{
+"key": "efOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 2.0 g ball carrying +5 µC falls in a uniform downward electric field of 2000 N/C. Taking g = 9.81 m/s², what is its acceleration? (A) 4.81 m/s² (B) 9.81 m/s² (C) 14.8 m/s² (D) 19.6 m/s²",
+"vs": "dgElecOut"
+},
+{
+"key": "efOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 0.5 g ball is released in a uniform upward electric field of 1.0 × 10⁴ N/C. What charge makes it hang in equilibrium with zero net acceleration? (A) 4.9 × 10⁻⁷ C (B) 4.9 × 10⁻⁴ C (C) 5.0 × 10⁻⁵ C (D) 9.8 × 10⁻⁸ C",
+"vs": "dgElecOut"
+},
+{
+"key": "efOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 4.0 g ball carrying 2.5 µC is released from rest 1.0 m above the floor in a uniform downward field of 3000 N/C. What is its speed on impact? (A) 2.8 m/s (B) 4.8 m/s (C) 6.3 m/s (D) 9.8 m/s",
+"vs": "dgElecOut"
+},
+{
+"key": "efOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 10 g ball with charge -3 µC falls 2 m in a uniform field of 500 N/C pointing upward. How long does the fall take, taking g = 9.81 m/s²? (A) 0.45 s (B) 0.64 s (C) 0.90 s (D) 1.4 s",
+"vs": "dgElecOut"
+},
+{
+"key": "efOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1.\n[Figure: a small charged ball of mass 3.0 g between two horizontal plates, plates labelled with +V above and -V below, ball released from rest at mid height]\n(a) Find the net downward acceleration of the ball if its charge is +4 µC and the field is 1.5 kV/m downward.\n(b) Determine the time to hit the lower plate 0.20 m below.\n(c) State the direction of the net force on a ball with the opposite charge.",
+"vs": "dgElecOut"
+},
+{
+"key": "efOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 2.\n[Figure: vertical uniform field of 5 kV/m pointing downward, small charged ball released from height 2.0 m, free-body sketch with gravity and electric force]\n(a) Compute the ball's acceleration if its mass is 2.0 g and charge is +1.0 µC.\n(b) Compute the impact speed.\n(c) Compute the work done by the electric force during the fall.",
+"vs": "dgElecOut"
+},
+{
+"key": "efOut",
+"style": "contrast",
+"lang": "da",
+"text": "En lille kugle med masse 3 g og ladning -4 µC falder fra hvile i et lodret homogent elektrisk felt på 1,5 kV/m rettet nedad. Hvad er accelerationen?",
+"vs": "dgElecOut"
+},
+{
+"key": "efOut",
+"style": "contrast",
+"lang": "da",
+"text": "Hvor stort skal et elektrisk felt rettet opad være, for at en 0,8 g kugle med ladning 2 µC svæver i ro? Brug g = 9,81 m/s².",
+"vs": "dgElecOut"
+},
+{
+"key": "efOut",
+"style": "contrast",
+"lang": "en",
+"text": "charged ball falling uniform electric field gravity acceleration calculator",
+"vs": "dgElecOut"
+},
+{
+"key": "efOut",
+"style": "contrast",
+"lang": "en",
+"text": "charged particle weight balance electric field hover equilibrium calculator",
+"vs": "dgElecOut"
+},
+{
+"key": "cgOut",
+"style": "contrast",
+"lang": "en",
+"text": "A sealed bag holds 0.40 L of gas at 1.00 atm and 293 K. At a mountain pass the pressure is 0.80 atm and the temperature is 273 K, with the amount of gas unchanged. What is the new volume? (A) 0.37 L (B) 0.47 L (C) 0.52 L (D) 0.60 L",
+"vs": "igOut"
+},
+{
+"key": "cgOut",
+"style": "contrast",
+"lang": "en",
+"text": "A fixed mass of gas at 300 K and 2.0 bar is heated at constant volume to 450 K. What is the new pressure? (A) 1.3 bar (B) 2.0 bar (C) 3.0 bar (D) 4.5 bar",
+"vs": "igOut"
+},
+{
+"key": "cgOut",
+"style": "contrast",
+"lang": "en",
+"text": "A cylinder holds 2.5 L of gas at 5.0 atm and 300 K. It is compressed to 1.0 L and heated to 400 K with no gas leaving. What is the final pressure? (A) 6.7 atm (B) 10 atm (C) 16.7 atm (D) 25 atm",
+"vs": "igOut"
+},
+{
+"key": "cgOut",
+"style": "contrast",
+"lang": "en",
+"text": "A gas sample changes from state 1 (p₁ = 120 kPa, V₁ = 2.0 L, T₁ = 300 K) to state 2 with V₂ = 3.0 L and T₂ = 360 K, with no change in the amount of gas. What is p₂? (A) 48 kPa (B) 80 kPa (C) 120 kPa (D) 144 kPa",
+"vs": "igOut"
+},
+{
+"key": "cgOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1.\n[Figure: piston-cylinder with a sealed gas in state A (V = 4.0 L, p = 1.2 atm, T = 310 K) and state B shown with the piston pushed in]\n(a) If the gas moves to state B with V = 2.5 L and T = 350 K, find the pressure in state B.\n(b) Explain whether the number of moles changed in the process.\n(c) Sketch the process on a p-V diagram.",
+"vs": "igOut"
+},
+{
+"key": "cgOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 2.\n[Figure: a snack bag sealed at sea level and then carried up a hill, with a sketch of p(t) against time]\n(a) The bag has 0.25 L of air at 1.0 atm and 290 K at sea level. Find its volume at the top where p = 0.85 atm and T = 280 K.\n(b) Find how many moles of gas are in the bag at sea level.\n(c) Explain why the bag bulges.",
+"vs": "igOut"
+},
+{
+"key": "cgOut",
+"style": "contrast",
+"lang": "da",
+"text": "En gas i en lukket sprøjte har et volumen på 60 cm³ ved 1,0 bar og 300 K. Trykket øges til 1,5 bar, og temperaturen sænkes til 280 K. Hvad er det nye volumen?",
+"vs": "igOut"
+},
+{
+"key": "cgOut",
+"style": "contrast",
+"lang": "da",
+"text": "En ballon med 2 L luft ved 101 kPa og 25 °C køles til 5 °C ved konstant tryk. Hvad er det nye volumen?",
+"vs": "igOut"
+},
+{
+"key": "cgOut",
+"style": "contrast",
+"lang": "en",
+"text": "combined gas law calculator pressure volume temperature two states fixed mass",
+"vs": "igOut"
+},
+{
+"key": "cgOut",
+"style": "contrast",
+"lang": "en",
+"text": "fixed mass gas pressure change temperature volume calculator p1V1/T1",
+"vs": "igOut"
+},
+{
+"key": "rcOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 30 g projectile moving at 200 m/s strikes the rim of a rotating wheel (I = 0.40 kg m²) at 0.5 m from the axis and sticks. The wheel was turning at 10 rad/s before the impact. What is its new angular speed? (A) 4.1 rad/s (B) 9.4 rad/s (C) 17.2 rad/s (D) 25.0 rad/s",
+"vs": "bpOut"
+},
+{
+"key": "rcOut",
+"style": "contrast",
+"lang": "en",
+"text": "A rod with moment of inertia 0.6 kg m² spins at 4 rad/s about a fixed axis. A 0.2 kg lump moving at 5 m/s hits the end of the rod perpendicular to it at 0.8 m from the axis and sticks. What is the total angular momentum about the axis afterwards? (A) 3.2 kg m²/s (B) 2.4 kg m²/s (C) 0.8 kg m²/s (D) 4.0 kg m²/s",
+"vs": "bpOut"
+},
+{
+"key": "rcOut",
+"style": "contrast",
+"lang": "en",
+"text": "A particle moving radially toward the axis of a rotating disk sticks to it. Which statement about the angular momentum about the axis is correct? (A) it increases (B) it is unchanged because the radial velocity contributes no lever arm (C) it becomes zero (D) it doubles",
+"vs": "bpOut"
+},
+{
+"key": "rcOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 0.10 kg lump of clay moving at 4 m/s hits the rim of a disk of radius 0.25 m, sticks, and the disk's moment of inertia is 0.05 kg m² with initial ω = 6 rad/s. How much kinetic energy is lost in the collision? (A) 0 J (B) small but nonzero (C) exactly 0.5 J (D) the disk gains energy",
+"vs": "bpOut"
+},
+{
+"key": "rcOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1.\n[Figure: uniform rod of moment of inertia 0.8 kg m² pivoted at its centre and rotating at 3 rad/s; a 50 g putty ball approaches the far end at 12 m/s at a right angle to the rod, lever arm 0.5 m]\n(a) Find the angular momentum of the ball about the pivot just before impact.\n(b) Find the final angular velocity after the ball sticks.\n(c) Is kinetic energy conserved? Explain.",
+"vs": "bpOut"
+},
+{
+"key": "rcOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 2.\n[Figure: top view of a rigid disk spinning at 5 rad/s with a clay ball approaching at 45° to the radius at distance R = 0.30 m, with the perpendicular lever arm R_perp marked]\n(a) Find R_perp in terms of R.\n(b) For a clay ball of 80 g at 6 m/s and disk I = 0.12 kg m², find ω after impact.\n(c) Explain why the perpendicular component of the velocity matters.",
+"vs": "bpOut"
+},
+{
+"key": "rcOut",
+"style": "contrast",
+"lang": "da",
+"text": "En 50 g klump ler med fart 6 m/s rammer en roterende skive i en afstand 0,12 m fra omdrejningsaksen og sidder fast. Skivens inertimoment er 0,02 kg m², og vinkelhastigheden er 4 rad/s. Find den nye vinkelhastighed.",
+"vs": "bpOut"
+},
+{
+"key": "rcOut",
+"style": "contrast",
+"lang": "da",
+"text": "En pil på 25 g flyver med 40 m/s ind i kanten af en roterende skive med radius 0,3 m og sidder fast. Skivens inertimoment er 0,15 kg m², og omdrejningshastigheden er 2 rad/s. Hvad er den nye vinkelhastighed?",
+"vs": "bpOut"
+},
+{
+"key": "rcOut",
+"style": "contrast",
+"lang": "en",
+"text": "particle sticks to spinning rigid body angular momentum lever arm collision calculator",
+"vs": "bpOut"
+},
+{
+"key": "rcOut",
+"style": "contrast",
+"lang": "en",
+"text": "dart hits rotating wheel rim final angular velocity after sticking",
+"vs": "bpOut"
+},
+{
+"key": "rcOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 30 g projectile moving at 200 m/s strikes the rim of a rotating wheel (I = 0.40 kg m²) at 0.5 m from the axis and sticks. The wheel was turning at 10 rad/s before impact. What is the new angular speed? (A) 4.1 rad/s (B) 9.4 rad/s (C) 17.2 rad/s (D) 25.0 rad/s",
+"vs": "projFamOut"
+},
+{
+"key": "rcOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 0.5 kg projectile flies at 15 m/s and hits a spinning turntable tangentially at radius 0.40 m. The turntable's I is 0.25 kg m² and it spins at 2 rad/s. What is the total angular momentum about the axis after the projectile sticks? (A) 0.50 kg m²/s (B) 3.0 kg m²/s (C) 3.5 kg m²/s (D) 4.5 kg m²/s",
+"vs": "projFamOut"
+},
+{
+"key": "rcOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 0.2 kg dart hits a spinning rod's end and sticks. Which quantity is conserved about the pivot if no external torque acts? (A) only kinetic energy (B) angular momentum (C) linear momentum of the rod alone (D) the dart's velocity",
+"vs": "projFamOut"
+},
+{
+"key": "rcOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1.\n[Figure: horizontal wheel rotating at 6 rad/s, a dart of mass 40 g approaching the rim tangentially at 25 m/s, wheel radius 0.4 m, moment of inertia 0.30 kg m²]\n(a) Find the angular momentum about the axis before impact.\n(b) Find the final angular velocity after the dart sticks.\n(c) Determine how much of the dart's energy is lost.",
+"vs": "projFamOut"
+},
+{
+"key": "rcOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 2.\n[Figure: rotating door of moment of inertia 1.2 kg m² and an incoming clay ball of 0.10 kg at 8 m/s striking its free edge 0.9 m from the hinge]\n(a) Find the final angular velocity if the door starts at rest.\n(b) Find the final angular velocity if the door starts at 2 rad/s and the ball moves with the door's rotation.\n(c) Explain why the impact point matters.",
+"vs": "projFamOut"
+},
+{
+"key": "rcOut",
+"style": "contrast",
+"lang": "da",
+"text": "En pil på 25 g flyver med 40 m/s ind i kanten af en roterende skive med radius 0,3 m og sidder fast. Hvad er vinkelmomentet om aksen før og efter stødet?",
+"vs": "projFamOut"
+},
+{
+"key": "rcOut",
+"style": "contrast",
+"lang": "da",
+"text": "Hvilket vinkelmoment om omdrejningsaksen har en partikel, der rammer en roterende stang langs stangens retning (radialt), og hvorfor?",
+"vs": "projFamOut"
+},
+{
+"key": "rcOut",
+"style": "contrast",
+"lang": "en",
+"text": "lever arm perpendicular distance collision rotating body final angular velocity calculator",
+"vs": "projFamOut"
+},
+{
+"key": "rcOut",
+"style": "contrast",
+"lang": "en",
+"text": "clay lump hits rotating disk moment of inertia final omega after sticking",
+"vs": "projFamOut"
+},
+{
+"key": "dgKinOut",
+"style": "contrast",
+"lang": "en",
+"text": "A car brakes uniformly from 25 m/s to rest over a distance of 40 m. What is the magnitude of its deceleration? (A) 3.9 m/s² (B) 7.8 m/s² (C) 12.5 m/s² (D) 1.6 m/s²",
+"vs": "graphOut"
+},
+{
+"key": "dgKinOut",
+"style": "contrast",
+"lang": "en",
+"text": "A car travelling at 90 km/h brakes with a constant deceleration of 6 m/s² until it stops. What is the stopping distance? (A) 25 m (B) 52 m (C) 75 m (D) 104 m",
+"vs": "graphOut"
+},
+{
+"key": "dgKinOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 1.2 kg puck moving at 3 m/s in the +x direction hits an identical puck at rest, and the two stick together. What is their final speed? (A) 1.5 m/s (B) 2.1 m/s (C) 3.0 m/s (D) 6.0 m/s",
+"vs": "graphOut"
+},
+{
+"key": "dgKinOut",
+"style": "contrast",
+"lang": "en",
+"text": "A particle has position x = 2t³ - 6t (SI units). What is its velocity at t = 2 s? (A) 6 m/s (B) 18 m/s (C) 24 m/s (D) 36 m/s",
+"vs": "graphOut"
+},
+{
+"key": "dgKinOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1.\n[Figure: a cart on a horizontal track with stacked plots of x(t), v(t) and a(t) below it, plotted over 0 to 6 s]\n(a) If the cart starts from rest and has constant acceleration 1.5 m/s², find x and v at t = 4 s.\n(b) Compute the change in velocity between t = 1 s and t = 3 s.\n(c) Explain how the a(t) plot would look if the cart brakes at t = 4 s.",
+"vs": "graphOut"
+},
+{
+"key": "dgKinOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 2.\n[Figure: top view of a 2D collision between two gliders, showing incoming momenta of 0.6 kg m/s along x and 0.8 kg m/s along y, and the outgoing glider after sticking]\n(a) Find the total momentum before the collision.\n(b) If the gliders stick, find the final velocity components for a combined mass of 1.0 kg.\n(c) Find the lost kinetic energy.",
+"vs": "graphOut"
+},
+{
+"key": "dgKinOut",
+"style": "contrast",
+"lang": "da",
+"text": "En bil kører med 72 km/h og bremser jævnt til stilstand på 30 m. Hvad er bremseaccelerationen?",
+"vs": "graphOut"
+},
+{
+"key": "dgKinOut",
+"style": "contrast",
+"lang": "da",
+"text": "To kugler på 0,5 kg hver kolliderer fuldstændig uelastisk. Den ene har 4 m/s mod øst, den anden 3 m/s mod nord. Hvad er den fælles fart efter stødet?",
+"vs": "graphOut"
+},
+{
+"key": "dgKinOut",
+"style": "contrast",
+"lang": "en",
+"text": "braking distance deceleration calculator stopping car constant acceleration",
+"vs": "graphOut"
+},
+{
+"key": "dgKinOut",
+"style": "contrast",
+"lang": "en",
+"text": "2D perfectly inelastic collision final velocity components calculator",
+"vs": "graphOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "A ball is thrown horizontally at 8 m/s from the edge of a 20 m cliff. How far from the base of the cliff does it land? (A) 8.1 m (B) 16 m (C) 20 m (D) 25 m",
+"vs": "plOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "A projectile is launched at 25 m/s at 30° above the horizontal from a 5 m high ledge. How far horizontally does it travel before reaching the ground? (A) 38 m (B) 55 m (C) 63 m (D) 78 m",
+"vs": "plOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "A stone is thrown at 20 m/s at 45° and lands 3 m above its launch height. What is its time of flight? (A) 1.4 s (B) 2.8 s (C) 3.3 s (D) 4.1 s",
+"vs": "plOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "A projectile is launched at 18 m/s at 50° above the horizontal from ground level. What is the maximum height above the launch point? (A) 4.9 m (B) 9.7 m (C) 13.8 m (D) 19.4 m",
+"vs": "plOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1.\n[Figure: a 35 m cliff with a ball launched at 25° above horizontal, and a lower platform at 10 m height some distance away]\n(a) Find the time for the ball to reach the lower platform if launch speed is 20 m/s.\n(b) Find the horizontal distance at that point.\n(c) Find the vertical speed when it lands on the platform.",
+"vs": "plOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 2.\n[Figure: a building roof at height 12 m, a ball launched at speed v₀ and angle θ, and a target on the ground 18 m away from the building base]\n(a) For θ = 40°, find the speed v₀ needed to hit the target.\n(b) Find the time of flight.\n(c) Find the maximum height reached above the roof.",
+"vs": "plOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "da",
+"text": "En bold kastes vandret fra 1,5 m højde med 12 m/s. Hvor langt fra kastet rammer den jorden?",
+"vs": "plOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "da",
+"text": "En sten kastes skråt op med 15 m/s i 40° fra en 8 m høj mur. Hvor længe er stenen i luften, før den rammer jorden?",
+"vs": "plOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "projectile launched from height landing range calculator arbitrary launch height",
+"vs": "plOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "projectile motion time of flight from elevated launch angle speed to ground",
+"vs": "plOut"
+},
+{
+"key": "circOut",
+"style": "contrast",
+"lang": "en",
+"text": "A car drives around a flat circular track of radius 50 m at 20 m/s. What is its centripetal acceleration? (A) 0.4 m/s² (B) 8 m/s² (C) 20 m/s² (D) 40 m/s²",
+"vs": "angConsOut"
+},
+{
+"key": "circOut",
+"style": "contrast",
+"lang": "en",
+"text": "A boat moves at 4.0 m/s relative to the water heading north, and the water flows east at 3.0 m/s. What is the boat's velocity relative to the shore? (A) 1.0 m/s (B) 3.0 m/s (C) 4.0 m/s (D) 5.0 m/s",
+"vs": "angConsOut"
+},
+{
+"key": "circOut",
+"style": "contrast",
+"lang": "en",
+"text": "A ball on a 0.75 m string moves in a horizontal circle at 3.0 rad/s. What is the speed of the ball? (A) 0.75 m/s (B) 2.25 m/s (C) 4.0 m/s (D) 9.0 m/s",
+"vs": "angConsOut"
+},
+{
+"key": "circOut",
+"style": "contrast",
+"lang": "en",
+"text": "Two cars move on perpendicular roads: car A at 15 m/s east and car B at 8 m/s north. What is the speed of car A as seen from car B? (A) 7 m/s (B) 15 m/s (C) 17 m/s (D) 23 m/s",
+"vs": "angConsOut"
+},
+{
+"key": "circOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1.\n[Figure: a 1.2 m radius wheel rotating at constant angular speed, a point P on the rim, and a second point Q at the centre moving with the wheel's hub]\n(a) If the wheel makes 2.5 revolutions per second, find the speed of P.\n(b) Find the centripetal acceleration of P.\n(c) Find the velocity of P relative to Q.",
+"vs": "angConsOut"
+},
+{
+"key": "circOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 2.\n[Figure: a river of width 80 m flowing east at 2.0 m/s, a swimmer heading north at 1.5 m/s relative to the water, and a second swimmer moving on a circular path of radius 25 m]\n(a) Find the swimmer's velocity relative to the shore.\n(b) Find the time to cross the river.\n(c) For the circular swimmer, find the centripetal acceleration at 1.2 m/s.",
+"vs": "angConsOut"
+},
+{
+"key": "circOut",
+"style": "contrast",
+"lang": "da",
+"text": "En bil kører rundt i en vandret cirkel med radius 50 m med farten 20 m/s. Hvad er den centripetale acceleration?",
+"vs": "angConsOut"
+},
+{
+"key": "circOut",
+"style": "contrast",
+"lang": "da",
+"text": "En båd sejler 4 m/s mod nord i forhold til vandet, mens vandet strømmer 3 m/s mod øst. Hvad er bådens fart i forhold til land?",
+"vs": "angConsOut"
+},
+{
+"key": "circOut",
+"style": "contrast",
+"lang": "en",
+"text": "circular motion centripetal acceleration and 2D relative velocity calculator",
+"vs": "angConsOut"
+},
+{
+"key": "circOut",
+"style": "contrast",
+"lang": "en",
+"text": "relative velocity vector addition moving frames circular motion solver",
+"vs": "angConsOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "A ball is launched at 14 m/s at 35° above the horizontal from the top of a 10 m high wall. How far horizontally from the base of the wall does it land? (A) 12 m (B) 19 m (C) 23 m (D) 31 m",
+"vs": "enOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "A pebble is flicked horizontally at 9 m/s from a 1.8 m high ledge. How long is it in the air? (A) 0.36 s (B) 0.61 s (C) 0.85 s (D) 1.9 s",
+"vs": "enOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "A ball is kicked at 22 m/s at an angle of 60° above horizontal from ground level. What is the range on flat ground? (A) 24 m (B) 43 m (C) 48 m (D) 86 m",
+"vs": "enOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "A ball is thrown from a 20 m high platform with a horizontal velocity of 10 m/s. At what horizontal distance from the platform's base does it hit the ground? (A) 10 m (B) 20 m (C) 28 m (D) 40 m",
+"vs": "enOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 1.\n[Figure: a 10 m high platform with a ball launched at angle θ above the horizontal, the ball landing on flat ground below]\n(a) For launch speed 14 m/s and θ = 35°, find the time of flight.\n(b) Find the horizontal landing distance.\n(c) Find the vertical component of velocity just before impact.",
+"vs": "enOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 2.\n[Figure: a bridge 20 m above a river, a ball launched from the bridge with speed 15 m/s at 25° above horizontal, and a boat at the water level]\n(a) Find the time for the ball to reach the water.\n(b) Find the horizontal distance from the bridge to the impact point.\n(c) Find the velocity components at impact.",
+"vs": "enOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "da",
+"text": "En kugle skydes skråt op med 20 m/s i 50° fra en 6 m høj platform. Hvor langt fra platformens fod lander den?",
+"vs": "enOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "da",
+"text": "Hvor lang tid går der, før en kugle kastet vandret fra 30 m højde med 5 m/s rammer jorden?",
+"vs": "enOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "projectile landing distance launch angle and height above ground calculator",
+"vs": "enOut"
+},
+{
+"key": "projOut",
+"style": "contrast",
+"lang": "en",
+"text": "time of flight and horizontal range for projectile launched from elevated height",
+"vs": "enOut"
+},
+{
+"key": "rcOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 0.15 kg lump of putty travelling at 8 m/s strikes a rigid rod of moment of inertia 0.9 kg m² pivoted at one end, at a point 0.6 m from the pivot, perpendicular to the rod. The rod is initially at rest. Assuming the lump sticks, what is the rod angular speed just after impact? (A) 0.8 rad/s (B) 1.0 rad/s (C) 1.4 rad/s (D) 2.2 rad/s",
+"vs": "projFamOut"
+},
+{
+"key": "mfOut",
+"style": "contrast",
+"lang": "en",
+"text": "A proton (q = +1.6e-19 C) moves at 2.0e5 m/s at 90 degrees to a uniform 0.50 T magnetic field. What is the magnitude of the magnetic force on the proton at this instant? A) 0 N B) 1.6e-14 N C) 3.2e-14 N D) 1.6e-19 N",
+"vs": "dgBtOut"
+},
+{
+"key": "mfOut",
+"style": "contrast",
+"lang": "en",
+"text": "A straight 0.80 m wire carries 4.0 A and lies at 30 degrees to a uniform 0.25 T field. What is the magnetic force on the wire? A) 0.10 N B) 0.20 N C) 0.40 N D) 0.80 N",
+"vs": "dgBtOut"
+},
+{
+"key": "mfOut",
+"style": "contrast",
+"lang": "en",
+"text": "A flat coil with N = 50 turns and area 2.0e-3 m^2 carries 0.40 A. It sits in a 0.20 T field with its normal at 60 degrees to the field. What is the magnitude of the torque on the coil? A) 1.4e-3 N m B) 3.5e-3 N m C) 6.9e-3 N m D) 8.0e-3 N m",
+"vs": "dgBtOut"
+},
+{
+"key": "mfOut",
+"style": "contrast",
+"lang": "en",
+"text": "A -3.0 microC charge moves at 400 m/s in a 0.20 T field, with its velocity perpendicular to B. What is the magnitude of the magnetic force on it? A) 1.2e-4 N B) 2.4e-4 N C) 6.0e-4 N D) 0 N",
+"vs": "dgBtOut"
+},
+{
+"key": "mfOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 3. [Figure: rectangular 5 cm x 8 cm current loop with its normal drawn at 35 degrees to a uniform field B] The loop carries I = 1.5 A in B = 0.40 T. (a) Find the magnitude of the magnetic dipole moment. (b) Find the magnitude of the torque on the loop. (c) Find the potential energy U of the loop in this orientation.",
+"vs": "dgBtOut"
+},
+{
+"key": "mfOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 5. [Figure: a 0.12 m straight segment of wire carrying 3 A passing through a region where B points into the page] (a) Find the magnetic force on the segment if it is perpendicular to B. (b) A proton in the same region moves at 1.0e6 m/s perpendicular to B; find the magnetic force on it at the instant it passes the segment.",
+"vs": "dgBtOut"
+},
+{
+"key": "mfOut",
+"style": "contrast",
+"lang": "da",
+"text": "En proton bevæger sig med 2,0·10⁵ m/s vinkelret på et homogent magnetfelt på 0,50 T. Hvad er størrelsen af den magnetiske kraft på protonen i dette øjeblik?",
+"vs": "dgBtOut"
+},
+{
+"key": "mfOut",
+"style": "contrast",
+"lang": "da",
+"text": "En lige leder på 0,80 m fører en strøm på 4,0 A og står i en vinkel på 30° til et felt på 0,25 T. Hvor stor er den magnetiske kraft på lederen?",
+"vs": "dgBtOut"
+},
+{
+"key": "mfOut",
+"style": "contrast",
+"lang": "en",
+"text": "magnetic force on wire ILB sin theta dipole torque calculator",
+"vs": "dgBtOut"
+},
+{
+"key": "mfOut",
+"style": "contrast",
+"lang": "en",
+"text": "magnetic dipole moment NIA torque mu B sin theta",
+"vs": "dgBtOut"
+},
+{
+"key": "dgElecOut",
+"style": "contrast",
+"lang": "en",
+"text": "Two point charges, +4.0 nC at x = 0 and -4.0 nC at x = 0.60 m, lie on the x axis. What is the magnitude of the electric field at the midpoint x = 0.30 m? (k = 8.99e9) A) 0 N/C B) 2.0e2 N/C C) 4.0e2 N/C D) 8.0e2 N/C",
+"vs": "dgWireOut"
+},
+{
+"key": "dgElecOut",
+"style": "contrast",
+"lang": "en",
+"text": "A test charge q0 = +2.0 microC moves from a point where the potential is 50 V to a point where it is 20 V. How much work does the electric field do on the test charge? A) -6.0e-5 J B) +6.0e-5 J C) -1.0e-4 J D) +1.0e-4 J",
+"vs": "dgWireOut"
+},
+{
+"key": "dgElecOut",
+"style": "contrast",
+"lang": "en",
+"text": "Probe A is 0.10 m from a +5 nC point charge and probe B is 0.30 m from the same charge. What is the ratio E_A / E_B of the electric field magnitudes at the two probes? A) 1/3 B) 9 C) 3 D) 1/9",
+"vs": "dgWireOut"
+},
+{
+"key": "dgElecOut",
+"style": "contrast",
+"lang": "en",
+"text": "A test charge of -1.0e-9 C sits where the electric field is 300 N/C pointing to the right. What is the electric force on the test charge? A) 3.0e-7 N to the right B) 3.0e-7 N to the left C) 3.0e-9 N to the right D) 0.3 N to the left",
+"vs": "dgWireOut"
+},
+{
+"key": "dgElecOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 3. [Figure: four equal +q charges at the corners of a square with probe points marked at the centre and at the midpoint of one side] (a) How does the electric field at the centre compare with the field at the side midpoint? (b) Rank the potentials V at the probes. (c) How much work is needed to move a -q0 test charge from the side midpoint to the centre?",
+"vs": "dgWireOut"
+},
+{
+"key": "dgElecOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 4. [Figure: charges +Q and -2Q on the x axis with two probe points x and y placed on the axis between and beyond them] (a) Which probe has the larger electric field magnitude? (b) Find the direction and magnitude of the force on an electron placed at probe x.",
+"vs": "dgWireOut"
+},
+{
+"key": "dgElecOut",
+"style": "contrast",
+"lang": "da",
+"text": "To punktladninger på +3,0 nC ligger 0,40 m fra hinanden. Hvad er det elektriske potentiale i punktet midt imellem dem?",
+"vs": "dgWireOut"
+},
+{
+"key": "dgElecOut",
+"style": "contrast",
+"lang": "da",
+"text": "En prøveladning q0 = -2,0 μC flyttes fra et punkt med potentialet 40 V til et punkt med potentialet 10 V. Hvor meget arbejde udfører det elektriske felt på ladningen?",
+"vs": "dgWireOut"
+},
+{
+"key": "dgElecOut",
+"style": "contrast",
+"lang": "en",
+"text": "electrostatics field ranking charges probe test charge force work",
+"vs": "dgWireOut"
+},
+{
+"key": "dgElecOut",
+"style": "contrast",
+"lang": "en",
+"text": "electric potential and field at probe points from point charges",
+"vs": "dgWireOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 2.0 kg block slides down a frictionless ramp, dropping 3.0 m from rest. What is its speed at the bottom? A) 5.4 m/s B) 7.7 m/s C) 9.8 m/s D) 3.0 m/s",
+"vs": "suvOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 0.50 kg cart is pressed against a spring (k = 400 N/m) and compresses it by 0.10 m, then is released on a frictionless track. What is the cart's speed when the spring reaches its natural length? A) 2.0 m/s B) 2.8 m/s C) 4.0 m/s D) 0.8 m/s",
+"vs": "suvOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 60 kg skier starts from rest at a height of 40 m. Friction removes 2000 J of energy on the way down. What is the speed at the bottom? A) 18.5 m/s B) 26.8 m/s C) 31.0 m/s D) 40.0 m/s",
+"vs": "suvOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 1.2 kg object at height 5.0 m has speed 6.0 m/s. Neglecting friction, what is its speed when it reaches height 1.0 m? A) 8.2 m/s B) 10.7 m/s C) 14.0 m/s D) 6.0 m/s",
+"vs": "suvOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 5. [Figure: roller-coaster track starting at height h1 with a dip, then a vertical loop of radius R, with heights marked] (a) Find the speed at the bottom of the dip if the car starts from rest at h1 and friction is negligible. (b) Find the minimum h1 that lets the car complete the loop.",
+"vs": "suvOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 6. [Figure: spring launcher at the bottom of a 30 degree incline with a 0.40 kg block resting against the compressed spring] (a) Find the compression needed for the block to reach 2.0 m up the incline. (b) If the kinetic friction coefficient is 0.20, find the compression needed instead.",
+"vs": "suvOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "da",
+"text": "En 1,5 kg bold glider fra hvile fra en højde på 4,0 m ned ad en glat bane. Hvad er farten, når den når bunden?",
+"vs": "suvOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "da",
+"text": "En fjeder med k = 250 N/m komprimeres 0,20 m og slipper en klods på 0,80 kg. Hvad er farten, når fjederen er afslappet, hvis der ikke er friktion?",
+"vs": "suvOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "energy conservation solver spring height friction unknown speed",
+"vs": "suvOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "mechanical energy conservation find speed from height and spring",
+"vs": "suvOut"
+},
+{
+"key": "angConsOut",
+"style": "contrast",
+"lang": "en",
+"text": "A figure skater spins at 3.0 rad/s with arms out, where her moment of inertia is 4.0 kg m^2. She pulls her arms in and her moment of inertia drops to 2.0 kg m^2. What is her new angular speed? A) 1.5 rad/s B) 3.0 rad/s C) 6.0 rad/s D) 12.0 rad/s",
+"vs": "rcOut"
+},
+{
+"key": "angConsOut",
+"style": "contrast",
+"lang": "en",
+"text": "A disk with I1 = 0.50 kg m^2 spins at 10 rad/s. A second disk is dropped coaxially onto it, and the combined system turns at 4.0 rad/s. What is the moment of inertia added by the second disk? A) 0.25 kg m^2 B) 0.75 kg m^2 C) 1.25 kg m^2 D) 2.00 kg m^2",
+"vs": "rcOut"
+},
+{
+"key": "angConsOut",
+"style": "contrast",
+"lang": "en",
+"text": "A skater with I1 = 3.0 kg m^2 starts spinning at 2*pi rad/s. She brings her arms in to I2 = 1.2 kg m^2. What is her final angular speed? A) 6.3 rad/s B) 9.4 rad/s C) 15.7 rad/s D) 25.1 rad/s",
+"vs": "rcOut"
+},
+{
+"key": "angConsOut",
+"style": "contrast",
+"lang": "en",
+"text": "A rotating system has no external torque, and its moment of inertia doubles. What is the ratio omega2 / omega1 of its angular speeds? A) 0.25 B) 0.5 C) 1 D) 2",
+"vs": "rcOut"
+},
+{
+"key": "angConsOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 3. [Figure: a person standing at the centre of a rotating platform with arms extended, a dashed outline showing arms pulled in] The platform plus person has I = 6.0 kg m^2 with arms out and I = 3.5 kg m^2 with arms in, and spins at 1.5 rad/s with arms out. (a) Find the angular speed with arms in. (b) Find the change in kinetic energy. (c) Explain where the extra energy comes from.",
+"vs": "rcOut"
+},
+{
+"key": "angConsOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 4. [Figure: a turntable spinning freely with a second, initially non-rotating coaxial disk shown above it] The turntable has I1 = 0.040 kg m^2 at omega1 = 8.0 rad/s. The second disk has I_add = 0.020 kg m^2. (a) Find the common angular speed after the disks couple. (b) Find the fraction of kinetic energy lost.",
+"vs": "rcOut"
+},
+{
+"key": "angConsOut",
+"style": "contrast",
+"lang": "da",
+"text": "En karrusel med I1 = 120 kg·m² drejer med 0,40 rad/s. Et barn bevæger sig ind mod midten, og inertimomentet falder til 90 kg·m². Hvad er den nye vinkelhastighed?",
+"vs": "rcOut"
+},
+{
+"key": "angConsOut",
+"style": "contrast",
+"lang": "da",
+"text": "En skøjteløber drejer med 2,0 rad/s med armene ude. Når armene trækkes ind, falder inertimomentet fra 5,0 til 2,5 kg·m². Hvor stor er vinkelhastigheden så?",
+"vs": "rcOut"
+},
+{
+"key": "angConsOut",
+"style": "contrast",
+"lang": "en",
+"text": "angular momentum conservation I1 omega1 equals I2 omega2 solver",
+"vs": "rcOut"
+},
+{
+"key": "angConsOut",
+"style": "contrast",
+"lang": "en",
+"text": "skater arms pulled in conservation of angular momentum calculator",
+"vs": "rcOut"
+},
+{
+"key": "efOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 10 g ball with charge -1.0 mC is held in a vertical field and hangs at rest with no acceleration. What is the magnitude of the electric field? A) 9.8 N/C B) 98 N/C C) 980 N/C D) 0.98 N/C",
+"vs": "hvOut"
+},
+{
+"key": "efOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 5.0 g ball with charge +2.0 microC is released in a uniform field. It accelerates downward at 6.0 m/s^2, which is less than g. In which direction does the electric field point? A) Upward B) Downward C) There is no electric field D) Horizontal",
+"vs": "hvOut"
+},
+{
+"key": "efOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 3.0 g ball with charge -6.0 microC falls 1.5 m from rest in 0.80 s through a uniform vertical field. What is the magnitude of the field? A) 2.6e3 N/C B) 1.5e3 N/C C) 5.1e2 N/C D) 9.8e3 N/C",
+"vs": "hvOut"
+},
+{
+"key": "efOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 2.0 g ball with charge -4.0 mC falls under gravity and an electric force, accelerating downward at 4.0 m/s^2. What is |E|? A) 2.9e2 N/C B) 2.9e3 N/C C) 1.2e4 N/C D) 5.8e3 N/C",
+"vs": "hvOut"
+},
+{
+"key": "efOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 5. [Figure: two horizontal plates with a vertical field between them and a small charged ball dropped from height h above the lower plate] (a) Find the acceleration of the ball if its charge and mass are given and the field points up. (b) Find the field magnitude needed for the ball to fall at constant speed. (c) Find the time to fall h if it starts from rest.",
+"vs": "hvOut"
+},
+{
+"key": "efOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 6. [Figure: a vertical glass tube with a uniform field region, a charged bead entering at the top with initial speed v0 downward] (a) Find the speed of the bead after falling 0.50 m. (b) Find the field direction required for the bead to speed up rather than slow down.",
+"vs": "hvOut"
+},
+{
+"key": "efOut",
+"style": "contrast",
+"lang": "da",
+"text": "En 5,0 g kugle med ladningen +2,0 μC falder med accelerationen 6,0 m/s² nedad i et homogent lodret elektrisk felt. Hvor stor er feltstyrken?",
+"vs": "hvOut"
+},
+{
+"key": "efOut",
+"style": "contrast",
+"lang": "da",
+"text": "En kugle med massen 10 g og ladningen -1,0 mC svæver i ro i et lodret felt. Hvad er feltstyrken?",
+"vs": "hvOut"
+},
+{
+"key": "efOut",
+"style": "contrast",
+"lang": "en",
+"text": "charged ball falling uniform electric field gravity find field magnitude",
+"vs": "hvOut"
+},
+{
+"key": "efOut",
+"style": "contrast",
+"lang": "en",
+"text": "electric field needed for charged particle acceleration direction gravity",
+"vs": "hvOut"
+},
+{
+"key": "tgOut",
+"style": "contrast",
+"lang": "en",
+"text": "Sample A is 5 mol of H2 and sample B is 10 mol of O2, both at 300 K in equal volumes. Which gas has the larger rms speed, and by what factor? (H2 = 2.02 g/mol, O2 = 32.0 g/mol) A) O2, factor 0.25 B) H2, factor about 4.0 C) H2, factor about 2.0 D) O2, factor 0.5",
+"vs": "igOut"
+},
+{
+"key": "tgOut",
+"style": "contrast",
+"lang": "en",
+"text": "A diatomic gas and a monatomic gas each contain 2 mol at 400 K. What is the ratio of their internal energies, E_diatomic / E_monatomic? A) 1.00 B) 0.60 C) 1.67 D) 2.50",
+"vs": "igOut"
+},
+{
+"key": "tgOut",
+"style": "contrast",
+"lang": "en",
+"text": "Gas A is N2 and gas B is He, both at 300 K. What is the ratio v_rms(He) / v_rms(N2)? A) 0.38 B) 1.00 C) 2.65 D) 7.00",
+"vs": "igOut"
+},
+{
+"key": "tgOut",
+"style": "contrast",
+"lang": "en",
+"text": "Gas A has n = 2 mol and gas B has n = 4 mol. Both are at 300 K in 10 L containers. What is the ratio p_B / p_A of the pressures? A) 0.5 B) 1 C) 2 D) 4",
+"vs": "igOut"
+},
+{
+"key": "tgOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 5. [Figure: two sealed containers A and B with gas labels, thermometers, and equal volume markings] (a) Compare the rms speeds of the molecules in A and B. (b) Compare their internal energies. (c) Which container has the higher pressure if the gases are different species at equal n?",
+"vs": "igOut"
+},
+{
+"key": "tgOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 6. [Figure: bar chart of molar masses for He, N2, O2 and Ar, with a 350 K temperature label] (a) Rank the average translational speeds of He and Ar. (b) Find the ratio of v_mp for He to v_mp for O2 at 350 K.",
+"vs": "igOut"
+},
+{
+"key": "tgOut",
+"style": "contrast",
+"lang": "da",
+"text": "Brint (5 mol) og ilt (10 mol) ved 300 K har samme volumen. Hvilken gas har størst hastighed, og hvor mange gange større er den?",
+"vs": "igOut"
+},
+{
+"key": "tgOut",
+"style": "contrast",
+"lang": "da",
+"text": "En diatomisk gas og en monatomisk gas har hver 2 mol ved 350 K. Hvad er forholdet mellem deres indre energier?",
+"vs": "igOut"
+},
+{
+"key": "tgOut",
+"style": "contrast",
+"lang": "en",
+"text": "compare rms speed of two gases different molar masses ratio",
+"vs": "igOut"
+},
+{
+"key": "tgOut",
+"style": "contrast",
+"lang": "en",
+"text": "two gas comparison internal energy degrees of freedom ratio",
+"vs": "igOut"
+},
+{
+"key": "rsOut",
+"style": "contrast",
+"lang": "en",
+"text": "A flywheel with I = 2.0 kg m^2 starts at rest and is driven by a constant torque of 6.0 N m for 4.0 s. What is its angular speed at t = 4.0 s? A) 3 rad/s B) 12 rad/s C) 24 rad/s D) 48 rad/s",
+"vs": "bpOut"
+},
+{
+"key": "rsOut",
+"style": "contrast",
+"lang": "en",
+"text": "A wheel turning at 120 rpm slows uniformly to rest in 10 s. What is the magnitude of its angular acceleration? A) 0.13 rad/s^2 B) 1.26 rad/s^2 C) 12.6 rad/s^2 D) 0.63 rad/s^2",
+"vs": "bpOut"
+},
+{
+"key": "rsOut",
+"style": "contrast",
+"lang": "en",
+"text": "A constant torque of 3.0 N m turns a disk through 2.0 revolutions. How much work does the torque do? A) 6.0 J B) 12.6 J C) 37.7 J D) 75.4 J",
+"vs": "bpOut"
+},
+{
+"key": "rsOut",
+"style": "contrast",
+"lang": "en",
+"text": "A motor applies a steady torque of 2.0 N m to a shaft turning at 30 rad/s. What is the power delivered? A) 15 W B) 30 W C) 60 W D) 120 W",
+"vs": "bpOut"
+},
+{
+"key": "rsOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 5. [Figure: a spool of radius R with a string wrapped around it and a pull force F applied at the rim, torque arrow shown] (a) Find the torque about the axle. (b) Find the angular acceleration if the spool's moment of inertia is 0.030 kg m^2. (c) Find the power delivered at t = 2.0 s if the spool starts from rest.",
+"vs": "bpOut"
+},
+{
+"key": "rsOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 6. [Figure: a graph of angular velocity versus time for a disk that speeds up linearly from 0 to 20 rad/s in 5 s] (a) Find the angular acceleration from the graph. (b) Find the angle the disk turns through in that time. (c) Find the torque needed if I = 0.50 kg m^2.",
+"vs": "bpOut"
+},
+{
+"key": "rsOut",
+"style": "contrast",
+"lang": "da",
+"text": "Et svinghjul med inertimoment 4,0 kg·m² accelereres fra hvile af et konstant moment på 8,0 N·m i 3,0 s. Hvad er vinkelhastigheden efter 3,0 s?",
+"vs": "bpOut"
+},
+{
+"key": "rsOut",
+"style": "contrast",
+"lang": "da",
+"text": "Et hjul drejer 300 omdrejninger pr. minut og bremses jævnt til stilstand på 6,0 s. Hvor stor er vinkelaccelerationen?",
+"vs": "bpOut"
+},
+{
+"key": "rsOut",
+"style": "contrast",
+"lang": "en",
+"text": "rotational kinematics torque alpha equals I angular acceleration solver",
+"vs": "bpOut"
+},
+{
+"key": "rsOut",
+"style": "contrast",
+"lang": "en",
+"text": "constant torque flywheel angular speed work power calculator",
+"vs": "bpOut"
+},
+{
+"key": "conOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 0.20 kg ball on a string moves in a horizontal circle, with the string making 30 degrees with the vertical. What is the string tension? A) 1.96 N B) 2.26 N C) 3.92 N D) 0.98 N",
+"vs": "eqOut"
+},
+{
+"key": "conOut",
+"style": "contrast",
+"lang": "en",
+"text": "A conical pendulum has mass 0.50 kg, string angle 45 degrees from vertical, and circle radius 0.30 m. What is the speed of the bob? A) 1.71 m/s B) 2.42 m/s C) 0.98 m/s D) 4.20 m/s",
+"vs": "eqOut"
+},
+{
+"key": "conOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 2.0 kg mass hangs from a spring with k = 200 N/m. What is the static stretch of the spring? A) 0.098 m B) 0.0098 m C) 0.98 m D) 0.49 m",
+"vs": "eqOut"
+},
+{
+"key": "conOut",
+"style": "contrast",
+"lang": "en",
+"text": "A rider stands against the wall of a rotor of radius 2.5 m that spins so the rider's speed is 6.0 m/s. What is the minimum static friction coefficient needed for the rider to stay up? A) 0.68 B) 1.47 C) 0.10 D) 0.25",
+"vs": "eqOut"
+},
+{
+"key": "conOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 5. [Figure: a bob on a string sweeping a horizontal circle of radius r at height h below the pivot, with the string angle marked] (a) Find the tension in the string. (b) Find the period of the motion. (c) Find how the period changes if the string length is doubled while the angle is kept fixed.",
+"vs": "eqOut"
+},
+{
+"key": "conOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 6. [Figure: two springs in series hanging a 1.5 kg mass, with each spring constant labelled] (a) Find the equivalent spring constant. (b) Find the total stretch of the system. (c) Find the stretch of each spring if k1 = 150 N/m and k2 = 300 N/m.",
+"vs": "eqOut"
+},
+{
+"key": "conOut",
+"style": "contrast",
+"lang": "da",
+"text": "En 0,30 kg kugle hænger i en snor og bevæger sig i en vandret cirkel, hvor snoren danner 40° med lodret. Hvad er snorspændingen?",
+"vs": "eqOut"
+},
+{
+"key": "conOut",
+"style": "contrast",
+"lang": "da",
+"text": "I et rotorkammer med radius 3,0 m kan en person sidde fast mod væggen, når rotoren drejer. Hvad er den mindste friktionskoefficient ved en fart på 7,0 m/s?",
+"vs": "eqOut"
+},
+{
+"key": "conOut",
+"style": "contrast",
+"lang": "en",
+"text": "conical pendulum tension angle circular motion calculator",
+"vs": "eqOut"
+},
+{
+"key": "conOut",
+"style": "contrast",
+"lang": "en",
+"text": "rotor wall friction minimum coefficient rider speed radius",
+"vs": "eqOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 3.0 kg ball is dropped from rest at 20 m above the ground. Neglecting air resistance, what is its speed just before it hits the ground? A) 14 m/s B) 19.8 m/s C) 20 m/s D) 9.8 m/s",
+"vs": "meetOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 0.40 kg pendulum bob swings from a height of 0.50 m above its lowest point. What is its kinetic energy at the bottom? A) 0.98 J B) 1.96 J C) 3.92 J D) 19.6 J",
+"vs": "meetOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 2.0 kg box has 10 J of kinetic energy and slides up a frictionless incline. How high does it rise before stopping? A) 0.51 m B) 0.20 m C) 5.0 m D) 1.0 m",
+"vs": "meetOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 0.80 kg block at height 1.5 m moves at 3.0 m/s. Neglecting friction, what is its speed at height 0 m? A) 4.2 m/s B) 6.2 m/s C) 3.0 m/s D) 9.1 m/s",
+"vs": "meetOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 5. [Figure: a vertical track starting at height h above the ground, leading to a vertical loop of radius R with the top of the loop marked] (a) Find the minimum starting height h for the car to stay on the track at the top of the loop. (b) Find the speed at the top of the loop when the car starts from h = 4R.",
+"vs": "meetOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 6. [Figure: a cart on a 20 degree frictionless incline pushed against a spring bumper at the bottom] (a) Find the spring compression needed for the cart to reach a height of 1.0 m. (b) If a 2 N friction force acts along the incline, find the new compression that gives the same height.",
+"vs": "meetOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "da",
+"text": "En 3,0 kg kugle slippes fra hvile i 20 m højde. Hvad er farten lige før den rammer jorden, når luftmodstanden ses bort fra?",
+"vs": "meetOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "da",
+"text": "En 0,80 kg klods har farten 3,0 m/s i 1,5 m højde. Hvad er farten nede ved jorden, hvis underlaget er glat?",
+"vs": "meetOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "energy conservation drop from height final speed calculator no friction",
+"vs": "meetOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "find unknown speed height potential kinetic energy conservation",
+"vs": "meetOut"
+},
+{
+"key": "ipOut",
+"style": "contrast",
+"lang": "en",
+"text": "A ball must land at x = 40 m on level ground, launched from ground level at 45 degrees. What launch speed is needed? A) 14.0 m/s B) 19.8 m/s C) 28.0 m/s D) 39.2 m/s",
+"vs": "meetOut"
+},
+{
+"key": "ipOut",
+"style": "contrast",
+"lang": "en",
+"text": "A projectile on level ground has range 60 m and peak height 15 m. What is its launch angle? A) 30 degrees B) 45 degrees C) 60 degrees D) 22.5 degrees",
+"vs": "meetOut"
+},
+{
+"key": "ipOut",
+"style": "contrast",
+"lang": "en",
+"text": "A plane must fly due north at 250 km/h relative to the ground, but a 40 km/h wind blows from the west. What heading correction angle, measured from north, must the pilot use? A) 9.2 degrees B) 16.0 degrees C) 74.0 degrees D) 0 degrees",
+"vs": "meetOut"
+},
+{
+"key": "ipOut",
+"style": "contrast",
+"lang": "en",
+"text": "A boat moves at 4.0 m/s in still water on a river flowing at 1.0 m/s. What is the ratio of the time it takes to go upstream to the time it takes to go downstream over the same distance? A) 0.60 B) 1.00 C) 1.67 D) 5.00",
+"vs": "meetOut"
+},
+{
+"key": "ipOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 5. [Figure: a launcher on a hill aimed at a target at (x, y) = (30 m, 5 m) from its base, with the launch angle marked] (a) Find the launch speed needed for a 45 degree launch that hits the target. (b) Find the second launch angle that also hits the target at the same speed.",
+"vs": "meetOut"
+},
+{
+"key": "ipOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 6. [Figure: a river of width 120 m with a boat leaving one bank, and current arrows across the river] (a) If the boat speed in still water is 5 m/s and the current is 3 m/s, find the heading needed to reach the point straight across. (b) Find the time to cross.",
+"vs": "meetOut"
+},
+{
+"key": "ipOut",
+"style": "contrast",
+"lang": "da",
+"text": "En bold skal ramme et mål 50 m væk på jorden, kastet fra jorden under 30°. Hvilken starthastighed kræves?",
+"vs": "meetOut"
+},
+{
+"key": "ipOut",
+"style": "contrast",
+"lang": "da",
+"text": "En båd roer med 2,5 m/s i stillevand over en flod med strøm på 1,0 m/s. Hvad er forholdet mellem op- og nedstrøms rejsetid over samme strækning?",
+"vs": "meetOut"
+},
+{
+"key": "ipOut",
+"style": "contrast",
+"lang": "en",
+"text": "inverse projectile problem find launch speed from target range",
+"vs": "meetOut"
+},
+{
+"key": "ipOut",
+"style": "contrast",
+"lang": "en",
+"text": "river crossing current boat heading correction angle calculator",
+"vs": "meetOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 2.0 kg object is attached to a spring with k = 50 N/m and released from x = 0.30 m on a frictionless surface. What is its maximum speed? A) 1.5 m/s B) 3.0 m/s C) 0.75 m/s D) 5.0 m/s",
+"vs": "stkOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 1.5 kg puck slides with 5.0 m/s across a 2.0 m rough patch with kinetic friction coefficient 0.20. What is its speed after the patch? A) 4.1 m/s B) 3.2 m/s C) 5.0 m/s D) 2.0 m/s",
+"vs": "stkOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 70 kg hiker climbs from 100 m to 350 m altitude. What is the change in gravitational potential energy? A) 1.7e5 J B) 1.7e4 J C) 2.5e2 J D) 6.9e5 J",
+"vs": "stkOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 3.0 kg block slides 5.0 m down a rough incline against a friction force of 6.0 N. What is the work done by friction? A) +30 J B) -30 J C) -15 J D) 0 J",
+"vs": "stkOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 5. [Figure: a ski-jump ramp with a start point at height 40 m and a takeoff lip at height 10 m, friction loss of 2000 J marked] (a) Find the takeoff speed for a 60 kg jumper starting from rest. (b) Find how much the speed changes if the friction loss is removed.",
+"vs": "stkOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 6. [Figure: a frictionless track with a spring at the bottom and a block sliding up toward a loop at height h] (a) Find the spring compression needed for the block to reach height h = 2.0 m. (b) Find the block's speed at height 1.0 m.",
+"vs": "stkOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "da",
+"text": "En 2,0 kg klods med farten 4,0 m/s glider over en 3,0 m lang grov strækning med kinetisk friktionskoefficient 0,10. Hvad er farten bagefter?",
+"vs": "stkOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "da",
+"text": "En 70 kg vandrer går op fra 100 m til 350 m over havets overflade. Hvor stor er ændringen i den potentielle energi?",
+"vs": "stkOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "energy conservation with friction work unknown speed calculator",
+"vs": "stkOut"
+},
+{
+"key": "enOut",
+"style": "contrast",
+"lang": "en",
+"text": "mechanical energy solver any unknown height speed spring friction",
+"vs": "stkOut"
+},
+{
+"key": "plOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 0.50 kg ball on a 1.2 m string is launched from the bottom of a vertical circle at 6.0 m/s. What is the string tension when the string is horizontal? A) 5.2 N B) 15.0 N C) 2.5 N D) 9.8 N",
+"vs": "dgFbdOut"
+},
+{
+"key": "plOut",
+"style": "contrast",
+"lang": "en",
+"text": "A pendulum on a 0.80 m string is launched from the bottom with speed 8.0 m/s. What is the speed at the top of the vertical circle? A) 5.7 m/s B) 8.0 m/s C) 3.9 m/s D) 0 m/s",
+"vs": "dgFbdOut"
+},
+{
+"key": "plOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 0.20 kg bob on a 1.0 m string moves at 4.0 m/s at the bottom. What is its speed when the string is 60 degrees from the bottom? A) 2.5 m/s B) 4.0 m/s C) 1.4 m/s D) 3.2 m/s",
+"vs": "dgFbdOut"
+},
+{
+"key": "plOut",
+"style": "contrast",
+"lang": "en",
+"text": "A 1.2 kg pendulum on a 0.90 m string passes through the lowest point at 3.0 m/s. What is the tension at that point? A) 11.8 N B) 12.0 N C) 23.8 N D) 35.8 N",
+"vs": "dgFbdOut"
+},
+{
+"key": "plOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 5. [Figure: a vertical circle with a bob on a string at angle theta from the bottom, and launch speed v0 marked at the lowest point] (a) Find the speed of the bob at angle theta. (b) Find the string tension at angle theta.",
+"vs": "dgFbdOut"
+},
+{
+"key": "plOut",
+"style": "contrast",
+"lang": "en",
+"text": "Problem 6. [Figure: a pendulum of length R swinging through its lowest point with a dashed circle drawn to show the complete path] (a) Find the minimum speed at the bottom that lets the bob complete the circle. (b) Find the tension at the bottom when the bob has that minimum speed.",
+"vs": "dgFbdOut"
+},
+{
+"key": "plOut",
+"style": "contrast",
+"lang": "da",
+"text": "En 0,40 kg kugle hænger i en 0,90 m snor og sendes af sted fra bunden med 6,0 m/s. Hvad er snorspændingen, når snoren er vandret?",
+"vs": "dgFbdOut"
+},
+{
+"key": "plOut",
+"style": "contrast",
+"lang": "da",
+"text": "En kugle på en 1,0 m snor sættes i gang fra det laveste punkt med 5,0 m/s. Hvad er farten, når snoren danner 60° med lodret?",
+"vs": "dgFbdOut"
+},
+{
+"key": "plOut",
+"style": "contrast",
+"lang": "en",
+"text": "vertical circle pendulum speed and tension at angle from bottom",
+"vs": "dgFbdOut"
+},
+{
+"key": "plOut",
+"style": "contrast",
+"lang": "en",
+"text": "string tension pendulum launched from bottom vertical circle",
+"vs": "dgFbdOut"
+}
+]
