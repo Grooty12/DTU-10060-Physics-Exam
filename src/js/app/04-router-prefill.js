@@ -1646,9 +1646,52 @@ const QRPrefill = (() => {
     };
   }
 
+  // ---- Undo: snapshot the controls a plan writes, and restore them on request ----
+  function planTouchedIds(plan) {
+    const ids = new Set();
+    if (!plan) return [];
+    for (const sel of (plan.selects || [])) ids.add(sel.id);
+    for (const chk of (plan.checks || [])) ids.add(chk.id);
+    for (const id of (plan.clearIds || [])) ids.add(id);
+    for (const fl of (plan.fills || [])) { ids.add(fl.id); if (fl.unitSelectId) ids.add(fl.unitSelectId); }
+    for (const tf of (plan.textFills || [])) ids.add(tf.id);
+    return [...ids];
+  }
+
+  function snapshotFields(ids, getEl) {
+    const snap = [];
+    for (const id of ids) {
+      const el = getEl(id);
+      if (!el) continue;
+      snap.push(el.type === 'checkbox' ? { id, checked: !!el.checked } : { id, value: el.value });
+    }
+    return snap;
+  }
+
+  // Selects and checkboxes fire change first so conditional fields reappear; values are written again
+  // afterwards in case a change handler loaded its own defaults, then inputs fire input.
+  function restoreSnapshot(snap, getEl) {
+    const isToggle = el => el.tagName === 'SELECT' || el.type === 'checkbox';
+    const pairs = snap.map(s => [s, getEl(s.id)]).filter(([, el]) => el);
+    const write = ([s, el]) => { if ('checked' in s) el.checked = s.checked; else el.value = s.value; };
+    pairs.forEach(write);
+    for (const [, el] of pairs) {
+      if (el.classList) el.classList.remove('qr-prefilled');
+      if (isToggle(el)) el.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    for (const pair of pairs) {
+      if (isToggle(pair[1])) continue;
+      write(pair);
+      pair[1].dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    return pairs.length;
+  }
+
   // ---- DOM Glue: apply a planned prefill to the live card & trigger calculation ----
   function applyPrefill(target, plan) {
     if (typeof document === 'undefined' || !target || !plan) return;
+    const getEl = id => document.getElementById(id);
+    const snapshot = snapshotFields(planTouchedIds(plan), getEl);
 
     // 1. Apply mode/gas/unit <select> switches & checkboxes first so conditional fields unhide
     for (const sel of (plan.selects || [])) {
@@ -1693,7 +1736,11 @@ const QRPrefill = (() => {
       el.addEventListener('input', () => el.classList.remove('qr-prefilled'), { once: true });
     }
 
-    // 4. Show dismissible prefill summary banner inside the card
+    // 4. The section's primary solve button (run after filling and after Undo)
+    const btn = (target.els || []).map(e => (e.matches && e.matches('button.btn-primary') ? e : e.querySelector && e.querySelector('button.btn-primary'))).find(Boolean);
+    const solve = () => { if (btn && typeof btn.click === 'function') btn.click(); };
+
+    // 5. Show dismissible prefill summary banner (with Undo) inside the card
     const host = target.card;
     if (host) {
       host.querySelectorAll('.qr-prefill-bar').forEach(n => n.remove());
@@ -1702,19 +1749,25 @@ const QRPrefill = (() => {
         bar.className = 'qr-prefill-bar';
         const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         bar.innerHTML = `<span><strong>Auto-filled ${plan.filledCount} of ${plan.totalVars} ${plan.totalVars === 1 ? 'var' : 'vars'}:</strong> ${esc(plan.summary)}</span>` +
-          `<button class="qr-prefill-close" type="button" title="Dismiss">&times;</button>`;
+          `<span style="display:flex; gap:4px; align-items:center; flex-shrink:0">` +
+          `<button class="btn btn-sm qr-prefill-undo" type="button" title="Restore the values this card had before auto-fill">Undo</button>` +
+          `<button class="qr-prefill-close" type="button" title="Dismiss">&times;</button></span>`;
         bar.querySelector('.qr-prefill-close').addEventListener('click', () => bar.remove());
+        bar.querySelector('.qr-prefill-undo').addEventListener('click', () => {
+          restoreSnapshot(snapshot, getEl);
+          bar.remove();
+          solve();
+        });
         const head = host.querySelector('.card-head');
         if (head && head.nextSibling) head.parentNode.insertBefore(bar, head.nextSibling);
         else host.prepend(bar);
       }
     }
 
-    // 5. Trigger the section's primary solve button so output updates immediately
-    const btn = (target.els || []).map(e => (e.matches && e.matches('button.btn-primary') ? e : e.querySelector && e.querySelector('button.btn-primary'))).find(Boolean);
-    if (btn && typeof btn.click === 'function') btn.click();
+    // 6. Solve so output updates immediately
+    solve();
   }
 
-  return { prepStem, extractQuantities, classifyField, planPrefill, applyPrefill };
+  return { prepStem, extractQuantities, classifyField, planPrefill, applyPrefill, planTouchedIds, snapshotFields, restoreSnapshot };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = QRPrefill;

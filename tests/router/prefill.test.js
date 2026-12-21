@@ -602,4 +602,41 @@ test.describe('prefill regressions', () => {
     const pN = QRP.planPrefill('A heat engine takes in Q_H = 2000 J and rejects Q_C = 1500 J per cycle.', BY_KEY.get('engOut'));
     assert.equal(pN.checks.some(c => c.id === 'engCarnot'), false);
   });
+
+  test('Undo: snapshot of every control a plan writes restores values, checkboxes and selects', () => {
+    const plan = QRP.planPrefill('A Carnot engine works between T_H = 600 K and T_C = 300 K and absorbs Q_H = 5.0 kJ per cycle.', BY_KEY.get('engOut'));
+    const ids = QRP.planTouchedIds(plan);
+    for (const fl of plan.fills) assert.ok(ids.includes(fl.id), `missing fill ${fl.id}`);
+    for (const id of plan.clearIds) assert.ok(ids.includes(id), `missing cleared ${id}`);
+    assert.ok(ids.includes('engCarnot'));
+
+    // Minimal fake controls: record events, emulate a change handler that loads its own default
+    const events = [];
+    const mk = (id, props) => ({
+      id, ...props,
+      classList: { removed: [], remove(c) { this.removed.push(c); } },
+      dispatchEvent(ev) { events.push(`${id}:${ev.type}`); if (this.onchange && ev.type === 'change') this.onchange(); },
+    });
+    const els = {
+      engQh: mk('engQh', { type: 'number', tagName: 'INPUT', value: '7' }),
+      engTh: mk('engTh', { type: 'number', tagName: 'INPUT', value: '' }),
+      engCarnot: mk('engCarnot', { type: 'checkbox', tagName: 'INPUT', checked: false }),
+      engUnit: mk('engUnit', { type: 'select-one', tagName: 'SELECT', value: 'J' }),
+    };
+    els.engUnit.onchange = () => { els.engQh.value = '999'; };
+    const get = id => els[id] || null;
+    const snap = QRP.snapshotFields(['engQh', 'engTh', 'engCarnot', 'engUnit', 'noSuchId'], get);
+    assert.equal(snap.length, 4);
+
+    // Simulate the prefill writes, then undo
+    els.engQh.value = '5'; els.engTh.value = '600'; els.engCarnot.checked = true; els.engUnit.value = 'kJ';
+    assert.equal(QRP.restoreSnapshot(snap, get), 4);
+    assert.equal(els.engQh.value, '7');
+    assert.equal(els.engTh.value, '');
+    assert.equal(els.engCarnot.checked, false);
+    assert.equal(els.engUnit.value, 'J');
+    assert.deepEqual(els.engQh.classList.removed, ['qr-prefilled']);
+    // Toggles fire change before inputs fire input
+    assert.deepEqual(events, ['engCarnot:change', 'engUnit:change', 'engQh:input', 'engTh:input']);
+  });
 });
