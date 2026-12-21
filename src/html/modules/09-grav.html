@@ -23,10 +23,10 @@
                 <option value="jupiter">Jupiter (M=1.898e27, R=6.991e7)</option>
               </select>
             </div>
-            <div class="field"><label>Central Mass M <span class="unit">kg</span></label><input id="grM" type="number" step="any" value="5.972e24" /></div>
-            <div class="field"><label>Body Radius R <span class="unit">m</span></label><input id="grR" type="number" step="any" value="6.371e6" /></div>
-            <div class="field"><label>Satellite mass m <span class="unit">kg</span></label><input id="grSatM" type="number" step="any" value="1000" /></div>
-            <div class="field"><label>Altitude h above R <span class="unit">m</span></label><input id="grH" type="number" step="any" value="400000" /></div>
+            <div class="field"><label>Central Mass $M$ <span class="unit">kg</span></label><input id="grM" type="number" step="any" value="5.972e24" /></div>
+            <div class="field"><label>Body Radius $R$ <span class="unit">m</span></label><input id="grR" type="number" step="any" value="6.371e6" /></div>
+            <div class="field"><label>Satellite mass $m$ <span class="unit">kg</span></label><input id="grSatM" type="number" step="any" value="1000" /></div>
+            <div class="field"><label>Altitude $h$ above $R$ <span class="unit">m</span></label><input id="grH" type="number" step="any" value="400000" /></div>
           </div>
           <div class="btn-row"><button class="btn btn-primary" onclick="calcGrav()">Solve Orbit &amp; Gravity</button></div>
           <div class="out-box" id="grOut"></div>
@@ -38,9 +38,9 @@
             <span class="card-sub">Explains Exam Q9 (fastest at perigee → focus closest to longest arrows!)</span>
           </div>
           <div class="form-grid">
-            <div class="field"><label>Perigee r_p <span class="unit">m</span></label><input id="ellRp" type="number" step="any" value="7.0e6" /></div>
-            <div class="field"><label>Apogee r_a <span class="unit">m</span></label><input id="ellRa" type="number" step="any" value="1.4e7" /></div>
-            <div class="field"><label>OR Target Period T</label>
+            <div class="field"><label>Perigee $r_p$ <span class="unit">m</span></label><input id="ellRp" type="number" step="any" value="7.0e6" /></div>
+            <div class="field"><label>Apogee $r_a$ <span class="unit">m</span></label><input id="ellRa" type="number" step="any" value="1.4e7" /></div>
+            <div class="field"><label>OR Target Period $T$</label>
               <div class="input-unit-row"><input id="ellT" type="number" step="any" value="86164" /><select id="ellTu"><option value="1" selected>s</option><option value="60">min</option><option value="3600">h</option><option value="86400">days</option><option value="31557600">yr</option></select></div>
             </div>
           </div>
@@ -58,17 +58,17 @@
             <span class="card-sub">Enter ANY TWO of (M, r, v_orb, T, g) — solves all remaining orbital parameters!</span>
           </div>
           <div class="form-grid">
-            <div class="field"><label>Central Mass M <span class="unit">kg</span></label><input id="oiM" type="number" step="any" value="2.43e29" placeholder="blank = solve" /></div>
-            <div class="field"><label>Orbital Radius r</label>
+            <div class="field"><label>Central Mass $M$ <span class="unit">kg</span></label><input id="oiM" type="number" step="any" value="2.43e29" placeholder="blank = solve" /></div>
+            <div class="field"><label>Orbital Radius $r$</label>
               <div class="input-unit-row"><input id="oiR" type="number" step="any" placeholder="blank = solve" /><select id="oiRu"><option value="1">m</option><option value="1e3" selected>km</option><option value="1.495978707e11">AU</option></select></div>
             </div>
-            <div class="field"><label>Orbital Speed v_orb</label>
+            <div class="field"><label>Orbital Speed $v_{\text{orb}}$</label>
               <div class="input-unit-row"><input id="oiV" type="number" step="any" placeholder="blank = solve" /><select id="oiVu"><option value="1">m/s</option><option value="1e3" selected>km/s</option></select></div>
             </div>
-            <div class="field"><label>Orbital Period T</label>
+            <div class="field"><label>Orbital Period $T$</label>
               <div class="input-unit-row"><input id="oiT" type="number" step="any" value="1039" placeholder="blank = solve" /><select id="oiTu"><option value="1">s</option><option value="60">min</option><option value="3600">h</option><option value="86400" selected>days</option><option value="31557600">yr</option></select></div>
             </div>
-            <div class="field"><label>Gravity g(r) <span class="unit">m/s²</span></label><input id="oiG" type="number" step="any" placeholder="blank = solve" /></div>
+            <div class="field"><label>Gravity $g(r)$ <span class="unit">m/s²</span></label><input id="oiG" type="number" step="any" placeholder="blank = solve" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="calcOrbInv()">Solve Any 2 → All 5</button>
@@ -83,22 +83,22 @@
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">Two-Radius Gravitational Energy &amp; Launch/Fall Solver</h2>
-            <span class="card-sub">½v₁² − GM/r₁ = ½v₂² − GM/r₂ (leave ONE of r₁, v₁, r₂, v₂ blank!) + Orbit Transfer ΔE</span>
+            <span class="card-sub">$\tfrac{1}{2}v_1^2 - GM/r_1 = \tfrac{1}{2}v_2^2 - GM/r_2$ (leave ONE of $r_1, v_1, r_2, v_2$ blank!) + Orbit Transfer $\Delta E$</span>
           </div>
           <div class="form-grid">
-            <div class="field"><label>Central Mass M <span class="unit">kg</span></label><input id="geM" type="number" step="any" value="5.9722e24" /></div>
-            <div class="field"><label>Body Radius R <span class="unit">m (for R_body unit)</span></label><input id="geR" type="number" step="any" value="6.371e6" /></div>
-            <div class="field"><label>Object Mass m <span class="unit">kg (for J)</span></label><input id="geSatM" type="number" step="any" value="1000" /></div>
-            <div class="field"><label>Initial Radius r₁</label>
+            <div class="field"><label>Central Mass $M$ <span class="unit">kg</span></label><input id="geM" type="number" step="any" value="5.9722e24" /></div>
+            <div class="field"><label>Body Radius $R$ <span class="unit">m (for R_body unit)</span></label><input id="geR" type="number" step="any" value="6.371e6" /></div>
+            <div class="field"><label>Object Mass $m$ <span class="unit">kg (for J)</span></label><input id="geSatM" type="number" step="any" value="1000" /></div>
+            <div class="field"><label>Initial Radius $r_1$</label>
               <div class="input-unit-row"><input id="geR1" type="number" step="any" value="1" placeholder="blank = solve" /><select id="geR1u"><option value="R" selected>R_body</option><option value="1e3">km</option><option value="1">m</option></select></div>
             </div>
-            <div class="field"><label>Initial Speed v₁</label>
+            <div class="field"><label>Initial Speed $v_1$</label>
               <div class="input-unit-row"><input id="geV1" type="number" step="any" value="8" placeholder="blank = solve" /><select id="geV1u"><option value="1e3" selected>km/s</option><option value="1">m/s</option></select></div>
             </div>
-            <div class="field"><label>Final Radius r₂</label>
+            <div class="field"><label>Final Radius $r_2$</label>
               <div class="input-unit-row"><input id="geR2" type="number" step="any" placeholder="blank = solve" /><select id="geR2u"><option value="R" selected>R_body</option><option value="1e3">km</option><option value="1">m</option></select></div>
             </div>
-            <div class="field"><label>Final Speed v₂</label>
+            <div class="field"><label>Final Speed $v_2$</label>
               <div class="input-unit-row"><input id="geV2" type="number" step="any" value="0" placeholder="blank = solve" /><select id="geV2u"><option value="1e3" selected>km/s</option><option value="1">m/s</option></select></div>
             </div>
           </div>
@@ -115,10 +115,10 @@
         <summary>Complete Notes &amp; Formulas — Gravitation &amp; Kepler's Laws</summary>
         <div class="note-body">
           <div class="formula-grid">
-            <div class="f-card"><div class="f-name">Force, g(r) &amp; Potential Energy</div><div class="f-eq">F_G = GMm/r² &nbsp;|&nbsp; g(r) = GM/r²<br>U(r) = −GMm/r (U(∞) = 0)</div><div class="f-note">Use U = mgh ONLY when h ≪ R! For rockets/orbits always use U = −GMm/r.</div></div>
-            <div class="f-card"><div class="f-name">Escape Speed &amp; Schwarzschild Radius</div><div class="f-eq">v_esc = √(2GM/R) &nbsp;|&nbsp; R_S = 2GM/c²</div><div class="f-note">Escape occurs when total mechanical energy E = K + U = 0.</div></div>
-            <div class="f-card"><div class="f-name">Circular Orbit &amp; Kepler's 3rd Law</div><div class="f-eq">v_orb = √(GM/r) &nbsp;|&nbsp; T = 2πr^(3/2)/√(GM)<br>E_tot = K + U = −GMm/(2r) = −K</div><div class="f-note">Note: v_esc = √2 · v_orb at the same radius r!</div></div>
-            <div class="f-card"><div class="f-name">Kepler's 1st &amp; 2nd Laws (Exam Q9!)</div><div class="f-eq">r_p·v_p = r_a·v_a &nbsp;|&nbsp; v² = GM(2/r − 1/a)</div><div class="f-note">Planet/Earth sits at ONE focus (along the major axis, NOT center or minor axis!). By L conservation, speed is GREATEST at perigee (closest to the occupied focus).</div></div>
+            <div class="f-card"><div class="f-name">Force, g(r) &amp; Potential Energy</div><div class="f-eq">$F_G = \frac{GMm}{r^2} \quad|\quad g(r) = \frac{GM}{r^2}$<br>$U(r) = -\frac{GMm}{r}\;\;(U(\infty) = 0)$</div><div class="f-note">Use $U = mgh$ ONLY when $h \ll R$! For rockets/orbits always use $U = -GMm/r$.</div></div>
+            <div class="f-card"><div class="f-name">Escape Speed &amp; Schwarzschild Radius</div><div class="f-eq">$v_{\text{esc}} = \sqrt{\frac{2GM}{R}} \quad|\quad R_S = \frac{2GM}{c^2}$</div><div class="f-note">Escape occurs when total mechanical energy $E = K + U = 0$.</div></div>
+            <div class="f-card"><div class="f-name">Circular Orbit &amp; Kepler's 3rd Law</div><div class="f-eq">$v_{\text{orb}} = \sqrt{\frac{GM}{r}} \quad|\quad T = \frac{2\pi r^{3/2}}{\sqrt{GM}}$<br>$E_{\text{tot}} = K + U = -\frac{GMm}{2r} = -K$</div><div class="f-note">Note: $v_{\text{esc}} = \sqrt{2}\,v_{\text{orb}}$ at the same radius $r$!</div></div>
+            <div class="f-card"><div class="f-name">Kepler's 1st &amp; 2nd Laws (Exam Q9!)</div><div class="f-eq">$r_p v_p = r_a v_a \quad|\quad v^2 = GM\left(\frac{2}{r} - \frac{1}{a}\right)$</div><div class="f-note">Planet/Earth sits at ONE focus (along the major axis, NOT center or minor axis!). By L conservation, speed is GREATEST at perigee (closest to the occupied focus).</div></div>
           </div>
         </div>
       </details>

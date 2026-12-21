@@ -32,8 +32,8 @@ function renderMoi() {
   const Itot = moiParts.reduce((s, p) => s + p.I, 0);
   const Mtot = moiParts.reduce((s, p) => s + p.M, 0);
   setOut('moiOut', resGrid([
-    ['Total Moment of Inertia I', `${fmt(Itot, 6)} kg·m²`, true],
-    ['Net Mass ΣM', `${fmt(Mtot, 5)} kg`]
+    ['Total Moment of Inertia $I$', `${fmt(Itot, 6)} kg·m²`, true],
+    ['Net Mass $\\sum M$', `${fmt(Mtot, 5)} kg`]
   ]), 'ok');
 }
 function presetMoiHole() {
@@ -59,11 +59,11 @@ function calcRolling() {
   const fMin = M * g * Math.sin(rad) * (c / (1 + c));
   const muMin = Math.tan(rad) * (c / (1 + c));
   setOut('rollOut', resGrid([
-    ['Acceleration a_cm', `${fmt(a)} m/s²`, true],
-    ['Speed at bottom v', `${fmt(v)} m/s (ω = ${fmt(omega)} rad/s)`, true],
-    ['Time to bottom t', `${fmt(t)} s (dist = ${fmt(s)} m)`],
-    ['Min Static Friction μ_s', `${fmt(muMin, 4)} (f_s = ${fmt(fMin)} N)`],
-    ['K_trans / K_rot split', `${(100 / (1 + c)).toFixed(1)}% / ${(100 * c / (1 + c)).toFixed(1)}%`]
+    ['Acceleration $a_{\\text{cm}}$', `${fmt(a)} m/s²`, true],
+    ['Speed at bottom $v$', `${fmt(v)} m/s (ω = ${fmt(omega)} rad/s)`, true],
+    ['Time to bottom $t$', `${fmt(t)} s (dist = ${fmt(s)} m)`],
+    ['Min Static Friction $\\mu_s$', `${fmt(muMin, 4)} (f_s = ${fmt(fMin)} N)`],
+    ['$K_{\\text{trans}}$ / $K_{\\text{rot}}$ split', `${(100 / (1 + c)).toFixed(1)}% / ${(100 * c / (1 + c)).toFixed(1)}%`]
   ]), 'ok');
 }
 
@@ -92,14 +92,14 @@ function calcAngCons() {
   const L = I1 * w1;
   const K1 = 0.5 * I1 * w1 * w1, K2 = 0.5 * I2 * w2 * w2;
   const items = [
-    ['Conserved L = I₁ω₁ = I₂ω₂', `${fmt(L, 5)} kg·m²/s`],
-    ['Initial (I₁, ω₁)', `${fmt(I1, 5)} kg·m² | ${fmt(w1, 5)} rad/s`, solvedI1 || solvedW1],
-    ['Final (I₂, ω₂)', `${fmt(I2, 5)} kg·m² | ${fmt(w2, 5)} rad/s`, solvedI2 || solvedW2],
-    ['ΔK_rot = K₂ − K₁', `${fmt(K2 - K1, 5)} J (${K2 > K1 ? 'internal work added!' : 'energy dissipated'})`]
+    ['Conserved $L = I_1\\omega_1 = I_2\\omega_2$', `${fmt(L, 5)} kg·m²/s`],
+    ['Initial $(I_1, \\omega_1)$', `${fmt(I1, 5)} kg·m² | ${fmt(w1, 5)} rad/s`, solvedI1 || solvedW1],
+    ['Final $(I_2, \\omega_2)$', `${fmt(I2, 5)} kg·m² | ${fmt(w2, 5)} rad/s`, solvedI2 || solvedW2],
+    ['$\\Delta K_{\\text{rot}} = K_2 - K_1$', `${fmt(K2 - K1, 5)} J (${K2 > K1 ? 'internal work added!' : 'energy dissipated'})`]
   ];
   if (I2 > I1) {
     const Iadd = I2 - I1;
-    items.push(['Added Inertia I_add = I₂ − I₁', `${fmt(Iadd, 5)} kg·m² (ratio I_add/I₁ = ${fmt(Iadd / I1, 4)})`, solvedI2]);
+    items.push(['Added Inertia $I_{\\text{add}} = I_2 - I_1$', `${fmt(Iadd, 5)} kg·m² (ratio I_add/I₁ = ${fmt(Iadd / I1, 4)})`, solvedI2]);
   }
   setOut('angConsOut', resGrid(items), 'ok');
 }
@@ -164,10 +164,10 @@ function calcFlywheel() {
   const eVol = K * sig; // J/m³ (thin rim: σ/2; solid disk approx: σ/4)
   const Etot = eSpec * m;
   const items = [
-    ['Max Rim Speed √(σ/ρ)', `${fmt(vRimMax)} m/s`],
-    ['Burst Limit ω_max / RPM', `${fmt(wMax)} rad/s (${fmt(rpmMax, 4)} rpm)`, true],
-    ['Specific Energy E/m = K·σ/ρ', `${fmt(eSpec / 1e3)} kJ/kg (${fmt(eSpec / 3600)} Wh/kg)`, true],
-    ['Volumetric Energy E/V = K·σ', `${fmt(eVol / 1e6)} MJ/m³${shape === 'rim' ? ' (= σ/2)' : ` (thin-rim σ/2 = ${fmt(sig / 2e6)} MJ/m³)`}`, true],
+    ['Max Rim Speed $\\sqrt{\\sigma/\\rho}$', `${fmt(vRimMax)} m/s`],
+    ['Burst Limit $\\omega_{\\max}$ / RPM', `${fmt(wMax)} rad/s (${fmt(rpmMax, 4)} rpm)`, true],
+    ['Specific Energy $E/m = K\\sigma/\\rho$', `${fmt(eSpec / 1e3)} kJ/kg (${fmt(eSpec / 3600)} Wh/kg)`, true],
+    ['Volumetric Energy $E/V = K\\sigma$', `${fmt(eVol / 1e6)} MJ/m³${shape === 'rim' ? ' (= σ/2)' : ` (thin-rim σ/2 = ${fmt(sig / 2e6)} MJ/m³)`}`, true],
     ['Burst-Limit Stored Energy', `${fmt(Etot / 1e6)} MJ (${fmt(Etot / 3.6e6)} kWh)`]
   ];
   if (isNum(rpmOp)) {
@@ -209,12 +209,12 @@ function calcHangRot() {
   const a = mode === 'pulley' ? m * g / (m + c * M) : g * (m - M * s) / (m + M * (1 + c));
   const v = Math.sqrt(2 * Math.abs(a) * d), w = v / r, T = m * (g - a);
   const rows = [
-    ['Acceleration a', `${fmt(a)} m/s²${a < 0 ? ' (hanging mass moves UP — body rolls down)' : ''}`, true],
-    [`Speed after d = ${fmt(d)} m (from rest)`, `${fmt(v)} m/s`, true],
-    [mode === 'pulley' ? 'Pulley ω after d' : 'Rolling body ω after d', `${fmt(w)} rad/s`],
-    ['Rope tension T = m(g − a)', `${fmt(T)} N`],
-    ['Formula', mode === 'pulley' ? 'a = mg/(m + cM)' : 'a = g(m − M sinθ)/(m + M(1 + c)) — independent of r'],
-    ['ω vs distance y', 'ω = √(2a·y)/r ∝ √y — concave-down, steep at y = 0 (Summer 2024 Q12 ⇒ C)']
+    ['Acceleration $a$', `${fmt(a)} m/s²${a < 0 ? ' (hanging mass moves UP — body rolls down)' : ''}`, true],
+    [`Speed after $d = ${fmt(d)}\\text{ m}$ (from rest)`, `${fmt(v)} m/s`, true],
+    [mode === 'pulley' ? 'Pulley $\\omega$ after $d$' : 'Rolling body $\\omega$ after $d$', `${fmt(w)} rad/s`],
+    ['Rope tension $T = m(g - a)$', `${fmt(T)} N`],
+    ['Formula', mode === 'pulley' ? '$a = \\frac{mg}{m + cM}$' : '$a = \\frac{g(m - M\\sin\\theta)}{m + M(1 + c)}$ — independent of $r$'],
+    ['$\\omega$ vs distance $y$', '$\\omega = \\sqrt{2ay}/r \\propto \\sqrt{y}$ — concave-down, steep at $y = 0$ (Summer 2024 Q12 ⇒ C)']
   ];
   setOut('hrOut', resGrid(rows), 'ok');
   const pts = [];
@@ -240,14 +240,14 @@ function calcWhirlStress() {
   const v = unit === 'rpm' ? spd * 2 * Math.PI / 60 * R : spd;
   const F = m * v * v / R, sig = sigMPa * 1e6, Amin = F / sig, dmin = Math.sqrt(4 * Amin / Math.PI);
   const rows = [
-    ['Tension F = m v²/R', `${fmt(F)} N`],
-    ['Speed v', `${fmt(v)} m/s`],
-    ['Minimum area A = F/σ_max', `${fmt(Amin * 1e6)} mm²`],
-    ['Minimum diameter d = √(4A/π)', `${fmt(dmin * 1e3, 4)} mm (${fmt(dmin * 100, 3)} cm)`, true]
+    ['Tension $F = m v^2/R$', `${fmt(F)} N`],
+    ['Speed $v$', `${fmt(v)} m/s`],
+    ['Minimum area $A = F/\\sigma_{\\max}$', `${fmt(Amin * 1e6)} mm²`],
+    ['Minimum diameter $d = \\sqrt{4A/\\pi}$', `${fmt(dmin * 1e3, 4)} mm (${fmt(dmin * 100, 3)} cm)`, true]
   ];
   if (isNum(dmm) && dmm > 0) {
     const sAct = F / (Math.PI * (dmm / 1e3) ** 2 / 4);
-    rows.push([`Stress with d = ${fmt(dmm)} mm`, `${fmt(sAct / 1e6)} MPa — ${sAct > sig ? 'BREAKS' : `holds (safety factor ${fmt(sig / sAct, 3)})`}`]);
+    rows.push([`Stress with $d = ${fmt(dmm)}\\text{ mm}$`, `${fmt(sAct / 1e6)} MPa — ${sAct > sig ? 'BREAKS' : `holds (safety factor ${fmt(sig / sAct, 3)})`}`]);
   }
   rows.push(['Assumption', 'Horizontal circle, gravity & rod mass neglected']);
   setOut('wsOut', resGrid(rows), 'ok');
@@ -305,27 +305,27 @@ function calcRotSuvat() {
   const w0Txt = w0FromSq ? `±${fmt(Math.abs(w0), 4)}` : fmt(w0, 4);
   const wTxt = wFromSq ? `±${fmt(Math.abs(w), 4)}` : fmt(w, 4);
   const items = [
-    ['Angle Δθ', `${fmt(th, 5)} rad (${fmt(th / (2 * Math.PI), 4)} rev = ${fmt(th * 180 / Math.PI, 4)}°)`, !isNum(num('rsTh'))],
-    ['Initial ω₀ / Final ω', `${w0Txt} → ${wTxt} rad/s (${fmt(w * 60 / (2 * Math.PI), 4)} rpm)`, !isNum(num('rsW0')) || !isNum(num('rsW'))],
-    ['Angular Accel α / Time t', `α = ${fmt(a, 5)} rad/s² | t = ${fmt(t, 5)} s`, !isNum(num('rsA')) || !isNum(num('rsT'))]
+    ['Angle $\\Delta\\theta$', `${fmt(th, 5)} rad (${fmt(th / (2 * Math.PI), 4)} rev = ${fmt(th * 180 / Math.PI, 4)}°)`, !isNum(num('rsTh'))],
+    ['Initial $\\omega_0$ / Final $\\omega$', `${w0Txt} → ${wTxt} rad/s (${fmt(w * 60 / (2 * Math.PI), 4)} rpm)`, !isNum(num('rsW0')) || !isNum(num('rsW'))],
+    ['Angular Accel $\\alpha$ / Time $t$', `α = ${fmt(a, 5)} rad/s² | t = ${fmt(t, 5)} s`, !isNum(num('rsA')) || !isNum(num('rsT'))]
   ];
   if (wFromSq) {
     const tAlt = a !== 0 ? (-w - w0) / a : NaN;
-    items.push(['±√ Branch (ω² = ω₀² + 2αΔθ)', `ω = +${fmt(w, 4)} (t = ${fmt(t, 4)} s) or −${fmt(w, 4)} rad/s${isNum(tAlt) ? ` (t = ${fmt(tAlt, 4)} s)` : ''}`]);
+    items.push(['±√ Branch ($\\omega^2 = \\omega_0^2 + 2\\alpha\\Delta\\theta$)', `ω = +${fmt(w, 4)} (t = ${fmt(t, 4)} s) or −${fmt(w, 4)} rad/s${isNum(tAlt) ? ` (t = ${fmt(tAlt, 4)} s)` : ''}`]);
   } else if (w0FromSq) {
     const tAlt = a !== 0 ? (w + w0) / a : NaN;
-    items.push(['±√ Branch (ω₀² = ω² − 2αΔθ)', `ω₀ = +${fmt(w0, 4)} (t = ${fmt(t, 4)} s) or −${fmt(w0, 4)} rad/s${isNum(tAlt) ? ` (t = ${fmt(tAlt, 4)} s)` : ''}`]);
+    items.push(['±√ Branch ($\\omega_0^2 = \\omega^2 - 2\\alpha\\Delta\\theta$)', `ω₀ = +${fmt(w0, 4)} (t = ${fmt(t, 4)} s) or −${fmt(w0, 4)} rad/s${isNum(tAlt) ? ` (t = ${fmt(tAlt, 4)} s)` : ''}`]);
   }
   if (isNum(I) && I > 0) {
     const tau = I * a;
     const W = tau * th;
     const K0 = 0.5 * I * w0 * w0, Kf = 0.5 * I * w * w;
-    items.push(['Net Torque τ = Iα', `${fmt(tau, 5)} N·m`, true]);
-    items.push(['Rotational Work W = τΔθ = ΔK_rot', `${fmt(W, 5)} J (K: ${fmt(K0, 4)} → ${fmt(Kf, 4)} J)`, true]);
-    items.push(['Power P_avg / P_final = τω', `${t > 0 ? fmt(W / t, 4) + ' W' : '—'} | P_f = ${fmt(tau * w, 4)} W`]);
+    items.push(['Net Torque $\\tau = I\\alpha$', `${fmt(tau, 5)} N·m`, true]);
+    items.push(['Rotational Work $W = \\tau\\Delta\\theta = \\Delta K_{\\text{rot}}$', `${fmt(W, 5)} J (K: ${fmt(K0, 4)} → ${fmt(Kf, 4)} J)`, true]);
+    items.push(['Power $P_{\\text{avg}}$ / $P_{\\text{final}} = \\tau\\omega$', `${t > 0 ? fmt(W / t, 4) + ' W' : '—'} | P_f = ${fmt(tau * w, 4)} W`]);
   }
   if (isNum(R) && R > 0) {
-    items.push(['Linear Rim (s, v_f, a_t)', `s=${fmt(R * th, 4)} m | v=${fmt(R * w, 4)} m/s | a_t=${fmt(R * a, 4)} m/s²`]);
+    items.push(['Linear Rim $(s, v_f, a_t)$', `s=${fmt(R * th, 4)} m | v=${fmt(R * w, 4)} m/s | a_t=${fmt(R * a, 4)} m/s²`]);
   }
   setOut('rsOut', resGrid(items), 'ok');
 }
@@ -350,9 +350,9 @@ function calcCom3D() {
     IzCm += pt.m * ((pt.x - cx) ** 2 + (pt.y - cy) ** 2);
   }
   setOut('comOut', resGrid([
-    ['Total Mass M', `${fmt(M, 5)} kg`],
-    ['Center of Mass (x_CM, y_CM, z_CM)', `(${fmt(cx, 5)}, ${fmt(cy, 5)}, ${fmt(cz, 5)}) m`, true],
-    ['I_z (about origin / about CM)', `${fmt(Iz0, 5)} / ${fmt(IzCm, 5)} kg·m²`]
+    ['Total Mass $M$', `${fmt(M, 5)} kg`],
+    ['Center of Mass $(x_{\\text{CM}}, y_{\\text{CM}}, z_{\\text{CM}})$', `(${fmt(cx, 5)}, ${fmt(cy, 5)}, ${fmt(cz, 5)}) m`, true],
+    ['$I_z$ (about origin / about CM)', `${fmt(Iz0, 5)} / ${fmt(IzCm, 5)} kg·m²`]
   ]), 'ok');
 }
 
@@ -368,20 +368,20 @@ function calcRotColl() {
   const Kf = 0.5 * If * wf * wf;
   const lossPct = Ki > 0 ? ((Ki - Kf) / Ki) * 100 : 0;
   const items = [
-    ['Conserved L = mvR_⊥ + Iω₀', `${fmt(Li, 5)} kg·m²/s`],
-    ['Final Inertia I_f = I + mR_⊥²', `${fmt(If, 5)} kg·m²`],
-    ['Final Angular Speed ω_f', `${fmt(wf, 5)} rad/s`, true],
-    ['Kinetic Energy K_i → K_f', `${fmt(Ki, 4)} → ${fmt(Kf, 4)} J (${fmt(lossPct, 3)}% lost)`, true]
+    ['Conserved $L = mvR_\\perp + I\\omega_0$', `${fmt(Li, 5)} kg·m²/s`],
+    ['Final Inertia $I_f = I + mR_\\perp^2$', `${fmt(If, 5)} kg·m²`],
+    ['Final Angular Speed $\\omega_f$', `${fmt(wf, 5)} rad/s`, true],
+    ['Kinetic Energy $K_i \\to K_f$', `${fmt(Ki, 4)} → ${fmt(Kf, 4)} J (${fmt(lossPct, 3)}% lost)`, true]
   ];
   if (isNum(Mtot) && Mtot > 0) {
     const dh = Kf / (Mtot * PHYS.g);
-    items.push(['Post-Collision Swing Δh_cm', `${fmt(dh, 5)} m (${fmt(dh * 100, 4)} cm)`, true]);
+    items.push(['Post-Collision Swing $\\Delta h_{\\text{cm}}$', `${fmt(dh, 5)} m (${fmt(dh * 100, 4)} cm)`, true]);
     if (isNum(dcm) && dcm > 0) {
       if (dh > 2 * dcm) {
-        items.push(['Swing Angle θ_max', `> 180° — swings over the top (Δh = ${fmt(dh, 4)} > 2·d_cm = ${fmt(2 * dcm, 4)} m)`]);
+        items.push(['Swing Angle $\\theta_{\\max}$', `> 180° — swings over the top (Δh = ${fmt(dh, 4)} > 2·d_cm = ${fmt(2 * dcm, 4)} m)`]);
       } else {
         const thMax = Math.acos(Math.max(-1, Math.min(1, 1 - dh / dcm))) * 180 / Math.PI;
-        items.push(['Max Swing Angle θ_max', `${fmt(thMax, 4)}° (cosθ = 1 − Δh/d_cm)`, true]);
+        items.push(['Max Swing Angle $\\theta_{\\max}$', `${fmt(thMax, 4)}° (cosθ = 1 − Δh/d_cm)`, true]);
       }
     }
   }
@@ -416,11 +416,11 @@ function calcStaticEq() {
     const RB = sumTauA / (xB - xA);
     const RA = sumF - RB;
     const items = [
-      [`Support Reaction R_A (at x=${fmt(xA, 4)} m)`, `${fmt(RA, 5)} N${RA < 0 ? ' ⚠ downward (tips off unless bolted!)' : ''}`, true],
-      [`Support Reaction R_B (at x=${fmt(xB, 4)} m)`, `${fmt(RB, 5)} N${RB < 0 ? ' ⚠ downward (tips off unless bolted!)' : ''}`, true],
-      ['Beam Weight m·g (at L/2)', `${fmt(Wbeam, 4)} N`],
-      ['Total Load ΣF_down (= R_A + R_B)', `${fmt(sumF, 5)} N (${loads.length} point load${loads.length === 1 ? '' : 's'})`],
-      ['Check Στ_A', `${fmt(RB * (xB - xA) - sumTauA, 3)} N·m (≈ 0)`]
+      [`Support Reaction $R_A$ (at $x = ${fmt(xA, 4)}\\text{ m}$)`, `${fmt(RA, 5)} N${RA < 0 ? ' ⚠ downward (tips off unless bolted!)' : ''}`, true],
+      [`Support Reaction $R_B$ (at $x = ${fmt(xB, 4)}\\text{ m}$)`, `${fmt(RB, 5)} N${RB < 0 ? ' ⚠ downward (tips off unless bolted!)' : ''}`, true],
+      ['Beam Weight $mg$ (at $L/2$)', `${fmt(Wbeam, 4)} N`],
+      ['Total Load $\\Sigma F_{\\text{down}}$ ($= R_A + R_B$)', `${fmt(sumF, 5)} N (${loads.length} point load${loads.length === 1 ? '' : 's'})`],
+      ['Check $\\Sigma\\tau_A$', `${fmt(RB * (xB - xA) - sumTauA, 3)} N·m (≈ 0)`]
     ];
     setOut('eqOut', resGrid(items), RA < 0 || RB < 0 ? 'err' : 'ok');
     return;
@@ -441,26 +441,26 @@ function calcStaticEq() {
   const ff = Nw;
   const muFmin = ff / Nf;
   const items = [
-    ['Min Floor Friction μ_f,min', `${fmt(muFmin, 5)}${mp === 0 && muw === 0 ? ' (= 1/(2 tanθ))' : ''}`, true],
-    ['Wall Normal N_w (= floor f_f)', `${fmt(Nw, 5)} N`, true],
-    ['Floor Normal N_f / Wall Friction f_w', `N_f = ${fmt(Nf, 4)} N | f_w = ${fmt(fw, 4)} N`],
-    ['Total Weight (m_L + m_p)g', `${fmt(Wtot, 4)} N`]
+    ['Min Floor Friction $\\mu_{f,\\min}$', `${fmt(muFmin, 5)}${mp === 0 && muw === 0 ? ' (= 1/(2 tanθ))' : ''}`, true],
+    ['Wall Normal $N_w$ ($=$ floor $f_f$)', `${fmt(Nw, 5)} N`, true],
+    ['Floor Normal $N_f$ / Wall Friction $f_w$', `N_f = ${fmt(Nf, 4)} N | f_w = ${fmt(fw, 4)} N`],
+    ['Total Weight $(m_L + m_p)g$', `${fmt(Wtot, 4)} N`]
   ];
   if (isNum(mufCheck) && mufCheck >= 0) {
     const holds = mufCheck + 1e-12 >= muFmin;
-    items.push([`With floor μ_f = ${fmt(mufCheck, 4)}`, holds ? 'HOLDS (does not slip)' : 'SLIPS DOWN!', true]);
+    items.push([`With floor $\\mu_f = ${fmt(mufCheck, 4)}$`, holds ? 'HOLDS (does not slip)' : 'SLIPS DOWN!', true]);
     if (mufCheck > 0) {
       const NwMax = mufCheck * Wtot / (1 + mufCheck * muw);
       const tanMin = (Weff / NwMax) - muw;
       if (tanMin > 0) {
-        items.push(['Critical Min Angle θ_min', `${fmt(Math.atan(tanMin) * 180 / Math.PI, 4)}°`]);
+        items.push(['Critical Min Angle $\\theta_{\\min}$', `${fmt(Math.atan(tanMin) * 180 / Math.PI, 4)}°`]);
       } else {
-        items.push(['Critical Min Angle θ_min', 'Any θ > 0° (wall friction holds)']);
+        items.push(['Critical Min Angle $\\theta_{\\min}$', 'Any θ > 0° (wall friction holds)']);
       }
       if (mp > 0) {
         const WeffMax = NwMax * (tanT + muw);
         const dMax = ((WeffMax / g - mb / 2) / mp) * L;
-        items.push(['Max Person Climb d_max', dMax < 0 ? 'Slips even with person at base (d = 0)' : dMax >= L ? `Full length L = ${fmt(L, 4)} m (safe to top)` : `${fmt(dMax, 4)} m (${fmt(dMax / L * 100, 3)}% of L)`]);
+        items.push(['Max Person Climb $d_{\\max}$', dMax < 0 ? 'Slips even with person at base (d = 0)' : dMax >= L ? `Full length L = ${fmt(L, 4)} m (safe to top)` : `${fmt(dMax, 4)} m (${fmt(dMax / L * 100, 3)}% of L)`]);
       }
     }
   }
@@ -503,10 +503,10 @@ function calcSpool() {
     : 'Rolls LEFT (away from pull / unwinding, CCW)';
   const items = [
     ['Roll Direction & State', dir, true],
-    ['Linear Accel a_cm (+ right)', `${fmt(aCm, 5)} m/s²`, true],
-    ['Angular Accel α (CW +)', `${fmt(alpha, 5)} rad/s²`, true],
-    ['Static Friction f_s (+ right)', `${fmt(fs, 5)} N (${fs < 0 ? '← left' : fs > 0 ? '→ right' : 'zero'})`],
-    ['Normal Force N / Min μ_s', N >= 0 ? `N = ${fmt(N, 4)} N | μ_s,min = ${fmt(muMin, 4)}` : `⚠ LIFTOFF (N = ${fmt(N, 4)} N < 0)`]
+    ['Linear Accel $a_{\\text{cm}}$ ($+$ right)', `${fmt(aCm, 5)} m/s²`, true],
+    ['Angular Accel $\\alpha$ (CW $+$)', `${fmt(alpha, 5)} rad/s²`, true],
+    ['Static Friction $f_s$ ($+$ right)', `${fmt(fs, 5)} N (${fs < 0 ? '← left' : fs > 0 ? '→ right' : 'zero'})`],
+    ['Normal Force $N$ / Min $\\mu_s$', N >= 0 ? `N = ${fmt(N, 4)} N | μ_s,min = ${fmt(muMin, 4)}` : `⚠ LIFTOFF (N = ${fmt(N, 4)} N < 0)`]
   ];
   if (exit === 'bottom') {
     const thCritH = Math.acos(r / R) * 180 / Math.PI;
@@ -515,6 +515,6 @@ function calcSpool() {
   } else {
     items.push(['Top-of-Axle Pull', 'No reversal for forward pull (θ_h < 90°): always rolls toward pull!']);
   }
-  items.push(['Shape Factor c = I_cm/(MR²)', `${fmt(c, 4)} (I_cm = ${fmt(Icm, 5)} kg·m²)`]);
+  items.push(['Shape Factor $c = I_{\\text{cm}}/(MR^2)$', `${fmt(c, 4)} (I_cm = ${fmt(Icm, 5)} kg·m²)`]);
   setOut('spOut', resGrid(items), N < 0 ? 'err' : 'ok');
 }
