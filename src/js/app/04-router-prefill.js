@@ -747,8 +747,11 @@ const QRPrefill = (() => {
     const isSel = fl.type === 'select';
     if (!isNum && !isSel) return null;
 
-    const rawLabel = String(fl.label || '');
-    const unitJoined = (fl.units || []).join(' ');
+    // KaTeX-rendered labels carry zero-width spaces ("T2\u200b") that break \b-anchored label regexes
+    const ZW = /[\u200b-\u200d\u2060\ufeff]/g;
+    const rawLabel = String(fl.label || '').replace(ZW, '');
+    fl = { ...fl, units: (fl.units || []).map(u => String(u).replace(ZW, '')) };
+    const unitJoined = fl.units.join(' ');
     const ph = String(fl.ph || '');
     const isOptExtra = OPT_EXTRA_RE.test(rawLabel) || OPT_EXTRA_RE.test(unitJoined) || /\boptional\b/i.test(ph);
 
@@ -805,7 +808,7 @@ const QRPrefill = (() => {
       else if (/\blatent\s+heat\b/.test(lowLab)) { dim = 'latent'; targetUnit = 'kj/kg'; }
       else if (/\bspecific\s+heat\b/.test(lowLab)) { dim = 'specheat'; targetUnit = 'j/kgk'; }
       else if (/\bmolar\s+mass\b/.test(lowLab)) { dim = 'molarmass'; targetUnit = 'g/mol'; }
-      else if (/\btemp(?:erature)?\b|\bt\s*[1230]\b|\bt\s+(?:h|c|a|b|hot|cold|max|min)\b|\bδ\s*t\b/.test(lowLab)) { dim = 'temp'; targetUnit = 'k'; }
+      else if (/\btemp(?:erature)?\b|\bt\s*[1230hcab]\b|\bt\s*(?:hot|cold|max|min)\b|\bδ\s*t\b/.test(lowLab)) { dim = 'temp'; targetUnit = 'k'; }
       else if (/\bpressure\b|\bp\s*[12]\b/.test(lowLab)) { dim = 'press'; targetUnit = 'pa'; }
       else if (/\bvolume\b|\bv\s*[12]\b/.test(lowLab) && !/\b(?:speed|velocity|initial|final)\b/.test(lowLab) && !/v_?[12]\s*(?:initial|final)/i.test(cleanLab)) { dim = 'vol'; targetUnit = 'm3'; }
       else if (/\bmoles?\b|\(mol\)/.test(lowLab)) { dim = 'mol'; targetUnit = 'mol'; }
@@ -851,8 +854,8 @@ const QRPrefill = (() => {
     const roles = new Set();
     if (/\b(?:initial|start|orig)\b/.test(lowLab) || [...symbols].some(x => /^[a-z]0$|^[a-z]10$|^[a-z]i$/.test(x))) roles.add('initial');
     if (/\b(?:final|end|landing|target)\b/.test(lowLab) || [...symbols].some(x => /^[a-z]f$/.test(x))) roles.add('final');
-    if (/\b(?:hot|warm|high)\b/.test(lowLab) || symbols.has('th') || symbols.has('qh')) roles.add('hot');
-    if (/\b(?:cold|cool|low)\b/.test(lowLab) || symbols.has('tc') || symbols.has('qc')) roles.add('cold');
+    if (/\b(?:hot|warm|high|thot|th)\b/.test(lowLab) || symbols.has('th') || symbols.has('qh')) roles.add('hot');
+    if (/\b(?:cold|cool|low|tcold|tc)\b/.test(lowLab) || symbols.has('tc') || symbols.has('qc')) roles.add('cold');
     if (fl.id === 'engW') roles.add('work_out');
     if (dim === 'mass') {
       if (/\b(?:satellite|orbiting|rocket)\b/.test(lowLab)) roles.add('sat');
@@ -862,7 +865,7 @@ const QRPrefill = (() => {
     if (dim === 'mu' && /\bwall\b/.test(lowLab)) roles.add('wall');
     if (dim === 'mu' && /\b(?:floor|ground)\b/.test(lowLab)) roles.add('floor');
     if (/\bkinetic\b/.test(lowLab) || symbols.has('muk')) roles.add('kinetic');
-    if (/\bδ\s*t\b|\bdelta\s*t\b|\btemp(?:erature)?\s*(?:change|diff)/i.test(lowLab)) roles.add('delta');
+    if (/(?:^|[^a-z])δ\s*t\b|\bdelta\s*t\b|\btemp(?:erature)?\s*(?:change|diff)/i.test(lowLab)) roles.add('delta');
     if (dim === 'pos') {
       if (/\bdiameter\b/.test(lowLab)) roles.add('diameter');
       if (/\bradius\b/.test(lowLab) || (symbols.has('r') && !/\baltitude\b/.test(lowLab))) roles.add('radius');

@@ -1063,3 +1063,14 @@ test.describe('new solver modes (prefill + solver)', () => {
     assert.equal(QRP.extractQuantities('Friktionen er 0,3 i svinget.').some(x => x.implicit && x.dim === 'mu'), false);
   });
 });
+
+test.describe('prefill: KaTeX-rendered labels', () => {
+  test('zero-width spaces in rendered labels keep T_hot / T_cold roles (Carnot temps not swapped)', () => {
+    const f = QRP.classifyField({ id: 'engTh', type: 'number', label: 'Thot\u200b °C or K', units: ['°C or K'], unitOptions: [], defaultVal: '23' });
+    assert.ok(f.roles.has('hot'));
+    const c = QRP.classifyField({ id: 'engTc', type: 'number', label: 'Tcold\u200b °C or K', units: ['°C or K'], unitOptions: [], defaultVal: '-18' });
+    assert.ok(c.roles.has('cold'));
+    const t2 = QRP.classifyField({ id: 'x', type: 'number', label: 'T2\u200b', units: [], unitOptions: [], defaultVal: '22' });
+    assert.equal(t2.dim, 'temp');
+  });
+});
