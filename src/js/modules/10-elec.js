@@ -27,11 +27,11 @@ function calcCharges() {
   }
   const Emag = Math.hypot(Ex, Ey, Ez);
   const items = [
-    ['E(P) Vector', `(${fmt(Ex, 4)}, ${fmt(Ey, 4)}, ${fmt(Ez, 4)}) N/C`, true],
-    ['Magnitude |E(P)|', `${fmt(Emag, 5)} N/C (V/m)`, true],
-    ['Electric Potential V(P)', `${fmt(V, 5)} V`, true],
-    ['Force on q₀ at P: |q₀E|', `${fmt(Math.abs(q0) * Emag, 4)} N`],
-    ['System Assembly Work W_sys', `${fmt(Usys, 5)} J`]
+    ['$\\vec{E}(P)$ Vector', `(${fmt(Ex, 4)}, ${fmt(Ey, 4)}, ${fmt(Ez, 4)}) N/C`, true],
+    ['Magnitude $|\\vec{E}(P)|$', `${fmt(Emag, 5)} N/C (V/m)`, true],
+    ['Electric Potential $V(P)$', `${fmt(V, 5)} V`, true],
+    ['Force on $q_0$ at $P$: $|q_0 E|$', `${fmt(Math.abs(q0) * Emag, 4)} N`],
+    ['System Assembly Work $W_{\\text{sys}}$', `${fmt(Usys, 5)} J`]
   ];
   let html = resGrid(items);
   if (qs.length >= 2 && qs.length <= 6) {
@@ -67,10 +67,10 @@ function calcFieldDist() {
   const [q, m] = pmap[part];
   const v = Math.sqrt(2 * q * Math.abs(dV) / m);
   setOut('edOut', resGrid([
-    ['Infinite Line E = λ/(2πε₀z)', `${fmt(Eline, 5)} V/m`],
-    ['Single Plane E = σ/(2ε₀)', `${fmt(Eplane, 5)} V/m`],
-    ['Parallel Plates (±σ): E = σ/ε₀', `${fmt(Eplates, 5)} V/m`, true],
-    [`Speed after ΔV=${dV} V (${part})`, `${fmt(v, 5)} m/s (${fmt(v / PHYS.c * 100, 3)}% c)`, true]
+    ['Infinite Line $E = \\frac{\\lambda}{2\\pi\\varepsilon_0 z}$', `${fmt(Eline, 5)} V/m`],
+    ['Single Plane $E = \\frac{\\sigma}{2\\varepsilon_0}$', `${fmt(Eplane, 5)} V/m`],
+    ['Parallel Plates ($\\pm\\sigma$): $E = \\frac{\\sigma}{\\varepsilon_0}$', `${fmt(Eplates, 5)} V/m`, true],
+    [`Speed after $\\Delta V =$ ${dV} V (${part})`, `${fmt(v, 5)} m/s (${fmt(v / PHYS.c * 100, 3)}% c)`, true]
   ]), 'ok');
 }
 
@@ -116,12 +116,12 @@ function calcChargedPendulum() {
   const Tosc = 2 * Math.PI * Math.sqrt(l / geff);
 
   const items = [
-    ['Equilibrium F_eff & g_eff', `F_eff = ${fmt(Feff, 5)} N | g_eff = ${fmt(geff, 5)} m/s²`, true],
-    ['Equilibrium Angle θ_eq', mode === 'e_only' ? '0° (along qE vector)' : `${fmt(thEqDeg, 4)}° from downward vertical`, true],
-    [`String Tension T(θ=${fmt(thDeg, 3)}°)`, `${fmt(T, 5)} N (${fmt(T / Feff, 4)} × F_eff)${T < 0 ? ' [SLACK!]' : ''}`, true],
-    [`Speed v(θ=${fmt(thDeg, 3)}°)`, `${fmt(v, 5)} m/s`, true],
-    ['At Equilibrium (max v & T)', `v_max = ${fmt(vMax, 4)} m/s | T_max = ${fmt(Tmax, 4)} N`],
-    ['Small-Angle Period 2π√(l/g_eff)', `${fmt(Tosc, 5)} s (f = ${fmt(1 / Tosc, 4)} Hz)`]
+    ['Equilibrium $F_{\\text{eff}}$ & $g_{\\text{eff}}$', `F_eff = ${fmt(Feff, 5)} N | g_eff = ${fmt(geff, 5)} m/s²`, true],
+    ['Equilibrium Angle $\\theta_{\\text{eq}}$', mode === 'e_only' ? '0° (along qE vector)' : `${fmt(thEqDeg, 4)}° from downward vertical`, true],
+    [`String Tension $T(\\theta =$ ${fmt(thDeg, 3)}°$)$`, `${fmt(T, 5)} N (${fmt(T / Feff, 4)} × F_eff)${T < 0 ? ' [SLACK!]' : ''}`, true],
+    [`Speed $v(\\theta =$ ${fmt(thDeg, 3)}°$)$`, `${fmt(v, 5)} m/s`, true],
+    ['At Equilibrium (max $v$ & $T$)', `v_max = ${fmt(vMax, 4)} m/s | T_max = ${fmt(Tmax, 4)} N`],
+    ['Small-Angle Period $2\\pi\\sqrt{l/g_{\\text{eff}}}$', `${fmt(Tosc, 5)} s (f = ${fmt(1 / Tosc, 4)} Hz)`]
   ];
   setOut('cpOut', resGrid(items), T < 0 ? 'warn' : 'ok');
 }
@@ -158,11 +158,11 @@ function calcEFieldFall() {
   const dirF = Math.abs(Fe_down) < 1e-12 ? 'ZERO' : (Fe_down < 0 ? 'UPWARDS ↑ (opposes gravity)' : 'DOWNWARDS ↓ (aids gravity)');
   const dirE = Math.abs(E_down) < 1e-12 ? 'ZERO (free fall a = g)' : (E_down < 0 ? 'UPWARDS ↑' : 'DOWNWARDS ↓');
   setOut('efOut', resGrid([
-    ['Downward Acceleration a', `${fmt(a, 5)} m/s² (vs g = ${g} m/s²)`, true],
-    ['Impact Velocity v = v₀ + at', `${fmt(v, 5)} m/s`, true],
-    ['Electric Force F_E = m(a−g)', `${fmt(Math.abs(Fe_down), 5)} N — ${dirF}`],
-    ['E-Field Direction (q ' + (q > 0 ? '> 0' : '< 0') + ')', dirE, true],
-    ['E-Field Magnitude |E| = m|g−a|/|q|', `${fmt(Emag, 5)} V/m = ${fmt(Emag / 1e3, 4)} kV/m`, true]
+    ['Downward Acceleration $a$', `${fmt(a, 5)} m/s² (vs g = ${g} m/s²)`, true],
+    ['Impact Velocity $v = v_0 + at$', `${fmt(v, 5)} m/s`, true],
+    ['Electric Force $F_E = m(a - g)$', `${fmt(Math.abs(Fe_down), 5)} N — ${dirF}`],
+    ['$E$-Field Direction ($q ' + (q > 0 ? '\\gt' : '\\lt') + ' 0$)', dirE, true],
+    ['$E$-Field Magnitude $|E| = \\frac{m|g - a|}{|q|}$', `${fmt(Emag, 5)} V/m = ${fmt(Emag / 1e3, 4)} kV/m`, true]
   ]), 'ok');
 }
 function preset2025Q16_18() {
@@ -184,8 +184,8 @@ function calcResRatio() {
   }
   const ratio = rRatio * (La / Lb) * Math.pow(Db / Da, 2);
   setOut('rrOut', resGrid([
-    ['Resistance Ratio R_A / R_B', `${fmt(ratio, 5)}  (inverse R_B/R_A = ${fmt(1 / ratio, 5)})`, true],
-    ['Formula', '(ρ_A/ρ_B) · (L_A/L_B) · (d_B/d_A)²']
+    ['Resistance Ratio $R_A / R_B$', `${fmt(ratio, 5)}  (inverse R_B/R_A = ${fmt(1 / ratio, 5)})`, true],
+    ['Formula', '$(\\rho_A/\\rho_B) \\cdot (L_A/L_B) \\cdot (d_B/d_A)^2$']
   ]), 'ok');
 }
 function presetQ19() {
@@ -241,11 +241,11 @@ function calcWire() {
   const J = I / A, E_int = rho * J;
   const vd = I / (n * PHYS.e * A);
   const items = [
-    ['Resistance R(T) / R₀', `${fmt(R, 5)} Ω (R₀ = ${fmt(R0, 5)} Ω, ρ = ${fmt(rho, 4)} Ω·m, σ = ${fmt(sigma, 4)} S/m)`, true],
-    ['Temp Change ΔT = T − T₀', `${fmt(dT, 5)} K${solvedDT ? ' [solved from R/R₀]' : ''}`, solvedDT],
-    ['Voltage Drop V / Power P', `${fmt(V, 4)} V | ${fmt(P, 4)} W`],
-    ['Current Density J / Field E = ρJ', `J = ${fmt(J, 4)} A/m² | E = ${fmt(E_int, 4)} V/m`],
-    ['Drift Velocity v_d = I/(nqA)', `${fmt(vd, 4)} m/s (${fmt(vd * 1e3, 4)} mm/s)`, true]
+    ['Resistance $R(T)$ / $R_0$', `${fmt(R, 5)} Ω (R₀ = ${fmt(R0, 5)} Ω, ρ = ${fmt(rho, 4)} Ω·m, σ = ${fmt(sigma, 4)} S/m)`, true],
+    ['Temp Change $\\Delta T = T - T_0$', `${fmt(dT, 5)} K${solvedDT ? ' [solved from R/R₀]' : ''}`, solvedDT],
+    ['Voltage Drop $V$ / Power $P$', `${fmt(V, 4)} V | ${fmt(P, 4)} W`],
+    ['Current Density $J$ / Field $E = \\rho J$', `J = ${fmt(J, 4)} A/m² | E = ${fmt(E_int, 4)} V/m`],
+    ['Drift Velocity $v_d = \\frac{I}{nqA}$', `${fmt(vd, 4)} m/s (${fmt(vd * 1e3, 4)} mm/s)`, true]
   ];
   setOut('wrOut', resGrid(items), 'ok');
 }
@@ -274,10 +274,10 @@ function calcOhm() {
     I = Math.sqrt(P / R); V = I * R;
   }
   setOut('ohmOut', resGrid([
-    ['Voltage V', `${fmt(V, 5)} V`, true],
-    ['Current I', `${fmt(I, 5)} A`, true],
-    ['Resistance R', `${fmt(R, 5)} Ω`, true],
-    ['Power P', `${fmt(P, 5)} W`, true]
+    ['Voltage $V$', `${fmt(V, 5)} V`, true],
+    ['Current $I$', `${fmt(I, 5)} A`, true],
+    ['Resistance $R$', `${fmt(R, 5)} Ω`, true],
+    ['Power $P$', `${fmt(P, 5)} W`, true]
   ]), 'ok');
 }
 
@@ -291,8 +291,8 @@ function calcResNet() {
   const Rs = arr.reduce((a, b) => a + b, 0);
   const Rp = 1 / arr.reduce((a, b) => a + 1 / b, 0);
   setOut('resNetOut', resGrid([
-    ['Series R_eq = ΣRᵢ', `${fmt(Rs, 5)} Ω`, true],
-    ['Parallel R_eq = (Σ1/Rᵢ)⁻¹', `${fmt(Rp, 5)} Ω`, true]
+    ['Series $R_{\\text{eq}} = \\sum R_i$', `${fmt(Rs, 5)} Ω`, true],
+    ['Parallel $R_{\\text{eq}} = (\\sum 1/R_i)^{-1}$', `${fmt(Rp, 5)} Ω`, true]
   ]), 'ok');
 }
 
@@ -306,14 +306,14 @@ function calcPotCurEnergy() {
     if (!isNum(dV)) dV = -E * d;
     else if (!isNum(E)) { if (d === 0) { setOut('pceOut', 'd must be non-zero to solve E.', 'err'); return; } E = -dV / d; }
     else if (!isNum(d)) { if (E === 0) { setOut('pceOut', 'E must be non-zero to solve d.', 'err'); return; } d = -dV / E; }
-    items.push(['ΔV = −E·d', `${fmt(dV, 5)} V (E = ${fmt(E, 4)} V/m, d = ${fmt(d, 4)} m)`, !isNum(num('pceDV'))]);
+    items.push(['$\\Delta V = -Ed$', `${fmt(dV, 5)} V (E = ${fmt(E, 4)} V/m, d = ${fmt(d, 4)} m)`, !isNum(num('pceDV'))]);
     if (isNum(q)) {
       const dU = q * dV;
-      items.push(['Potential Energy ΔU = qΔV', `${fmt(dU, 5)} J (${fmt(dU / PHYS.e, 4)} eV)`, true]);
+      items.push(['Potential Energy $\\Delta U = q\\Delta V$', `${fmt(dU, 5)} J (${fmt(dU / PHYS.e, 4)} eV)`, true]);
     }
   } else if (isNum(dV) && isNum(q)) {
     const dU = q * dV;
-    items.push(['Potential Energy ΔU = qΔV', `${fmt(dU, 5)} J (${fmt(dU / PHYS.e, 4)} eV)`, true]);
+    items.push(['Potential Energy $\\Delta U = q\\Delta V$', `${fmt(dU, 5)} J (${fmt(dU / PHYS.e, 4)} eV)`, true]);
   }
 
   const iBlanks = [I, dQ, dt].filter(x => !isNum(x)).length;
@@ -322,13 +322,13 @@ function calcPotCurEnergy() {
     else if (!isNum(I)) { if (dt <= 0) { setOut('pceOut', 'Time Δt must be > 0.', 'err'); return; } I = dQ / dt; }
     else if (!isNum(dt)) { if (I === 0) { setOut('pceOut', 'Current I must be non-zero to solve Δt.', 'err'); return; } dt = dQ / I; }
     const ne = Math.abs(dQ) / PHYS.e;
-    items.push(['Current I = ΔQ/Δt', `${fmt(I, 5)} A (ΔQ = ${fmt(dQ, 5)} C, Δt = ${fmt(dt, 4)} s)`, true]);
-    items.push(['Electrons n_e = |ΔQ|/e', `${fmt(ne, 5)} electrons`]);
+    items.push(['Current $I = \\Delta Q/\\Delta t$', `${fmt(I, 5)} A (ΔQ = ${fmt(dQ, 5)} C, Δt = ${fmt(dt, 4)} s)`, true]);
+    items.push(['Electrons $n_e = |\\Delta Q|/e$', `${fmt(ne, 5)} electrons`]);
   }
 
   if (isNum(P) && isNum(dt) && dt >= 0) {
     const Eelec = P * dt;
-    items.push(['Energy E = P·Δt', `${fmt(Eelec, 5)} J (${fmt(Eelec / 1e3, 4)} kJ | ${fmt(Eelec / 3.6e6, 4)} kWh)`, true]);
+    items.push(['Energy $E = P\\Delta t$', `${fmt(Eelec, 5)} J (${fmt(Eelec / 1e3, 4)} kJ | ${fmt(Eelec / 3.6e6, 4)} kWh)`, true]);
   }
   if (!items.length) {
     setOut('pceOut', 'Leave 1 blank in (E, d, ΔV) and/or 1 blank in (I, ΔQ, Δt) to solve.', 'err');
@@ -339,7 +339,10 @@ function calcPotCurEnergy() {
 
 function onEmLaunchChange() {
   const isPolar = $('emLaunchMode') && $('emLaunchMode').value === 'polar';
-  if ($('emVelLbl')) $('emVelLbl').innerHTML = isPolar ? 'Speed v₀ / Angle θ <span class="unit">m/s, deg</span>' : 'v₀x / v₀y <span class="unit">m/s (2D opt)</span>';
+  if ($('emVelLbl')) {
+    $('emVelLbl').innerHTML = isPolar ? 'Speed $v_0$ / Angle $\\theta$ <span class="unit">m/s, deg</span>' : '$v_{0x}$ / $v_{0y}$ <span class="unit">m/s (2D opt)</span>';
+    renderMath($('emVelLbl'));
+  }
   if ($('emVx')) $('emVx').placeholder = isPolar ? 'v₀ (m/s)' : 'v₀x';
   if ($('emVy')) $('emVy').placeholder = isPolar ? 'θ (deg)' : 'v₀y';
   calcEFieldMotion();
@@ -387,29 +390,29 @@ function calcEFieldMotion() {
   else if (Number.isFinite(tCeil)) { outcome = 'HITS CEILING (y = H)'; tHit = tCeil; }
 
   const items = [
-    ['Uniform Field E_y (+ = up)', `${fmt(Ey, 5)} V/m (${fmt(Ey / 1e3, 4)} kV/m)`],
-    ['Forces: F_E / F_g / Net a_y', `F_E = ${fmt(Fe, 4)} N | F_g = ${fmt(Fg, 4)} N | a_y = ${fmt(ay, 4)} m/s²`],
+    ['Uniform Field $E_y$ (+ = up)', `${fmt(Ey, 5)} V/m (${fmt(Ey / 1e3, 4)} kV/m)`],
+    ['Forces: $F_E$ / $F_g$ / Net $a_y$', `F_E = ${fmt(Fe, 4)} N | F_g = ${fmt(Fg, 4)} N | a_y = ${fmt(ay, 4)} m/s²`],
     ['Outcome', outcome, true]
   ];
   if (isPolar) {
-    items.push(['Launch Components (v₀x, v₀y)', `(${fmt(vx0, 4)}, ${fmt(vy0, 4)}) m/s`]);
+    items.push(['Launch Components $(v_{0x}, v_{0y})$', `(${fmt(vx0, 4)}, ${fmt(vy0, 4)}) m/s`]);
   }
   if (ay * vy0 < 0 && Math.abs(ay) > 1e-14) {
     const tApex = -vy0 / ay;
     const yApex = y0 + vy0 * tApex + 0.5 * ay * tApex * tApex;
     const tSameY = 2 * tApex;
     const RSameY = vx0 * tSameY;
-    const lblApex = ay < 0 ? 'Apex h_max (from y=0 / rise)' : 'Turnaround y_min';
+    const lblApex = ay < 0 ? 'Apex $h_{\\max}$ (from $y=0$ / rise)' : 'Turnaround $y_{\\min}$';
     items.push([lblApex, `${fmt(yApex, 5)} m (Δy = ${fmt(yApex - y0, 4)} m at t = ${fmt(tApex, 4)} s)`]);
-    if (Math.abs(vx0) > 1e-12) items.push(['Range R (back to y₀)', `${fmt(RSameY, 5)} m (t_R = ${fmt(tSameY, 4)} s)`]);
+    if (Math.abs(vx0) > 1e-12) items.push(['Range $R$ (back to $y_0$)', `${fmt(RSameY, 5)} m (t_R = ${fmt(tSameY, 4)} s)`]);
   }
   if (isNum(tHit)) {
     const vyHit = vy0 + ay * tHit;
     const vHit = Math.hypot(vx0, vyHit);
     const xHit = vx0 * tHit;
     const K = 0.5 * m * vHit * vHit;
-    items.push(['Impact Time t & Horiz. x(t)', `t = ${fmt(tHit, 5)} s | x = ${fmt(xHit, 5)} m`, true]);
-    items.push(['Impact Speed v & Kinetic Energy K', `v = ${fmt(vHit, 5)} m/s | K = ${fmt(K, 5)} J (${fmt(K / PHYS.e, 4)} eV)`, true]);
+    items.push(['Impact Time $t$ & Horiz. $x(t)$', `t = ${fmt(tHit, 5)} s | x = ${fmt(xHit, 5)} m`, true]);
+    items.push(['Impact Speed $v$ & Kinetic Energy $K$', `v = ${fmt(vHit, 5)} m/s | K = ${fmt(K, 5)} J (${fmt(K / PHYS.e, 4)} eV)`, true]);
   }
   setOut('emOut', resGrid(items), 'ok');
 }
@@ -438,25 +441,25 @@ function calcElecDipole() {
     setOut('dpDipOut', 'Enter positive (|q|, d) OR a positive dipole moment p.', 'err');
     return;
   }
-  const items = [['Dipole Moment p = q·d', `${fmt(p, 5)} C·m`, true]];
-  if (isNum(pIn) && isNum(q) && !isNum(d) && q !== 0) items.push(['Solved Separation d = p/|q|', `${fmt(p / Math.abs(q), 5)} m`, true]);
-  if (isNum(pIn) && isNum(d) && !isNum(q) && d > 0) items.push(['Solved Charge |q| = p/d', `${fmt(p / d, 5)} C`, true]);
+  const items = [['Dipole Moment $p = qd$', `${fmt(p, 5)} C·m`, true]];
+  if (isNum(pIn) && isNum(q) && !isNum(d) && q !== 0) items.push(['Solved Separation $d = p/|q|$', `${fmt(p / Math.abs(q), 5)} m`, true]);
+  if (isNum(pIn) && isNum(d) && !isNum(q) && d > 0) items.push(['Solved Charge $|q| = p/d$', `${fmt(p / d, 5)} C`, true]);
   if (isNum(E) && isNum(thDeg)) {
     const th = thDeg * Math.PI / 180;
     const tau = p * E * Math.sin(th);
     const U = -p * E * Math.cos(th);
     const Wflip = 2 * p * E;
-    items.push(['Torque |τ| = pE sinθ', `${fmt(Math.abs(tau), 5)} N·m`, true]);
-    items.push(['Potential Energy U = −pE cosθ', `${fmt(U, 5)} J (${fmt(U / PHYS.e, 4)} eV)`, true]);
-    items.push(['180° Flip Work W = 2pE', `${fmt(Math.abs(Wflip), 5)} J`]);
+    items.push(['Torque $|\\tau| = pE \\sin\\theta$', `${fmt(Math.abs(tau), 5)} N·m`, true]);
+    items.push(['Potential Energy $U = -pE \\cos\\theta$', `${fmt(U, 5)} J (${fmt(U / PHYS.e, 4)} eV)`, true]);
+    items.push(['180° Flip Work $W = 2pE$', `${fmt(Math.abs(Wflip), 5)} J`]);
   }
   if (isNum(r) && r > 0 && isNum(thrDeg)) {
     const thr = thrDeg * Math.PI / 180;
     const Vp = PHYS.kC * p * Math.cos(thr) / (r * r);
     const Eaxis = 2 * PHYS.kC * p / (r * r * r);
     const Eeq = PHYS.kC * p / (r * r * r);
-    items.push(['Far-Field Potential V(r, θ_r)', `${fmt(Vp, 5)} V`, true]);
-    items.push(['Far-Field |E| (Axial / Equatorial)', `${fmt(Eaxis, 4)} / ${fmt(Eeq, 4)} V/m`]);
+    items.push(['Far-Field Potential $V(r, \\theta_r)$', `${fmt(Vp, 5)} V`, true]);
+    items.push(['Far-Field $|E|$ (Axial / Equatorial)', `${fmt(Eaxis, 4)} / ${fmt(Eeq, 4)} V/m`]);
   }
   setOut('dpDipOut', resGrid(items), 'ok');
 }

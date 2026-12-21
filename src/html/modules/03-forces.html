@@ -13,23 +13,23 @@
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">Inclined Plane with Static &amp; Kinetic Friction (Forward &amp; Inverse)</h2>
-            <span class="card-sub">Leave Target a blank for forward solve; OR set Target a and leave F_up or μ_k blank to back-solve!</span>
+            <span class="card-sub">Leave Target $a$ blank for forward solve; OR set Target $a$ and leave $F$ or $\mu_k$ blank to back-solve!</span>
           </div>
           <div class="form-grid">
-            <div class="field"><label>Mass m <span class="unit">kg</span></label><input id="incM" type="number" step="any" value="5" /></div>
-            <div class="field"><label>Angle θ <span class="unit">deg</span></label><input id="incAng" type="number" step="any" value="30" /></div>
-            <div class="field"><label>Static μ_s</label><input id="incMus" type="number" step="any" value="0.4" /></div>
-            <div class="field"><label>Kinetic μ_k</label><input id="incMuk" type="number" step="any" value="0.3" placeholder="blank w/ Target a" /></div>
-            <div class="field"><label>Applied F <span class="unit">N</span></label><input id="incF" type="number" step="any" value="0" placeholder="blank w/ Target a" /></div>
-            <div class="field"><label>F angle mode</label>
+            <div class="field"><label>Mass $m$ <span class="unit">kg</span></label><input id="incM" type="number" step="any" value="5" /></div>
+            <div class="field"><label>Angle $\theta$ <span class="unit">deg</span></label><input id="incAng" type="number" step="any" value="30" /></div>
+            <div class="field"><label>Static $\mu_s$</label><input id="incMus" type="number" step="any" value="0.4" /></div>
+            <div class="field"><label>Kinetic $\mu_k$</label><input id="incMuk" type="number" step="any" value="0.3" placeholder="blank w/ Target a" /></div>
+            <div class="field"><label>Applied $F$ <span class="unit">N</span></label><input id="incF" type="number" step="any" value="0" placeholder="blank w/ Target a" /></div>
+            <div class="field"><label>$F$ angle mode</label>
               <select id="incFMode" onchange="calcIncline()">
                 <option value="parallel" selected>Parallel to slope (φ = 0°)</option>
                 <option value="horiz">Horizontal push (+ right/uphill)</option>
                 <option value="custom">Custom φ above slope</option>
               </select>
             </div>
-            <div class="field" id="incPhiField" style="display:none"><label>Angle φ <span class="unit">deg (+ lifts off)</span></label><input id="incPhi" type="number" step="any" value="0" /></div>
-            <div class="field"><label>Target a (+ up) <span class="unit">m/s² (opt inverse)</span></label><input id="incTargetA" type="number" step="any" placeholder="blank = forward" /></div>
+            <div class="field" id="incPhiField" style="display:none"><label>Angle $\phi$ <span class="unit">deg (+ lifts off)</span></label><input id="incPhi" type="number" step="any" value="0" /></div>
+            <div class="field"><label>Target $a$ (+ up) <span class="unit">m/s² (opt inverse)</span></label><input id="incTargetA" type="number" step="any" placeholder="blank = forward" /></div>
             <div class="field"><label>Motion Dir (for inverse)</label>
               <select id="incDir"><option value="down" selected>Sliding Downhill</option><option value="up">Sliding Uphill</option></select>
             </div>
@@ -55,13 +55,13 @@
                 <option value="elevator">Elevator Tension (cab M + person m, accel a)</option>
               </select>
             </div>
-            <div class="field"><label>m₁ (table / left / M_cab) <span class="unit">kg</span></label><input id="pulM1" type="number" step="any" value="4" /></div>
-            <div class="field"><label>m₂ (hanging / right / m_person) <span class="unit">kg</span></label><input id="pulM2" type="number" step="any" value="2" /></div>
-            <div class="field"><label>μ_k (table) OR |a| (elevator) <span class="unit">m/s²</span></label><input id="pulMu" type="number" step="any" value="0.2" /></div>
+            <div class="field"><label>$m_1$ (table / left / $M_{\text{cab}}$) <span class="unit">kg</span></label><input id="pulM1" type="number" step="any" value="4" /></div>
+            <div class="field"><label>$m_2$ (hanging / right / $m_{\text{person}}$) <span class="unit">kg</span></label><input id="pulM2" type="number" step="any" value="2" /></div>
+            <div class="field"><label>$\mu_k$ (table) OR $|a|$ (elevator) <span class="unit">m/s²</span></label><input id="pulMu" type="number" step="any" value="0.2" /></div>
           </div>
           <div class="form-grid" id="pulTableOpts" style="margin-top:8px">
-            <div class="field"><label>Static μ_s (table, opt)</label><input id="pulMus" type="number" step="any" placeholder="blank = μ_k" /></div>
-            <div class="field"><label>Initial v₀ away <span class="unit">m/s (opt)</span></label><input id="pulV0" type="number" step="any" placeholder="optional" /></div>
+            <div class="field"><label>Static $\mu_s$ (table, opt)</label><input id="pulMus" type="number" step="any" placeholder="blank = μ_k" /></div>
+            <div class="field"><label>Initial $v_0$ away <span class="unit">m/s (opt)</span></label><input id="pulV0" type="number" step="any" placeholder="optional" /></div>
           </div>
           <div class="form-grid" id="pulElevOpts" style="display:none;margin-top:8px">
             <div class="field"><label>Elevator is moving</label>
@@ -91,7 +91,7 @@
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">Air/Fluid Drag &amp; Terminal Velocity</h2>
-            <span class="card-sub">Quadratic (½ρC_D A v²) &amp; Stokes Linear (6πηrv)</span>
+            <span class="card-sub">Quadratic ($\frac{1}{2}\rho C_D A v^2$) &amp; Stokes Linear ($6\pi\eta r v$)</span>
           </div>
           <div class="form-grid">
             <div class="field"><label>Drag Model</label>
@@ -100,14 +100,14 @@
                 <option value="stokes">Stokes Linear (F_s = 6πηrv)</option>
               </select>
             </div>
-            <div class="field"><label>Mass m <span class="unit">kg</span></label><input id="drgM" type="number" step="any" value="75" /></div>
-            <div class="field"><label>Slope angle θ <span class="unit">deg (90=free fall)</span></label><input id="drgAng" type="number" step="any" value="90" /></div>
-            <div class="field"><label>Speed v (to eval F_d) <span class="unit">m/s</span></label><input id="drgV" type="number" step="any" value="20" /></div>
-            <div class="field"><label>Fluid density ρ <span class="unit">kg/m³ (Quad)</span></label><input id="drgRho" type="number" step="any" value="1.225" /></div>
-            <div class="field"><label>Drag coeff C_D <span class="unit">(Quad)</span></label><input id="drgCd" type="number" step="any" value="0.9" /></div>
-            <div class="field"><label>Area A <span class="unit">m² (Quad)</span></label><input id="drgA" type="number" step="any" value="0.5" /></div>
-            <div class="field"><label>Viscosity η <span class="unit">Pa·s (Stokes)</span></label><input id="drgEta" type="number" step="any" value="1.0e-3" /></div>
-            <div class="field"><label>Sphere radius r <span class="unit">m (Stokes)</span></label><input id="drgRad" type="number" step="any" value="1.0e-3" /></div>
+            <div class="field"><label>Mass $m$ <span class="unit">kg</span></label><input id="drgM" type="number" step="any" value="75" /></div>
+            <div class="field"><label>Slope angle $\theta$ <span class="unit">deg (90=free fall)</span></label><input id="drgAng" type="number" step="any" value="90" /></div>
+            <div class="field"><label>Speed $v$ (to eval $F_d$) <span class="unit">m/s</span></label><input id="drgV" type="number" step="any" value="20" /></div>
+            <div class="field"><label>Fluid density $\rho$ <span class="unit">kg/m³ (Quad)</span></label><input id="drgRho" type="number" step="any" value="1.225" /></div>
+            <div class="field"><label>Drag coeff $C_D$ <span class="unit">(Quad)</span></label><input id="drgCd" type="number" step="any" value="0.9" /></div>
+            <div class="field"><label>Area $A$ <span class="unit">m² (Quad)</span></label><input id="drgA" type="number" step="any" value="0.5" /></div>
+            <div class="field"><label>Viscosity $\eta$ <span class="unit">Pa·s (Stokes)</span></label><input id="drgEta" type="number" step="any" value="1.0e-3" /></div>
+            <div class="field"><label>Sphere radius $r$ <span class="unit">m (Stokes)</span></label><input id="drgRad" type="number" step="any" value="1.0e-3" /></div>
           </div>
           <div class="btn-row"><button class="btn btn-primary" onclick="calcDrag()">Calculate Drag &amp; v_t</button></div>
           <div class="out-box" id="drgOut"></div>
@@ -119,28 +119,28 @@
             <h2 class="card-title">Conical Pendulum, Rotor Wall &amp; Springs</h2>
           </div>
           <div class="form-grid">
-            <div class="field"><label>String L / Rotor R <span class="unit">m</span></label><input id="conL" type="number" step="any" value="1.5" /></div>
-            <div class="field"><label>Angle θ (conical) <span class="unit">deg</span></label><input id="conAng" type="number" step="any" value="30" /></div>
-            <div class="field"><label>Mass m <span class="unit">kg</span></label><input id="conM" type="number" step="any" value="2" /></div>
-            <div class="field"><label>Rotor μ_s (wall)</label><input id="conMu" type="number" step="any" value="0.4" /></div>
+            <div class="field"><label>String $L$ / Rotor $R$ <span class="unit">m</span></label><input id="conL" type="number" step="any" value="1.5" /></div>
+            <div class="field"><label>Angle $\theta$ (conical) <span class="unit">deg</span></label><input id="conAng" type="number" step="any" value="30" /></div>
+            <div class="field"><label>Mass $m$ <span class="unit">kg</span></label><input id="conM" type="number" step="any" value="2" /></div>
+            <div class="field"><label>Rotor $\mu_s$ (wall)</label><input id="conMu" type="number" step="any" value="0.4" /></div>
           </div>
           <div class="btn-row"><button class="btn btn-primary" onclick="calcConical()">Solve Circular Dynamics</button></div>
           <div class="out-box" id="conOut"></div>
 
           <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
-          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Single Spring — Solve Any of (F, k, Δx) &amp; Vertical Eq.</div>
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Single Spring — Solve Any of $(F, k, \Delta x)$ &amp; Vertical Eq.</div>
           <div class="form-grid">
-            <div class="field"><label>Force F <span class="unit">N (blank=solve)</span></label><input id="sprF" type="number" step="any" placeholder="blank = solve" /></div>
-            <div class="field"><label>Spring k <span class="unit">N/m (blank=solve)</span></label><input id="sprK" type="number" step="any" value="100" placeholder="blank = solve" /></div>
-            <div class="field"><label>Stretch Δx <span class="unit">m (blank=solve)</span></label><input id="sprDx" type="number" step="any" value="0.1" placeholder="blank = solve" /></div>
-            <div class="field"><label>Hanging mass m <span class="unit">kg (opt → y_eq)</span></label><input id="sprM" type="number" step="any" placeholder="optional" /></div>
+            <div class="field"><label>Force $F$ <span class="unit">N (blank=solve)</span></label><input id="sprF" type="number" step="any" placeholder="blank = solve" /></div>
+            <div class="field"><label>Spring $k$ <span class="unit">N/m (blank=solve)</span></label><input id="sprK" type="number" step="any" value="100" placeholder="blank = solve" /></div>
+            <div class="field"><label>Stretch $\Delta x$ <span class="unit">m (blank=solve)</span></label><input id="sprDx" type="number" step="any" value="0.1" placeholder="blank = solve" /></div>
+            <div class="field"><label>Hanging mass $m$ <span class="unit">kg (opt → y_eq)</span></label><input id="sprM" type="number" step="any" placeholder="optional" /></div>
           </div>
           <div class="card-sub" style="font-weight:700; color:var(--ink); margin:10px 0 6px">Two-End Stretch (Q7) / Series / Parallel</div>
           <div class="form-grid">
-            <div class="field"><label>k₁ <span class="unit">N/m</span></label><input id="sprK1" type="number" step="any" value="100" /></div>
-            <div class="field"><label>k₂ (opt) <span class="unit">N/m</span></label><input id="sprK2" type="number" step="any" value="200" /></div>
-            <div class="field"><label>Δx_A <span class="unit">m</span></label><input id="sprX1" type="number" step="any" value="0.1" /></div>
-            <div class="field"><label>Δx_B <span class="unit">m</span></label><input id="sprX2" type="number" step="any" value="0.15" /></div>
+            <div class="field"><label>$k_1$ <span class="unit">N/m</span></label><input id="sprK1" type="number" step="any" value="100" /></div>
+            <div class="field"><label>$k_2$ (opt) <span class="unit">N/m</span></label><input id="sprK2" type="number" step="any" value="200" /></div>
+            <div class="field"><label>$\Delta x_A$ <span class="unit">m</span></label><input id="sprX1" type="number" step="any" value="0.1" /></div>
+            <div class="field"><label>$\Delta x_B$ <span class="unit">m</span></label><input id="sprX2" type="number" step="any" value="0.15" /></div>
           </div>
           <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcSpring()">Compute Springs</button></div>
           <div class="out-box" id="sprOut"></div>
@@ -158,18 +158,18 @@
             <div class="field"><label>Stack Size</label>
               <select id="stkCount" onchange="calcStacked()"><option value="2" selected>2 Blocks (m₁, m₃)</option><option value="3">3 Blocks (m₁, m₂, m₃)</option></select>
             </div>
-            <div class="field"><label>Force F acts on</label>
+            <div class="field"><label>Force $F$ acts on</label>
               <select id="stkWhich" onchange="calcStacked()"><option value="top" selected>Top block (m₁)</option><option value="middle" id="stkOptMid" style="display:none">Middle block (m₂)</option><option value="bottom">Bottom block (m₃)</option></select>
             </div>
-            <div class="field"><label>Force F <span class="unit">N (→ right)</span></label><input id="stkF" type="number" step="any" value="20" /></div>
-            <div class="field"><label>m₁ (top) <span class="unit">kg</span></label><input id="stkMt" type="number" step="any" value="1" /></div>
-            <div class="field" id="stkMmField" style="display:none"><label>m₂ (middle) <span class="unit">kg</span></label><input id="stkMm" type="number" step="any" value="2" /></div>
-            <div class="field"><label>m₃ (bottom) <span class="unit">kg</span></label><input id="stkMb" type="number" step="any" value="1" /></div>
-            <div class="field"><label>μ_s (1–2 / top)</label><input id="stkMus" type="number" step="any" value="0.8" /></div>
-            <div class="field"><label>μ_k (1–2 / top)</label><input id="stkMuk" type="number" step="any" value="0.5" /></div>
-            <div class="field" id="stkMus2Field" style="display:none"><label>μ_s (2–3)</label><input id="stkMus2" type="number" step="any" value="0.4" /></div>
-            <div class="field" id="stkMuk2Field" style="display:none"><label>μ_k (2–3)</label><input id="stkMuk2" type="number" step="any" value="0.3" /></div>
-            <div class="field"><label>μ floor (0 = smooth)</label><input id="stkMuf" type="number" step="any" value="0" /></div>
+            <div class="field"><label>Force $F$ <span class="unit">N (→ right)</span></label><input id="stkF" type="number" step="any" value="20" /></div>
+            <div class="field"><label>$m_1$ (top) <span class="unit">kg</span></label><input id="stkMt" type="number" step="any" value="1" /></div>
+            <div class="field" id="stkMmField" style="display:none"><label>$m_2$ (middle) <span class="unit">kg</span></label><input id="stkMm" type="number" step="any" value="2" /></div>
+            <div class="field"><label>$m_3$ (bottom) <span class="unit">kg</span></label><input id="stkMb" type="number" step="any" value="1" /></div>
+            <div class="field"><label>$\mu_s$ (1–2 / top)</label><input id="stkMus" type="number" step="any" value="0.8" /></div>
+            <div class="field"><label>$\mu_k$ (1–2 / top)</label><input id="stkMuk" type="number" step="any" value="0.5" /></div>
+            <div class="field" id="stkMus2Field" style="display:none"><label>$\mu_s$ (2–3)</label><input id="stkMus2" type="number" step="any" value="0.4" /></div>
+            <div class="field" id="stkMuk2Field" style="display:none"><label>$\mu_k$ (2–3)</label><input id="stkMuk2" type="number" step="any" value="0.3" /></div>
+            <div class="field"><label>$\mu$ floor (0 = smooth)</label><input id="stkMuf" type="number" step="any" value="0" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="calcStacked()">Solve</button>
@@ -189,10 +189,10 @@
             <div class="field"><label>Solve for</label>
               <select id="mpMode" onchange="calcMovPulley()"><option value="a" selected>Acceleration a (given μ)</option><option value="mu">Friction μ (given a; 0 = constant v)</option></select>
             </div>
-            <div class="field"><label>Each box M <span class="unit">kg</span></label><input id="mpM" type="number" step="any" value="10" /></div>
-            <div class="field"><label>Hanging mass m <span class="unit">kg</span></label><input id="mpm" type="number" step="any" value="2" /></div>
-            <div class="field"><label>μ_k (tables)</label><input id="mpMu" type="number" step="any" value="0.05" /></div>
-            <div class="field"><label>a of hanging mass (↓ +) <span class="unit">m/s²</span></label><input id="mpA" type="number" step="any" value="0" /></div>
+            <div class="field"><label>Each box $M$ <span class="unit">kg</span></label><input id="mpM" type="number" step="any" value="10" /></div>
+            <div class="field"><label>Hanging mass $m$ <span class="unit">kg</span></label><input id="mpm" type="number" step="any" value="2" /></div>
+            <div class="field"><label>$\mu_k$ (tables)</label><input id="mpMu" type="number" step="any" value="0.05" /></div>
+            <div class="field"><label>$a$ of hanging mass ($\downarrow +$) <span class="unit">m/s²</span></label><input id="mpA" type="number" step="any" value="0" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="calcMovPulley()">Solve</button>
@@ -205,15 +205,15 @@
       <div class="card" style="margin-top:16px">
         <div class="card-head">
           <h2 class="card-title">Banked Curve Solver (Frictionless &amp; With Static Friction μ_s)</h2>
-          <span class="card-sub">Ideal tanθ = v²/(Rg), plus v_min &amp; v_max with static friction μ_s (leave θ OR v blank to solve ideal!)</span>
+          <span class="card-sub">Ideal $\tan\theta = \frac{v^2}{Rg}$, plus $v_{\min}$ &amp; $v_{\max}$ with static friction $\mu_s$ (leave $\theta$ OR $v$ blank to solve ideal!)</span>
         </div>
         <div class="form-grid">
-          <div class="field"><label>Turn Radius R <span class="unit">m</span></label><input id="bnkR" type="number" step="any" value="100" /></div>
-          <div class="field"><label>Bank Angle θ <span class="unit">deg (blank = solve)</span></label><input id="bnkAng" type="number" step="any" value="15" placeholder="blank = solve" /></div>
-          <div class="field"><label>Speed v</label>
+          <div class="field"><label>Turn Radius $R$ <span class="unit">m</span></label><input id="bnkR" type="number" step="any" value="100" /></div>
+          <div class="field"><label>Bank Angle $\theta$ <span class="unit">deg (blank = solve)</span></label><input id="bnkAng" type="number" step="any" value="15" placeholder="blank = solve" /></div>
+          <div class="field"><label>Speed $v$</label>
             <div class="input-unit-row"><input id="bnkV" type="number" step="any" placeholder="blank = solve ideal" /><select id="bnkVu"><option value="1" selected>m/s</option><option value="0.2777777778">km/h</option></select></div>
           </div>
-          <div class="field"><label>Static Friction μ_s <span class="unit">0 = smooth</span></label><input id="bnkMu" type="number" step="any" value="0.3" /></div>
+          <div class="field"><label>Static Friction $\mu_s$ <span class="unit">0 = smooth</span></label><input id="bnkMu" type="number" step="any" value="0.3" /></div>
         </div>
         <div class="btn-row"><button class="btn btn-primary" onclick="calcBanked()">Solve Banked Curve</button></div>
         <div class="out-box" id="bnkOut"></div>
@@ -223,10 +223,10 @@
         <summary>Complete Notes &amp; Exam Traps — Forces &amp; Newton's Laws</summary>
         <div class="note-body">
           <div class="formula-grid">
-            <div class="f-card"><div class="f-name">Newton's Laws</div><div class="f-eq">N1: ΣF = 0 ⇔ v = const<br>N2: ΣF = ma &nbsp;|&nbsp; N3: F_AB = −F_BA</div><div class="f-note">Action-reaction pairs ALWAYS act on two DIFFERENT bodies.</div></div>
-            <div class="f-card"><div class="f-name">Friction &amp; Hooke's Law</div><div class="f-eq">f_s ≤ μ_s·N &nbsp;|&nbsp; f_k = μ_k·N<br>F_spring = −k(x − x₀)</div><div class="f-note"><strong>Q7 Trap:</strong> A massless spring pulled Δx_A on the left and Δx_B on the right stretches by Δx_A + Δx_B, exerting F = k(Δx_A + Δx_B) on BOTH ends!</div></div>
-            <div class="f-card"><div class="f-name">Table + Hanging Mass (Q5 Trap!)</div><div class="f-eq">Moving away: a = −(m₂g + μ_k m₁g)/(m₁+m₂)<br>Moving toward: a = −(m₂g − μ_k m₁g)/(m₁+m₂)</div><div class="f-note">Kinetic friction ALWAYS opposes velocity! When velocity reverses sign, acceleration jumps in magnitude (smaller |a| once moving toward pulley).</div></div>
-            <div class="f-card"><div class="f-name">Conical Pendulum &amp; Rotor</div><div class="f-eq">Conical: ω = √(g / (L cosθ)), T = mg/cosθ<br>Rotor wall: v_min = √(gR / μ_s)</div><div class="f-note">Banked curve (no friction): tanθ = v²/(Rg).</div></div>
+            <div class="f-card"><div class="f-name">Newton's Laws</div><div class="f-eq">$\text{N1: } \sum \vec{F} = 0 \iff \vec{v} = \text{const}$<br>$\text{N2: } \sum \vec{F} = m\vec{a} \quad|\quad \text{N3: } \vec{F}_{AB} = -\vec{F}_{BA}$</div><div class="f-note">Action-reaction pairs ALWAYS act on two DIFFERENT bodies.</div></div>
+            <div class="f-card"><div class="f-name">Friction &amp; Hooke's Law</div><div class="f-eq">$f_s \le \mu_s N \quad|\quad f_k = \mu_k N$<br>$F_{\text{spring}} = -k(x - x_0)$</div><div class="f-note"><strong>Q7 Trap:</strong> A massless spring pulled $\Delta x_A$ on the left and $\Delta x_B$ on the right stretches by $\Delta x_A + \Delta x_B$, exerting $F = k(\Delta x_A + \Delta x_B)$ on BOTH ends!</div></div>
+            <div class="f-card"><div class="f-name">Table + Hanging Mass (Q5 Trap!)</div><div class="f-eq">$\text{Moving away: } a = -\frac{m_2 g + \mu_k m_1 g}{m_1 + m_2}$<br>$\text{Moving toward: } a = -\frac{m_2 g - \mu_k m_1 g}{m_1 + m_2}$</div><div class="f-note">Kinetic friction ALWAYS opposes velocity! When velocity reverses sign, acceleration jumps in magnitude (smaller |a| once moving toward pulley).</div></div>
+            <div class="f-card"><div class="f-name">Conical Pendulum &amp; Rotor</div><div class="f-eq">$\text{Conical: } \omega = \sqrt{\frac{g}{L\cos\theta}}, \quad T = \frac{mg}{\cos\theta}$<br>$\text{Rotor wall: } v_{\min} = \sqrt{\frac{gR}{\mu_s}}$</div><div class="f-note">Banked curve (no friction): $\tan\theta = \frac{v^2}{Rg}$.</div></div>
           </div>
         </div>
       </details>

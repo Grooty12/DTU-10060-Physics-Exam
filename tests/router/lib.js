@@ -7,6 +7,7 @@ const { execFileSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const ROUTER_JS = path.join(ROOT, 'src', 'js', 'app', '03-question-router.js');
+const PREFILL_JS = path.join(ROOT, 'src', 'js', 'app', '04-router-prefill.js');
 const EXTRACT_PY = path.join(__dirname, 'extract_cards.py');
 const DEV_JSON = path.join(__dirname, 'data', 'dev.json');
 const BASELINE_DEV = path.join(__dirname, 'baseline.dev.json');
@@ -14,6 +15,12 @@ const BASELINE_DEV = path.join(__dirname, 'baseline.dev.json');
 // Pure core: QR plus QR.PROFILES / QR.META.
 function loadRouter() {
   return require(ROUTER_JS);
+}
+
+// Pure prefill core: QRPrefill (loads QR into globalThis first so QR.splitZones is available).
+function loadPrefill() {
+  globalThis.QR = loadRouter();
+  return require(PREFILL_JS);
 }
 
 // The DOM-glue module QRUI is not exported; evaluate the file in a sandbox to reach it.
@@ -96,6 +103,6 @@ function evaluate(rank, items) {
 }
 
 module.exports = {
-  ROOT, ROUTER_JS, EXTRACT_PY, DEV_JSON, BASELINE_DEV,
-  loadRouter, loadQRUI, runExtractor, loadCards, makeDocs, loadSuites, wilson, bestRank, evaluate,
+  ROOT, ROUTER_JS, PREFILL_JS, EXTRACT_PY, DEV_JSON, BASELINE_DEV,
+  loadRouter, loadPrefill, loadQRUI, runExtractor, loadCards, makeDocs, loadSuites, wilson, bestRank, evaluate,
 };

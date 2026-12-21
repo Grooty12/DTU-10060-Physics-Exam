@@ -56,13 +56,13 @@ function calcErrorProp() {
   }
 
   html += resGrid(hasUnknownNominal ? [
-    ['Relative δf / |f| (Independent)', `${fmt(relInd, 4)}%`, true],
-    ['Relative δf / |f| (Dependent)', `${fmt(relDep, 4)}%`, true]
+    ['Relative $\\delta f / |f|$ (Independent)', `${fmt(relInd, 4)}%`, true],
+    ['Relative $\\delta f / |f|$ (Dependent)', `${fmt(relDep, 4)}%`, true]
   ] : [
-    ['Nominal Value f', fmt(f0, 7)],
-    ['Independent δf (Quadrature)', `${fmt(dInd, 5)} (${fmt(relInd, 3)}%)`, true],
+    ['Nominal Value $f$', fmt(f0, 7)],
+    ['Independent $\\delta f$ (Quadrature)', `${fmt(dInd, 5)} (${fmt(relInd, 3)}%)`, true],
     ['DTU 1-2-3 Rounded (Indep)', formatDTU(f0, dInd), true],
-    ['Dependent δf (Worst-case Σ|·|)', `${fmt(dDep, 5)} (${fmt(relDep, 3)}%)`],
+    ['Dependent $\\delta f$ (Worst-case $\\sum|\\cdot|$)', `${fmt(dDep, 5)} (${fmt(relDep, 3)}%)`],
     ['DTU 1-2-3 Rounded (Dep)', formatDTU(f0, dDep)]
   ]);
 
@@ -204,11 +204,11 @@ function calcCurveFit() {
   const linSlopeStr = isNum(lin.dm) ? formatDTU(lin.m, lin.dm) : fmt(lin.m, 4);
   const linIntStr = isNum(lin.db) ? formatDTU(lin.b, lin.db) : fmt(lin.b, 4);
   const items = [
-    ['Linear Slope m (± δm)', `${linSlopeStr}  (R² = ${fmt(lin.r2, 5)})`],
-    ['Linear Intercept b (± δb)', linIntStr]
+    ['Linear Slope $m \\pm \\delta m$', `${linSlopeStr}  (R² = ${fmt(lin.r2, 5)})`],
+    ['Linear Intercept $b \\pm \\delta b$', linIntStr]
   ];
   if (isNum(lin.dy)) {
-    items.push(['Linear Residual Std δy & RSS', `δy = ${fmt(lin.dy, 4)} (ddof=2) | RSS = ${fmt(lin.rss, 4)}`]);
+    items.push(['Linear Residual Std $\\delta y$ & RSS', `δy = ${fmt(lin.dy, 4)} (ddof=2) | RSS = ${fmt(lin.rss, 4)}`]);
   }
   const linRes = xs.map((x, i) => ys[i] - (lin.m * x + lin.b));
   let pwrData = null;
@@ -218,7 +218,7 @@ function calcCurveFit() {
     const dA = isNum(pwr.db) ? A * pwr.db : NaN;
     const pStr = isNum(pwr.dm) ? formatDTU(pwr.m, pwr.dm) : fmt(pwr.m, 4);
     const aStr = isNum(dA) ? formatDTU(A, dA) : fmt(A, 4);
-    items.unshift(['Power Law y = A · xᵖ', `A = ${aStr},  p = ${pStr}  (R² = ${fmt(pwr.r2, 5)})`, true]);
+    items.unshift(['Power Law $y = A x^p$', `A = ${aStr},  p = ${pStr}  (R² = ${fmt(pwr.r2, 5)})`, true]);
     const pwrFit = xs.map(x => A * Math.pow(x, pwr.m));
     pwrData = { A, p: pwr.m, fit: pwrFit, res: ys.map((y, i) => y - pwrFit[i]) };
   }
@@ -240,7 +240,7 @@ function calcCurveFit() {
   }
 
   let tbl = `<div class="tbl-wrap" style="margin-top:10px; max-height:200px; overflow-y:auto"><table class="data-tbl">
-    <thead><tr><th>i</th><th>xᵢ</th><th>yᵢ</th><th>Lin f(xᵢ)</th><th>Lin rᵢ = yᵢ−f</th>${pwrData ? '<th>Pwr f(xᵢ)</th><th>Pwr rᵢ</th>' : ''}</tr></thead><tbody>`;
+    <thead><tr><th>$i$</th><th>$x_i$</th><th>$y_i$</th><th>Lin $f(x_i)$</th><th>Lin $r_i = y_i - f$</th>${pwrData ? '<th>Pwr $f(x_i)$</th><th>Pwr $r_i$</th>' : ''}</tr></thead><tbody>`;
   order.forEach((idx, row) => {
     const fx = lin.m * xs[idx] + lin.b;
     tbl += `<tr class="mono"><td>${row + 1}</td><td>${fmt(xs[idx], 4)}</td><td>${fmt(ys[idx], 4)}</td><td>${fmt(fx, 4)}</td><td><strong>${fmt(linRes[idx], 3)}</strong></td>${pwrData ? `<td>${fmt(pwrData.fit[idx], 4)}</td><td>${fmt(pwrData.res[idx], 3)}</td>` : ''}</tr>`;
@@ -273,11 +273,11 @@ function calcStats() {
   const sys = num('statSys') || 0;
   const tot = Math.hypot(sdom, sys);
   const items = [
-    ['Count N', `${N}`],
-    ['Mean x̄', fmt(mean, 6), true],
-    ['Sample Std Dev s_x (ddof=1)', fmt(s, 5)],
-    ['SDOM δx̄ = s_x/√N', fmt(sdom, 5), true],
-    ['Mean ± Total δ (DTU 1-2-3)', formatDTU(mean, tot), true]
+    ['Count $N$', `${N}`],
+    ['Mean $\\bar{x}$', fmt(mean, 6), true],
+    ['Sample Std Dev $s_x$ (ddof=1)', fmt(s, 5)],
+    ['SDOM $\\delta\\bar{x} = s_x / \\sqrt{N}$', fmt(sdom, 5), true],
+    ['Mean $\\pm$ Total $\\delta$ (DTU 1-2-3)', formatDTU(mean, tot), true]
   ];
   const xnew = num('statNew');
   if (isNum(xnew) && s > 0) {
@@ -290,7 +290,7 @@ function calcStats() {
   if (isNum(targetSdom) && targetSdom > 0 && s > 0) {
     const nReq = Math.ceil((s / targetSdom) ** 2);
     const dtTxt = (isNum(freq) && freq > 0) ? ` (Δt = ${fmt(nReq / freq, 4)} s at ${freq} Hz)` : '';
-    items.push(['Required Samples N_req = ⌈(s/SDOM)²⌉', `N ≥ ${nReq}${dtTxt}`, true]);
+    items.push(['Required Samples $N_{\\text{req}} = \\lceil(s/\\text{SDOM})^2\\rceil$', `N ≥ ${nReq}${dtTxt}`, true]);
   }
   setOut('statOut', resGrid(items), 'ok');
 }
@@ -316,10 +316,10 @@ function calcCompare() {
       const pyScore = -stdScore;
       const signStr = stdScore > 0 ? '+' : '';
       const pySignStr = pyScore > 0 ? '+' : '';
-      items.push(['Signed Residual (x_meas − x_ref)', `${diff > 0 ? '+' : ''}${fmt(diff, 5)} (± ${fmt(dxMeas, 4)})`]);
-      items.push(['Signed std_score = (x_meas − x_ref)/δx', `${signStr}${fmt(stdScore, 4)} → ${verdictFor(Math.abs(stdScore))}`, true]);
-      items.push(['Python ufloat.std_score(ref) [flipped!]', `${pySignStr}${fmt(pyScore, 4)} (ref − x_meas)/δx`]);
-      extraWarn = `<div class="callout trap" style="margin:10px 0 0; font-size:12px"><strong>Sign Convention Warning (L4 Slide 10):</strong> DTU defines <code>std_score = (x_meas − x_ref) / δx_meas = ${signStr}${fmt(stdScore, 4)}</code>. Python's <code>uncertainties.ufloat.std_score(ref)</code> returns the <strong>opposite sign</strong> <code>(ref − x_meas) / δx_meas = ${pySignStr}${fmt(pyScore, 4)}</code>!${b.length >= 2 && isNum(b[1]) && b[1] > 0 ? ' <em>(Note: δy ignored in single-vs-ref mode.)</em>' : ''}</div>`;
+      items.push(['Signed Residual $(x_{\\text{meas}} - x_{\\text{ref}})$', `${diff > 0 ? '+' : ''}${fmt(diff, 5)} (± ${fmt(dxMeas, 4)})`]);
+      items.push(['Signed $\\text{std\\_score} = (x_{\\text{meas}} - x_{\\text{ref}})/\\delta x$', `${signStr}${fmt(stdScore, 4)} → ${verdictFor(Math.abs(stdScore))}`, true]);
+      items.push(['Python ufloat.std_score(ref) [flipped!]', `${pySignStr}${fmt(pyScore, 4)} — $(\\text{ref} - x_{\\text{meas}})/\\delta x$`]);
+      extraWarn = `<div class="callout trap" style="margin:10px 0 0; font-size:12px"><strong>Sign Convention Warning (L4 Slide 10):</strong> DTU defines <code>std_score = (x_meas − x_ref) / δx_meas = ${signStr}${fmt(stdScore, 4)}</code>. Python's <code>uncertainties.ufloat.std_score(ref)</code> returns the <strong>opposite sign</strong> <code>(ref − x_meas) / δx_meas = ${pySignStr}${fmt(pyScore, 4)}</code>!${b.length >= 2 && isNum(b[1]) && b[1] > 0 ? ' <em>(Note: $\\delta y$ ignored in single-vs-ref mode.)</em>' : ''}</div>`;
     }
   } else if (a.length >= 2 && b.length >= 2 && isNum(a[0]) && isNum(a[1]) && isNum(b[0]) && isNum(b[1])) {
     if (a[1] < 0 || b[1] < 0) {
@@ -329,21 +329,21 @@ function calcCompare() {
     const dz = Math.hypot(a[1], b[1]);
     if (dz > 0) {
       const z = Math.abs(a[0] - b[0]) / dz;
-      items.push(['Difference |x − y|', `${fmt(Math.abs(a[0] - b[0]))} ± ${fmt(dz)}`]);
-      items.push(['Standard Score z', `${fmt(z, 3)} → ${verdictFor(z)}`, true]);
+      items.push(['Difference $|x - y|$', `${fmt(Math.abs(a[0] - b[0]))} ± ${fmt(dz)}`]);
+      items.push(['Standard Score $z$', `${fmt(z, 3)} → ${verdictFor(z)}`, true]);
       if (b[1] === 0 && a[1] > 0) {
         const sSigned = (a[0] - b[0]) / a[1];
         const sSign = sSigned > 0 ? '+' : '';
-        items.push(['Signed std_score (x_meas − x_ref)/δx', `${sSign}${fmt(sSigned, 4)}`]);
-        extraWarn = `<div class="callout trap" style="margin:10px 0 0; font-size:12px"><strong>Exact Reference Detected (δy = 0):</strong> DTU signed <code>std_score = ${sSign}${fmt(sSigned, 4)}</code>. Python <code>ufloat.std_score(ref)</code> returns the opposite sign <code>${-sSigned > 0 ? '+' : ''}${fmt(-sSigned, 4)}</code> (L4 Slide 10).</div>`;
+        items.push(['Signed $\\text{std\\_score} = (x_{\\text{meas}} - x_{\\text{ref}})/\\delta x$', `${sSign}${fmt(sSigned, 4)}`]);
+        extraWarn = `<div class="callout trap" style="margin:10px 0 0; font-size:12px"><strong>Exact Reference Detected ($\\delta y = 0$):</strong> DTU signed <code>std_score = ${sSign}${fmt(sSigned, 4)}</code>. Python <code>ufloat.std_score(ref)</code> returns the opposite sign <code>${-sSigned > 0 ? '+' : ''}${fmt(-sSigned, 4)}</code> (L4 Slide 10).</div>`;
       }
     }
   }
   if (isNum(w) && w > 0) {
     const dTri = w / Math.sqrt(24);
     const dRect = w / Math.sqrt(12);
-    items.push(['Analog (Triangular) δ = w/√24', `${fmt(dTri, 4)} (65% at 1δ | 95% at ±${fmt(1.90 * dTri, 4)} | 100% at ±${fmt(0.5 * w, 4)})`]);
-    items.push(['Digital (Uniform) δ = w/√12', `${fmt(dRect, 4)} (58% at 1δ | 95% at ±${fmt(1.65 * dRect, 4)} | 100% at ±${fmt(0.5 * w, 4)})`]);
+    items.push(['Analog (Triangular) $\\delta = w/\\sqrt{24}$', `${fmt(dTri, 4)} (65% at 1δ | 95% at ±${fmt(1.90 * dTri, 4)} | 100% at ±${fmt(0.5 * w, 4)})`]);
+    items.push(['Digital (Uniform) $\\delta = w/\\sqrt{12}$', `${fmt(dRect, 4)} (58% at 1δ | 95% at ±${fmt(1.65 * dRect, 4)} | 100% at ±${fmt(0.5 * w, 4)})`]);
   }
   if (!items.length) { setOut('cmpOut', 'Enter valid x ± δx, y ± δy (or x_ref in ref mode) or positive width w.', 'err'); return; }
   setOut('cmpOut', resGrid(items) + extraWarn, 'ok');

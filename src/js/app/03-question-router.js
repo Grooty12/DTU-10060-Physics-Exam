@@ -1285,6 +1285,9 @@ const QR = (() => {
       for (const [fname] of FIELD_CFG) {
         let raw = c[fname] || '';
         if (fname === 'ui') raw = raw.replace(UI_NOISE, ' ');
+        // Flatten numeric LaTeX subscripts in card markup ($v_1$ -> $v1$, matching NFKC v₁ -> v1) so
+        // arbitrary variable-index labels don't falsely match unrelated exam questions or form bigrams.
+        if (fname !== 'profile') raw = raw.replace(/\$([^$]+)\$/g, (_, m) => '$' + m.replace(/_\{?(\d+)\}?/g, '$1') + '$');
         // Do NOT run raw PHRASES regexes on curated 'profile' (prevents cross-domain leakage like vandret->ph_heat) or 'ui'
         const toks = docTokens(raw, {
           keepSynthetic: fname === 'profile',
@@ -1447,7 +1450,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = QR;
 const QRUI = (() => {
   const MIN_WORDS = 7;          // shorter input goes to keyword search unless it looks like a physics problem
   let router = null, targets = null, warned = false;
-  const txt = el => (el ? el.textContent : '').replace(/\s+/g, ' ').trim();
+  // Drop KaTeX's hidden MathML layer so post-render textContent doesn't double rendered glyphs with raw TeX.
+  const txt = el => {
+    if (!el) return '';
+    if (el.querySelector && el.querySelector('.katex-mathml')) {
+      const clone = el.cloneNode(true);
+      clone.querySelectorAll('.katex-mathml').forEach(n => n.remove());
+      return clone.textContent.replace(/\s+/g, ' ').trim();
+    }
+    return el.textContent.replace(/\s+/g, ' ').trim();
+  };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // Split a card into one section per result box, so every sub-calculator is its own target.
@@ -1494,9 +1506,36 @@ const QRUI = (() => {
           e.querySelectorAll('label').forEach(el => labels.push(txt(el)));
           e.querySelectorAll('option, button').forEach(el => uiParts.push(txt(el)));
           e.querySelectorAll('.field').forEach(fl => {
-            const units = [...fl.querySelectorAll('.unit'), ...fl.querySelectorAll('.input-unit-row select option')].map(txt);
+            const units = [...fl.querySelectorAll('.unit')].map(txt);
+            let unitSelectId = null;
+            const unitOptions = [];
+            fl.querySelectorAll('.input-unit-row select').forEach(sel => {
+              if (!unitSelectId && sel.id) unitSelectId = sel.id;
+              sel.querySelectorAll('option').forEach(o => {
+                const lab = txt(o);
+                units.push(lab);
+                unitOptions.push({ value: o.value, label: lab });
+              });
+            });
             const ph = [...fl.querySelectorAll('input[placeholder]')].map(x => x.getAttribute('placeholder') || '').join(' ');
-            fields.push({ label: txt(fl.querySelector('label')), units, ph });
+            const inp = fl.querySelector('input:not([type="checkbox"])');
+            const selOnly = inp ? null : fl.querySelector('select');
+            const ta = (inp || selOnly) ? null : fl.querySelector('textarea');
+            const ctrl = inp || selOnly || ta;
+            const selectOptions = selOnly ? [...selOnly.querySelectorAll('option')].map(o => ({ value: o.value, label: txt(o) })) : [];
+            const st = (fl.getAttribute('style') || '').replace(/\s+/g, '').toLowerCase();
+            fields.push({
+              id: ctrl ? ctrl.id || null : null,
+              type: inp ? (inp.getAttribute('type') || 'text') : (selOnly ? 'select' : (ta ? 'textarea' : null)),
+              label: txt(fl.querySelector('label')),
+              units,
+              unitSelectId,
+              unitOptions,
+              selectOptions,
+              ph,
+              hidden: st.includes('display:none'),
+              defaultVal: inp && inp.hasAttribute('value') ? inp.getAttribute('value') : null,
+            });
           });
         });
         targets.push({
@@ -1536,10 +1575,13 @@ const QRUI = (() => {
   }
   const CONT = /continuation|continued from|previous question|forrige (?:spoergsmaal|opgave)|fortsaettelse|same (?:situation|setup|system) as|samme (?:situation|system)/;
 
-  function go(t) {
+  function go(t, plan) {
     $('searchResults').classList.remove('open');
     if (t.pane) openDiagram(t.pane); else switchMod(t.mod);
     if (REVEAL[t.key]) REVEAL[t.key]();
+    if (plan && typeof QRPrefill !== 'undefined' && (plan.filledCount > 0 || (plan.selects && plan.selects.length > 0))) {
+      QRPrefill.applyPrefill(t, plan);
+    }
     const anchor = t.sub ? t.els[0] : t.card;
     anchor.style.scrollMarginTop = '72px';
     requestAnimationFrame(() => anchor.scrollIntoView({ behavior: 'auto', block: 'start' }));
@@ -1553,20 +1595,31 @@ const QRUI = (() => {
     q = q.slice(0, QR.MAX_CHARS);
     const res = router(q).filter(r => r.score > 0).slice(0, 5);
     const norm = QR.normalize(q), surf = QR.surface(q);
-    let html = `<div class="qr-head">Question router — most useful solvers for this question <span class="qr-sub">(offline BM25F match, best first)</span></div>`;
+    let html = `<div class="qr-head">Question router — most useful solvers for this question <span class="qr-sub">(offline BM25F match, click to open &amp; prefill)</span></div>`;
     if (CONT.test(norm)) html += `<div class="qr-hint">This looks like a follow-up question — paste the original setup too for a better match.</div>`;
     if (!res.length) html += `<div class="sr-item"><div class="sr-title" style="color:var(--ink-muted)">Paste the whole question, or describe the setup with its quantities and units.</div></div>`;
     const top = res.length ? res[0].score : 1;
     const byKey = new Map(targets.map(t => [t.key, t]));
+    const plans = res.map(r => {
+      const t = byKey.get(r.key);
+      return (typeof QRPrefill !== 'undefined' && t) ? QRPrefill.planPrefill(q, t) : null;
+    });
     html += res.map((r, i) => {
       const t = byKey.get(r.key), pct = Math.round(100 * r.score / top);
+      const plan = plans[i];
+      const fillBadge = plan && plan.filledCount > 0
+        ? `<span class="qr-fill-badge" title="${esc(plan.summary)}">Fills ${plan.filledCount} of ${plan.totalVars} ${plan.totalVars === 1 ? 'var' : 'vars'}</span>`
+        : '';
       return `<div class="sr-item qr-item" data-idx="${i}">
-        <div><div class="sr-title">${i + 1}. ${esc(t.title)}</div>${t.sub ? `<div class="sr-meta">in: ${esc(t.cardTitle)}</div>` : ''}<div class="qr-chips">${chips(r.hits, surf)}</div></div>
+        <div><div class="sr-title">${i + 1}. ${esc(t.title)}</div>${t.sub ? `<div class="sr-meta">in: ${esc(t.cardTitle)}</div>` : ''}<div class="qr-chips">${fillBadge}${chips(r.hits, surf)}</div></div>
         <div class="qr-right"><span class="sr-tag">${esc(t.modName)}</span><div class="qr-bar"><span style="width:${pct}%"></span></div></div>
       </div>`;
     }).join('');
     box.innerHTML = html;
-    box.querySelectorAll('.qr-item').forEach(el => el.addEventListener('click', () => go(byKey.get(res[+el.dataset.idx].key))));
+    box.querySelectorAll('.qr-item').forEach(el => el.addEventListener('click', () => {
+      const idx = +el.dataset.idx;
+      go(byKey.get(res[idx].key), plans[idx]);
+    }));
     box.classList.add('open');
     return res;
   }
