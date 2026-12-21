@@ -13,6 +13,36 @@
           <h2 class="card-title">General Error Propagation Engine (Supports <code>%</code> &amp; Unknown Values <code>?</code>!)</h2>
           <span class="card-sub">Independent (quadrature) &amp; Dependent (worst-case) + Relative % + Error Components + DTU 1-2-3 Rounding</span>
         </div>
+        <div class="field" style="margin-bottom:10px">
+          <label>Quick Physics Formula Template <span class="unit">(auto-fills formula + variables — just edit numbers!)</span></label>
+          <select id="errTpl" onchange="applyErrTemplate()">
+            <option value="">— Pick a common DTU 10060 formula template —</option>
+            <optgroup label="Kinematics &amp; Mechanics">
+              <option value="throw_time">Vertical throw landing time: t = (v₀ + √(v₀² + 2gh)) / g</option>
+              <option value="freefall_time">Free-fall time from rest: t = √(2h / g)</option>
+              <option value="proj_range">Level projectile range (deg): R = v₀² sin(2θ) / g</option>
+              <option value="pendulum_T">Simple pendulum period: T = 2π√(L / g)</option>
+              <option value="pendulum_g">Gravity from pendulum: g = 4π²L / T²</option>
+              <option value="kinetic_E">Kinetic energy: K = ½ m v²</option>
+              <option value="centripetal">Centripetal acceleration: a_c = v² / r</option>
+              <option value="incline_a">Incline acceleration (deg): a = g sin(θ)</option>
+            </optgroup>
+            <optgroup label="Geometry &amp; Density">
+              <option value="dens_cyl">Cylinder density: ρ = m / (π r² h)</option>
+              <option value="dens_sph">Sphere density: ρ = m / (⁴⁄₃ π r³)</option>
+            </optgroup>
+            <optgroup label="Thermodynamics &amp; Gravitation">
+              <option value="ideal_p">Ideal gas pressure: p = n R T / V</option>
+              <option value="cond_P">Heat conduction power: P = k A (T_h − T_c) / d</option>
+              <option value="orbit_v">Circular orbit speed: v = √(G M / r)</option>
+            </optgroup>
+            <optgroup label="Electromagnetism">
+              <option value="wire_R">Wire resistance (relative %): R = ρ l / A</option>
+              <option value="ohm_P">Electrical power: P = V² / R</option>
+              <option value="vel_sel">Velocity selector B-field: B = E / v</option>
+            </optgroup>
+          </select>
+        </div>
         <div class="field">
           <label>Formula f(vars) — supports + - * / ^, sin, cos, tan, sqrt, log, ln, exp, pi (angles in rad unless <code>*pi/180</code>)</label>
           <input id="errExpr" type="text" value="rho * l / A" />

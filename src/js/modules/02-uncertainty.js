@@ -76,6 +76,32 @@ function calcErrorProp() {
   html += '</tbody></table></div>';
   setOut('errOut', html, 'ok');
 }
+const ERR_TEMPLATES = {
+  throw_time:    { expr: '(v0 + sqrt(v0^2 + 2*g*h)) / g', vars: 'h = 1.60, 0.05\nv0 = 4.20, 0.05\ng = 9.82, 0.01' },
+  freefall_time: { expr: 'sqrt(2*h / g)',                  vars: 'h = 2.00, 0.02\ng = 9.82, 0.01' },
+  proj_range:    { expr: 'v0^2 * sin(2*th*pi/180) / g',    vars: 'v0 = 15.0, 0.3\nth = 45.0, 1.0\ng = 9.82, 0.01' },
+  pendulum_T:    { expr: '2*pi*sqrt(L / g)',               vars: 'L = 1.00, 0.01\ng = 9.82, 0.01' },
+  pendulum_g:    { expr: '4*pi^2*L / T^2',                 vars: 'L = 1.00, 0.005\nT = 2.005, 0.010' },
+  kinetic_E:     { expr: '0.5 * m * v^2',                  vars: 'm = 2.00, 0.05\nv = 5.00, 0.10' },
+  centripetal:   { expr: 'v^2 / r',                        vars: 'v = 10.0, 0.2\nr = 2.50, 0.05' },
+  incline_a:     { expr: 'g * sin(th*pi/180)',             vars: 'g = 9.82, 0.01\nth = 30.0, 0.5' },
+  dens_cyl:      { expr: 'm / (pi * r^2 * h)',             vars: 'm = 0.250, 0.002\nr = 0.020, 0.0005\nh = 0.080, 0.001' },
+  dens_sph:      { expr: 'm / ((4/3) * pi * r^3)',         vars: 'm = 0.500, 0.005\nr = 0.025, 0.0005' },
+  ideal_p:       { expr: 'n * R * T / V',                  vars: 'n = 1.00, 0.01\nR = 8.31446, 0\nT = 300.0, 1.0\nV = 0.025, 0.0005' },
+  cond_P:        { expr: 'k * A * (Th - Tc) / d',          vars: 'k = 50.2, 0.5\nA = 0.007854, 0.0002\nTh = 150, 1\nTc = 25, 0.5\nd = 0.020, 0.001' },
+  orbit_v:       { expr: 'sqrt(G * M / r)',                vars: 'G = 6.6743e-11, 0\nM = 5.972e24, 0.01e24\nr = 6.771e6, 0.01e6' },
+  wire_R:        { expr: 'rho * l / A',                    vars: 'rho = ?, 1%\nl = ?, 2%\nA = ?, 2%' },
+  ohm_P:         { expr: 'V^2 / R',                        vars: 'V = 12.0, 0.1\nR = 100, 2' },
+  vel_sel:       { expr: 'E / v',                          vars: 'E = 1.129e5, 0.01e5\nv = 1.959e5, 0.02e5' }
+};
+function applyErrTemplate() {
+  const key = $('errTpl')?.value;
+  const tpl = ERR_TEMPLATES[key];
+  if (!tpl) return;
+  $('errExpr').value = tpl.expr;
+  $('errVars').value = tpl.vars;
+  calcErrorProp();
+}
 function presetErr2025Q4() {
   $('errExpr').value = 'rho * l / A';
   $('errVars').value = 'rho = ?, 1%\nl = ?, 2%\nA = ?, 2%';
