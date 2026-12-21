@@ -16,6 +16,11 @@ function copyToScratch(sym) {
 }
 
 const UNIT_DEFS = {
+  scale: {
+    'T (10¹²)': 1e12, 'G (10⁹)': 1e9, 'M (10⁶)': 1e6, 'k (10³)': 1e3,
+    'base (10⁰)': 1, 'd (10⁻¹)': 1e-1, 'c (10⁻²)': 1e-2,
+    'm (10⁻³)': 1e-3, 'µ (10⁻⁶)': 1e-6, 'n (10⁻⁹)': 1e-9, 'p (10⁻¹²)': 1e-12, 'f (10⁻¹⁵)': 1e-15
+  },
   pressure: { Pa: 1, kPa: 1e3, MPa: 1e6, bar: 1e5, atm: 101325, mmHg: 133.322368 },
   energy: { J: 1, kJ: 1e3, MJ: 1e6, Wh: 3600, kWh: 3.6e6, eV: 1.602176634e-19, keV: 1.602176634e-16, MeV: 1.602176634e-13, cal: 4.184, kcal: 4184 },
   volume: { 'm³': 1, L: 1e-3, mL: 1e-6, 'cm³': 1e-6, 'mm³': 1e-9 },
@@ -45,19 +50,47 @@ function convertUnitValue(cat, v, f, t) {
 function populateUnitSelects(catId, fromId, toId, outFn) {
   const catEl = $(catId), fromEl = $(fromId), toEl = $(toId);
   if (!catEl || !fromEl || !toEl) return;
-  const keys = Object.keys(UNIT_DEFS[catEl.value]);
-  fromEl.innerHTML = keys.map(k => `<option value="${k}">${k}</option>`).join('');
-  toEl.innerHTML = keys.map((k, i) => `<option value="${k}"${i === 1 ? ' selected' : ''}>${k}</option>`).join('');
+  const cat = catEl.value;
+  const keys = Object.keys(UNIT_DEFS[cat]);
+  const defFrom = cat === 'scale' ? keys.indexOf('base (10⁰)') : 0;
+  const defTo = cat === 'scale' ? keys.indexOf('M (10⁶)') : 1;
+  fromEl.innerHTML = keys.map((k, i) => `<option value="${k}"${i === defFrom ? ' selected' : ''}>${k}</option>`).join('');
+  toEl.innerHTML = keys.map((k, i) => `<option value="${k}"${i === defTo ? ' selected' : ''}>${k}</option>`).join('');
   outFn();
+}
+
+const ENG_EXP_SUP = { '-15': '⁻¹⁵', '-12': '⁻¹²', '-9': '⁻⁹', '-6': '⁻⁶', '-3': '⁻³', '0': '⁰', '3': '³', '6': '⁶', '9': '⁹', '12': '¹²' };
+function formatEngScales(val, unitLbl) {
+  if (!isNum(val) || val === 0) return '';
+  const e3 = Math.floor(Math.log10(Math.abs(val)) / 3) * 3;
+  const exps = [e3 - 3, e3, e3 + 3].filter(e => e >= -15 && e <= 12 && e !== 0);
+  if (!exps.length) return '';
+  return exps.map(e => {
+    const mant = val / Math.pow(10, e);
+    const sup = ENG_EXP_SUP[String(e)] || `^${e}`;
+    return `<code>${fmt(mant, 5)} × 10${sup} ${unitLbl}</code>`;
+  }).join(' &nbsp;·&nbsp; ');
 }
 
 function updateUnitConvPair(catId, valId, fromId, toId, outId) {
   const outEl = $(outId);
   if (!outEl) return;
-  const cat = $(catId).value, v = num(valId), f = $(fromId).value, t = $(toId).value;
-  if (!isNum(v)) { outEl.textContent = 'Enter a numeric value'; return; }
+  const cat = $(catId).value, raw = ($(valId)?.value || '').trim();
+  const f = $(fromId).value, t = $(toId).value;
+  let v = NaN;
+  try { v = raw ? evalMath(raw) : NaN; } catch (_) { v = NaN; }
+  if (!isNum(v)) { outEl.textContent = 'Enter a numeric value (e.g. 1.49e8 or 149*10^6)'; return; }
   const res = convertUnitValue(cat, v, f, t);
-  outEl.textContent = `${v} ${f}  =  ${fmt(res, 7)} ${t}`;
+  const scalesHtml = cat !== 'temp' && cat !== 'scale' ? formatEngScales(res, t) : '';
+  const allChips = Object.keys(UNIT_DEFS[cat]).map(u => {
+    const cv = convertUnitValue(cat, v, f, u);
+    const active = u === t ? ' style="font-weight:700;color:var(--accent)"' : '';
+    return `<span${active}>${fmt(cv, 5)} ${u}</span>`;
+  }).join(' &nbsp;|&nbsp; ');
+  outEl.innerHTML =
+    `<div>${fmt(v, 7)} ${f} &nbsp;=&nbsp; ${fmt(res, 7)} ${t}</div>` +
+    (scalesHtml ? `<div style="margin-top:5px;font-weight:500;font-size:12px;color:var(--ink-2)">Scales: ${scalesHtml}</div>` : '') +
+    `<div style="margin-top:5px;font-weight:400;font-size:11.5px;color:var(--ink-muted);line-height:1.6">${allChips}</div>`;
 }
 
 function populateUnits() {

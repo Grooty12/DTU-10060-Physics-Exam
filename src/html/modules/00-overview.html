@@ -36,7 +36,8 @@
               <div class="field">
                 <label>Category</label>
                 <select id="ucCat">
-                  <option value="pressure">Pressure</option>
+                  <option value="scale">SI Prefixes / ×10ⁿ Scale</option>
+                  <option value="pressure" selected>Pressure</option>
                   <option value="energy">Energy</option>
                   <option value="volume">Volume</option>
                   <option value="area">Area</option>
@@ -55,8 +56,8 @@
                 </select>
               </div>
               <div class="field">
-                <label>Value</label>
-                <input id="ucVal" type="number" step="any" value="1" />
+                <label>Value <span class="unit">(e.g. 1.49e8 or 149*10^6)</span></label>
+                <input id="ucVal" type="text" inputmode="decimal" value="1" />
               </div>
               <div class="field">
                 <label>From</label>
