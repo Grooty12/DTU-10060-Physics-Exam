@@ -414,6 +414,25 @@ function calcEFieldMotion() {
     items.push(['Impact Time $t$ & Horiz. $x(t)$', `t = ${fmt(tHit, 5)} s | x = ${fmt(xHit, 5)} m`, true]);
     items.push(['Impact Speed $v$ & Kinetic Energy $K$', `v = ${fmt(vHit, 5)} m/s | K = ${fmt(K, 5)} J (${fmt(K / PHYS.e, 4)} eV)`, true]);
   }
+  // Optional horizontal distance L (e.g. plate length): state of the particle when x = L
+  const Lx = num('emL');
+  if (isNum(Lx)) {
+    if (Lx <= 0) items.push(['Horizontal distance $L$', 'L must be > 0 m.']);
+    else if (!(vx0 > 1e-12)) items.push(['Horizontal distance $L$', 'Needs v₀x > 0 to reach x = L.']);
+    else {
+      const tL = Lx / vx0;
+      const yL = y0 + vy0 * tL + 0.5 * ay * tL * tL;
+      const dyL = yL - y0, vyL = vy0 + ay * tL;
+      const angL = Math.atan2(vyL, vx0) * 180 / Math.PI;
+      const hitsFirst = isNum(tHit) && tHit < tL;
+      items.push(['Time to $x = L$: $t = L/v_{0x}$', `${fmt(tL, 5)} s`]);
+      items.push(['$y(L)$ & deflection $|\\Delta y|$' + (hitsFirst ? ' (if nothing were in the way)' : ''), `y = ${fmt(yL, 5)} m | Δy = ${fmt(dyL, 5)} m | |Δy| = ${fmt(Math.abs(dyL), 5)} m (${fmt(Math.abs(dyL) * 1e3, 4)} mm)`, true]);
+      items.push(['$v_y(L)$ & exit angle', `v_y = ${fmt(vyL, 5)} m/s | ${fmt(Math.abs(angL), 4)}° ${angL < 0 ? 'below' : 'above'} +x (tanθ = v_y/v₀x)`, true]);
+      items.push(['Reaches $x = L$?', hitsFirst
+        ? `NO: ${outcome.replace('HITS', 'hits').replace(' (', ' at x = ' + fmt(vx0 * tHit, 4) + ' m (')} before x = L`
+        : 'YES: stays between y = 0 and y = H up to x = L', true]);
+    }
+  }
   setOut('emOut', resGrid(items), 'ok');
 }
 function presetEm2025Q20() {

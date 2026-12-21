@@ -203,7 +203,7 @@ const QR_PROFILES = {
   chgOut: 'ph_charges point charges coulomb force superposition electric field potential energy configuration square corners triangle u_charge force between two charges distance',
   edOut: 'ph_efield ph_plane ph_potential u_sigma infinite plane line charge parallel plates potential difference surface charge density',
   efOut: 'ph_efield ph_plane charged ball particle falling in uniform electric field gravity charged particle room floor charge density',
-  emOut: 'ph_efield ph_plane uniform electric field 1d 2d motion deflection polar launch apex height range sheet sigma floor ceiling',
+  emOut: 'ph_efield ph_plane uniform electric field 1d 2d motion deflection polar launch apex height range sheet sigma floor ceiling enters between the plates plate length leaves the plates exit angle vertical deflection horizontal distance afboejning afboejes pladerne lange',
   cpOut: 'ph_efield ph_pendulum charged pendulum pith ball block string tension uniform electric field released perpendicular parallel equilibrium angle',
   dpDipOut: 'ph_dipole ph_efield electric dipole moment torque potential energy uniform electric field p e sin cos',
   rrOut: 'ph_circuit eq_res_ratio resistance ratio two wires same material length diameter ratio resistivity r_a r_b which wire larger resistance',
