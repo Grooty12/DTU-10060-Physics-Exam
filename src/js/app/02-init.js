@@ -8,15 +8,20 @@ function updateGravity() {
   const bad = custom && !(Number.isFinite(raw) && raw > 0);
   inp.classList.toggle('invalid', bad);
   $('gBadge').textContent = bad ? 'invalid → 9.82 m/s²' : `${fmt(PHYS.g, 6)} m/s²`;
-  [calcSuvat, calcProjectile, calcCircular, calcIncline, calcPulley, calcDrag, calcConical,
-   runDragProj, calcEnergy, calcRolling, calcEFieldFall,
-   calcStacked, calcMovPulley, calcPendLaunch, calcHangRot].forEach(fn => fn());
-  // Diagram sketchpads (e.g. pulley) redraw with the new g when their pane is opened
+  [renderConstants, calcSuvat, calcProjectile, calcInvProj, calcCircular,
+   calcIncline, calcPulley, calcDrag, calcConical, calcSpring, calcStacked, calcMovPulley, calcBanked,
+   calcPhysPend, runDragProj, calcEnergy, calcPendLaunch, calcBallisticPend,
+   calcRolling, calcHangRot, calcStaticEq, calcSpool,
+   calcEFieldFall, calcEFieldMotion, calcChargedPendulum,
+   calcMagBalance, calcInhomLoop].forEach(fn => fn());
+  if ($('mod-diagrams')?.classList.contains('active')) drawActiveDiagram();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   renderConstants();
   populateUnits();
+  populateDrawerUnits();
+  renderGlossary();
   renderExam('all');
 
   document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchMod(b.dataset.mod)));
@@ -49,24 +54,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Pre-compute defaults so every module opens with immediate live results
   calcSuvat(); calcGraphIntegral(); calcMeet1D(); calcProjectile(); calcCircular(); calcRelative(); calcInvProj(); calcRiverRel(); calcVec3D();
-  $('globalG').addEventListener('change', calcInvProj);
-  $('globalGCustom').addEventListener('input', calcInvProj);
   calcErrorProp(); calcStats(); calcCompare(); calcMultiInst(); calcCurveFit(); calcDimCheck(); calcNaturalScale();
   calcIncline(); calcPulley(); calcDrag(); calcConical(); calcSpring(); calcStacked(); calcMovPulley(); calcBanked();
-  $('globalG').addEventListener('change', calcBanked);
-  $('globalGCustom').addEventListener('input', calcBanked);
   runOde1D(); calcOscillator(); calcPhysPend(); runDragProj();
-  $('globalG').addEventListener('change', calcPhysPend);
-  $('globalGCustom').addEventListener('input', calcPhysPend);
-  calcEnergy(); calcCollision(); calcDoubleBlock(); calcLJ(); calcPendLaunch(); calcSpringRelease(); calcImpulse2D(); calcWorkPower(); calcGenPotWork();
-  presetMoiHole(); calcRolling(); calcAngCons(); calcAngParticles(); calcFlywheel(); calcHangRot(); calcWhirlStress(); calcRotSuvat(); calcCom3D(); calcRotColl();
-  calcIdealGas(); calcCombinedGas(); calcKineticGas(); calcWaterHeating(); calcExpansion(); calcHeatTransfer(); calcGenCal(); calcThermalMix(); calcMfp();
-  calcPvBuilder(); calcThermoProcess(); calcPvCycle(); calcEngines(); calcCascaded(); calcEntropy();
+  calcEnergy(); calcCollision(); calcDoubleBlock(); calcLJ(); calcPendLaunch(); calcSpringRelease(); calcBallisticPend(); calcImpulse2D(); calcWorkPower(); calcGenPotWork();
+  presetMoiHole(); calcRolling(); calcAngCons(); calcAngParticles(); calcFlywheel(); calcHangRot(); calcWhirlStress(); calcRotSuvat(); calcCom3D(); calcRotColl(); calcStaticEq(); calcSpool();
+  calcIdealGas(); calcCombinedGas(); calcKineticGas(); calcVanDerWaals(); calcTwoGas(); calcWaterHeating(); calcExpansion(); calcHeatTransfer(); calcGenCal(); calcThermalMix(); calcMfp();
+  calcPvBuilder(); calcThermoProcess(); calcPvCycle(); calcEngines(); calcEngineCycle(); calcCascaded(); calcEntropy();
   calcGrav(); calcElliptical(); calcOrbInv(); calcGravEnergy();
-  calcCharges(); calcFieldDist(); calcEFieldFall(); calcResRatio(); calcWire(); calcOhm(); calcResNet(); calcEFieldMotion(); calcElecDipole();
-  $('globalG').addEventListener('change', calcEFieldMotion);
-  $('globalGCustom').addEventListener('input', calcEFieldMotion);
-  calcRHR(); calcVelSelector(); calcBField(); calcLenz(); calcFaraday(); calcFourWires(); calcLoopWire(); calcMagForceDipole(); calcHallSpec(); calcMultiWireB();
+  calcCharges(); calcFieldDist(); calcEFieldFall(); calcResRatio(); calcWire(); calcOhm(); calcResNet(); calcEFieldMotion(); calcElecDipole(); calcChargedPendulum(); calcPotCurEnergy();
+  calcRHR(); calcVelSelector(); calcBField(); calcLenz(); calcFaraday(); calcFourWires(); calcLoopWire(); calcMagForceDipole(); calcHallSpec(); calcMultiWireB(); calcMagBalance(); calcInhomLoop();
   calcEmW1(); calcHvdc(); calcMetalN(); calcEmW3(); calcEmW5(); calcEmW6();
   drawDgElec();
 
