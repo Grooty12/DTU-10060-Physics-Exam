@@ -1003,4 +1003,47 @@ test.describe('new solver modes (prefill + solver)', () => {
     const outDc = solveOhm(afterPlan(pDc, OHM_DEFAULTS));
     near(num(outDc.text, 'Power $P$ '), 36, 1e-9, 'P');
   });
+
+  const BNK_DEFAULTS = { bnkR: '100', bnkAng: '15', bnkV: '', bnkVu: '1', bnkMu: '0.3' };
+  const solveBnk = v => runCard(['src/js/modules/03-forces.js'], v, 'calcBanked()', 'bnkOut');
+
+  test('banked curve (DA): "Friktionen ... er nul" -> mu_s = 0, stale angle cleared, theta = 26.984° for 72 km/h on R = 80 m', () => {
+    // python3: theta = atan((72/3.6)^2 / (80*9.82)) = 26.9836°
+    const q = 'En bil kører gennem et doseret sving med radius 80 m. Friktionen mellem dæk og vej er nul. Hvilken hældningsvinkel skal svinget have, hvis bilen kører 72 km/h?';
+    const plan = QRP.planPrefill(q, BY_KEY.get('bnkOut'));
+    const fm = fillMap(plan);
+    assert.equal(fm.get('bnkMu').numValue, 0);
+    assert.equal(fm.get('bnkR').numValue, 80);
+    assert.equal(fm.get('bnkV').numValue, 72);
+    assert.equal(fm.get('bnkV').unitSelectId, 'bnkVu');
+    assert.ok(plan.clearIds.includes('bnkAng'), 'demo angle 15° must be cleared so the solver finds θ');
+    const out = solveBnk(afterPlan(plan, BNK_DEFAULTS));
+    near(num(out.text, '(ideal for $v_{\\text{ideal}}$) '), 26.984, 5e-3, 'theta');
+    assert.doesNotMatch(out.text, /v_{\\max}/);
+  });
+
+  test('banked curve: frictionless / no friction / friktionsfri / uden friktion / negligible friction -> mu_s = 0; explicit mu kept', () => {
+    // python3: v = sqrt(50*9.82*tan 20°) = 13.368 m/s; v_max(R=200, 10°, mu=0.4) = 34.897 m/s
+    for (const q of [
+      'Et doseret sving har radius 50 m og hældningen 20°. Se bort fra friktion. Hvor hurtigt skal bilen køre?',
+      'Et doseret sving har radius 50 m og hældningen 20°. Vejen er friktionsfri. Hvor hurtigt skal bilen køre?',
+      'Et doseret sving har radius 50 m og hældningen 20°, og der er ingen friktion.',
+      'Et doseret sving har radius 50 m og hældningen 20°. Bilen kører uden friktion.',
+      'A frictionless curve of radius 50 m is banked at 20°. Find the speed.',
+      'A curve of radius 50 m is banked at 20°. There is no friction. Find the speed.',
+      'A curve of radius 50 m is banked at 20°. Friction is negligible. Find the speed.',
+    ]) {
+      const plan = QRP.planPrefill(q, BY_KEY.get('bnkOut'));
+      assert.equal(fillMap(plan).get('bnkMu')?.numValue, 0, q);
+      assert.ok(plan.clearIds.includes('bnkV'), q);
+      near(num(solveBnk(afterPlan(plan, BNK_DEFAULTS)).text, '$v_{\\text{ideal}}$ '), 13.368, 1e-3, q);
+    }
+    const pMu = QRP.planPrefill('A curve of radius 200 m is banked at 10°. The coefficient of static friction is 0.40. Find the maximum speed.', BY_KEY.get('bnkOut'));
+    assert.equal(fillMap(pMu).get('bnkMu').numValue, 0.4);
+    near(num(solveBnk(afterPlan(pMu, BNK_DEFAULTS)).text, '(with $\\mu_s$) '), 34.897, 1e-3, 'v_max');
+    const pDa = QRP.planPrefill('Friktionskoefficienten er 0,3 og svinget har radius 100 m og hældning 12°.', BY_KEY.get('bnkOut'));
+    assert.equal(fillMap(pDa).get('bnkMu').numValue, 0.3);
+    // "friktionen er 0,3" is a coefficient, not zero friction
+    assert.equal(QRP.extractQuantities('Friktionen er 0,3 i svinget.').some(x => x.implicit && x.dim === 'mu'), false);
+  });
 });
