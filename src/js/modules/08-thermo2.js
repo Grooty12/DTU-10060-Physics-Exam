@@ -237,19 +237,79 @@ function presetPvbCarnot() {
   calcPvBuilder();
 }
 
+function onTpTypeChange() {
+  const isRatio = $('tpType').value === 'adiab_ratio';
+  ['tpNField', 'tpV1Field', 'tpP2Field', 'tpV2Field', 'tpT2Field'].forEach(id => {
+    if ($(id)) $(id).style.display = isRatio ? 'none' : '';
+  });
+  ['tpVratioField', 'tpVpctField', 'tpPratioField'].forEach(id => {
+    if ($(id)) $(id).style.display = isRatio ? '' : 'none';
+  });
+  calcThermoProcess();
+}
+
 function calcThermoProcess() {
   const type = $('tpType').value, d = parseFloat($('tpD').value);
+  const gCustom = $('tpGamma') ? num('tpGamma') : NaN;
+  const hasCustomG = isNum(gCustom);
+  if (hasCustomG && gCustom <= 1) { setOut('tpOut', 'Custom γ must be strictly greater than 1.', 'err'); return; }
+  const gamma = hasCustomG ? gCustom : (d + 2) / d;
+  const CV = hasCustomG ? PHYS.R / (gamma - 1) : 0.5 * d * PHYS.R;
+  const CP = CV + PHYS.R;
+  const tu = $('tpTu') ? $('tpTu').value : 'K';
+  const toK = x => isNum(x) ? (tu === 'K' ? x : x + 273.15) : NaN;
+
+  if (type === 'adiab_ratio') {
+    const T1raw = num('tpT1'), p1 = num('tpP1');
+    const T1 = toK(T1raw);
+    const vRatioIn = $('tpVratio') ? num('tpVratio') : NaN;
+    const vPctIn = $('tpVpct') ? num('tpVpct') : NaN;
+    const pRatioIn = $('tpPratio') ? num('tpPratio') : NaN;
+
+    let vRatio = NaN;
+    if (isNum(vRatioIn)) vRatio = vRatioIn;
+    else if (isNum(vPctIn)) vRatio = 1 + vPctIn / 100;
+    else if (isNum(pRatioIn) && pRatioIn > 0) vRatio = Math.pow(1 / pRatioIn, 1 / gamma);
+
+    if (!isNum(vRatio) || vRatio <= 0) {
+      setOut('tpOut', 'Enter a positive volume ratio V₂/V₁, a valid % change (> −100%), or p₂/p₁ > 0.', 'err');
+      return;
+    }
+    const tRatio = Math.pow(1 / vRatio, gamma - 1);
+    const pRatio = Math.pow(1 / vRatio, gamma);
+    const Wnorm_pV = (1 - pRatio * vRatio) / (gamma - 1);
+    const items = [
+      ['Volume Ratio V₂ / V₁', `${fmt(vRatio, 5)} (${vRatio >= 1 ? '+' : ''}${fmt((vRatio - 1) * 100, 4)}%)`],
+      ['Temp Ratio T₂ / T₁ = (V₁/V₂)^(γ−1)', `${fmt(tRatio, 5)} (γ = ${fmt(gamma, 4)})`, true],
+      ['Pressure Ratio p₂ / p₁ = (V₁/V₂)^γ', `${fmt(pRatio, 5)}`, true],
+      ['Work W/(nRT₁) = W/(p₁V₁)', `${fmt(Wnorm_pV, 5)}  (ΔS = 0, Q = 0)`]
+    ];
+    if (isNum(T1) && T1 > 0) {
+      const T2 = T1 * tRatio;
+      items.push(['T₁ → T₂', `${fmt(T1, 5)} K (${fmt(T1 - 273.15, 4)} °C) → ${fmt(T2, 5)} K (${fmt(T2 - 273.15, 4)} °C)`, true]);
+    }
+    if (isNum(p1) && p1 > 0) {
+      const p2 = p1 * pRatio;
+      items.push(['p₁ → p₂', `${fmt(p1, 5)} → ${fmt(p2, 5)} (same unit)`, true]);
+    }
+    setOut('tpOut', resGrid(items), 'ok');
+    return;
+  }
+
   const n = num('tpN');
-  let p1 = num('tpP1'), V1 = num('tpV1'), T1 = num('tpT1');
-  let p2 = num('tpP2'), V2 = num('tpV2'), T2 = num('tpT2');
-  const CV = 0.5 * d * PHYS.R, CP = CV + PHYS.R, gamma = CP / CV;
+  let p1 = num('tpP1'), V1 = num('tpV1'), T1 = toK(num('tpT1'));
+  let p2 = num('tpP2'), V2 = num('tpV2'), T2 = toK(num('tpT2'));
   if (!isNum(n) || n <= 0) { setOut('tpOut', 'Enter positive moles n.', 'err'); return; }
+  if ([p1, V1, T1, p2, V2, T2].filter(isNum).some(x => x <= 0)) {
+    setOut('tpOut', 'All pressures, volumes, and absolute temperatures (K) must be > 0.', 'err');
+    return;
+  }
 
   // Complete state 1 via ideal gas law
   if (isNum(p1) && isNum(V1) && !isNum(T1)) T1 = p1 * V1 / (n * PHYS.R);
   if (isNum(p1) && isNum(T1) && !isNum(V1)) V1 = n * PHYS.R * T1 / p1;
   if (isNum(V1) && isNum(T1) && !isNum(p1)) p1 = n * PHYS.R * T1 / V1;
-  if (![p1, V1, T1].every(isNum)) { setOut('tpOut', 'Provide at least 2 of (p₁, V₁, T₁).', 'err'); return; }
+  if (![p1, V1, T1].every(x => isNum(x) && x > 0)) { setOut('tpOut', 'Provide at least 2 positive values among (p₁, V₁, T₁).', 'err'); return; }
 
   // Apply process constraint to state 2
   if (type === 'isobaric') {
@@ -269,7 +329,7 @@ function calcThermoProcess() {
     else if (isNum(p2)) { V2 = V1 * Math.pow(p1 / p2, 1 / gamma); T2 = p2 * V2 / (n * PHYS.R); }
     else if (isNum(T2)) { V2 = V1 * Math.pow(T1 / T2, 1 / (gamma - 1)); p2 = n * PHYS.R * T2 / V2; }
   }
-  if (![p2, V2, T2].every(isNum)) { setOut('tpOut', 'Provide at least 1 final state variable (p₂, V₂, or T₂).', 'err'); return; }
+  if (![p2, V2, T2].every(x => isNum(x) && x > 0)) { setOut('tpOut', 'Provide at least 1 positive final state variable (p₂, V₂, or T₂).', 'err'); return; }
 
   const dE = n * CV * (T2 - T1);
   let W = 0, Q = 0;
@@ -277,28 +337,41 @@ function calcThermoProcess() {
   else if (type === 'isochoric') { W = 0; Q = dE; }
   else if (type === 'isothermal') { W = n * PHYS.R * T1 * Math.log(V2 / V1); Q = W; }
   else if (type === 'adiabatic') { Q = 0; W = -dE; }
-  const dS = n * CV * Math.log(T2 / T1) + n * PHYS.R * Math.log(V2 / V1);
+  const dS = type === 'adiabatic' ? 0 : (n * CV * Math.log(T2 / T1) + n * PHYS.R * Math.log(V2 / V1));
 
   setOut('tpOut', resGrid([
     ['Heat Added Q', `${fmt(Q, 5)} J (${fmt(Q / 1e3, 4)} kJ)`, true],
     ['Work BY Gas W', `${fmt(W, 5)} J (${fmt(W / 1e3, 4)} kJ)`, true],
     ['Internal Energy ΔE', `${fmt(dE, 5)} J (${fmt(dE / 1e3, 4)} kJ)`],
     ['Entropy Change ΔS', `${fmt(dS, 4)} J/K`],
-    ['State 1 (p₁, V₁, T₁)', `${fmt(p1, 3)} Pa, ${fmt(V1, 3)} m³, ${fmt(T1, 4)} K`],
-    ['State 2 (p₂, V₂, T₂)', `${fmt(p2, 3)} Pa, ${fmt(V2, 3)} m³, ${fmt(T2, 4)} K`]
+    ['State 1 (p₁, V₁, T₁)', `${fmt(p1, 3)} Pa, ${fmt(V1, 3)} m³, ${fmt(T1, 4)} K (${fmt(T1 - 273.15, 3)} °C)`],
+    ['State 2 (p₂, V₂, T₂)', `${fmt(p2, 3)} Pa, ${fmt(V2, 3)} m³, ${fmt(T2, 4)} K (${fmt(T2 - 273.15, 3)} °C)`]
   ]), 'ok');
 }
 function presetQ15() {
   $('tpType').value = 'isobaric'; $('tpD').value = '5'; $('tpN').value = '0.78';
+  if ($('tpTu')) $('tpTu').value = 'K';
+  if ($('tpGamma')) $('tpGamma').value = '';
   $('tpP1').value = '1500'; $('tpV1').value = ''; $('tpT1').value = '347.15';
   $('tpP2').value = ''; $('tpV2').value = '0.85'; $('tpT2').value = '';
-  calcThermoProcess();
+  onTpTypeChange();
+}
+function presetAdiabRatio2025() {
+  $('tpType').value = 'adiab_ratio'; $('tpD').value = '5';
+  if ($('tpGamma')) $('tpGamma').value = '1.4';
+  if ($('tpTu')) $('tpTu').value = 'C';
+  $('tpT1').value = '20'; $('tpP1').value = '1';
+  if ($('tpVratio')) $('tpVratio').value = '';
+  if ($('tpVpct')) $('tpVpct').value = '-20';
+  if ($('tpPratio')) $('tpPratio').value = '';
+  onTpTypeChange();
 }
 
 function calcPvCycle() {
   const d = parseFloat($('cycD').value);
   const nOpt = num('cycN');
-  const hasN = isNum(nOpt) && nOpt > 0;
+  let hasN = isNum(nOpt) && nOpt > 0;
+  let nEff = hasN ? nOpt : NaN;
   const closeLoop = !$('cycClose') || $('cycClose').value === '1';
   const lines = $('cycPts').value.trim().split('\n').map(l => l.trim()).filter(Boolean);
   const verts = [];
@@ -310,6 +383,27 @@ function calcPvCycle() {
   }
   const minV = closeLoop ? 3 : 2;
   if (verts.length < minV) { setOut('cycOut', `Enter at least ${minV} vertices with positive V, p: Label, V, p`, 'err'); return; }
+
+  // Optional reference vertex temperature -> computes ALL vertex temperatures T_i = T_ref * (p_i V_i)/(p_ref V_ref)
+  const refLbl = ($('cycRefV')?.value || '').trim();
+  const refTraw = $('cycRefT') ? num('cycRefT') : NaN;
+  const refTu = $('cycRefTu') ? $('cycRefTu').value : 'K';
+  let refTK = isNum(refTraw) ? (refTu === 'K' ? refTraw : refTraw + 273.15) : NaN;
+  let hasVertTemps = false, refInfo = '';
+  if (isNum(refTK)) {
+    if (refTK <= 0) { setOut('cycOut', 'Reference temperature T_ref must be > 0 K (−273.15 °C).', 'err'); return; }
+    let refVert = refLbl ? verts.find(v => v.lbl.toLowerCase() === refLbl.toLowerCase()) : verts[0];
+    if (!refVert) { setOut('cycOut', `Reference vertex "${refLbl}" not found in vertex list.`, 'err'); return; }
+    const pvRef = refVert.p * refVert.V;
+    verts.forEach(v => { v.T = refTK * (v.p * v.V) / pvRef; });
+    hasVertTemps = true;
+    refInfo = `from T_${refVert.lbl} = ${fmt(refTK, 5)} K (${fmt(refTK - 273.15, 4)} °C)`;
+    if (!hasN) { nEff = pvRef / (PHYS.R * refTK); hasN = true; }
+  } else if (hasN) {
+    verts.forEach(v => { v.T = (v.p * v.V) / (nEff * PHYS.R); });
+    hasVertTemps = true;
+    refInfo = `from n = ${fmt(nEff, 4)} mol`;
+  }
 
   const legCount = closeLoop ? verts.length : verts.length - 1;
   let Wnet = 0, dEnet = 0, Qin = 0, Qout = 0, dSnet_nR = 0;
@@ -326,11 +420,11 @@ function calcPvCycle() {
     const wTxt = Math.abs(W) < 1e-12 ? 'W=0' : W > 0 ? 'W>0' : 'W<0';
     const qTxt = Math.abs(Q) < 1e-12 ? 'Q=0' : Q > 0 ? 'Q>0' : 'Q<0';
     const sTxt = Math.abs(dS_nR) < 1e-12 ? 'ΔS=0' : dS_nR > 0 ? 'ΔS>0' : 'ΔS<0';
-    const dSdisp = hasN ? `${fmt(nOpt * PHYS.R * dS_nR, 4)} J/K` : `${fmt(dS_nR, 4)} nR`;
+    const dSdisp = hasN ? `${fmt(nEff * PHYS.R * dS_nR, 4)} J/K` : `${fmt(dS_nR, 4)} nR`;
     rows += `<tr class="mono"><td><strong>${a.lbl}→${b.lbl}</strong></td><td>${fmt(W, 4)}</td><td>${fmt(dE, 4)}</td><td>${fmt(Q, 4)}</td><td>${dSdisp}</td><td style="font-family:inherit;font-size:11.5px;font-weight:600">${wTxt} • ${qTxt} • ${sTxt}</td></tr>`;
   }
   const eff = Qin > 0 ? (Wnet / Qin) * 100 : 0;
-  const dSnetDisp = hasN ? `${fmt(nOpt * PHYS.R * dSnet_nR, 4)} J/K` : `${fmt(dSnet_nR, 4)} nR`;
+  const dSnetDisp = hasN ? `${fmt(nEff * PHYS.R * dSnet_nR, 4)} J/K` : `${fmt(dSnet_nR, 4)} nR`;
   const summary = closeLoop ? [
     ['Net Work W_net = Q_net', `${fmt(Wnet, 5)} J (${Wnet > 0 ? 'CW = Engine' : 'CCW = Fridge'})`, true],
     ['Heat Absorbed Q_in', `${fmt(Qin, 5)} J`],
@@ -342,6 +436,10 @@ function calcPvCycle() {
     ['Net System Entropy ΔS_sys', `${dSnetDisp} (${Math.abs(dSnet_nR) < 1e-12 ? '0' : dSnet_nR > 0 ? 'INCREASES > 0' : 'DECREASES < 0'})`, true]
   ];
   let html = resGrid(summary);
+  if (hasVertTemps) {
+    const tList = verts.map(v => `<span><strong>T_${v.lbl}</strong> = ${fmt(v.T, 5)} K (${fmt(v.T - 273.15, 4)} °C)</span>`).join(' &nbsp;•&nbsp; ');
+    html += `<div style="font-size:11.5px;color:var(--ink-2);margin-top:6px;line-height:1.5"><strong>Vertex Temperatures</strong> (${refInfo}, n = ${fmt(nEff, 4)} mol): ${tList}</div>`;
+  }
   html += `<div class="tbl-wrap" style="margin-top:8px"><table class="data-tbl"><thead><tr><th>Leg</th><th>W (J)</th><th>ΔE (J)</th><th>Q (J)</th><th>ΔS_sys</th><th>Signs (2024 Q14 &amp; 2025 Q15!)</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   setOut('cycOut', html, 'ok');
 
@@ -560,23 +658,148 @@ function calcCascaded() {
   ]), 'ok');
 }
 
+function onEntModeChange() {
+  const mode = $('entMode').value;
+  const set = (id, show) => { if ($(id)) $(id).style.display = show ? '' : 'none'; };
+  set('entBField', mode !== 'iso');
+  set('entT2Field', mode !== 'iso');
+  set('entV1Field', mode === 'gas');
+  set('entV2Field', mode === 'gas');
+  set('entLField', mode === 'phase');
+  set('entTresField', mode === 'phase');
+  set('entRevField', mode !== 'phase');
+  if ($('entLblA')) $('entLblA').textContent = mode === 'gas' ? 'n (mol)' : mode === 'iso' ? 'Q_sys (J)' : 'm (kg)';
+  if ($('entLblB')) $('entLblB').textContent = mode === 'gas' ? 'd (3, 5, 6)' : 'c (J/(kg·K))';
+  if ($('entLblT1')) $('entLblT1').textContent = mode === 'phase' ? 'T_m (phase temp)' : 'T₁';
+  if ($('entLblT2')) $('entLblT2').textContent = mode === 'phase' ? 'T_f (final temp)' : 'T₂';
+  calcEntropy();
+}
+
 function calcEntropy() {
-  const mode = $('entMode').value, a = num('entA'), b = num('entB'), T1 = num('entT1'), T2 = num('entT2'), V1 = num('entV1'), V2 = num('entV2'), rev = $('entRev').value;
+  const mode = $('entMode').value, tu = $('entTu') ? $('entTu').value : 'K';
+  const toK = x => isNum(x) ? (tu === 'K' ? x : x + 273.15) : NaN;
+  const a = num('entA'), b = num('entB');
+  const T1 = toK(num('entT1')), T2 = toK(num('entT2'));
+  const V1 = num('entV1'), V2 = num('entV2');
+  const rev = $('entRev').value;
+
+  if (mode === 'phase') {
+    const L_kJ = $('entL') ? num('entL') : NaN;
+    const Tres = $('entTres') ? toK(num('entTres')) : NaN;
+    if (![a, b, L_kJ, T1, T2, Tres].every(isNum) || a <= 0 || b < 0 || T1 <= 0 || T2 <= 0 || Tres <= 0) {
+      setOut('entOut', 'Enter positive m, T_m, T_f, T_res (in K), c ≥ 0, and numeric L (kJ/kg).', 'err');
+      return;
+    }
+    const L = L_kJ * 1e3;
+    const Qphase = a * L;
+    const Qwarm = a * b * (T2 - T1);
+    const Qtot = Qphase + Qwarm;
+    const dSphase = Qphase / T1;
+    const dSwarm = a * b * Math.log(T2 / T1);
+    const dSsys = dSphase + dSwarm;
+    const dSres = -Qtot / Tres;
+    const dSuniv = dSsys + dSres;
+    const verdict = dSuniv < -1e-9 ? 'IMPOSSIBLE (ΔS_univ < 0 violates 2nd Law!)' : Math.abs(dSuniv) < 1e-9 ? 'REVERSIBLE (ΔS_univ = 0)' : 'SPONTANEOUS / IRREVERSIBLE (ΔS_univ > 0)';
+    setOut('entOut', resGrid([
+      ['Q_phase / Q_warm / Q_total', `${fmt(Qphase / 1e3, 4)} / ${fmt(Qwarm / 1e3, 4)} / ${fmt(Qtot / 1e3, 4)} kJ`],
+      ['ΔS_phase = mL/T_m', `${fmt(dSphase, 5)} J/K`],
+      ['ΔS_warm = mc·ln(T_f/T_m)', `${fmt(dSwarm, 5)} J/K`],
+      ['ΔS_system = ΔS_phase + ΔS_warm', `${fmt(dSsys, 5)} J/K`, true],
+      ['ΔS_reservoir = −Q_total / T_res', `${fmt(dSres, 5)} J/K`],
+      ['ΔS_universe = ΔS_sys + ΔS_res', `${fmt(dSuniv, 5)} J/K — ${verdict}`, true]
+    ]), dSuniv < -1e-9 ? 'warn' : 'ok');
+    return;
+  }
+
   let dS_sys = 0;
+  let extraItems = [];
   if (mode === 'gas') {
+    if (![a, b, T1, T2, V1, V2].every(x => isNum(x) && x > 0)) {
+      setOut('entOut', 'Enter positive n, d, T₁, T₂ (in K), V₁, V₂.', 'err');
+      return;
+    }
     const CV = 0.5 * b * PHYS.R;
     dS_sys = a * CV * Math.log(T2 / T1) + a * PHYS.R * Math.log(V2 / V1);
+    if (Math.abs(T2 - T1) < 1e-9) {
+      const Wby = a * PHYS.R * T1 * Math.log(V2 / V1);
+      const Won = -Wby;
+      const wNote = V2 < V1 ? 'Compression: W_by < 0, W_on > 0 (work done ON gas!)' : V2 > V1 ? 'Expansion: W_by > 0, W_on < 0 (work done BY gas!)' : 'No volume change (W = 0)';
+      extraItems.push(['Isothermal W_by / W_on / Q_in', `W_by = ${fmt(Wby, 4)} J | W_on = ${fmt(Won, 4)} J | Q_in = ${fmt(Wby, 4)} J`]);
+      extraItems.push(['Work Sign Helper (Train. Q14)', wNote]);
+    }
   } else if (mode === 'iso') {
+    if (!isNum(a) || !isNum(T1) || T1 <= 0) { setOut('entOut', 'Enter numeric Q and T₁ > 0 K.', 'err'); return; }
     dS_sys = a / T1;
   } else {
+    if (![a, b, T1, T2].every(x => isNum(x) && x > 0)) { setOut('entOut', 'Enter positive m, c, T₁, T₂ (in K).', 'err'); return; }
     dS_sys = a * b * Math.log(T2 / T1);
   }
+
   const sysTrend = Math.abs(dS_sys) < 1e-12 ? 'Constant (0)' : dS_sys > 0 ? 'INCREASES (> 0)' : 'DECREASES (< 0)';
-  const univTxt = rev === 'rev' ? '0 (CONSTANT — reversible process in eq. with reservoir!)' : '> 0 (INCREASES — irreversible process!)';
+  const dS_surr = rev === 'rev' ? -dS_sys : 0;
+  const dS_univ = dS_sys + dS_surr;
+  const impossible = rev === 'irrev' && dS_univ < -1e-9;
+  const univTxt = rev === 'rev'
+    ? '0 J/K (CONSTANT — reversible process in eq. with reservoir!)'
+    : `${fmt(dS_univ, 5)} J/K (${impossible ? 'IMPOSSIBLE if isolated — ΔS_univ < 0!' : dS_univ > 1e-9 ? 'INCREASES (> 0, irreversible!)' : '0'})`;
   setOut('entOut', resGrid([
     ['ΔS_system', `${fmt(dS_sys, 5)} J/K → ${sysTrend}`, true],
-    ['ΔS_surroundings (if rev)', `${fmt(-dS_sys, 5)} J/K`],
-    ['ΔS_universe (2nd Law)', univTxt, true]
-  ]), 'ok');
+    [rev === 'rev' ? 'ΔS_surroundings (reversible)' : 'ΔS_surroundings (isolated / free exp.)', `${fmt(dS_surr, 5)} J/K`],
+    ['ΔS_universe = ΔS_sys + ΔS_surr', univTxt, true],
+    ...extraItems
+  ]), impossible ? 'warn' : 'ok');
+}
+function presetEntIceMelt() {
+  $('entMode').value = 'phase';
+  if ($('entTu')) $('entTu').value = 'C';
+  $('entA').value = '0.5'; $('entB').value = '4186';
+  $('entT1').value = '0'; $('entT2').value = '20';
+  $('entL').value = '334'; $('entTres').value = '20';
+  onEntModeChange();
+}
+
+function calcEngineCycle() {
+  const r = num('ocR'), rc = num('ocRc'), g = num('ocGamma');
+  const tu = $('ocTu') ? $('ocTu').value : 'K';
+  const toK = x => isNum(x) ? (tu === 'K' ? x : x + 273.15) : NaN;
+  const Tmin = toK(num('ocTmin')), Tmax = toK(num('ocTmax'));
+  const n = num('ocN');
+
+  if (!isNum(r) || r <= 1) { setOut('ocOut', 'Compression ratio r = V_max/V_min must be > 1.', 'err'); return; }
+  if (!isNum(rc) || rc < 1) { setOut('ocOut', 'Diesel cutoff ratio r_c = V₃/V₂ must be ≥ 1 (r_c = 1 reduces to Otto).', 'err'); return; }
+  if (!isNum(g) || g <= 1) { setOut('ocOut', 'Adiabatic index γ must be > 1.', 'err'); return; }
+
+  const eOtto = 1 - 1 / Math.pow(r, g - 1);
+  const rcFactor = Math.abs(rc - 1) < 1e-9 ? 1 : (Math.pow(rc, g) - 1) / (g * (rc - 1));
+  const eDiesel = 1 - (1 / Math.pow(r, g - 1)) * rcFactor;
+
+  const items = [
+    ['Otto Efficiency e = 1 − 1/r^(γ−1)', `${fmt(eOtto * 100, 4)}% (${fmt(eOtto, 5)})`, true],
+    ['Diesel Efficiency (r_c = ' + fmt(rc, 3) + ')', `${fmt(eDiesel * 100, 4)}% (${fmt(eDiesel, 5)})`, true]
+  ];
+
+  const CV = PHYS.R / (g - 1);
+  if (isNum(Tmin) && isNum(Tmax) && Tmin > 0 && Tmax > Tmin) {
+    const eStir = 1 - Tmin / Tmax;
+    const eStirNoReg = ((Tmax - Tmin) * Math.log(r)) / (Tmax * Math.log(r) + (Tmax - Tmin) / (g - 1));
+    items.push(['Stirling (ideal regen) = Carnot', `${fmt(eStir * 100, 4)}% (${fmt(eStir, 5)})`, true]);
+    items.push(['Stirling (no regen)', `${fmt(eStirNoReg * 100, 4)}% (${fmt(eStirNoReg, 5)})`]);
+
+    const T2 = Tmin * Math.pow(r, g - 1);
+    const T4_otto = Tmax / Math.pow(r, g - 1);
+    const T3_diesel = T2 * rc;
+    items.push(['Otto T₁→T₂→T₃→T₄ (K)', `${fmt(Tmin, 4)} → ${fmt(T2, 4)} → ${fmt(Tmax, 4)} → ${fmt(T4_otto, 4)}`]);
+    items.push(['Diesel T₂ & T₃ = r_c·T₂ (K)', `T₂ = ${fmt(T2, 4)} K | T₃ = ${fmt(T3_diesel, 4)} K`]);
+
+    if (isNum(n) && n > 0) {
+      const Qh_otto = n * CV * (Tmax - T2);
+      const W_otto = eOtto * Qh_otto;
+      const Qh_stir = n * PHYS.R * Tmax * Math.log(r);
+      const W_stir = eStir * Qh_stir;
+      items.push(['Otto Q_H / W_net (per cycle)', `${fmt(Qh_otto / 1e3, 4)} kJ / ${fmt(W_otto / 1e3, 4)} kJ`]);
+      items.push(['Stirling Q_H / W_net (regen)', `${fmt(Qh_stir / 1e3, 4)} kJ / ${fmt(W_stir / 1e3, 4)} kJ`]);
+    }
+  }
+  setOut('ocOut', resGrid(items), 'ok');
 }
 

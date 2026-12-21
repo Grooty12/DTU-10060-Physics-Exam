@@ -8,48 +8,59 @@
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="mod-lectures">Autumn E9, E10, E11 &amp; E12 • Exam Q21–Q26</span><button class="btn btn-sm" onclick="openDiagram('dg-wires')">2D Wires B-Field →</button><button class="btn btn-sm" onclick="openDiagram('dg-btraj')">B-Trajectory Deduce →</button><button class="btn btn-sm" onclick="openDiagram('dg-induct')">B(t)↔I(t) Lenz →</button></div>
       </div>
 
+      <div class="callout trap" style="margin-bottom:14px">
+        <strong>Formula Booklet Erratum (§9 — Long Straight Wire!):</strong> DTU's Formula Booklet §9 prints <code>B = μ₀I / (2r)</code> — <strong>missing <code>π</code> in the denominator!</strong>
+        Correct formula for an infinite straight wire: <strong><code>B = μ₀I / (2πr)</code></strong>. (For the <em>center of a circular loop</em>, there IS no π: <code>B = μ₀I / (2R)</code>.)
+      </div>
+
       <div class="grid-2">
         <!-- 3D Right-Hand Rule & Cross Product Workbench (Q21, Q24, Q25!) -->
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title">3D Right-Hand Rule &amp; Cross-Product Solver</h2>
-            <span class="card-sub">Handles q &lt; 0 electrons automatically! Solves Exam Q21 &amp; Q25</span>
+            <h2 class="card-title">3D Right-Hand Rule, Arbitrary Cross-Product &amp; Inverse RHR</h2>
+            <span class="card-sub">Handles q &lt; 0 electrons, arbitrary (x,y,z) vectors &amp; inverse (v, F → B)! (Q21, Q25, e26_09 S25–26)</span>
           </div>
           <div class="form-grid">
-            <div class="field"><label>Formula</label>
-              <select id="rhrMode">
+            <div class="field"><label>Formula / Mode</label>
+              <select id="rhrMode" onchange="onRhrModeChange()">
                 <option value="lorentz" selected>Lorentz: F = q (v × B)</option>
                 <option value="wire">Wire Force: F = I (l × B)</option>
                 <option value="dipole">Dipole Torque: τ = μ × B</option>
                 <option value="torque">Mech Torque: τ = r × F</option>
+                <option value="inverse">Inverse RHR: given v &amp; F → deduce B⊥</option>
               </select>
             </div>
             <div class="field"><label>Scalar q or I <span class="unit">(−1 for electron!)</span></label><input id="rhrS" type="number" step="any" value="-1" /></div>
-            <div class="field"><label>Vector A (v, l, μ, r)</label>
-              <select id="rhrA">
+            <div class="field"><label id="rhrLblA">Vector A (v, l, μ, r)</label>
+              <select id="rhrA" onchange="syncRhrVecFromSel('A')">
                 <option value="0,1,0" selected>+y (Up ↑)</option>
                 <option value="0,-1,0">−y (Down ↓)</option>
                 <option value="1,0,0">+x (Right →)</option>
                 <option value="-1,0,0">−x (Left ←)</option>
                 <option value="0,0,1">+z (Out of screen ⊙)</option>
                 <option value="0,0,-1">−z (Into screen ⊗)</option>
+                <option value="custom">Custom 3D (use box below)</option>
               </select>
             </div>
-            <div class="field"><label>Vector B (B or F)</label>
-              <select id="rhrB">
+            <div class="field"><label id="rhrLblB">Vector B (B or F)</label>
+              <select id="rhrB" onchange="syncRhrVecFromSel('B')">
                 <option value="0,0,1" selected>+z (Out of screen ⊙)</option>
                 <option value="0,0,-1">−z (Into screen ⊗)</option>
                 <option value="1,0,0">+x (Right →)</option>
                 <option value="-1,0,0">−x (Left ←)</option>
                 <option value="0,1,0">+y (Up ↑)</option>
                 <option value="0,-1,0">−y (Down ↓)</option>
+                <option value="custom">Custom 3D (use box below)</option>
               </select>
             </div>
+            <div class="field"><label>Custom A (Ax, Ay, Az)</label><input id="rhrAvec" type="text" value="0, 1, 0" oninput="$('rhrA').value='custom'" /></div>
+            <div class="field"><label>Custom B / F (Bx, By, Bz)</label><input id="rhrBvec" type="text" value="0, 0, 1" oninput="$('rhrB').value='custom'" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="calcRHR()">Evaluate Direction &amp; Cross Product</button>
             <button class="btn btn-sm" onclick="presetQ21()">Dec 2024 Q21 (CCW e⁻)</button>
             <button class="btn btn-sm" onclick="presetQ25()">Dec 2024 Q25 (Spiral e⁻)</button>
+            <button class="btn btn-sm" onclick="presetRhrInv()">Inverse (v, F → B)</button>
           </div>
           <div class="out-box" id="rhrOut"></div>
         </div>
@@ -57,8 +68,8 @@
         <!-- Velocity Selector, Cyclotron, Mass Spec & Hall Effect (Exam Q23!) -->
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title">Velocity Selector (Crossed E &amp; B), Cyclotron &amp; Hall Probe</h2>
-            <span class="card-sub">Full ΔV → v → E → B pipeline! Solves Exam Q23 in 1 click</span>
+            <h2 class="card-title">Velocity Selector (Crossed E &amp; B), Cyclotron &amp; Arc Transit</h2>
+            <span class="card-sub">Full ΔV → v → E → B, cyclotron ω_c, v_max &amp; arc transit time t = θm/(|q|B)!</span>
           </div>
           <div class="form-grid">
             <div class="field"><label>Particle</label>
@@ -74,6 +85,8 @@
             <div class="field"><label>Plates ±σ <span class="unit">C/m² (E=σ/ε₀)</span></label><input id="vsSig" type="number" step="any" value="1.00e-6" /></div>
             <div class="field"><label>OR direct E <span class="unit">V/m (opt)</span></label><input id="vsE" type="number" step="any" placeholder="overrides σ" /></div>
             <div class="field"><label>B (for cyclotron r, T) <span class="unit">T (opt)</span></label><input id="vsB" type="number" step="any" placeholder="uses B_sel if blank" /></div>
+            <div class="field"><label>Dee Radius R_max <span class="unit">m (opt, for v_max)</span></label><input id="vsRmax" type="number" step="any" placeholder="optional" /></div>
+            <div class="field"><label>Arc Angle θ <span class="unit">deg (default 180°)</span></label><input id="vsArc" type="number" step="any" value="180" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="calcVelSelector()">Solve Velocity Selector &amp; Cyclotron</button>
@@ -84,33 +97,43 @@
       </div>
 
       <div class="grid-2" style="margin-top:16px">
-        <!-- Magnetic Fields from Currents (Wire, Loop, Solenoid, Toroid, Coaxial Q22, Dipole Flip) -->
+        <!-- Magnetic Fields from Currents (Wire, Loop, Solenoid, Finite Solenoid, Toroid, Coaxial Q22, Dipole Flip) -->
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title">B-Fields from Currents, Core Materials &amp; Dipole Flip Work</h2>
-            <span class="card-sub">Wire, Parallel Wires, Loop on Axis, Solenoid (χ), Toroid, Rep p.42</span>
+            <h2 class="card-title">B-Fields from Currents, Finite Solenoid &amp; Coaxial Superposition</h2>
+            <span class="card-sub">Wire, Parallel Wires, Loop, Solenoid, Finite Solenoid (e26_11 S13), 2-Coaxial (Q22!), Toroid</span>
           </div>
           <div class="form-grid">
-            <div class="field"><label>Geometry</label>
-              <select id="bfType">
+            <div class="field" style="grid-column:span 2"><label>Geometry</label>
+              <select id="bfType" onchange="onBfTypeChange()">
                 <option value="wire">Long Straight Wire: μ₀I / (2πR)</option>
                 <option value="parallel">Two Parallel Wires: F/l = μ₀I₁I₂/(2πr)</option>
                 <option value="loop" selected>Circular Loop on Axis: μ₀NIR² / [2(R²+y²)^(3/2)]</option>
-                <option value="solenoid">Solenoid w/ Core: B = (1+χ)μ₀(N/L)I</option>
+                <option value="solenoid">Infinite Solenoid w/ Core: B = (1+χ)μ₀(N/L)I</option>
+                <option value="finite_solenoid">Finite Solenoid on Axis: (μNI/2L)(sinθ₂ − sinθ₁)</option>
+                <option value="coaxial2">2 Coaxial Loops / Solenoids Superposition (202412 Q22)</option>
                 <option value="toroid">Toroid: B = (1+χ)μ₀NI / (2πr)</option>
                 <option value="concentric">Concentric Loops Flip 180° (Rep p.42–43)</option>
               </select>
             </div>
-            <div class="field"><label>I or I₁ <span class="unit">A</span></label><input id="bfI1" type="number" step="any" value="2" /></div>
-            <div class="field"><label>I₂ (parallel/concentric) <span class="unit">A</span></label><input id="bfI2" type="number" step="any" value="5" /></div>
-            <div class="field"><label>Radius R or a_in <span class="unit">m</span></label><input id="bfR" type="number" step="any" value="0.01" /></div>
-            <div class="field"><label>Axis y / Length L / b_out <span class="unit">m</span></label><input id="bfY" type="number" step="any" value="2" /></div>
-            <div class="field"><label>Turns N</label><input id="bfN" type="number" step="any" value="1" /></div>
+            <div class="field"><label id="bfLblI1">I or I₁ <span class="unit">A (signed for coaxial)</span></label><input id="bfI1" type="number" step="any" value="2" /></div>
+            <div class="field"><label id="bfLblI2">I₂ <span class="unit">A (parallel/coaxial/conc.)</span></label><input id="bfI2" type="number" step="any" value="5" /></div>
+            <div class="field"><label id="bfLblR">Radius R or R₁ <span class="unit">m</span></label><input id="bfR" type="number" step="any" value="0.01" /></div>
+            <div class="field"><label id="bfLblY">Axis y / Length L / b_out <span class="unit">m</span></label><input id="bfY" type="number" step="any" value="2" /></div>
+            <div class="field"><label id="bfLblN">Turns N or N₁</label><input id="bfN" type="number" step="any" value="1" /></div>
             <div class="field"><label>Susceptibility χ <span class="unit">0=vacuum</span></label><input id="bfChi" type="number" step="any" value="0" /></div>
+            <div class="field" id="bfXField" style="display:none"><label id="bfLblX">Axial offset x from center <span class="unit">m</span></label><input id="bfX" type="number" step="any" value="0" /></div>
+            <div class="field" id="bfR2Field" style="display:none"><label>Coaxial #2 Radius R₂ <span class="unit">m</span></label><input id="bfR2" type="number" step="any" value="0.05" /></div>
+            <div class="field" id="bfN2Field" style="display:none"><label>Coaxial #2 Turns N₂</label><input id="bfN2" type="number" step="any" value="100" /></div>
+            <div class="field" id="bfL2Field" style="display:none"><label>Coaxial #2 Len L₂ (0=loop) <span class="unit">m</span></label><input id="bfL2" type="number" step="any" value="0" /></div>
+            <div class="field" id="bfDsepField" style="display:none"><label>Coaxial Subtype</label>
+              <select id="bfCoaxKind"><option value="solenoids" selected>Solenoids (N₁/L₁ &amp; N₂/L₂)</option><option value="loops">Loops (at probe y = axis)</option></select>
+            </div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="calcBField()">Compute B / F / Work</button>
             <button class="btn btn-sm" onclick="presetRep42()">Rep p.42 Concentric Flip</button>
+            <button class="btn btn-sm" onclick="presetCoaxialQ22()">2-Coaxial Solenoids</button>
           </div>
           <div class="out-box" id="bfOut"></div>
         </div>
@@ -118,20 +141,22 @@
         <!-- Faraday's Law, Interactive Lenz's Law Matrix (Q26!), Motional EMF & Generators -->
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title">Interactive Lenz's Law Checker (Q26!), Faraday &amp; Generators</h2>
+            <h2 class="card-title">Interactive Lenz's Law 2×2 Matrix (Q26!), Faraday &amp; Generators</h2>
           </div>
           <div class="form-grid">
             <div class="field"><label>External B Direction</label>
-              <select id="lenzB">
+              <select id="lenzB" onchange="calcLenz()">
                 <option value="out" selected>Out of screen (⊙, +z)</option>
                 <option value="in">Into screen (⊗, −z)</option>
                 <option value="zero">B = 0 (crossing zero)</option>
               </select>
             </div>
-            <div class="field"><label>How is B changing (dB/dt)?</label>
-              <select id="lenzChg">
-                <option value="pos">dB/dt &gt; 0 (Becoming more Out ⊙ / less In ⊗)</option>
-                <option value="neg" selected>dB/dt &lt; 0 (Becoming less Out ⊙ / more In ⊗)</option>
+            <div class="field"><label>How is B changing?</label>
+              <select id="lenzChg" onchange="calcLenz()">
+                <option value="inc">|B| INCREASING (growing stronger)</option>
+                <option value="dec">|B| DECREASING (growing weaker)</option>
+                <option value="pos">dB_z/dt &gt; 0 (more Out ⊙ / less In ⊗)</option>
+                <option value="neg" selected>dB_z/dt &lt; 0 (less Out ⊙ / more In ⊗)</option>
                 <option value="zero">dB/dt = 0 (Peak / Trough / Constant)</option>
               </select>
             </div>
@@ -140,29 +165,80 @@
           <div class="out-box" id="lenzOut"></div>
 
           <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
-          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Faraday EMF, Linear B(t) (2025 Q23–24!), Motional Rail, Rotating Rod &amp; AC Generator</div>
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Faraday EMF, Direct dB/dt, Sinusoidal, Exp, Motional Rail, Rod, AC &amp; Hall Probe</div>
           <div class="form-grid">
-            <div class="field"><label>Mode</label>
-              <select id="farMode">
+            <div class="field" style="grid-column:span 2"><label>Mode</label>
+              <select id="farMode" onchange="onFarModeChange()">
                 <option value="lin" selected>Square/Loop Linear B(t) = B₀(c + ωt) (2025 Q23–24)</option>
+                <option value="dbdt">N-Turn Coil Direct dB/dt: ε = −N·A·cosθ·(dB/dt)</option>
+                <option value="sin">Sinusoidal B(t) = B₀·sin(ωt): ε = −N·A·B₀ω·cosθ·cos(ωt)</option>
                 <option value="exp">Exponential B(t) = B₀·e^(−αt) (L12 Ex 13.2)</option>
-                <option value="rail">Sliding Rail: ε = Blv, I = Blv/R</option>
+                <option value="rail">Sliding Rail: ε = Blv·cosθ, I = ε/R</option>
                 <option value="rod">Rotating Rod on Arc: ε = ½Br²ω (L12 Ex 13.5)</option>
                 <option value="ac">AC Generator: ε_max = NBAω</option>
                 <option value="hall">Hall Probe: V_H = IBl/(neA)</option>
               </select>
             </div>
-            <div class="field"><label>B or B₀ <span class="unit">T</span></label><input id="farB" type="number" step="any" value="0.21" /></div>
-            <div class="field"><label>Side a / l / r / Area A <span class="unit">m or m²</span></label><input id="farL" type="number" step="any" value="0.10" /></div>
-            <div class="field"><label>ω (s⁻¹) / v / α / I <span class="unit">SI</span></label><input id="farV" type="number" step="any" value="6.0" /></div>
-            <div class="field"><label>Resistance R <span class="unit">Ω (35 mΩ = 0.035)</span></label><input id="farR" type="number" step="any" value="0.035" /></div>
-            <div class="field"><label>N turns / t (exp) / c / A</label><input id="farExtra" type="number" step="any" value="1" /></div>
+            <div class="field"><label id="farLblB">B₀ <span class="unit">T</span></label><input id="farB" type="number" step="any" value="0.21" /></div>
+            <div class="field"><label id="farLblL">Side a <span class="unit">m</span></label><input id="farL" type="number" step="any" value="0.10" /></div>
+            <div class="field"><label id="farLblV">Slope ω <span class="unit">s⁻¹</span></label><input id="farV" type="number" step="any" value="6.0" /></div>
+            <div class="field"><label id="farLblR">Resistance R <span class="unit">Ω (35 mΩ = 0.035)</span></label><input id="farR" type="number" step="any" value="0.035" /></div>
+            <div class="field"><label id="farLblExtra">Turns N</label><input id="farExtra" type="number" step="any" value="1" /></div>
+            <div class="field" id="farThField"><label>Angle θ (B to n̂) <span class="unit">deg</span></label><input id="farTh" type="number" step="any" value="0" /></div>
+            <div class="field" id="farTField" style="display:none"><label>Time t <span class="unit">s</span></label><input id="farT" type="number" step="any" value="0" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-sm btn-primary" onclick="calcFaraday()">Compute ε, I, E_ind &amp; Power</button>
             <button class="btn btn-sm" onclick="preset2025Q24()">Dec 2025 Q23–24</button>
+            <button class="btn btn-sm" onclick="presetFarSin()">Sinusoidal B(t)</button>
           </div>
           <div class="out-box" id="farOut"></div>
+        </div>
+      </div>
+
+      <!-- NEW: Current-Loop Magnetic Balance (202412 Q24) & Loop in Inhomogeneous B(y) (202506 Q25) -->
+      <div class="grid-2" style="margin-top:16px">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Current-Loop Magnetic Balance w/ Pulley(s) (202412 Q24!)</h2>
+            <span class="card-sub">n_strands · m · g = I · l · B · sinθ — Leave ANY 1 variable blank to solve!</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Current I <span class="unit">A</span></label><input id="mbI" type="number" step="any" placeholder="blank = solve" /></div>
+            <div class="field"><label>Mass m <span class="unit">kg</span></label><input id="mbM" type="number" step="any" value="0.05" placeholder="blank = solve" /></div>
+            <div class="field"><label>Wire Length l in B <span class="unit">m</span></label><input id="mbL" type="number" step="any" value="0.10" placeholder="blank = solve" /></div>
+            <div class="field"><label>Magnetic Field B <span class="unit">T</span></label><input id="mbB" type="number" step="any" value="0.40" placeholder="blank = solve" /></div>
+            <div class="field"><label>Strands / Wires n_strands</label><input id="mbN" type="number" step="any" value="1" placeholder="blank = solve" /></div>
+            <div class="field"><label>Angle θ (I to B) <span class="unit">deg</span></label><input id="mbTh" type="number" step="any" value="90" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" onclick="calcMagBalance()">Solve Magnetic Balance</button>
+            <button class="btn btn-sm" onclick="presetMb2024Q24()">Example (n=1, m=50 g)</button>
+          </div>
+          <div class="out-box" id="mbOut"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Loop in Inhomogeneous B(y) (202506 Q25!)</h2>
+            <span class="card-sub">F_net,y = I·w·(B_top − B_bot) − mg, acceleration a, &amp; motional EMF if moving at v_y</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Loop Width w <span class="unit">m (horiz.)</span></label><input id="ilW" type="number" step="any" value="0.20" /></div>
+            <div class="field"><label>Loop Mass m <span class="unit">kg</span></label><input id="ilM" type="number" step="any" value="0.05" /></div>
+            <div class="field"><label>B_top (⊙ out, +z) <span class="unit">T</span></label><input id="ilBt" type="number" step="any" value="0.80" /></div>
+            <div class="field"><label>B_bot (⊙ out, +z) <span class="unit">T</span></label><input id="ilBb" type="number" step="any" value="0.20" /></div>
+            <div class="field"><label>Current I (+CCW, −CW) <span class="unit">A</span></label><input id="ilI" type="number" step="any" value="3.0" /></div>
+            <div class="field"><label>Include Gravity (−mg)?</label>
+              <select id="ilGrav"><option value="1" selected>Yes (global g)</option><option value="0">No</option></select>
+            </div>
+            <div class="field"><label>Optional Speed v_y (+up) <span class="unit">m/s</span></label><input id="ilVy" type="number" step="any" value="0" /></div>
+            <div class="field"><label>Loop Resistance R <span class="unit">Ω (for induced I)</span></label><input id="ilR" type="number" step="any" value="0.5" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" onclick="calcInhomLoop()">Compute F_net, a &amp; Induced EMF</button>
+          </div>
+          <div class="out-box" id="ilOut"></div>
         </div>
       </div>
 
