@@ -639,4 +639,13 @@ test.describe('prefill regressions', () => {
     // Toggles fire change before inputs fire input
     assert.deepEqual(events, ['engCarnot:change', 'engUnit:change', 'engQh:input', 'engTh:input']);
   });
+
+  test('LaTeX scientific notation: \\times10^{24}, \\cdot10^{6}, bare 10^{24}, braces and spaces', () => {
+    const qs = QRP.extractQuantities(String.raw`Use $G = 6.674\times10^{-11}\ \mathrm{N\,m^2/kg^2}$, Earth's mass $M_E = 5.97\times10^{24}\ \mathrm{kg}$ and Earth's radius $R_E = 6.37\times10^{6}\ \mathrm{m}$.`);
+    const mass = qs.find(q => q.dim === 'mass'), pos = qs.find(q => q.dim === 'pos');
+    assert.equal(mass.siVal, 5.97e24);
+    assert.equal(pos.siVal, 6.37e6);
+    const more = QRP.extractQuantities(String.raw`$q = 1.6 \times 10^{-19}\,\mathrm{C}$, $r = 2\cdot10^{6}\ \mathrm{m}$, $M = 10^{24}\ \mathrm{kg}$, $x = 3.0 \cdot 10^{ -3 } \mathrm{m}$`);
+    assert.deepEqual(more.map(q => [q.dim, q.siVal]), [['charge', 1.6e-19], ['pos', 2e6], ['mass', 1e24], ['pos', 0.003]]);
+  });
 });
