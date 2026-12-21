@@ -175,34 +175,108 @@ function presetPpDisk() {
 }
 
 function runDragProj() {
-  const v0 = num('dpV0'), ang = num('dpAng'), y0 = num('dpY0'), m = num('dpM'), D = num('dpD'), vw = num('dpWind') || 0, g = PHYS.g;
+  const v0 = num('dpV0'), ang = num('dpAng'), y0 = num('dpY0');
+  const yfRaw = $('dpYf')?.value?.trim();
+  const yf = (yfRaw === '' || yfRaw == null) ? 0 : Number(yfRaw);
+  const m = num('dpM'), D = num('dpD'), vw = num('dpWind') || 0, g = PHYS.g;
+  if (![v0, ang, y0, yf, m, D, vw].every(isNum) || m <= 0 || D < 0 || v0 < 0) {
+    setOut('dpOut', 'Enter valid numeric parameters (m > 0, D ≥ 0, v₀ ≥ 0).', 'err');
+    return;
+  }
+
   const rad = ang * Math.PI / 180;
-  let x = 0, y = y0, vx = v0 * Math.cos(rad), vy = v0 * Math.sin(rad), t = 0, dt = 0.005;
-  const ptsDrag = [[x, y]];
-  let yMax = y;
-  while (y >= 0 && t < 120) {
+  const kDrag = D / m;
+  const deriv = (vx, vy) => {
     const vrx = vx - vw, vry = vy, vr = Math.hypot(vrx, vry);
-    const ax = -(D / m) * vr * vrx, ay = -g - (D / m) * vr * vry;
-    vx += ax * dt; vy += ay * dt; x += vx * dt; y += vy * dt; t += dt;
-    if (y > yMax) yMax = y;
-    if (Math.round(t / dt) % 4 === 0) ptsDrag.push([x, Math.max(0, y)]);
+    return [vx, vy, -kDrag * vr * vrx, -g - kDrag * vr * vry];
+  };
+  const rk4Step = (x, y, vx, vy, h) => {
+    const k1 = deriv(vx, vy);
+    const k2 = deriv(vx + 0.5 * h * k1[2], vy + 0.5 * h * k1[3]);
+    const k3 = deriv(vx + 0.5 * h * k2[2], vy + 0.5 * h * k2[3]);
+    const k4 = deriv(vx + h * k3[2], vy + h * k3[3]);
+    return [
+      x + (h / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]),
+      y + (h / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]),
+      vx + (h / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]),
+      vy + (h / 6) * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3])
+    ];
+  };
+
+  let x = 0, y = y0, vx = v0 * Math.cos(rad), vy = v0 * Math.sin(rad), t = 0;
+  const dt = 0.005, maxTime = 120, maxSteps = Math.ceil(maxTime / dt);
+  const ptsDrag = [[x, y]];
+  let apex = { x, y, t }, apexFound = vy <= 0;
+  let landed = false, aboveYf = y0 > yf;
+  let xLand = x, yLand = y, vxLand = vx, vyLand = vy, tLand = t;
+  const sampleEvery = 4;
+
+  // Handle degenerate launch exactly at or below landing height with non-positive vy
+  if (y0 <= yf && vy <= 0) {
+    landed = (y0 === yf);
+  } else {
+    for (let i = 1; i <= maxSteps; i++) {
+      const [nx, ny, nvx, nvy] = rk4Step(x, y, vx, vy, dt);
+      if (![nx, ny, nvx, nvy].every(Number.isFinite)) break;
+
+      if (!apexFound && vy > 0 && nvy <= 0) {
+        const fracA = vy / (vy - nvy);
+        const [ax, ay] = rk4Step(x, y, vx, vy, fracA * dt);
+        apex = { x: ax, y: ay, t: t + fracA * dt };
+        apexFound = true;
+      }
+
+      if (ny > yf) aboveYf = true;
+
+      if (aboveYf && y >= yf && ny <= yf && nvy <= 0) {
+        const frac = (y !== ny) ? (y - yf) / (y - ny) : 0;
+        tLand = t + frac * dt;
+        xLand = x + frac * (nx - x);
+        yLand = yf;
+        vxLand = vx + frac * (nvx - vx);
+        vyLand = vy + frac * (nvy - vy);
+        ptsDrag.push([xLand, yLand]);
+        landed = true;
+        break;
+      }
+
+      x = nx; y = ny; vx = nvx; vy = nvy; t = i * dt;
+      if (i % sampleEvery === 0) ptsDrag.push([x, y]);
+    }
   }
-  // Vacuum comparison
-  const tVac = (v0 * Math.sin(rad) + Math.sqrt((v0 * Math.sin(rad)) ** 2 + 2 * g * y0)) / g;
+  if (!landed && ptsDrag[ptsDrag.length - 1][0] !== x) ptsDrag.push([x, y]);
+
+  // Vacuum comparison to landing height yf
+  const vx0 = v0 * Math.cos(rad), vy0 = v0 * Math.sin(rad);
+  const discVac = vy0 * vy0 + 2 * g * (y0 - yf);
+  const vacReaches = discVac >= 0 && (vy0 + Math.sqrt(discVac)) >= 0;
+  let tVac = NaN, rangeVac = NaN;
   const ptsVac = [];
-  for (let i = 0; i <= 50; i++) {
-    const ti = tVac * i / 50;
-    ptsVac.push([v0 * Math.cos(rad) * ti, y0 + v0 * Math.sin(rad) * ti - 0.5 * g * ti * ti]);
+  if (vacReaches) {
+    tVac = (vy0 + Math.sqrt(discVac)) / g;
+    rangeVac = vx0 * tVac;
+    for (let i = 0; i <= 50; i++) {
+      const ti = tVac * i / 50;
+      ptsVac.push([vx0 * ti, y0 + vy0 * ti - 0.5 * g * ti * ti]);
+    }
   }
-  setOut('dpOut', resGrid([
-    ['Range w/ Drag (vs Vacuum)', `${fmt(x)} m (vac: ${fmt(v0 * Math.cos(rad) * tVac)} m)`, true],
-    ['Flight Time w/ Drag', `${fmt(t)} s (vac: ${fmt(tVac)} s)`],
-    ['Max Height w/ Drag', `${fmt(yMax)} m`],
-    ['Impact Speed w/ Drag', `${fmt(Math.hypot(vx, vy))} m/s`]
-  ]), 'ok');
-  drawPlot('dpCanvas', [
-    { name: 'With Drag & Wind', pts: ptsDrag },
-    { name: 'Vacuum (no drag)', pts: ptsVac, dashed: true }
-  ], { xlabel: 'x (m)', ylabel: 'y (m)' });
+
+  const speedLand = Math.hypot(vxLand, vyLand);
+  const angLand = Math.atan2(vyLand, vxLand) * 180 / Math.PI;
+  const items = landed ? [
+    ['Range w/ Drag (vs Vacuum)', `${fmt(xLand, 5)} m${vacReaches ? ` (vac: ${fmt(rangeVac, 5)} m)` : ' (vac: never reaches y_f)'}`, true],
+    ['Flight Time w/ Drag', `${fmt(tLand, 5)} s${vacReaches ? ` (vac: ${fmt(tVac, 5)} s)` : ''}`],
+    ['Apex (x, y, t)', `(${fmt(apex.x, 4)}, ${fmt(apex.y, 4)}) m at t = ${fmt(apex.t, 4)} s`, true],
+    ['Impact Speed & Angle', `${fmt(speedLand, 5)} m/s at ${fmt(angLand, 3)}°`]
+  ] : [
+    ['Status', `Did not reach y_f = ${fmt(yf, 4)} m within ${maxTime} s (max y = ${fmt(apex.y, 4)} m)`, true],
+    ['Apex (x, y, t)', `(${fmt(apex.x, 4)}, ${fmt(apex.y, 4)}) m at t = ${fmt(apex.t, 4)} s`],
+    ['Vacuum Check', vacReaches ? `Reaches y_f in ${fmt(tVac, 4)} s` : `Also cannot reach y_f = ${fmt(yf, 4)} m`]
+  ];
+
+  setOut('dpOut', resGrid(items), landed ? 'ok' : 'warn');
+  const series = [{ name: 'RK4 Drag & Wind', pts: ptsDrag }];
+  if (ptsVac.length) series.push({ name: 'Vacuum (no drag)', pts: ptsVac, dashed: true });
+  drawPlot('dpCanvas', series, { xlabel: 'x (m)', ylabel: 'y (m)' });
 }
 

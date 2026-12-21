@@ -56,6 +56,10 @@ function calcCharges() {
 
 function calcFieldDist() {
   const lam = num('edLam'), z = num('edZ'), sig = num('edSig'), dV = num('edDV'), part = $('edPart').value;
+  if (![lam, z, sig, dV].every(isNum) || z <= 0) {
+    setOut('edOut', 'Enter numeric λ, σ, ΔV and strictly positive distance z > 0.', 'err');
+    return;
+  }
   const Eline = lam / (2 * Math.PI * PHYS.eps0 * z);
   const Eplane = sig / (2 * PHYS.eps0);
   const Eplates = sig / PHYS.eps0;
@@ -68,6 +72,70 @@ function calcFieldDist() {
     ['Parallel Plates (±σ): E = σ/ε₀', `${fmt(Eplates, 5)} V/m`, true],
     [`Speed after ΔV=${dV} V (${part})`, `${fmt(v, 5)} m/s (${fmt(v / PHYS.c * 100, 3)}% c)`, true]
   ]), 'ok');
+}
+
+function calcChargedPendulum() {
+  const mode = $('cpMode').value;
+  const q = num('cpQ') * parseFloat($('cpQu').value);
+  const E = num('cpE');
+  const m = num('cpM') * parseFloat($('cpMu').value);
+  const l = num('cpL');
+  const th0Deg = num('cpTh0'), thDeg = num('cpTh');
+  if (![q, E, m, l, th0Deg, thDeg].every(isNum) || m <= 0 || l <= 0) {
+    setOut('cpOut', 'Enter positive m, l and numeric q, E, θ₀, θ.', 'err');
+    return;
+  }
+  const Fe = q * E;
+  let Fx = 0, Fy = 0; // Fy positive UP
+  if (mode === 'e_only') { Fx = Math.abs(Fe); Fy = 0; }
+  else if (mode === 'eg_horiz') { Fx = Fe; Fy = -m * PHYS.g; }
+  else if (mode === 'eg_vert') { Fx = 0; Fy = Fe - m * PHYS.g; }
+
+  const Feff = Math.hypot(Fx, Fy);
+  if (Feff < 1e-18) {
+    setOut('cpOut', 'Effective restoring force F_eff = 0 (weight balanced by electric force — neutral equilibrium!).', 'warn');
+    return;
+  }
+  const geff = Feff / m;
+  // Angle of equilibrium measured from downward vertical (-y) toward +x
+  const thEqDeg = mode === 'e_only' ? 0 : Math.atan2(Fx, -Fy) * 180 / Math.PI;
+  const phi0 = (th0Deg - thEqDeg) * Math.PI / 180;
+  const phi = (thDeg - thEqDeg) * Math.PI / 180;
+  const dCos = Math.cos(phi) - Math.cos(phi0);
+  const dCosMax = 1 - Math.cos(phi0);
+
+  if (dCos < -1e-12) {
+    setOut('cpOut', `Cannot reach θ = ${fmt(thDeg, 4)}° from release θ₀ = ${fmt(th0Deg, 4)}° (equilibrium is at θ_eq = ${fmt(thEqDeg, 4)}°). Turning point exceeded!`, 'err');
+    return;
+  }
+  const dCosSafe = Math.max(0, dCos);
+  const v = Math.sqrt(2 * geff * l * dCosSafe);
+  const T = Feff * (3 * Math.cos(phi) - 2 * Math.cos(phi0));
+  const vMax = Math.sqrt(2 * geff * l * Math.max(0, dCosMax));
+  const Tmax = Feff * (3 - 2 * Math.cos(phi0));
+  const Tosc = 2 * Math.PI * Math.sqrt(l / geff);
+
+  const items = [
+    ['Equilibrium F_eff & g_eff', `F_eff = ${fmt(Feff, 5)} N | g_eff = ${fmt(geff, 5)} m/s²`, true],
+    ['Equilibrium Angle θ_eq', mode === 'e_only' ? '0° (along qE vector)' : `${fmt(thEqDeg, 4)}° from downward vertical`, true],
+    [`String Tension T(θ=${fmt(thDeg, 3)}°)`, `${fmt(T, 5)} N (${fmt(T / Feff, 4)} × F_eff)${T < 0 ? ' [SLACK!]' : ''}`, true],
+    [`Speed v(θ=${fmt(thDeg, 3)}°)`, `${fmt(v, 5)} m/s`, true],
+    ['At Equilibrium (max v & T)', `v_max = ${fmt(vMax, 4)} m/s | T_max = ${fmt(Tmax, 4)} N`],
+    ['Small-Angle Period 2π√(l/g_eff)', `${fmt(Tosc, 5)} s (f = ${fmt(1 / Tosc, 4)} Hz)`]
+  ];
+  setOut('cpOut', resGrid(items), T < 0 ? 'warn' : 'ok');
+}
+function presetCp2024Q20() {
+  $('cpMode').value = 'e_only'; $('cpQ').value = '1'; $('cpQu').value = '1e-6';
+  $('cpE').value = '1000'; $('cpM').value = '10'; $('cpMu').value = '1e-3';
+  $('cpL').value = '0.5'; $('cpTh0').value = '90'; $('cpTh').value = '0';
+  calcChargedPendulum();
+}
+function presetCpHorizG() {
+  $('cpMode').value = 'eg_horiz'; $('cpQ').value = '20'; $('cpQu').value = '1e-6';
+  $('cpE').value = '3000'; $('cpM').value = '10'; $('cpMu').value = '1e-3';
+  $('cpL').value = '0.8'; $('cpTh0').value = '60'; $('cpTh').value = '0';
+  calcChargedPendulum();
 }
 
 function calcEFieldFall() {
@@ -103,7 +171,17 @@ function preset2025Q16_18() {
 }
 
 function calcResRatio() {
-  const La = num('rrLa'), Da = num('rrDa'), Lb = num('rrLb'), Db = num('rrDb'), rRatio = num('rrRho') || 1;
+  const La = num('rrLa'), Da = num('rrDa'), Lb = num('rrLb'), Db = num('rrDb');
+  const rRaw = num('rrRho');
+  if (![La, Da, Lb, Db].every(x => isNum(x) && x > 0)) {
+    setOut('rrOut', 'Enter strictly positive lengths and diameters (L_A, d_A, L_B, d_B > 0).', 'err');
+    return;
+  }
+  const rRatio = isNum(rRaw) ? rRaw : 1;
+  if (rRatio <= 0) {
+    setOut('rrOut', 'Resistivity ratio ρ_A / ρ_B must be > 0 (or leave blank for identical material = 1).', 'err');
+    return;
+  }
   const ratio = rRatio * (La / Lb) * Math.pow(Db / Da, 2);
   setOut('rrOut', resGrid([
     ['Resistance Ratio R_A / R_B', `${fmt(ratio, 5)}  (inverse R_B/R_A = ${fmt(1 / ratio, 5)})`, true],
@@ -115,37 +193,86 @@ function presetQ19() {
   calcResRatio();
 }
 
+function applyWirePreset() {
+  const presets = {
+    ag: ['1.59e-8', '0.0038', '5.86e28'],
+    cu: ['1.68e-8', '0.0039', '8.5e28'],
+    au: ['2.44e-8', '0.0034', '5.90e28'],
+    al: ['2.82e-8', '0.0039', '1.81e29'],
+    w: ['5.60e-8', '0.0045', '1.26e29']
+  };
+  const key = $('wrMat').value;
+  if (presets[key]) {
+    $('wrRho').value = presets[key][0];
+    $('wrAlp').value = presets[key][1];
+    $('wrN').value = presets[key][2];
+    calcWire();
+  }
+}
+
 function calcWire() {
-  const rho0 = num('wrRho'), L = num('wrL'), dmm = num('wrD'), alp = num('wrAlp'), dT = num('wrDT') || 0, I = num('wrI'), n = num('wrN');
+  const rho0 = num('wrRho'), L = num('wrL'), dmm = num('wrD'), alp = num('wrAlp');
+  let dT = num('wrDT');
+  const Rtarget = $('wrRtarget') ? num('wrRtarget') : NaN;
+  const I = num('wrI'), n = num('wrN');
   if (![rho0, L, dmm, I, n].every(isNum) || rho0 <= 0 || L <= 0 || dmm <= 0 || n <= 0) {
     setOut('wrOut', 'Enter positive ρ₀, L, d, n and numeric I.', 'err');
     return;
   }
   const A = Math.PI * Math.pow((dmm * 1e-3) / 2, 2);
-  const rho = rho0 * (1 + alp * dT);
+  const R0 = rho0 * L / A;
+  let solvedDT = false;
+  if (!isNum(dT)) {
+    if (!isNum(Rtarget) || Rtarget <= 0 || !isNum(alp) || alp === 0) {
+      setOut('wrOut', 'Leave ΔT blank only when Target R > 0 and α ≠ 0 are entered to solve ΔT = (R/R₀ − 1)/α.', 'err');
+      return;
+    }
+    dT = (Rtarget / R0 - 1) / alp;
+    solvedDT = true;
+  }
+  const rho = rho0 * (1 + (isNum(alp) ? alp : 0) * dT);
+  if (rho <= 0) {
+    setOut('wrOut', `Solved resistivity ρ = ${fmt(rho, 4)} Ω·m ≤ 0 — ΔT is too negative for linear ρ(T) model.`, 'err');
+    return;
+  }
   const sigma = 1 / rho;
   const R = rho * L / A;
   const V = I * R, P = I * V;
   const J = I / A, E_int = rho * J;
   const vd = I / (n * PHYS.e * A);
-  setOut('wrOut', resGrid([
-    ['Resistance R(T)', `${fmt(R, 5)} Ω (ρ = ${fmt(rho, 4)} Ω·m, σ = ${fmt(sigma, 4)} S/m)`, true],
+  const items = [
+    ['Resistance R(T) / R₀', `${fmt(R, 5)} Ω (R₀ = ${fmt(R0, 5)} Ω, ρ = ${fmt(rho, 4)} Ω·m, σ = ${fmt(sigma, 4)} S/m)`, true],
+    ['Temp Change ΔT = T − T₀', `${fmt(dT, 5)} K${solvedDT ? ' [solved from R/R₀]' : ''}`, solvedDT],
     ['Voltage Drop V / Power P', `${fmt(V, 4)} V | ${fmt(P, 4)} W`],
     ['Current Density J / Field E = ρJ', `J = ${fmt(J, 4)} A/m² | E = ${fmt(E_int, 4)} V/m`],
     ['Drift Velocity v_d = I/(nqA)', `${fmt(vd, 4)} m/s (${fmt(vd * 1e3, 4)} mm/s)`, true]
-  ]), 'ok');
+  ];
+  setOut('wrOut', resGrid(items), 'ok');
 }
 
 function calcOhm() {
   let V = num('ohmV'), I = num('ohmI'), R = num('ohmR'), P = num('ohmP');
   const k = [V, I, R, P].filter(isNum).length;
   if (k < 2) { setOut('ohmOut', 'Enter any 2 of (V, I, R, P).', 'err'); return; }
+  if (isNum(R) && R <= 0) { setOut('ohmOut', 'Resistance R must be strictly positive (> 0).', 'err'); return; }
+  if (isNum(P) && P < 0) { setOut('ohmOut', 'Dissipated power P must be ≥ 0.', 'err'); return; }
   if (isNum(V) && isNum(R)) { I = V / R; P = V * I; }
-  else if (isNum(V) && isNum(I)) { R = V / I; P = V * I; }
-  else if (isNum(I) && isNum(R)) { V = I * R; P = I * I * R; }
-  else if (isNum(P) && isNum(V)) { I = P / V; R = V / I; }
-  else if (isNum(P) && isNum(I)) { V = P / I; R = V / I; }
-  else if (isNum(P) && isNum(R)) { I = Math.sqrt(P / R); V = I * R; }
+  else if (isNum(V) && isNum(I)) {
+    if (I === 0) { setOut('ohmOut', 'Cannot solve R when I = 0.', 'err'); return; }
+    R = V / I; P = V * I;
+    if (R <= 0) { setOut('ohmOut', 'V and I must have the same sign for positive resistance R.', 'err'); return; }
+  } else if (isNum(I) && isNum(R)) { V = I * R; P = I * I * R; }
+  else if (isNum(P) && isNum(V)) {
+    if (V === 0) { setOut('ohmOut', 'Cannot solve I when V = 0.', 'err'); return; }
+    I = P / V;
+    if (I === 0) { setOut('ohmOut', 'Cannot solve R when P = 0 (I = 0).', 'err'); return; }
+    R = V / I;
+  } else if (isNum(P) && isNum(I)) {
+    if (I === 0) { setOut('ohmOut', 'Cannot solve V when I = 0.', 'err'); return; }
+    V = P / I; R = V / I;
+  } else if (isNum(P) && isNum(R)) {
+    I = Math.sqrt(P / R); V = I * R;
+  }
   setOut('ohmOut', resGrid([
     ['Voltage V', `${fmt(V, 5)} V`, true],
     ['Current I', `${fmt(I, 5)} A`, true],
@@ -155,14 +282,67 @@ function calcOhm() {
 }
 
 function calcResNet() {
-  const arr = $('resList').value.split(/[\s,;]+/).map(Number).filter(x => isNum(x) && x > 0);
-  if (!arr.length) return;
+  const raw = $('resList').value.split(/[\s,;]+/).filter(Boolean).map(Number);
+  const arr = raw.filter(x => isNum(x) && x > 0);
+  if (!arr.length || arr.length !== raw.length) {
+    setOut('resNetOut', 'Enter one or more strictly positive resistor values (Ω), comma separated.', 'err');
+    return;
+  }
   const Rs = arr.reduce((a, b) => a + b, 0);
   const Rp = 1 / arr.reduce((a, b) => a + 1 / b, 0);
   setOut('resNetOut', resGrid([
     ['Series R_eq = ΣRᵢ', `${fmt(Rs, 5)} Ω`, true],
     ['Parallel R_eq = (Σ1/Rᵢ)⁻¹', `${fmt(Rp, 5)} Ω`, true]
   ]), 'ok');
+}
+
+function calcPotCurEnergy() {
+  let E = num('pceE'), d = num('pceD'), dV = num('pceDV'), q = num('pceQ');
+  let I = num('pceI'), dQ = num('pceDQ'), dt = num('pceDt'), P = num('pceP');
+  const items = [];
+
+  const vBlanks = [E, d, dV].filter(x => !isNum(x)).length;
+  if (vBlanks === 1) {
+    if (!isNum(dV)) dV = -E * d;
+    else if (!isNum(E)) { if (d === 0) { setOut('pceOut', 'd must be non-zero to solve E.', 'err'); return; } E = -dV / d; }
+    else if (!isNum(d)) { if (E === 0) { setOut('pceOut', 'E must be non-zero to solve d.', 'err'); return; } d = -dV / E; }
+    items.push(['ΔV = −E·d', `${fmt(dV, 5)} V (E = ${fmt(E, 4)} V/m, d = ${fmt(d, 4)} m)`, !isNum(num('pceDV'))]);
+    if (isNum(q)) {
+      const dU = q * dV;
+      items.push(['Potential Energy ΔU = qΔV', `${fmt(dU, 5)} J (${fmt(dU / PHYS.e, 4)} eV)`, true]);
+    }
+  } else if (isNum(dV) && isNum(q)) {
+    const dU = q * dV;
+    items.push(['Potential Energy ΔU = qΔV', `${fmt(dU, 5)} J (${fmt(dU / PHYS.e, 4)} eV)`, true]);
+  }
+
+  const iBlanks = [I, dQ, dt].filter(x => !isNum(x)).length;
+  if (iBlanks === 1) {
+    if (!isNum(dQ)) { if (dt < 0) { setOut('pceOut', 'Time Δt must be ≥ 0.', 'err'); return; } dQ = I * dt; }
+    else if (!isNum(I)) { if (dt <= 0) { setOut('pceOut', 'Time Δt must be > 0.', 'err'); return; } I = dQ / dt; }
+    else if (!isNum(dt)) { if (I === 0) { setOut('pceOut', 'Current I must be non-zero to solve Δt.', 'err'); return; } dt = dQ / I; }
+    const ne = Math.abs(dQ) / PHYS.e;
+    items.push(['Current I = ΔQ/Δt', `${fmt(I, 5)} A (ΔQ = ${fmt(dQ, 5)} C, Δt = ${fmt(dt, 4)} s)`, true]);
+    items.push(['Electrons n_e = |ΔQ|/e', `${fmt(ne, 5)} electrons`]);
+  }
+
+  if (isNum(P) && isNum(dt) && dt >= 0) {
+    const Eelec = P * dt;
+    items.push(['Energy E = P·Δt', `${fmt(Eelec, 5)} J (${fmt(Eelec / 1e3, 4)} kJ | ${fmt(Eelec / 3.6e6, 4)} kWh)`, true]);
+  }
+  if (!items.length) {
+    setOut('pceOut', 'Leave 1 blank in (E, d, ΔV) and/or 1 blank in (I, ΔQ, Δt) to solve.', 'err');
+    return;
+  }
+  setOut('pceOut', resGrid(items), 'ok');
+}
+
+function onEmLaunchChange() {
+  const isPolar = $('emLaunchMode') && $('emLaunchMode').value === 'polar';
+  if ($('emVelLbl')) $('emVelLbl').innerHTML = isPolar ? 'Speed v₀ / Angle θ <span class="unit">m/s, deg</span>' : 'v₀x / v₀y <span class="unit">m/s (2D opt)</span>';
+  if ($('emVx')) $('emVx').placeholder = isPolar ? 'v₀ (m/s)' : 'v₀x';
+  if ($('emVy')) $('emVy').placeholder = isPolar ? 'θ (deg)' : 'v₀y';
+  calcEFieldMotion();
 }
 
 function calcEFieldMotion() {
@@ -172,7 +352,10 @@ function calcEFieldMotion() {
   const q = num('emQ') * parseFloat($('emQu').value);
   const useG = $('emGrav').value === '1';
   const H = num('emH'), y0 = num('emY0');
-  const vx0 = num('emVx') || 0, vy0 = num('emVy') || 0;
+  const isPolar = $('emLaunchMode') && $('emLaunchMode').value === 'polar';
+  const vIn1 = num('emVx') || 0, vIn2 = num('emVy') || 0;
+  const vx0 = isPolar ? vIn1 * Math.cos(vIn2 * Math.PI / 180) : vIn1;
+  const vy0 = isPolar ? vIn1 * Math.sin(vIn2 * Math.PI / 180) : vIn2;
   if (![fIn, m, q, H, y0].every(isNum) || m <= 0 || H <= 0 || y0 < 0 || y0 > H) {
     setOut('emOut', 'Enter positive m, H with 0 ≤ y₀ ≤ H and numeric field/charge.', 'err');
     return;
@@ -199,15 +382,27 @@ function calcEFieldMotion() {
   };
 
   const tFloor = hitTime(0), tCeil = hitTime(H);
-  let outcome = 'Floats / remains suspended (a_y = 0, v₀y = 0)', tHit = NaN, yHit = y0;
-  if (tFloor < tCeil && Number.isFinite(tFloor)) { outcome = 'HITS FLOOR (y = 0)'; tHit = tFloor; yHit = 0; }
-  else if (Number.isFinite(tCeil)) { outcome = 'HITS CEILING (y = H)'; tHit = tCeil; yHit = H; }
+  let outcome = 'Floats / remains suspended (a_y = 0, v₀y = 0)', tHit = NaN;
+  if (tFloor < tCeil && Number.isFinite(tFloor)) { outcome = 'HITS FLOOR (y = 0)'; tHit = tFloor; }
+  else if (Number.isFinite(tCeil)) { outcome = 'HITS CEILING (y = H)'; tHit = tCeil; }
 
   const items = [
     ['Uniform Field E_y (+ = up)', `${fmt(Ey, 5)} V/m (${fmt(Ey / 1e3, 4)} kV/m)`],
     ['Forces: F_E / F_g / Net a_y', `F_E = ${fmt(Fe, 4)} N | F_g = ${fmt(Fg, 4)} N | a_y = ${fmt(ay, 4)} m/s²`],
     ['Outcome', outcome, true]
   ];
+  if (isPolar) {
+    items.push(['Launch Components (v₀x, v₀y)', `(${fmt(vx0, 4)}, ${fmt(vy0, 4)}) m/s`]);
+  }
+  if (ay * vy0 < 0 && Math.abs(ay) > 1e-14) {
+    const tApex = -vy0 / ay;
+    const yApex = y0 + vy0 * tApex + 0.5 * ay * tApex * tApex;
+    const tSameY = 2 * tApex;
+    const RSameY = vx0 * tSameY;
+    const lblApex = ay < 0 ? 'Apex h_max (from y=0 / rise)' : 'Turnaround y_min';
+    items.push([lblApex, `${fmt(yApex, 5)} m (Δy = ${fmt(yApex - y0, 4)} m at t = ${fmt(tApex, 4)} s)`]);
+    if (Math.abs(vx0) > 1e-12) items.push(['Range R (back to y₀)', `${fmt(RSameY, 5)} m (t_R = ${fmt(tSameY, 4)} s)`]);
+  }
   if (isNum(tHit)) {
     const vyHit = vy0 + ay * tHit;
     const vHit = Math.hypot(vx0, vyHit);

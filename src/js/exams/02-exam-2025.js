@@ -29,7 +29,7 @@ const EXAM_2025 = [
   { q: 8, cat: 'mech', title: 'Work done by wind on 70 kg cyclist riding up 5.0 m hill as speed drops from 45 km/h to 30 km/h', ans: 'A) 399 J',
     steps: 'v₁ = 45/3.6 = 12.50 m/s, v₂ = 30/3.6 = 8.3333 m/s. ΔK = ½(70)(8.3333² − 12.50²) = −3038.2 J. ΔU = mgh = 70 × 9.82 × 5.0 = +3437.0 J. By energy conservation, W_wind = ΔK + ΔU = −3038.2 + 3437.0 = +398.8 J ≈ 399 J (tailwind!).',
     trap: 'Because ΔU > |ΔK|, mechanical energy INCREASED (+399 J), meaning the wind did POSITIVE work (pushing from behind)!',
-    load: () => { switchMod('mod-energy'); } },
+    load: () => { switchMod('mod-energy'); presetDec25Q8(); } },
   { q: 9, cat: 'mech', title: 'Compare net torque magnitudes of force pairs applied to a circular disk of radius R', ans: 'B, D, E, H (all give max torque τ = 2RF)',
     steps: 'Torque τ = r·F·sinθ. Tangential force F at rim gives RF; two opposing rim forces adding in same sense give 2RF (B, E, H). A force √2·F at 45° to radius has tangential component (√2·F)·sin45° = F ⇒ pair gives 2RF (D)!',
     trap: 'Check sin(45°) = 1/√2 so √2·F at 45° gives the exact same torque as F tangentially!',

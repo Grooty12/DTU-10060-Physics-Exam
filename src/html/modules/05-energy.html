@@ -3,7 +3,7 @@
       <div class="mod-header">
         <div>
           <h1>Work, Energy, Lennard-Jones, Momentum &amp; Collisions</h1>
-          <p>Work-energy theorem with springs &amp; friction, Lennard-Jones potential, 1D/2D elastic &amp; inelastic collisions, and double-block penetration.</p>
+          <p>Work-energy theorem with springs, rotation &amp; friction, Lennard-Jones potential, 1D elastic &amp; inelastic collisions, ballistic pendulum, and double-block penetration. (2D collisions live in Diagram Studio → <code>dg-kin</code>.)</p>
         </div>
         <span class="mod-lectures">Spring L8, L9 &amp; L10 • Exam Q8</span>
       </div>
@@ -13,7 +13,7 @@
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">Mechanical Energy Conservation (Solve Any Unknown!)</h2>
-            <span class="card-sub">½mv₁² + mgy₁ + ½kx₁² + W_other = ½mv₂² + mgy₂ + ½kx₂² — leave ANY ONE blank!</span>
+            <span class="card-sub">½mv₁² + ½Iω₁² + mgy₁ + ½kx₁² + W_nc = ½mv₂² + ½Iω₂² + mgy₂ + ½kx₂² — leave ANY ONE blank!</span>
           </div>
           <div class="form-grid">
             <div class="field"><label>Mass m <span class="unit">kg</span></label><input id="enM" type="number" step="any" value="2" /></div>
@@ -27,7 +27,12 @@
             <div class="field"><label>v₂ <span class="unit">final</span></label><input id="enV2" type="number" step="any" placeholder="blank = solve" /></div>
             <div class="field"><label>y₂ <span class="unit">m</span></label><input id="enY2" type="number" step="any" value="0" placeholder="blank = solve" /></div>
             <div class="field"><label>x₂ (spring) <span class="unit">m</span></label><input id="enX2" type="number" step="any" value="0" placeholder="blank = solve" /></div>
+            <div class="field"><label>Inertia I <span class="unit">kg·m² (opt)</span></label><input id="enI" type="number" step="any" value="0" placeholder="blank = solve" /></div>
+            <div class="field"><label>ω₁ <span class="unit">rad/s (opt)</span></label><input id="enW1" type="number" step="any" value="0" placeholder="blank = solve" /></div>
+            <div class="field"><label>ω₂ <span class="unit">rad/s (opt)</span></label><input id="enW2" type="number" step="any" value="0" placeholder="blank = solve" /></div>
             <div class="field"><label>W_other (−f_k·d) <span class="unit">J</span></label><input id="enW" type="number" step="any" value="0" placeholder="blank = solve" /></div>
+            <div class="field"><label>Const drag F_d <span class="unit">N (opt)</span></label><input id="enFd" type="number" step="any" placeholder="w/ dist d" /></div>
+            <div class="field"><label>Drag dist d <span class="unit">m (opt)</span></label><input id="enDist" type="number" step="any" placeholder="→ W=−F_d·d" /></div>
             <div class="field"><label>Specific heat c <span class="unit">J/(kg·K) opt → ΔT</span></label><input id="enC" type="number" step="any" placeholder="optional" /></div>
           </div>
           <div class="btn-row">
@@ -71,7 +76,7 @@
           <div class="out-box" id="colOut"></div>
 
           <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
-          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Double-Block Bullet Penetration (Repetition Slide p.10–11)</div>
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Double-Block Bullet Penetration (Repetition p.10–11 — assumes M₁ &amp; M₂+m share final speed v₂)</div>
           <div class="form-grid">
             <div class="field"><label>Bullet m <span class="unit">kg</span></label><input id="blkM" type="number" step="any" value="0.01" /></div>
             <div class="field"><label>v_bullet <span class="unit">m/s</span></label><input id="blkV" type="number" step="any" value="400" /></div>
@@ -119,34 +124,67 @@
           <div class="out-box" id="plOut"></div>
         </div>
 
-        <!-- Spring release / explosion from rest -->
+        <!-- Spring release / Two-Body Explosion KE Split -->
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title">Spring Release / Explosion from Rest (p_total = 0)</h2>
-            <span class="card-sub">Two blocks pushed apart by a spring — June 2025 Q11</span>
+            <h2 class="card-title">Two-Body Explosion / Decay / Spring Release (p_total = 0)</h2>
+            <span class="card-sub">Generic KE split K_A/E = m_B/(m_A+m_B) — June 2025 Q11 &amp; June 2025 Q12!</span>
           </div>
           <div class="form-grid">
-            <div class="field"><label>Mass A <span class="unit">kg</span></label><input id="srMA" type="number" step="any" value="2" /></div>
-            <div class="field"><label>Mass B <span class="unit">kg</span></label><input id="srMB" type="number" step="any" value="6" /></div>
+            <div class="field"><label>Mass A (or ratio part)</label><input id="srMA" type="number" step="any" value="2" /></div>
+            <div class="field"><label>Mass B (or ratio part)</label><input id="srMB" type="number" step="any" value="6" /></div>
+            <div class="field"><label>Mass unit</label>
+              <select id="srMu" onchange="calcSpringRelease()">
+                <option value="1" selected>kg</option>
+                <option value="1e-3">g</option>
+                <option value="u">u (amu)</option>
+              </select>
+            </div>
             <div class="field"><label>Known quantity</label>
               <select id="srMode" onchange="calcSpringRelease()">
                 <option value="vB" selected>Speed of B</option>
                 <option value="vA">Speed of A</option>
-                <option value="E">Stored spring energy E</option>
+                <option value="E">Released energy E</option>
                 <option value="kx">Spring k &amp; compression x</option>
               </select>
             </div>
             <div class="field"><label>Known speed <span class="unit">m/s</span></label><input id="srV" type="number" step="any" value="1" /></div>
-            <div class="field"><label>Spring energy E <span class="unit">J</span></label><input id="srE" type="number" step="any" placeholder="if E" /></div>
+            <div class="field"><label>Energy E</label>
+              <div class="input-unit-row"><input id="srE" type="number" step="any" placeholder="if E" /><select id="srEu"><option value="1" selected>J</option><option value="1e3">kJ</option><option value="e">eV</option><option value="MeV">MeV</option></select></div>
+            </div>
             <div class="field"><label>Spring k <span class="unit">N/m</span></label><input id="srK" type="number" step="any" placeholder="if k & x" /></div>
             <div class="field"><label>Compression x <span class="unit">m</span></label><input id="srX" type="number" step="any" placeholder="if k & x" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="calcSpringRelease()">Solve</button>
             <button class="btn btn-sm" onclick="presetJune25Q11()">June 2025 Q11 (2 kg &amp; 6 kg)</button>
+            <button class="btn btn-sm" onclick="presetAlphaDecay()">α-Decay (4 u / 222 u, 5 MeV)</button>
           </div>
           <div class="out-box" id="srOut"></div>
         </div>
+      </div>
+
+      <!-- Ballistic Pendulum (L10 Slide 31) -->
+      <div class="card" style="margin-top:16px">
+        <div class="card-head">
+          <h2 class="card-title">Ballistic Pendulum Solver (Solve Any Unknown — L10 Slide 31)</h2>
+          <span class="card-sub">m v_b = (m + M) v_after &nbsp;|&nbsp; ½(m + M)v_after² = (m + M)g h_max &nbsp;|&nbsp; h_max = L(1 − cosθ_max)</span>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Bullet m <span class="unit">kg (blank=solve)</span></label><input id="bpM" type="number" step="any" value="0.01" placeholder="blank = solve" /></div>
+          <div class="field"><label>Block M <span class="unit">kg (blank=solve)</span></label><input id="bpMB" type="number" step="any" value="2" placeholder="blank = solve" /></div>
+          <div class="field"><label>Bullet v_b <span class="unit">m/s (blank=solve)</span></label><input id="bpVb" type="number" step="any" placeholder="blank = solve" /></div>
+          <div class="field"><label>v_after <span class="unit">m/s (blank=solve)</span></label><input id="bpVa" type="number" step="any" placeholder="blank = solve" /></div>
+          <div class="field"><label>Max height h_max <span class="unit">m (blank=solve)</span></label><input id="bpH" type="number" step="any" value="0.08" placeholder="blank = solve" /></div>
+          <div class="field"><label>Max angle θ_max <span class="unit">deg (opt)</span></label><input id="bpTh" type="number" step="any" placeholder="optional" /></div>
+          <div class="field"><label>String length L <span class="unit">m (opt)</span></label><input id="bpL" type="number" step="any" value="1.0" placeholder="optional" /></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="calcBallisticPend()">Solve Ballistic Pendulum</button>
+          <button class="btn btn-sm" onclick="presetBallistic()">L10 Typical (10 g, 2 kg, h = 8 cm)</button>
+          <button class="btn btn-sm" onclick="clearInputs(['bpM','bpMB','bpVb','bpVa','bpH','bpTh','bpL'])">Clear</button>
+        </div>
+        <div class="out-box" id="bpOut"></div>
       </div>
 
       <div class="grid-2" style="margin-top:16px">
@@ -205,9 +243,10 @@
         </div>
       </div>
 
-      <details class="note-block">
+      <details class="note-block" open>
         <summary>Complete Notes &amp; Formulas — Work, Energy &amp; Momentum</summary>
         <div class="note-body">
+          <div class="callout trap"><strong>Formula Booklet Errata:</strong> (1) Danish <em>“impuls”</em> means <strong>momentum</strong> (<code>p = mv</code>), NOT English impulse (<code>J = Δp</code>). (2) Where the booklet writes <em>“perfectly elastic”</em> for two sticking bodies, that is a typo for <strong>perfectly inelastic</strong> (common final velocity <code>v = (m₁v₁ + m₂v₂)/(m₁ + m₂)</code>).</div>
           <div class="formula-grid">
             <div class="f-card"><div class="f-name">Work &amp; Power</div><div class="f-eq">W = F·s·cosφ = ∫F·dl &nbsp;|&nbsp; P = dW/dt = F·v</div><div class="f-note">Work-Energy Theorem: W_tot = ΔK = ½mv₂² − ½mv₁². 1 kWh = 3.6 MJ.</div></div>
             <div class="f-card"><div class="f-name">Conservative Forces &amp; Potential</div><div class="f-eq">F_x(x) = −dU(x)/dx &nbsp;|&nbsp; ΔU = −W_cons</div><div class="f-note">Stable equilibrium where dU/dx = 0 and d²U/dx² &gt; 0 (local minimum of U). Turning points where E = U(x).</div></div>

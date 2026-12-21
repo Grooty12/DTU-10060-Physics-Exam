@@ -36,6 +36,7 @@ const PHYS = {
 
 const CONST_LIST = [
   ['Gravity (Denmark / DTU)', 'g', '9.82', 'm/s²'],
+  ['Standard gravity', 'g0', '9.80665', 'm/s²'],
   ['Gravitational constant', 'G', '6.67430 × 10⁻¹¹', 'N·m²/kg²'],
   ['Speed of light', 'c', '2.99792458 × 10⁸', 'm/s'],
   ['Molar gas constant', 'R', '8.31446', 'J/(mol·K)'],
@@ -44,13 +45,17 @@ const CONST_LIST = [
   ['Elementary charge', 'e', '1.6021766 × 10⁻¹⁹', 'C'],
   ['Electron mass', 'me', '9.10938 × 10⁻³¹', 'kg'],
   ['Proton mass', 'mp', '1.67262 × 10⁻²⁷', 'kg'],
+  ['Neutron mass', 'mn', '1.67493 × 10⁻²⁷', 'kg'],
+  ['Atomic mass unit', 'u', '1.66054 × 10⁻²⁷', 'kg'],
   ['Vacuum permittivity', 'eps0', '8.85419 × 10⁻¹²', 'F/m (C²/(N·m²))'],
   ['Vacuum permeability', 'mu0', '4π × 10⁻⁷ (1.2566e-6)', 'T·m/A'],
   ['Coulomb constant 1/(4πε₀)', 'kC', '8.98755 × 10⁹', 'N·m²/C²'],
   ['Stefan-Boltzmann', 'sigma', '5.67037 × 10⁻⁸', 'W/(m²·K⁴)'],
   ['Standard atmosphere', 'atm', '101325', 'Pa'],
-  ['Earth mass / radius', 'ME / RE', '5.972×10²⁴ kg / 6.371×10⁶ m', 'SI'],
-  ['Sun mass / 1 AU', 'MS / AU', '1.989×10³⁰ kg / 1.496×10¹¹ m', 'SI']
+  ['Earth mass', 'ME', '5.9722 × 10²⁴', 'kg'],
+  ['Earth radius (mean)', 'RE', '6.371 × 10⁶', 'm'],
+  ['Sun mass', 'MS', '1.9885 × 10³⁰', 'kg'],
+  ['Astronomical unit (1 AU)', 'AU', '1.49598 × 10¹¹', 'm']
 ];
 
 const $ = id => document.getElementById(id);
@@ -83,18 +88,27 @@ function setOut(id, html, cls = '') {
 
 function clearInputs(ids) { ids.forEach(i => { if ($(i)) $(i).value = ''; }); }
 
-// DTU 1-2-3 uncertainty rounding rule
+// DTU 1-2-3 uncertainty rounding rule:
+// Leading digit of uncertainty is 1, 2, or 3 -> 2 sig figs; 4-9 -> 1 sig fig.
 function formatDTU(val, unc) {
   if (!Number.isFinite(val) || !Number.isFinite(unc) || unc <= 0) return `${fmt(val)} ± ${fmt(unc)}`;
   const exp = Math.floor(Math.log10(unc));
-  const lead = unc / Math.pow(10, exp);
-  const sig = (lead < 3.5) ? 2 : 1; // 1, 2, or 3 -> 2 sig figs
-  const decimals = Math.max(0, -(exp - (sig - 1)));
-  const factor = Math.pow(10, exp - (sig - 1));
-  const rUnc = Math.round(unc / factor) * factor;
-  const rVal = Math.round(val / factor) * factor;
+  const pow10 = Math.pow(10, exp);
+  const lead = unc / pow10;
+  const sig = (lead < 4 - 1e-12) ? 2 : 1; // 1, 2, or 3 -> 2 sig figs; 4..9 -> 1 sig fig
+  const place = exp - (sig - 1);
+  const decimals = Math.max(0, -place);
+  const factor = Math.pow(10, place);
+  let rUnc = Math.round(unc / factor) * factor;
+  let rVal = Math.round(val / factor) * factor;
+  if (Object.is(rVal, -0)) rVal = 0;
+  if (Object.is(rUnc, -0)) rUnc = 0;
   if (exp >= 4 || exp <= -4) {
-    return `(${(rVal / Math.pow(10, exp)).toFixed(sig - 1)} ± ${(rUnc / Math.pow(10, exp)).toFixed(sig - 1)}) × 10^${exp}`;
+    const sciDec = sig - 1;
+    let sVal = rVal / pow10;
+    let sUnc = rUnc / pow10;
+    if (Object.is(sVal, -0)) sVal = 0;
+    return `(${sVal.toFixed(sciDec)} ± ${sUnc.toFixed(sciDec)}) × 10^${exp}`;
   }
   return `${rVal.toFixed(decimals)} ± ${rUnc.toFixed(decimals)}`;
 }

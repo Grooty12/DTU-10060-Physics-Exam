@@ -19,7 +19,9 @@
             <div class="field"><label>Shape</label>
               <select id="moiShape">
                 <option value="disk">Solid Cylinder / Disk (½MR²)</option>
+                <option value="cyl_d">Solid Cylinder — Central Diam. (¼MR² + 1/12 ML²)</option>
                 <option value="hoop">Thin Hoop / Ring (MR²)</option>
+                <option value="hoop_d">Thin Hoop / Ring — Diameter (½MR²)</option>
                 <option value="annular">Annular Cylinder ½M(R₁²+R₂²)</option>
                 <option value="rod_c">Thin Rod — Center (1/12 ML²)</option>
                 <option value="rod_e">Thin Rod — End (1/3 ML²)</option>
@@ -31,7 +33,7 @@
             </div>
             <div class="field"><label>Mass M <span class="unit">kg (neg = hole)</span></label><input id="moiM" type="number" step="any" value="1" /></div>
             <div class="field"><label>R or L or a <span class="unit">m</span></label><input id="moiR1" type="number" step="any" value="6" /></div>
-            <div class="field"><label>R₂ or b <span class="unit">m (annular/slab)</span></label><input id="moiR2" type="number" step="any" value="0" /></div>
+            <div class="field"><label>R₂ or L (cyl_d) or b <span class="unit">m</span></label><input id="moiR2" type="number" step="any" value="0" /></div>
             <div class="field"><label>Axis offset d <span class="unit">m</span></label><input id="moiD" type="number" step="any" value="0" /></div>
           </div>
           <div class="btn-row">
@@ -123,7 +125,8 @@ D, 1, 1, -1, 0, 1.41421356, 1.41421356, 0</textarea>
               <select id="fwMat" onchange="applyFwPreset()">
                 <option value="custom">Custom</option>
                 <option value="steel" selected>High-Strength Steel (ρ=7850, σ=1.0 GPa)</option>
-                <option value="carbon">Carbon Fiber (ρ=1600, σ=3.5 GPa)</option>
+                <option value="carbon1600">Carbon Fiber — L13 Std (ρ=1600, σ=1.6 GPa)</option>
+                <option value="carbon">Carbon Fiber — High-Grade (ρ=1600, σ=3.5 GPa)</option>
                 <option value="titanium">Titanium Alloy (ρ=4500, σ=0.9 GPa)</option>
                 <option value="jet">JET Flywheel (775 t, 225 rpm, R=4.5 m)</option>
               </select>
@@ -132,10 +135,11 @@ D, 1, 1, -1, 0, 1.41421356, 1.41421356, 0</textarea>
             <div class="field"><label>Max Stress σ_max <span class="unit">MPa</span></label><input id="fwSig" type="number" step="any" value="1000" /></div>
             <div class="field"><label>Radius R <span class="unit">m</span></label><input id="fwR" type="number" step="any" value="0.5" /></div>
             <div class="field"><label>Mass m <span class="unit">kg</span></label><input id="fwM" type="number" step="any" value="50" /></div>
-            <div class="field"><label>Shape Factor (Thin Rim=0.5, Disk=0.25)</label>
+            <div class="field"><label>Operating RPM <span class="unit">rpm (opt check)</span></label><input id="fwRpmOp" type="number" step="any" placeholder="e.g. 225 for JET" /></div>
+            <div class="field"><label>Shape Factor (Thin Rim=0.5, Disk≈0.25)</label>
               <select id="fwShape">
                 <option value="rim" selected>Thin Rim / Hoop (I = MR², E/m = ½σ/ρ)</option>
-                <option value="disk">Solid Disk (I = ½MR², E/m ≈ ¼σ/ρ)</option>
+                <option value="disk">Solid Disk (I = ½MR², E/m ≈ ¼σ/ρ approx.)</option>
               </select>
             </div>
           </div>
@@ -257,15 +261,108 @@ D, 1, 1, -1, 0, 1.41421356, 1.41421356, 0</textarea>
             <div class="field"><label>Lever arm R_⊥ <span class="unit">m</span></label><input id="rcR" type="number" step="any" value="0.3" /></div>
             <div class="field"><label>Body I_body <span class="unit">kg·m²</span></label><input id="rcI" type="number" step="any" value="0.5" /></div>
             <div class="field"><label>Initial ω₀ <span class="unit">rad/s</span></label><input id="rcW0" type="number" step="any" value="0" /></div>
+            <div class="field"><label>Swing M_tot <span class="unit">kg (opt → Δh)</span></label><input id="rcMtot" type="number" step="any" placeholder="optional" /></div>
+            <div class="field"><label>Pivot→CM d_cm <span class="unit">m (opt → θ_max)</span></label><input id="rcDcm" type="number" step="any" placeholder="optional" /></div>
           </div>
-          <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcRotColl()">Solve ω_f &amp; Energy Loss</button></div>
+          <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcRotColl()">Solve ω_f, Energy Loss &amp; Swing-Up</button></div>
           <div class="out-box" id="rcOut"></div>
         </div>
       </div>
 
-      <details class="note-block">
+      <div class="grid-2" style="margin-top:16px">
+        <!-- Static Equilibrium (Beam & Leaning Ladder) -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Static Equilibrium Solver (ΣF = 0, Στ = 0)</h2>
+            <span class="card-sub">Horizontal beam on 2 supports with point loads, OR leaning ladder (smooth/rough wall)</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>System Type</label>
+              <select id="eqMode" onchange="calcStaticEq()">
+                <option value="beam" selected>Horizontal Beam on 2 Supports</option>
+                <option value="ladder">Leaning Ladder (smooth or rough wall)</option>
+              </select>
+            </div>
+            <div class="field"><label>Length L <span class="unit">m</span></label><input id="eqL" type="number" step="any" value="4" /></div>
+            <div class="field"><label>Beam / Ladder mass <span class="unit">kg</span></label><input id="eqMb" type="number" step="any" value="20" /></div>
+          </div>
+          <div id="eqBeamFields">
+            <div class="form-grid" style="margin-top:8px">
+              <div class="field"><label>Support A at x_A <span class="unit">m</span></label><input id="eqXa" type="number" step="any" value="0" /></div>
+              <div class="field"><label>Support B at x_B <span class="unit">m</span></label><input id="eqXb" type="number" step="any" value="4" /></div>
+              <div class="field"><label>Load units</label>
+                <select id="eqLoadUnit"><option value="N" selected>N (force ↓)</option><option value="kg">kg (mass)</option></select>
+              </div>
+            </div>
+            <div class="field" style="margin-top:8px">
+              <label>Point loads — one <code>load, x (m)</code> per line (pos = downward)</label>
+              <textarea id="eqLoads" rows="3">500, 1.0
+300, 3.0</textarea>
+            </div>
+          </div>
+          <div id="eqLadderFields" style="display:none; margin-top:8px">
+            <div class="form-grid">
+              <div class="field"><label>Angle θ from floor <span class="unit">deg</span></label><input id="eqTh" type="number" step="any" value="60" /></div>
+              <div class="field"><label>Person mass m_p <span class="unit">kg (opt)</span></label><input id="eqMp" type="number" step="any" value="0" /></div>
+              <div class="field"><label>Person dist d (along L) <span class="unit">m</span></label><input id="eqDp" type="number" step="any" value="2" /></div>
+              <div class="field"><label>Wall friction μ_w <span class="unit">0 = smooth</span></label><input id="eqMuw" type="number" step="any" value="0" /></div>
+              <div class="field"><label>Check floor μ_f <span class="unit">(opt → θ_min, d_max)</span></label><input id="eqMuf" type="number" step="any" placeholder="optional" /></div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcStaticEq()">Solve Equilibrium</button>
+            <button class="btn btn-sm" onclick="presetLadder()">Uniform Ladder (60°, smooth wall)</button>
+          </div>
+          <div class="out-box" id="eqOut"></div>
+        </div>
+
+        <!-- Yo-Yo / Spool Pulled at Angle θ (L12 Slides 24–28) -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Yo-Yo / Spool Pulled at Angle (L12 Slides 24–28)</h2>
+            <span class="card-sub">α, a_cm, static friction f_s, roll direction &amp; critical roll-reversal angle</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Outer radius R <span class="unit">m</span></label><input id="spR" type="number" step="any" value="0.2" /></div>
+            <div class="field"><label>Axle radius r <span class="unit">m</span></label><input id="spRi" type="number" step="any" value="0.1" /></div>
+            <div class="field"><label>Mass M <span class="unit">kg</span></label><input id="spM" type="number" step="any" value="2" /></div>
+            <div class="field"><label>Shape c = I_cm/(MR²)</label>
+              <select id="spC">
+                <option value="0.5" selected>Solid Cylinder / Disk (0.5)</option>
+                <option value="1">Thin Hoop (1.0)</option>
+                <option value="0.4">Solid Sphere (0.4)</option>
+                <option value="0.6666667">Hollow Sphere (2/3)</option>
+              </select>
+            </div>
+            <div class="field"><label>I_cm override <span class="unit">kg·m² (opt)</span></label><input id="spI" type="number" step="any" placeholder="optional" /></div>
+            <div class="field"><label>Pull Force F <span class="unit">N</span></label><input id="spF" type="number" step="any" value="10" /></div>
+            <div class="field"><label>String exits axle</label>
+              <select id="spExit" onchange="calcSpool()">
+                <option value="bottom" selected>Bottom (can reverse!)</option>
+                <option value="top">Top (always rolls forward)</option>
+              </select>
+            </div>
+            <div class="field"><label>Angle measured from</label>
+              <select id="spRef" onchange="calcSpool()">
+                <option value="horiz" selected>Horizontal (θ_crit = arccos r/R)</option>
+                <option value="vert">Vertical (φ_crit = arcsin r/R)</option>
+              </select>
+            </div>
+            <div class="field"><label>Pull Angle <span class="unit">deg</span></label><input id="spAng" type="number" step="any" value="30" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="calcSpool()">Solve Spool</button>
+            <button class="btn btn-sm" onclick="document.getElementById('spAng').value='0'; document.getElementById('spRef').value='horiz'; calcSpool();">θ = 0° (Horiz)</button>
+            <button class="btn btn-sm" onclick="document.getElementById('spAng').value='90'; document.getElementById('spRef').value='horiz'; calcSpool();">θ = 90° (Up)</button>
+          </div>
+          <div class="out-box" id="spOut"></div>
+        </div>
+      </div>
+
+      <details class="note-block" open>
         <summary>Complete Notes &amp; Reference Table — Rotational Mechanics &amp; Moments of Inertia</summary>
         <div class="note-body">
+          <div class="callout trap"><strong>Formula Booklet Erratum (§5 Rotation):</strong> The DTU formula booklet omits the <strong>½</strong> factor in the rotational kinematics equation! The correct equation is <strong>θ_f = θ₀ + ω₀t + ½αt²</strong> (NOT <code>ω₀t + αt²</code>).</div>
           <div class="formula-grid">
             <div class="f-card"><div class="f-name">Rotational Kinematics &amp; Rolling</div><div class="f-eq">ω = dθ/dt &nbsp;|&nbsp; α = dω/dt<br>s_cm = Rθ, v_cm = Rω, a_cm = Rα</div><div class="f-note">Constant α: θ = θ₀ + ω₀t + ½αt², ω² = ω₀² + 2αΔθ.</div></div>
             <div class="f-card"><div class="f-name">Rotational Energy &amp; Parallel Axis</div><div class="f-eq">K = ½Mv_cm² + ½I_cm ω²<br>I = I_cm + Md²</div><div class="f-note">For a hole cut from a disk of radius 6R and mass M, hole mass is m_h = M·(R/6R)² = M/36, shifted by d = 5R: subtract I_hole = ½m_h R² + m_h(5R)².</div></div>

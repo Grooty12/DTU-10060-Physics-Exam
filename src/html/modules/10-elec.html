@@ -50,9 +50,42 @@
           <div class="btn-row"><button class="btn btn-primary" onclick="calcFieldDist()">Compute E &amp; Speed v</button></div>
           <div class="out-box" id="edOut"></div>
           <div class="callout ok" style="margin-top:10px; font-size:12.5px">
-            <strong>Exam Q20 (2024) Exact Result (String length l in uniform E):</strong> Block starts perpendicular to E (90° away) and swings to parallel to E: <code>W = qEl = ½mv² ⇒ mv²/l = 2qE</code>. Radial N2: <code>T − qE = 2qE ⇒ T = 3qE</code>! (General release angle θ₀ from E: <code>T = qE(3 − 2cosθ₀)</code>.)
+            <strong>Exam Q20 (2024) Quick Result:</strong> Uniform <code>E</code> only, released at θ₀ from <code>qE</code>: <code>T = qE(3 − 2cosθ₀)</code> at θ = 0 (gives <code>3qE</code> for θ₀ = 90°). Use the generic <strong>Charged Pendulum Solver</strong> below for any <code>(q, E, m, l, θ₀, θ)</code> with or without gravity!
           </div>
         </div>
+      </div>
+
+      <!-- Generic Charged Pendulum / String in Uniform E-Field (202412 Q20!) -->
+      <div class="card" style="margin-top:16px">
+        <div class="card-head">
+          <h2 class="card-title">Charged Pendulum / String in Uniform E-Field (202412 Q20!)</h2>
+          <span class="card-sub">Solves T(θ), v(θ), θ_eq, g_eff &amp; small-angle period for arbitrary q, E, m, l, θ₀, θ</span>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Field Geometry</label>
+            <select id="cpMode" onchange="calcChargedPendulum()">
+              <option value="e_only" selected>Uniform E only (no gravity — 202412 Q20)</option>
+              <option value="eg_horiz">Horizontal E + Gravity (g = global)</option>
+              <option value="eg_vert">Vertical E (+up) + Gravity (g = global)</option>
+            </select>
+          </div>
+          <div class="field"><label>Charge q (signed)</label>
+            <div class="input-unit-row"><input id="cpQ" type="number" step="any" value="1" /><select id="cpQu"><option value="1e-6" selected>μC</option><option value="1e-3">mC</option><option value="1e-9">nC</option><option value="1">C</option></select></div>
+          </div>
+          <div class="field"><label>E-Field Magnitude E <span class="unit">V/m (+ = +x or +y)</span></label><input id="cpE" type="number" step="any" value="1000" /></div>
+          <div class="field"><label>Mass m</label>
+            <div class="input-unit-row"><input id="cpM" type="number" step="any" value="10" /><select id="cpMu"><option value="1e-3" selected>g</option><option value="1">kg</option></select></div>
+          </div>
+          <div class="field"><label>String Length l <span class="unit">m</span></label><input id="cpL" type="number" step="any" value="0.5" /></div>
+          <div class="field"><label>Release Angle θ₀ <span class="unit">deg (from eq/down)</span></label><input id="cpTh0" type="number" step="any" value="90" /></div>
+          <div class="field"><label>Eval Angle θ <span class="unit">deg (0 = along eq/down)</span></label><input id="cpTh" type="number" step="any" value="0" /></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="calcChargedPendulum()">Solve T, v, θ_eq &amp; g_eff</button>
+          <button class="btn btn-sm" onclick="presetCp2024Q20()">202412 Q20 (90° → 0°)</button>
+          <button class="btn btn-sm" onclick="presetCpHorizG()">Horizontal E + g</button>
+        </div>
+        <div class="out-box" id="cpOut"></div>
       </div>
 
       <!-- NEW: Charged Particle Falling in Uniform E-Field + Gravity (Dec 2025 Q16, Q17, Q18 & June 2025 Q20!) -->
@@ -95,17 +128,28 @@
           <div class="out-box" id="rrOut"></div>
 
           <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
-          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Wire Resistance, Temp ρ(T) &amp; Drift Velocity v_d = I/(nqA)</div>
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Wire Resistance, Temp ρ(T), Inverse ΔT &amp; Drift Velocity v_d = I/(nqA)</div>
           <div class="form-grid">
+            <div class="field"><label>Material Preset (e26_08 S30)</label>
+              <select id="wrMat" onchange="applyWirePreset()">
+                <option value="custom">Custom</option>
+                <option value="ag">Silver Ag (1.59e-8, α=0.0038)</option>
+                <option value="cu" selected>Copper Cu (1.68e-8, α=0.0039)</option>
+                <option value="au">Gold Au (2.44e-8, α=0.0034)</option>
+                <option value="al">Aluminum Al (2.82e-8, α=0.0039)</option>
+                <option value="w">Tungsten W (5.60e-8, α=0.0045)</option>
+              </select>
+            </div>
             <div class="field"><label>ρ₀ <span class="unit">Ω·m (Cu=1.68e-8)</span></label><input id="wrRho" type="number" step="any" value="1.68e-8" /></div>
             <div class="field"><label>Length L <span class="unit">m</span></label><input id="wrL" type="number" step="any" value="100" /></div>
             <div class="field"><label>Diameter d <span class="unit">mm</span></label><input id="wrD" type="number" step="any" value="2" /></div>
             <div class="field"><label>Temp coeff α <span class="unit">1/K (Cu=0.0039)</span></label><input id="wrAlp" type="number" step="any" value="0.0039" /></div>
-            <div class="field"><label>ΔT = T − T₀ <span class="unit">K</span></label><input id="wrDT" type="number" step="any" value="0" /></div>
+            <div class="field"><label>ΔT = T − T₀ <span class="unit">K (blank = solve)</span></label><input id="wrDT" type="number" step="any" value="0" placeholder="blank = solve" /></div>
+            <div class="field"><label>Target R <span class="unit">Ω (opt, solves ΔT)</span></label><input id="wrRtarget" type="number" step="any" placeholder="optional" /></div>
             <div class="field"><label>Current I <span class="unit">A</span></label><input id="wrI" type="number" step="any" value="5" /></div>
             <div class="field"><label>Carrier n <span class="unit">m⁻³ (Cu=8.5e28)</span></label><input id="wrN" type="number" step="any" value="8.5e28" /></div>
           </div>
-          <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcWire()">Compute R, V, P &amp; v_d</button></div>
+          <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcWire()">Compute R, ΔT, V, P &amp; v_d</button></div>
           <div class="out-box" id="wrOut"></div>
         </div>
 
@@ -131,6 +175,21 @@
           </div>
           <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcResNet()">Compute R_series &amp; R_parallel</button></div>
           <div class="out-box" id="resNetOut"></div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Potential, Current &amp; Energy Mini-Solver (e26_08 Slides 24–36)</div>
+          <div class="form-grid">
+            <div class="field"><label>Uniform E <span class="unit">V/m (opt)</span></label><input id="pceE" type="number" step="any" value="500" placeholder="blank = solve" /></div>
+            <div class="field"><label>Distance d <span class="unit">m (opt)</span></label><input id="pceD" type="number" step="any" value="0.2" placeholder="blank = solve" /></div>
+            <div class="field"><label>ΔV = −E·d <span class="unit">V (opt)</span></label><input id="pceDV" type="number" step="any" placeholder="blank = solve" /></div>
+            <div class="field"><label>Charge q (for ΔU) <span class="unit">C</span></label><input id="pceQ" type="number" step="any" value="1.602176634e-19" /></div>
+            <div class="field"><label>Current I <span class="unit">A (opt)</span></label><input id="pceI" type="number" step="any" value="2" placeholder="blank = solve" /></div>
+            <div class="field"><label>ΔQ <span class="unit">C (opt)</span></label><input id="pceDQ" type="number" step="any" placeholder="blank = solve" /></div>
+            <div class="field"><label>Time Δt <span class="unit">s (opt)</span></label><input id="pceDt" type="number" step="any" value="60" placeholder="blank = solve" /></div>
+            <div class="field"><label>Power P <span class="unit">W (opt)</span></label><input id="pceP" type="number" step="any" value="100" /></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcPotCurEnergy()">Compute ΔV, ΔU, I, n_e &amp; E_elec</button></div>
+          <div class="out-box" id="pceOut"></div>
         </div>
       </div>
 
@@ -145,6 +204,12 @@
           <div>
             <div style="font-size:12.5px;font-weight:700;margin-bottom:6px">1D Force Balance &amp; Closest Approach (W1 Ex 2 &amp; 7)</div>
             <div class="form-grid">
+              <div class="field" style="grid-column:span 2"><label>Equilibrium Layout</label>
+                <select id="ew1Layout">
+                  <option value="between" selected>Test q BETWEEN q₁ &amp; q₂ (q₂ same sign as q₁)</option>
+                  <option value="outside">Test q OUTSIDE (q₂ opposite sign to q₁)</option>
+                </select>
+              </div>
               <div class="field"><label>q₁ <span class="unit">nC</span></label><input id="ew1Q1" type="number" step="any" value="1" /></div>
               <div class="field"><label>r₁ (from test q) <span class="unit">cm</span></label><input id="ew1R1" type="number" step="any" value="3" /></div>
               <div class="field"><label>r₂ (from test q) <span class="unit">cm</span></label><input id="ew1R2" type="number" step="any" value="1" /></div>
@@ -214,7 +279,13 @@
             <div class="field"><label>Height H / Start y₀ <span class="unit">m</span></label>
               <div class="input-unit-row"><input id="emH" type="number" step="any" value="2.5" placeholder="H" /><input id="emY0" type="number" step="any" value="1.25" placeholder="y₀" /></div>
             </div>
-            <div class="field"><label>v₀x / v₀y <span class="unit">m/s (2D opt)</span></label>
+            <div class="field"><label>Launch Input Mode</label>
+              <select id="emLaunchMode" onchange="onEmLaunchChange()">
+                <option value="cart" selected>Cartesian (v₀x, v₀y)</option>
+                <option value="polar">Polar (v₀, θ deg above +x)</option>
+              </select>
+            </div>
+            <div class="field"><label id="emVelLbl">v₀x / v₀y <span class="unit">m/s (2D opt)</span></label>
               <div class="input-unit-row"><input id="emVx" type="number" step="any" value="0" placeholder="v₀x" /><input id="emVy" type="number" step="any" value="0" placeholder="v₀y" /></div>
             </div>
           </div>

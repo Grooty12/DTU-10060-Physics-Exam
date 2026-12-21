@@ -1,29 +1,43 @@
 let currentExamSet = '2025';
 let currentExamCat = 'all';
 
+const EXAM_SETS = {
+  '2025':      { arr: () => EXAM_2025,       name: 'EXAM_2025',       prefix: 'Q' },
+  '202506':    { arr: () => EXAM_202506,     name: 'EXAM_202506',     prefix: 'Q' },
+  '2025train': { arr: () => EXAM_2025_TRAIN, name: 'EXAM_2025_TRAIN', prefix: 'Q' },
+  '2024':      { arr: () => EXAM_QS,         name: 'EXAM_QS',         prefix: 'Q' },
+  '202405':    { arr: () => EXAM_202405,     name: 'EXAM_202405',     prefix: 'Q' },
+  'patterns':  { arr: () => EXAM_PATTERNS,   name: 'EXAM_PATTERNS',   prefix: 'Pattern ' }
+};
+
+function getActiveExamMeta() {
+  return EXAM_SETS[currentExamSet] || EXAM_SETS.patterns;
+}
+
 function getActiveExamArray() {
-  if (currentExamSet === '2025') return EXAM_2025;
-  if (currentExamSet === '2024') return EXAM_QS;
-  return EXAM_PATTERNS;
+  return getActiveExamMeta().arr();
 }
 
 function renderExam(filter = currentExamCat) {
   currentExamCat = filter;
-  const arr = getActiveExamArray();
+  const meta = getActiveExamMeta();
+  const arr = meta.arr();
   const list = filter === 'all' ? arr : arr.filter(x => x.cat === filter);
-  const arrName = currentExamSet === '2025' ? 'EXAM_2025' : currentExamSet === '2024' ? 'EXAM_QS' : 'EXAM_PATTERNS';
-  const prefix = currentExamSet === 'patterns' ? 'Pattern ' : 'Q';
+  if (!list.length) {
+    $('examList').innerHTML = '<div class="exam-q" style="color:var(--ink-muted); font-size:13px">No questions in this category for the selected exam set.</div>';
+    return;
+  }
   $('examList').innerHTML = list.map(q => {
     const origIdx = arr.indexOf(q);
     return `
     <div class="exam-q">
       <div class="exam-q-head">
-        <strong>${prefix}${q.q}. ${q.title}</strong>
+        <strong>${meta.prefix}${q.q}. ${q.title}</strong>
         <span class="exam-ans">${q.ans}</span>
       </div>
       <div style="font-size:13px; color:var(--ink-2); margin-bottom:6px">${q.steps}</div>
       ${q.trap ? `<div class="callout trap" style="padding:7px 10px; margin:6px 0; font-size:12.5px"><strong>Exam Trap:</strong> ${q.trap}</div>` : ''}
-      <button class="btn btn-sm" onclick="${arrName}[${origIdx}].load()">Open in Calculator →</button>
+      <button class="btn btn-sm" onclick="${meta.name}[${origIdx}].load()">Open in Calculator →</button>
     </div>`;
   }).join('');
 }
