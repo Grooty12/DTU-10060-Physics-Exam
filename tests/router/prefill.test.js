@@ -813,10 +813,15 @@ test.describe('new solver modes (prefill + solver)', () => {
     for (const f of plan.fills) { v[f.id] = f.value; if (f.unitSelectId && f.unitSelectVal !== null) v[f.unitSelectId] = f.unitSelectVal; }
     return v;
   }
+  // Labels may be written in KaTeX ("Power $P$", "$v_{\text{ideal}}$") or plain ("Power P", "v_ideal").
+  // Match the label exactly first; otherwise compare both sides with the math markup stripped.
+  const GREEK = { mu: 'μ', theta: 'θ', omega: 'ω', alpha: 'α', tau: 'τ', varepsilon: 'ε', epsilon: 'ε', Delta: 'Δ', rho: 'ρ', sigma: 'σ', lambda: 'λ', phi: 'φ', pi: 'π' };
+  const plain = s => s.replace(/\\text\{([^}]*)\}/g, '$1').replace(/\\([A-Za-z]+)/g, (m, w) => GREEK[w] || w).replace(/[${}]/g, '').replace(/\s+/g, ' ');
   const num = (text, label) => {
-    const i = text.indexOf(label);
+    let t = text, l = label, i = t.indexOf(l);
+    if (i < 0) { t = plain(text); l = plain(label); i = t.indexOf(l); }
     assert.ok(i >= 0, `missing "${label}" in: ${text}`);
-    return Number(text.slice(i + label.length).match(/-?\d+(?:\.\d+)?(?:e[-+]?\d+)?/)[0]);
+    return Number(t.slice(i + l.length).match(/-?\d+(?:\.\d+)?(?:e[-+]?\d+)?/)[0]);
   };
   const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: got ${a}, want ${b} ± ${tol}`);
 
