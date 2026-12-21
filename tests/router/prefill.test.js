@@ -175,6 +175,88 @@ test.describe('prefill smoke: quantity extraction & unit conversion', () => {
     assert.equal(fmCal.get('calCw').numValue, 4186);
   });
 
+  test('red-team: Unicode superscripts, PDF breaks, unary minus space, Danish commas & Celsius', () => {
+    const qs = QRP.extractQuantities('p = 10⁴ Pa, q = 3 × 10⁻⁶ C, e = 1.6 × 10⁻¹⁹ C, v = - 4.0 m/s, μ_s = 0,4, γ = 1,4');
+    const byDim = new Map(qs.map(q => [q.dim, q]));
+    assert.equal(byDim.get('press').siVal, 1e4);
+    assert.equal(byDim.get('vel').siVal, -4);
+    assert.equal(byDim.get('mu').siVal, 0.4);
+    assert.equal(byDim.get('gamma').siVal, 1.4);
+    const charges = qs.filter(q => q.dim === 'charge').map(q => q.siVal);
+    assert.ok(charges.some(v => Math.abs(v - 3e-6) < 1e-12));
+    assert.ok(charges.some(v => Math.abs(v - 1.6e-19) < 1e-25));
+
+    const pdfQ = QRP.extractQuantities('A charge of 1.5\n×\n10\n−19\nC moves in a field.');
+    assert.ok(Math.abs(pdfQ[0].siVal - 1.5e-19) < 1e-25);
+
+    const daT = QRP.planPrefill('1 kg vand afkøles til 20 grader Celsius fra 80 grader Celsius.', BY_KEY.get('calOut'));
+    assert.equal(fillMap(daT).get('calT1').numValue, 80);
+    assert.equal(fillMap(daT).get('calT2').numValue, 20);
+
+    const elided = QRP.planPrefill('Water is heated from 20 to 80 °C.', BY_KEY.get('calOut'));
+    assert.equal(fillMap(elided).get('calT1').numValue, 20);
+    assert.equal(fillMap(elided).get('calT2').numValue, 80);
+  });
+
+  test('red-team: unit-select reset, cgOut mixed K/°C, calOut boil/heater, engOut eff/K_R, EM modes', () => {
+    // igOut mmHg & mL must set unitSelectVal cleanly (never leave default atm/L with SI values)
+    const pIg = QRP.planPrefill('A gas at 760 mmHg and 300 K occupies 500 mL.', BY_KEY.get('igOut'));
+    const fmIg = fillMap(pIg);
+    assert.equal(fmIg.get('igP').numValue, 760);
+    assert.equal(fmIg.get('igP').unitSelectId, 'igPu');
+    assert.ok(fmIg.get('igV').unitSelectId === 'igVu' && fmIg.get('igV').unitSelectVal !== null);
+
+    // cgOut mixed K and °C -> both in K
+    const pCgMix = QRP.planPrefill('A gas at p_1 = 100 kPa, V_1 = 2.0 L, T_1 = 300 K is heated to T_2 = 50 °C.', BY_KEY.get('cgOut'));
+    const fmCgMix = fillMap(pCgMix);
+    assert.equal(fmCgMix.get('cgT1').numValue, 300);
+    assert.ok(Math.abs(fmCgMix.get('cgT2').numValue - 323.15) < 1e-3);
+
+    // calOut boiling kettle -> calPhase=boil, calCop=1, calT2=100
+    const pBoil = QRP.planPrefill('Boil 0.5 L of water from 20 °C with a 1500 W kettle.', BY_KEY.get('calOut'));
+    assert.equal(selMap(pBoil).get('calPhase'), 'boil');
+    assert.equal(fillMap(pBoil).get('calCop').numValue, 1);
+    assert.equal(fillMap(pBoil).get('calT2').numValue, 100);
+
+    // engOut efficiency % and K_R
+    const pEff = QRP.planPrefill('A heat engine has efficiency 35% and takes in 2000 J of heat.', BY_KEY.get('engOut'));
+    assert.equal(selMap(pEff).get('engMetricType'), 'epct');
+    assert.equal(fillMap(pEff).get('engKp').numValue, 35);
+
+    // emOut direct E, hsOut mass spectrometer & m⁻³, mfOut wire, farOut rail
+    const pEm = QRP.planPrefill('A 2.0 g particle with charge 3.0 μC sits in a uniform electric field E = 5000 V/m. Neglect gravity.', BY_KEY.get('emOut'));
+    assert.equal(selMap(pEm).get('emSrc'), 'direct');
+    assert.equal(selMap(pEm).get('emGrav'), '0');
+    assert.equal(fillMap(pEm).get('emField').numValue, 5000);
+
+    const pHs = QRP.planPrefill('In a mass spectrometer, E = 4e4 V/m, B = 0.25 T.', BY_KEY.get('hsOut'));
+    assert.equal(selMap(pHs).get('hsMode'), 'mass');
+
+    const pHall = QRP.planPrefill('A copper strip of thickness t = 0.5 mm carries I = 15 A in B = 0.8 T with carrier density n = 8.5e28 m^-3.', BY_KEY.get('hsOut'));
+    assert.ok(Math.abs(fillMap(pHall).get('hs3').numValue - 8.5e28) < 1e25);
+
+    const pWire = QRP.planPrefill('A straight wire of length L = 0.4 m carries I = 5.0 A perpendicular to B = 0.3 T.', BY_KEY.get('mfOut'));
+    assert.equal(selMap(pWire).get('mfMode'), 'wire');
+    assert.equal(fillMap(pWire).get('mfA').numValue, 5);
+    assert.equal(fillMap(pWire).get('mfB').numValue, 0.4);
+
+    // grOut satellite mass must NOT overwrite grM; htOut d=6mm must go to htD (not htDiam)
+    const pSat = QRP.planPrefill('A 500 kg satellite orbits Earth at an altitude of h = 800 km.', BY_KEY.get('grOut'));
+    assert.equal(fillMap(pSat).get('grSatM').numValue, 500);
+    assert.equal(fillMap(pSat).has('grM'), false);
+
+    const pHt = QRP.planPrefill('A window has area A = 2.0 m^2, thickness d = 6 mm, k = 0.8 W/(m·K), T_hot = 20 °C, T_cold = 0 °C.', BY_KEY.get('htOut'));
+    assert.ok(Math.abs(fillMap(pHt).get('htD').numValue - 0.006) < 1e-9);
+    assert.equal(fillMap(pHt).has('htDiam'), false);
+
+    // colOut prose "moving left" sets colV2d = -1; pulOut elevator downward sets pulElevDir = down
+    const pColL = QRP.planPrefill('A 2.0 kg ball moving right at 4.0 m/s collides head-on with a 3.0 kg ball moving left at 2.0 m/s. They stick together.', BY_KEY.get('colOut'));
+    assert.equal(selMap(pColL).get('colV2d'), '-1');
+    const pElev = QRP.planPrefill('An elevator cab of M = 400 kg with person m = 100 kg accelerates downward at 3.0 m/s^2.', BY_KEY.get('pulOut'));
+    assert.equal(selMap(pElev).get('pulType'), 'elevator');
+    assert.equal(selMap(pElev).get('pulElevDir'), 'down');
+  });
+
   test('handles empty, malformed, and Object.prototype-key inputs without throwing', () => {
     const sampleCard = BY_KEY.get('incOut');
     for (const bad of ['', null, undefined, '__proto__ constructor toString 5 kg', 'NaN m/s ± ???']) {

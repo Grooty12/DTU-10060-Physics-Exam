@@ -37,8 +37,10 @@ const QRPrefill = (() => {
     s = s.replace(/µ/g, 'μ').replace(/℃/g, '°C').replace(/Ω/g, 'Ω');
     s = s.replace(/[\u200b-\u200d\u2060\ufeff\u00ad]/g, '');
     s = s.replace(/[−–—]/g, '-').replace(/[×✕]/g, ' * ').replace(/[∗·⋅]/g, ' * ');
-    s = s.replace(/⁻¹/g, '^-1').replace(/⁻²/g, '^-2').replace(/⁻³/g, '^-3');
-    s = s.replace(/²/g, '^2').replace(/³/g, '^3').replace(/⁶/g, '^6').replace(/\*\*/g, '^');
+    // Convert ANY contiguous Unicode superscript run (e.g. 10⁻¹⁹, 10⁴, m⁻³, m²) to ^<ascii>
+    const SUP_MAP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '+' };
+    s = s.replace(/[⁻⁺⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, m => '^' + [...m].map(c => SUP_MAP[c]).join(''));
+    s = s.replace(/\*\*/g, '^');
     // Typst math
     s = s.replace(/\b(?:upright|bold|italic|op|vec|hat|arrow|overline|text)\(([^()]*)\)/g, ' $1 ');
     s = s.replace(/(\d)\s*(?:times|dot|dot\.op|ast)\s*(?=10\b)/g, '$1 * ');
@@ -60,13 +62,18 @@ const QRPrefill = (() => {
     // Rejoin subscripts & split LaTeX prefix+unit ("1.0 μ C" -> "1.0 μC", "35.0 m Ω" -> "35.0 mΩ", "m ^2" -> "m^2")
     s = s.replace(/([A-Za-zμθφωαγρσητΔ])_\s+([A-Za-z0-9]+)/g, '$1_$2');
     s = s.replace(/\s+\^\s*/g, '^');
+    // Close space after unary minus ("- 4.0 m/s" -> "-4.0 m/s", "= - 20 °C" -> "= -20 °C")
+    s = s.replace(/(?:^|(?<=[=(,:\s]))-\s+(?=\d)/g, '-');
     s = s.replace(/(\d\.?)\s+([pnuμmkMGc])\s+(C(?:\/m\^2|\/m|\*m)?|Ω|T|V|A|W|J|N|Pa|Hz|s|m)\b/g, '$1 $2$3');
     s = s.replace(/(\d\.?)\s+([pnuμmkMGc])\s+Ω/g, '$1 $2Ω');
-    // Convert scientific notation "1.6 * 10^-19" -> "1.6e-19"
-    s = s.replace(/(\d(?:[.,]\d*)?)\s*\*\s*10\s*\^\s*([-+]?\s*\d+)/g, (_, m, e) => `${m}e${e.replace(/\s+/g, '')}`);
+    // Convert scientific notation: "1.6 * 10^-19", "1.6x10^-19", and PDF-broken "1.5 * 10 -19"
+    s = s.replace(/(\d(?:[.,]\d*)?)\s*(?:\*|x)\s*10\s*\^\s*([-+]?\s*\d+)/gi, (_, m, e) => `${m}e${e.replace(/\s+/g, '')}`);
+    s = s.replace(/(\d(?:[.,]\d*)?)\s*\*\s*10\s+([-+]\d+)/g, (_, m, e) => `${m}e${e}`);
     s = s.replace(/(?<![A-Za-z0-9.])10\s*\^\s*([-+]?\s*\d+)/g, (_, e) => `1e${e.replace(/\s+/g, '')}`);
-    // Danish decimal comma before a unit or exponent (e.g. "1,5 kg", "2,4e-3 m")
-    s = s.replace(/(\d),(\d+)(?=(?:e[-+]?\d+)?\s*(?:[A-Za-z°μΩ%]))/g, '$1.$2');
+    // Danish decimal comma (with or without unit: "1,5 kg", "μ_s = 0,4,", "γ = 1,4"; space-separated "0, 2" stays untouched)
+    s = s.replace(/(?<![A-Za-z0-9.])(\d+),(\d+)(?![A-Za-z0-9.])/g, '$1.$2');
+    // Elided temperature ranges: "from 20 to 80 °C" / "fra 80 til 20 °C" -> "from 20 °C to 80 °C"
+    s = s.replace(/\b(from|fra)\s+(-?\d+(?:\.\d+)?)\s+(to|til)\s+(-?\d+(?:\.\d+)?)\s*(°\s*C|K)\b/gi, '$1 $2 $5 $3 $4 $5');
     return s.replace(/\s+/g, ' ').trim();
   }
 
@@ -157,8 +164,9 @@ const QRPrefill = (() => {
     [String.raw`mbar\b`, 'press', v => v * 100, 'mbar', 'i'],
     [String.raw`bar\b`, 'press', v => v * 1e5, 'bar', 'i'],
     [String.raw`mmHg\b|torr\b`, 'press', v => v * 133.322368, 'mmhg', 'i'],
-    // Temperature (guard K against K^-1)
-    [String.raw`°\s*C\b(?!\s*\^)|deg(?:rees?)?\s*C\b|Celsius\b`, 'temp', v => v + 273.15, 'degc', 'i'],
+    [String.raw`psi\b`, 'press', v => v * 6894.757, 'psi', 'i'],
+    // Temperature (guard K against K^-1; include "degrees Celsius", "grader Celsius", "deg. C")
+    [String.raw`°\s*C\b(?!\s*\^)|(?:deg\.?|degrees?|grader)\s*(?:C|Celsius)\b|Celsius\b`, 'temp', v => v + 273.15, 'degc', 'i'],
     [String.raw`(?:K|Kelvin)\b(?!\s*[g/^])`, 'temp', v => v, 'k', ''],
     // Resistance (use END_W instead of \b because Ω is non-ASCII!)
     [String.raw`G(?:Ω|ohm)` + END_W, 'resist', v => v * 1e9, 'gohm', ''],
@@ -228,8 +236,8 @@ const QRPrefill = (() => {
     [String.raw`MHz\b`, 'freq', v => v * 1e6, 'mhz', 'i'],
     [String.raw`kHz\b`, 'freq', v => v * 1e3, 'khz', 'i'],
     [String.raw`Hz\b`, 'freq', v => v, 'hz', 'i'],
-    // Angle (canonical = deg)
-    [String.raw`°(?!\s*[CFK]\b)|deg(?:rees?)?\b(?!\s*[CFK]\b)|grader\b`, 'angle', v => v, 'deg', 'i'],
+    // Angle (canonical = deg; guard "grader" against "grader Celsius")
+    [String.raw`°(?!\s*[CFK]\b)|deg(?:rees?)?\b(?!\.?\s*(?:C|F|K|Celsius)\b)|grader\b(?!\s*(?:C|Celsius)\b)`, 'angle', v => v, 'deg', 'i'],
     [String.raw`rad\b(?!\s*\/)`, 'angle', v => v * 180 / Math.PI, 'rad', ''],
     [String.raw`rev(?:olutions?)?\b`, 'angle', v => v * 360, 'rev', 'i'],
     // Length / Position
@@ -248,7 +256,7 @@ const QRPrefill = (() => {
     [String.raw`(?:min(?:utes?|utter)?)\b`, 'time', v => v * 60, 'min', 'i'],
     [String.raw`(?:hours?|timer)\b`, 'time', v => v * 3600, 'h', 'i'],
     [String.raw`(?:days?|døgn|doegn)\b`, 'time', v => v * 86400, 'day', 'i'],
-    [String.raw`(?:years?|yr)\b`, 'time', v => v * 31557600, 'yr', 'i'],
+    [String.raw`(?:years?|yr|år)\b`, 'time', v => v * 31557600, 'yr', 'i'],
     [String.raw`(?:s|sec(?:onds?)?|sek(?:under)?)\b(?!\s*[\/^])`, 'time', v => v, 's', ''],
     // Percentage
     [String.raw`%`, 'pct', v => v, 'pct', ''],
@@ -270,18 +278,24 @@ const QRPrefill = (() => {
     }
 
     const roles = new Set();
-    if (/\b(?:initial|initially|start|starts|starting|before|at t\s*=\s*0|orig|begyndelses|fra start|from)\s*(?:a\s+|an\s+|the\s+)?(?:[a-z]+\s+of\s+)?$/.test(befLow) || /\b(?:initial|initially|begyndelses)\b/.test(befLow)) roles.add('initial');
-    if (/\b(?:final|finally|after|reaches|ends|slut|to)\s*(?:a\s+|an\s+|the\s+)?(?:[a-z]+\s+of\s+)?$/.test(befLow) || /\b(?:final|finally|reaches|slut)\b/.test(befLow)) roles.add('final');
+    if (/\b(?:initial|initially|start|starts|starting|before|at t\s*=\s*0|orig|begyndelses|fra start|from|fra)\s*(?:a\s+|an\s+|the\s+|en\s+|et\s+)?(?:[a-z]+\s+(?:of|på)\s+)?$/.test(befLow) || /\b(?:initial|initially|begyndelses)\b/.test(befLow)) roles.add('initial');
+    if (/\b(?:final|finally|after|reaches|ends|slut|to|til|over|lands?\s+on)\s*(?:a\s+|an\s+|the\s+|en\s+|et\s+)?(?:[a-z]+\s+(?:of|på)\s+)?$/.test(befLow) || /\b(?:final|finally|reaches|slut|lands?\s+on)\b/.test(befLow)) roles.add('final');
     // Tight 20-char window for hot/cold so adjacent sink & source don't cross-contaminate
     const nearTemp = (s.slice(Math.max(0, start - 22), start) + ' ' + after).toLowerCase();
-    if (/\b(?:hot|warm|varm|varme|high(?:er)?\s+temp|hob|heater)\b/.test(nearTemp) || (dim === 'temp' && /\bsource\b/.test(nearTemp))) roles.add('hot');
-    if (/\b(?:cold|cool|kold|sink|low(?:er)?\s+temp|freezer|fridge)\b/.test(nearTemp)) roles.add('cold');
+    if (/\b(?:hot|warm|varm|varme|high(?:er)?\s+temp|hob|heater|absorbs?|takes?\s+in)\b/.test(nearTemp) || (dim === 'temp' && /\bsource\b/.test(nearTemp))) roles.add('hot');
+    if (/\b(?:cold|cool|kold|sink|low(?:er)?\s+temp|freezer|fridge|rejects?|removes?|waste\s+heat|exhaust)\b/.test(nearTemp)) roles.add('cold');
+    if ((dim === 'energy' || dim === 'power') && /\b(?:outputs?|mechanical\s+power|work\s+done|delivers?)\b/.test(befLow)) roles.add('work_out');
+    if (dim === 'mass') {
+      const nearM = s.slice(Math.max(0, start - 22), Math.min(s.length, end + 16)).toLowerCase();
+      if (rawSymbol === 'M' || /\b(?:planet|star|stjerne|earth|jorden|sun|solen|central)\b/.test(befLow)) roles.add('central');
+      else if (/\b(?:satellite|satellit|rocket|raket|spacecraft|probe|orbiting)\b/.test(nearM)) roles.add('sat');
+    }
     if (/\b(?:static|statisk)\b/.test(befLow)) roles.add('static');
     if (/\b(?:kinetic|kinetisk|sliding|glidende)\b/.test(befLow)) roles.add('kinetic');
     if (dim === 'pos') {
       if (/\b(?:diameter|diametre)\b/.test(befLow)) roles.add('diameter');
       if (/\b(?:radius|radii)\b/.test(befLow)) roles.add('radius');
-      if (/\b(?:height|altitude|above|hoejde|højde|cliff|tower|drop(?:ped)?\s+from)\b/.test(befLow)) roles.add('height');
+      if (/\b(?:height|altitude|above|hoejde|højde|cliff|tower|roof|drop(?:ped)?\s+from)\b/.test(befLow)) roles.add('height');
       if (/\b(?:length|long|laengde|længde|wire|rod|beam|ladder|string|rope)\b/.test(befLow)) roles.add('length');
       if (/\b(?:distance|apart|away|far|travel|stopping|runway|range|afstand|vejlaengde)\b/.test(befLow)) roles.add('distance');
       if (/\b(?:thick(?:ness)?|tykkelse)\b/.test(befLow)) roles.add('thickness');
@@ -290,16 +304,18 @@ const QRPrefill = (() => {
     if (/\b(?:first|1st|første|foerste|top|object\s*1|mass\s*1|block\s*1|car\s*1|cart\s*1)\b/.test(befLow)) roles.add('index1');
     if (/\b(?:second|2nd|anden|andet|bottom|hanging|object\s*2|mass\s*2|block\s*2|car\s*2|cart\s*2)\b/.test(befLow)) roles.add('index2');
     if (dim === 'pct' && /\b(?:decreas|reduc|drop|compress|less|smaller|mindsk|mindre|fald|reduk)\w*\b/.test(win)) roles.add('neg_delta');
-    if (dim === 'temp' && (/\b(?:change|difference|increase|decrease|rise|drop|heated\s+by|cooled\s+by|warms?\s+by|temperatur(?:ændring|forskel|stigning|fald)|opvarmes\s+med|afkøles\s+med)\b/.test(befLow) || (symbol && (symbol === 'δt' || symbol === 'deltat')))) {
+    if (dim === 'pct' && /\b(?:efficien|virkningsgrad)\w*\b/.test(win)) roles.add('eff_pct');
+    if (dim === 'temp' && (/\b(?:change|difference|increase|decrease|rise|rises|drop|drops|heated\s+by|cooled\s+by|warms?\s+by|temperatur(?:ændring|forskel|stigning|fald)|(?:opvarmes|afkøles|stiger|falder)\s+(?:det\s+|den\s+)?med)\b/.test(befLow) || (symbol && (symbol === 'δt' || symbol === 'deltat')))) {
       roles.add('delta');
     }
     if (dim === 'accel' && /\b(?:decelerat|retard|braking|slow(?:s|ing)?\s+down)\w*\b/.test(befLow)) roles.add('neg_sign');
+    if (dim === 'vel' && /\b(?:moving\s+left|to\s+the\s+left|opposite\s+direction|mod\s+venstre)\b/.test(befLow)) roles.add('neg_sign');
     if (dim === 'angle' && /\b(?:below\s+(?:the\s+)?horizontal|under\s+vandret)\b/.test((before + ' ' + s.slice(end, Math.min(s.length, end + 28))).toLowerCase())) roles.add('neg_sign');
 
     // Derive roles from explicit symbol (guarded by physical dimension!)
     if (symbol) {
       if (/^[a-z]0$/.test(symbol) || symbol === 'vi') roles.add('initial');
-      if (/^[a-z]f$/.test(symbol)) roles.add('final');
+      if (/^[a-z]f$/.test(symbol) && dim !== 'latent') roles.add('final');
       if (/^[a-z]1$/.test(symbol)) roles.add('index1');
       if (/^[a-z]2$/.test(symbol)) roles.add('index2');
       if (symbol === 'th' || symbol === 'qh') roles.add('hot');
@@ -405,8 +421,9 @@ const QRPrefill = (() => {
       [/(?:γ|gamma)\s*(?:=|≈)\s*(\d+(?:\.\d*)?)/gi, 'gamma', 'gamma', []],
       [/(?:C_?D|drag\s+coeff(?:icient)?)\s*(?:=|≈|is|of)?\s*(\d+(?:\.\d*)?)/gi, 'cd', 'cd', []],
       [/\bemissivity\s*(?:e\s*)?(?:=|≈|is|of)?\s*(\d+(?:\.\d*)?)/gi, 'emiss', 'e', []],
-      [/\b(?:restitution\s*(?:coeff(?:icient)?)?\s*(?:e\s*)?(?:=|≈|is|of)?|e)\s*=\s*(0(?:\.\d+)?|1(?:\.0+)?)\b/gi, 'restitution', 'e', []],
-      [/\b(?:COP|K_?[RP])\s*(?:=|≈|is|of)?\s*(\d+(?:\.\d*)?)/gi, 'cop', 'cop', []],
+      [/\b(?:restitution\s*(?:coeff(?:icient)?)?\s*(?:e\s*)?(?:=|≈|is|of)?)\s*(0(?:\.\d+)?|1(?:\.0+)?)(?!\.\d)/gi, 'restitution', 'e', []],
+      [/\b(?:efficien\w*|virkningsgrad\w*)\s*(?:e\s*)?(?:=|≈|is|of|på)?\s*(0\.\d+)(?!\.\d|%)/gi, 'cop', 'eff', ['eff_frac']],
+      [/\b(?:COP|K_?[RP])\s*(?:=|≈|is|of|på)?\s*(\d+(?:\.\d*)?)(?!\.\d)/gi, 'cop', 'cop', []],
       [/\bcompression\s+ratio\s*(?:r\s*)?(?:=|≈|is|of)?\s*(\d+(?:\.\d*)?)/gi, 'comp_r', 'r', []],
       [/\bcutoff\s+ratio\s*(?:r_?c\s*)?(?:=|≈|is|of)?\s*(\d+(?:\.\d*)?)/gi, 'cutoff_rc', 'rc', []],
       [/(?:χ|chi|susceptibility)\s*(?:=|≈|is|of)?\s*(-?\d+(?:\.\d*)?(?:[eE][-+]?\d+)?)/gi, 'chi', 'chi', []],
@@ -437,11 +454,11 @@ const QRPrefill = (() => {
       out.push({ dim: 'vel', siVal: 0, rawVal: 0, rawUnit: 'm/s', tempC: null, unc: null, rawSymbol: 'v0', symbol: 'v0', roles: new Set(['initial']), implicit: true, pos: 99990, rawText: 'from rest (0 m/s)' });
       out.push({ dim: 'angvel', siVal: 0, rawVal: 0, rawUnit: 'rad/s', tempC: null, unc: null, rawSymbol: 'ω0', symbol: 'ω0', roles: new Set(['initial']), implicit: true, pos: 99990, rawText: 'from rest (0 rad/s)' });
     }
-    if (/\b(?:comes?\s+to\s+(?:a\s+)?(?:complete\s+)?(?:stop|rest)|brought\s+to\s+(?:a\s+)?(?:stop|rest)|til\s+standsning|stanser)\b/.test(low)) {
+    if (/\b(?:comes?\s+to\s+(?:a\s+)?(?:complete\s+)?(?:stop|rest)|brought\s+to\s+(?:a\s+)?(?:stop|rest)|to\s+a\s+(?:complete\s+)?stop|til\s+(?:standsning|stilstand)|stanser)\b/.test(low)) {
       out.push({ dim: 'vel', siVal: 0, rawVal: 0, rawUnit: 'm/s', tempC: null, unc: null, rawSymbol: 'v', symbol: 'v', roles: new Set(['final']), implicit: true, pos: 99991, rawText: 'stops (0 m/s)' });
       out.push({ dim: 'angvel', siVal: 0, rawVal: 0, rawUnit: 'rad/s', tempC: null, unc: null, rawSymbol: 'ω', symbol: 'ω', roles: new Set(['final']), implicit: true, pos: 99991, rawText: 'stops (0 rad/s)' });
     }
-    if (/\b(?:frictionless|smooth|gnidningsfri\w*|friktionsfri\w*|(?:no|zero|without|ingen|uden)\s+(?:friction|friktion))\b/.test(low)) {
+    if (/\b(?:frictionless|smooth|glat|gnidningsfri\w*|friktionsfri\w*|(?:no|zero|without|ingen|uden)\s+(?:friction|friktion|gnidning))\b/.test(low)) {
       out.push({ dim: 'mu', siVal: 0, rawVal: 0, rawUnit: '', tempC: null, unc: null, rawSymbol: 'μs', symbol: 'mus', roles: new Set(['static']), implicit: true, pos: 99992, rawText: 'frictionless (0)' });
       out.push({ dim: 'mu', siVal: 0, rawVal: 0, rawUnit: '', tempC: null, unc: null, rawSymbol: 'μk', symbol: 'muk', roles: new Set(['kinetic']), implicit: true, pos: 99993, rawText: 'frictionless (0)' });
     }
@@ -468,7 +485,7 @@ const QRPrefill = (() => {
     n: v => v, kn: v => v / 1e3, mn: v => v / 1e6,
     j: v => v, kj: v => v / 1e3, mj: v => v / 1e6, gj: v => v / 1e9, ev: v => v / 1.602176634e-19, kev: v => v / 1.602176634e-16, mev: v => v / 1.602176634e-13,
     w: v => v, kw: v => v / 1e3, mw: v => v / 1e6, gw: v => v / 1e9,
-    pa: v => v, kpa: v => v / 1e3, mpa: v => v / 1e6, gpa: v => v / 1e9, atm: v => v / 101325, bar: v => v / 1e5,
+    pa: v => v, kpa: v => v / 1e3, mpa: v => v / 1e6, gpa: v => v / 1e9, atm: v => v / 101325, bar: v => v / 1e5, mmhg: v => v / 133.322368, psi: v => v / 6894.757,
     m3: v => v, l: v => v * 1e3, ml: v => v * 1e6, cm3: v => v * 1e6,
     m2: v => v, cm2: v => v * 1e4, mm2: v => v * 1e6,
     k: v => v, degc: v => v - 273.15,
@@ -498,7 +515,7 @@ const QRPrefill = (() => {
     n: 'N', kn: 'kN', mn: 'MN',
     j: 'J', kj: 'kJ', mj: 'MJ', gj: 'GJ', ev: 'eV', kev: 'keV', mev: 'MeV',
     w: 'W', kw: 'kW', mw: 'MW', gw: 'GW',
-    pa: 'Pa', kpa: 'kPa', mpa: 'MPa', gpa: 'GPa', atm: 'atm', bar: 'bar',
+    pa: 'Pa', kpa: 'kPa', mpa: 'MPa', gpa: 'GPa', atm: 'atm', bar: 'bar', mmhg: 'mmHg', psi: 'psi',
     m3: 'm³', l: 'L', ml: 'mL', cm3: 'cm³', m2: 'm²', cm2: 'cm²', mm2: 'mm²',
     k: 'K', degc: '°C', mol: 'mol', mmol: 'mmol',
     c: 'C', mc: 'mC', uc: 'μC', nc: 'nC', pc: 'pC',
@@ -524,9 +541,10 @@ const QRPrefill = (() => {
 
   // Parse a single unit label string — preserves compound parens like J/(kg·K) and W/(m·K)!
   function parseFieldUnit(uRaw) {
-    let u = String(uRaw || '').replace(/\$[^$]*\$/g, ' ')
-      .replace(/µ/g, 'μ').replace(/²/g, '^2').replace(/³/g, '^3').replace(/⁶/g, '^6')
-      .replace(/⁻¹/g, '^-1').replace(/⁻²/g, '^-2').replace(/⁻³/g, '^-3')
+    let u = String(uRaw || '').replace(/\$[^$]*\$/g, ' ').replace(/µ/g, 'μ');
+    // Convert negative superscripts BEFORE positive ones so m⁻³ -> m^-3 (not m⁻^3!)
+    u = u.replace(/⁻¹/g, '^-1').replace(/⁻²/g, '^-2').replace(/⁻³/g, '^-3')
+      .replace(/²/g, '^2').replace(/³/g, '^3').replace(/⁶/g, '^6')
       .replace(/[·⋅]/g, '*').trim();
     // Strip trailing note parens like "(opt)", "(blank = solve)", "(Cu=0.0039)" — NOT denominator parens "/(kg*K)"!
     u = u.replace(/(?<!\/)\s*\([^)]*\)/g, ' ').replace(/\bopt(?:ional)?\b.*$/i, '').replace(/→.*$/, '').trim();
@@ -576,6 +594,7 @@ const QRPrefill = (() => {
       [/^(?:1\/m|m\^-1)$/i, 'invlen', '1/m'],
       [/^m\^3$/i, 'vol', 'm3'],
       [/^cm\^3$/i, 'vol', 'cm3'],
+      [/^mL$/i, 'vol', 'ml'],
       [/^L$/i, 'vol', 'l'],
       [/^m\^2$/i, 'area', 'm2'],
       [/^cm\^2$/i, 'area', 'cm2'],
@@ -585,6 +604,8 @@ const QRPrefill = (() => {
       [/^Pa$/i, 'press', 'pa'],
       [/^atm$/i, 'press', 'atm'],
       [/^bar$/i, 'press', 'bar'],
+      [/^(?:mmHg|Torr)(?:\s*\/\s*Torr)?$/i, 'press', 'mmhg'],
+      [/^psi$/i, 'press', 'psi'],
       [/^°C$/i, 'temp', 'degc'],
       [/^K$/, 'temp', 'k'],
       [/^(?:K\s+or\s+°C|°C\s+or\s+K)$/i, 'temp', 'k'],
@@ -697,6 +718,7 @@ const QRPrefill = (() => {
     // Fallback dim from label if no unit span parsed
     if (!dim) {
       if (fl.id === 'emField') { dim = 'efield'; targetUnit = 'v/m'; }
+      else if (fl.id === 'ew3K') { dim = 'energy'; targetUnit = 'ev'; }
       else if (/\brestitution\b/.test(lowLab)) { dim = 'restitution'; targetUnit = ''; }
       else if (/\bcop\b|\bperformance\s+metric\b/.test(lowLab)) { dim = 'cop'; targetUnit = ''; }
       else if (/\bcompression\s+ratio\b/.test(lowLab)) { dim = 'comp_r'; targetUnit = ''; }
@@ -750,6 +772,11 @@ const QRPrefill = (() => {
     if (/\b(?:final|end|landing|target)\b/.test(lowLab) || [...symbols].some(x => /^[a-z]f$/.test(x))) roles.add('final');
     if (/\b(?:hot|warm|high)\b/.test(lowLab) || symbols.has('th') || symbols.has('qh')) roles.add('hot');
     if (/\b(?:cold|cool|low)\b/.test(lowLab) || symbols.has('tc') || symbols.has('qc')) roles.add('cold');
+    if (fl.id === 'engW') roles.add('work_out');
+    if (dim === 'mass') {
+      if (/\b(?:satellite|orbiting|rocket)\b/.test(lowLab)) roles.add('sat');
+      if (/\b(?:central|planet|star)\b/.test(lowLab)) roles.add('central');
+    }
     if (/\bstatic\b/.test(lowLab) || symbols.has('mus')) roles.add('static');
     if (/\bkinetic\b/.test(lowLab) || symbols.has('muk')) roles.add('kinetic');
     if (/\bδ\s*t\b|\bdelta\s*t\b|\btemp(?:erature)?\s*(?:change|diff)/i.test(lowLab)) roles.add('delta');
@@ -794,8 +821,11 @@ const QRPrefill = (() => {
   }
 
   // ---- Blank-to-solve cards & conditional field reveals ----
-  const CLEAR_UNFILLED_CARDS = new Set(['suvOut', 'igOut', 'cgOut', 'oiOut', 'engOut']);
-  const KEEP_DEFAULT_IDS = new Set(['suvX0', 'enY2', 'enX1', 'enX2', 'enI', 'enW1', 'enW2', 'enWother']);
+  const CLEAR_UNFILLED_CARDS = new Set([
+    'suvOut', 'igOut', 'cgOut', 'oiOut', 'engOut',
+    'geOut', 'rsOut', 'circOut', 'ohmOut', 'bpOut', 'tpOut',
+  ]);
+  const KEEP_DEFAULT_IDS = new Set(['suvX0', 'enY2', 'enX1', 'enX2', 'enI', 'enW1', 'enW2', 'enWother', 'tpN', 'tpP1']);
 
   // Plan <select> switches from question keywords (gas atomicity, thermo process, pulley, drag, incline, Faraday, EM, units)
   function planSelects(rawQuestion, classifiedFields, quantities) {
@@ -840,7 +870,7 @@ const QRPrefill = (() => {
         }
       }
 
-      // Engine energy/power unit selector (engUnit)
+      // Engine energy/power unit selector (engUnit) & metric type (engMetricType)
       if (f.id === 'engUnit') {
         const eQ = quantities.find(q => q.dim === 'energy' || q.dim === 'power');
         if (eQ) {
@@ -848,6 +878,42 @@ const QRPrefill = (() => {
           const v = map[eQ.rawUnit];
           if (v && optVals.has(v)) selects.push({ id: 'engUnit', value: v, label: v });
         }
+      }
+      if (f.id === 'engMetricType') {
+        if (quantities.some(q => q.dim === 'pct' && q.roles.has('eff_pct')) && optVals.has('epct')) {
+          selects.push({ id: 'engMetricType', value: 'epct', label: 'Engine e (%)' });
+        } else if (quantities.some(q => q.dim === 'cop' && q.roles.has('eff_frac')) && optVals.has('e')) {
+          selects.push({ id: 'engMetricType', value: 'e', label: 'Engine e (0-1)' });
+        } else if (/\b(?:k_?r|fridge|freezer|refrigerator|køleskab|fryser)\b/.test(low) && optVals.has('kr')) {
+          selects.push({ id: 'engMetricType', value: 'kr', label: 'Fridge K_R' });
+        }
+      }
+
+      // Calorimetry phase selector (calPhase)
+      if (f.id === 'calPhase') {
+        if (/\b(?:boil|boils|boiling|steam|vaporiz\w*|kog\w*|fordamp\w*)\b/.test(low) && optVals.has('boil')) {
+          selects.push({ id: 'calPhase', value: 'boil', label: 'Boil' });
+        } else if (/\b(?:freeze|freezes|freezing|frys\w*)\b/.test(low) && optVals.has('freeze')) {
+          selects.push({ id: 'calPhase', value: 'freeze', label: 'Freeze' });
+        } else if (/\b(?:melt|melts|melting|smelt\w*)\b/.test(low) && optVals.has('melt')) {
+          selects.push({ id: 'calPhase', value: 'melt', label: 'Melt' });
+        } else if (optVals.has('none') && !/\b(?:ice|is|steam|damp)\b/.test(low)) {
+          selects.push({ id: 'calPhase', value: 'none', label: 'No phase change' });
+        }
+      }
+
+      // Mixing & Entropy & Equilibrium mode selectors
+      if (f.id === 'mixMode') {
+        if (/\b(?:ice|melt|smelt|is)\b/.test(low) && optVals.has('melt')) selects.push({ id: 'mixMode', value: 'melt', label: 'Ice Melting' });
+        else if (/\b(?:steam|condens\w*|damp)\b/.test(low) && optVals.has('condense')) selects.push({ id: 'mixMode', value: 'condense', label: 'Steam Condensing' });
+      }
+      if (f.id === 'entMode') {
+        if (/\b(?:melt|freeze|boil|latent|smelt|frys|kog)\w*\b/.test(low) && optVals.has('phase')) selects.push({ id: 'entMode', value: 'phase', label: 'Phase Change' });
+        else if (/\b(?:reservoir|isothermal\s+reservoir)\b/.test(low) && optVals.has('iso')) selects.push({ id: 'entMode', value: 'iso', label: 'Isothermal Reservoir' });
+        else if (quantities.some(q => q.dim === 'specheat') && optVals.has('heat')) selects.push({ id: 'entMode', value: 'heat', label: 'Solid/Liquid Heating' });
+      }
+      if (f.id === 'eqMode' && /\b(?:ladder|stige)\b/.test(low) && optVals.has('ladder')) {
+        selects.push({ id: 'eqMode', value: 'ladder', label: 'Leaning Ladder' });
       }
 
       // Speed unit selector on enOut (enVu)
@@ -881,7 +947,7 @@ const QRPrefill = (() => {
         revealedIds.add('hrTh');
       }
 
-      // Pulley / Atwood / Elevator selector (pulType)
+      // Pulley / Atwood / Elevator selectors
       if (f.id === 'pulType') {
         if (/\b(?:elevator|lift|cab|kabine)\b/.test(low)) {
           selects.push({ id: 'pulType', value: 'elevator', label: 'Elevator' });
@@ -889,10 +955,51 @@ const QRPrefill = (() => {
           selects.push({ id: 'pulType', value: 'atwood', label: 'Atwood' });
         }
       }
+      if (f.id === 'pulElevDir' && /\b(?:down|downward|ned|nedad)\b/.test(low) && optVals.has('down')) {
+        selects.push({ id: 'pulElevDir', value: 'down', label: 'Downward' });
+      }
+      if (f.id === 'pulElevSense') {
+        if (/\b(?:slow(?:s|ing)?\s+down|decelerat\w*|braking|bremser)\b/.test(low) && optVals.has('slow')) {
+          selects.push({ id: 'pulElevSense', value: 'slow', label: 'Slowing down' });
+        } else if (/\b(?:constant\s+(?:speed|velocity)|konstant\s+(?:fart|hastighed))\b/.test(low) && optVals.has('const')) {
+          selects.push({ id: 'pulElevSense', value: 'const', label: 'Constant speed' });
+        }
+      }
 
       // Drag model selector (drgMode)
-      if (f.id === 'drgMode' && /\b(?:stokes|viscosity|viskositet|viscous)\b/.test(low)) {
+      if (f.id === 'drgMode' && (quantities.some(q => q.dim === 'visc') || /\b(?:stokes|viscosity|viskositet|viscous)\b/.test(low))) {
         selects.push({ id: 'drgMode', value: 'stokes', label: 'Stokes Linear' });
+      }
+
+      // Spring-release / decay mode (srMode)
+      if (f.id === 'srMode' && quantities.some(q => q.dim === 'energy') && optVals.has('E')) {
+        selects.push({ id: 'srMode', value: 'E', label: 'Total Energy E' });
+      }
+
+      // Uniform E-field source & gravity (emSrc, emGrav) & Charged pendulum (cpMode)
+      if (f.id === 'emSrc') {
+        if (quantities.some(q => q.dim === 'efield') && !quantities.some(q => q.dim === 'sigma') && optVals.has('direct')) {
+          selects.push({ id: 'emSrc', value: 'direct', label: 'Direct E_y' });
+        } else if (quantities.some(q => q.dim === 'sigma') && /\b(?:parallel\s+plates?|two\s+plates?)\b/.test(low) && optVals.has('plates')) {
+          selects.push({ id: 'emSrc', value: 'plates', label: 'Parallel Plates' });
+        }
+      }
+      if (f.id === 'emGrav' && /\b(?:neglect\s+gravity|ignore\s+gravity|no\s+gravity|uden\s+tyngdekraft)\b/.test(low) && optVals.has('0')) {
+        selects.push({ id: 'emGrav', value: '0', label: 'No gravity' });
+      }
+      if (f.id === 'cpMode' && /\b(?:gravity|tyngdekraft|horizontal\s+e|both)\b/.test(low) && optVals.has('both')) {
+        selects.push({ id: 'cpMode', value: 'both', label: 'E + Gravity' });
+      }
+
+      // Magnetic field geometry (bfType)
+      if (f.id === 'bfType') {
+        if (/\b(?:solenoid|spole)\b/.test(low) && optVals.has('solenoid')) {
+          selects.push({ id: 'bfType', value: 'solenoid', label: 'Solenoid' });
+        } else if (/\b(?:two\s+parallel\s+wires?|parallel\s+wires?)\b/.test(low) && optVals.has('parallel2')) {
+          selects.push({ id: 'bfType', value: 'parallel2', label: 'Two Parallel Wires' });
+        } else if (/\b(?:long\s+straight\s+wire|straight\s+wire|lige\s+ledning)\b/.test(low) && optVals.has('wire')) {
+          selects.push({ id: 'bfType', value: 'wire', label: 'Long Wire' });
+        }
       }
 
       // Faraday induction mode (farMode)
@@ -901,8 +1008,10 @@ const QRPrefill = (() => {
           selects.push({ id: 'farMode', value: 'dbdt', label: 'dB/dt' });
         } else if (quantities.some(q => q.dim === 'vel' && !q.implicit) && /\b(?:rail|rod|bar|sliding|motional|stang)\b/.test(low) && optVals.has('rail')) {
           selects.push({ id: 'farMode', value: 'rail', label: 'Motional EMF' });
-        } else if (quantities.some(q => q.dim === 'freq' || q.dim === 'angvel') && /\b(?:sinusoid|ac|generator|rotating|oscillat|sin|cos)\w*\b/.test(low) && optVals.has('ac')) {
-          selects.push({ id: 'farMode', value: 'ac', label: 'AC / Sinusoidal' });
+        } else if (/\b(?:sin\s*\(|cos\s*\(|sinusoid)\w*\b/.test(low) && optVals.has('sin')) {
+          selects.push({ id: 'farMode', value: 'sin', label: 'Sinusoidal B(t)' });
+        } else if (quantities.some(q => q.dim === 'freq' || q.dim === 'angvel') && /\b(?:ac|generator|rotating|oscillat)\w*\b/.test(low) && optVals.has('ac')) {
+          selects.push({ id: 'farMode', value: 'ac', label: 'AC Generator' });
         }
       }
 
@@ -915,9 +1024,16 @@ const QRPrefill = (() => {
         }
       }
 
-      // Hall / Mass Spec mode (hsMode)
-      if (f.id === 'hsMode' && /\b(?:mass\s+spectrometer|massespektrometer|velocity\s+selector)\b/.test(low) && optVals.has('mass_spec')) {
-        selects.push({ id: 'hsMode', value: 'mass_spec', label: 'Mass Spectrometer' });
+      // Hall / Mass Spec mode (hsMode — actual HTML option value is 'mass')
+      if (f.id === 'hsMode' && /\b(?:mass\s+spectrometer|massespektrometer|velocity\s+selector)\b/.test(low) && optVals.has('mass')) {
+        selects.push({ id: 'hsMode', value: 'mass', label: 'Mass Spectrometer' });
+      }
+
+      // Particle presets (vsPart, ew3Part) when no explicit mass/charge was given
+      if ((f.id === 'vsPart' || f.id === 'ew3Part') && !quantities.some(q => q.dim === 'mass')) {
+        if (/\b(?:electron|elektron)\b/.test(low) && optVals.has('electron')) selects.push({ id: f.id, value: 'electron', label: 'Electron' });
+        else if (/\b(?:proton)\b/.test(low) && optVals.has('proton')) selects.push({ id: f.id, value: 'proton', label: 'Proton' });
+        else if (/\b(?:alpha|alfa)\b/.test(low) && optVals.has('alpha')) selects.push({ id: f.id, value: 'alpha', label: 'Alpha' });
       }
     }
     return { selects, revealedIds, hiddenIds };
@@ -936,13 +1052,16 @@ const QRPrefill = (() => {
     if (!dimMatch && q.dim === 'vol' && f.id === 'calM') {
       dimMatch = true; convNote = '1 L=1 kg';
     }
+    if (!dimMatch && q.dim === 'pct' && q.roles.has('eff_pct') && f.id === 'engKp') {
+      dimMatch = true;
+    }
     if (!dimMatch) return null;
 
     let score = 10;
 
-    // Exact case-sensitive symbol match (M vs m, I vs i, R vs r) beats case-insensitive match
+    // Exact case-sensitive symbol match (M vs m, I vs i, R vs r, D vs d) beats case-insensitive match
     if (q.rawSymbol && f.rawSymbols && f.rawSymbols.has(q.rawSymbol)) score += 14;
-    else if (q.symbol && f.symbols.has(q.symbol)) score += 9;
+    else if (q.symbol && f.symbols.has(q.symbol) && !(q.rawSymbol === 'd' && f.rawSymbols && f.rawSymbols.has('D'))) score += 9;
 
     // Separate object index (index1/index2) from time state (initial/final) when a field has BOTH
     // (e.g. colV2: "Initial speed of m_2" has initial + index2 -> must accept v_2!).
@@ -965,11 +1084,13 @@ const QRPrefill = (() => {
       else if (q.roles.has('delta') && !f.roles.has('delta')) score -= 6;
     }
 
-    const conflicts = [['hot', 'cold'], ['static', 'kinetic']];
+    const conflicts = [['hot', 'cold'], ['static', 'kinetic'], ['sat', 'central']];
     for (const [a, b] of conflicts) {
       if ((q.roles.has(a) && f.roles.has(b)) || (q.roles.has(b) && f.roles.has(a))) return null;
       if ((q.roles.has(a) && f.roles.has(a)) || (q.roles.has(b) && f.roles.has(b))) score += 6;
     }
+    if (q.roles.has('work_out') && f.roles.has('work_out')) score += 10;
+    else if (q.roles.has('work_out') && (f.roles.has('hot') || f.roles.has('cold'))) score -= 8;
 
     // Pos sub-roles (only apply d/2 when quantity is explicitly diameter and NOT radius!)
     let scaleFactor = 1;
@@ -1012,11 +1133,14 @@ const QRPrefill = (() => {
     const engUnitCode = engUnitSel ? engUnitSel.value.toLowerCase() : null;
     const pulTypeSel = selects.find(s => s.id === 'pulType');
     const enVuSel = selects.find(s => s.id === 'enVu');
+    const farModeSel = selects.find(s => s.id === 'farMode');
+    const mfModeSel = selects.find(s => s.id === 'mfMode');
+    const emSrcSel = selects.find(s => s.id === 'emSrc');
 
     // Eligible numeric fields (visible and not hidden by a planned select, or revealed by one)
     const numFields = classified.filter(f => f.isNumeric && !hiddenIds.has(f.id) && (!f.hidden || revealedIds.has(f.id)));
 
-    // Dynamic field-dim adjustments driven by planned mode selects
+    // Dynamic field-dim remapping driven by planned mode selects
     for (const f of numFields) {
       if (card.key === 'pulOut' && f.id === 'pulMu') {
         if (!pulTypeSel || pulTypeSel.value !== 'elevator') { f.dim = 'mu'; f.targetUnit = ''; }
@@ -1027,6 +1151,25 @@ const QRPrefill = (() => {
       if (card.key === 'engOut' && engUnitCode && (f.id === 'engQh' || f.id === 'engQc' || f.id === 'engW')) {
         if (/^(?:w|kw|mw)$/.test(engUnitCode)) { f.dim = 'power'; f.targetUnit = engUnitCode; }
         else if (/^(?:j|kj|mj)$/.test(engUnitCode)) { f.dim = 'energy'; f.targetUnit = engUnitCode; }
+      }
+      if (card.key === 'emOut' && f.id === 'emField') {
+        if (!emSrcSel || emSrcSel.value !== 'direct') { f.dim = 'sigma'; f.targetUnit = 'uc/m2'; }
+        else { f.dim = 'efield'; f.targetUnit = 'v/m'; }
+      }
+      if (card.key === 'farOut' && farModeSel) {
+        if (farModeSel.value === 'rail' && f.id === 'farV') { f.dim = 'vel'; f.targetUnit = 'm/s'; }
+        else if (farModeSel.value === 'dbdt' && f.id === 'farB') { f.dim = 'dbdt'; f.targetUnit = 't/s'; }
+        else if ((farModeSel.value === 'dbdt' || farModeSel.value === 'sin' || farModeSel.value === 'ac') && f.id === 'farL') { f.dim = 'area'; f.targetUnit = 'm2'; }
+      }
+      if (card.key === 'mfOut' && mfModeSel) {
+        if (mfModeSel.value === 'wire') {
+          if (f.id === 'mfA') { f.dim = 'current'; f.targetUnit = 'a'; }
+          else if (f.id === 'mfB') { f.dim = 'pos'; f.targetUnit = 'm'; }
+        } else if (mfModeSel.value === 'dipole') {
+          if (f.id === 'mfA') { f.dim = 'current'; f.targetUnit = 'a'; }
+          else if (f.id === 'mfB') { f.dim = 'area'; f.targetUnit = 'm2'; }
+          else if (f.id === 'mfExtra') { f.dim = 'count'; f.targetUnit = ''; }
+        }
       }
     }
     const fillableFields = numFields.filter(f => f.dim !== null);
@@ -1067,11 +1210,13 @@ const QRPrefill = (() => {
     }
     pairs.sort((a, b) => b.score - a.score || a.fi - b.fi || a.qi - b.qi);
 
-    // Check if temperature unit is °C (either via a planned *Tu select OR a companion *Tu select on a °C quantity)
+    // Check if temperature unit is °C: only when a planned *Tu select is 'C', OR a shared companion *Tu
+    // select exists AND all absolute temps are °C (if any temp is K, keep K so mixed K+°C converts consistently!).
     let tempUnitIsC = selects.some(s => s.value === 'C' && /Tu$/i.test(s.id));
     if (!tempUnitIsC) {
       const hasSharedTu = fillableFields.some(f => f.unitSelectId && /Tu$/i.test(f.unitSelectId));
-      if (hasSharedTu && workQs.some(q => q.dim === 'temp' && q.rawUnit === 'degc' && !q.roles.has('delta'))) {
+      const absTemps = workQs.filter(q => q.dim === 'temp' && !q.roles.has('delta'));
+      if (hasSharedTu && absTemps.length && absTemps.every(q => q.rawUnit === 'degc')) {
         tempUnitIsC = true;
       }
     }
@@ -1090,9 +1235,24 @@ const QRPrefill = (() => {
       if (q.dim === 'rpm' && f.dim === 'angvel') val = q.siVal * 2 * Math.PI / 60;
       else if (q.dim === 'angvel' && f.dim === 'rpm') val = q.siVal * 60 / (2 * Math.PI);
 
-      // Prefer selecting a matching companion unit <select> option when available
       let unitSelectId = null, unitSelectVal = null, displayUnit = f.targetUnit;
-      if (f.unitSelectId && f.unitOptions.length && p.scaleFactor === 1) {
+      // Special companion select for engKp (engMetricType: kp | kr | e | epct)
+      if (f.id === 'engKp' && f.unitSelectId === 'engMetricType') {
+        const lowQ = prepStem(rawQuestion).toLowerCase();
+        if (q.dim === 'pct' && q.roles.has('eff_pct')) {
+          unitSelectId = 'engMetricType'; unitSelectVal = 'epct'; displayUnit = '%';
+          selects.push({ id: 'engMetricType', value: 'epct', label: 'Engine e (%)' });
+        } else if (q.roles.has('eff_frac')) {
+          unitSelectId = 'engMetricType'; unitSelectVal = 'e'; displayUnit = '';
+          selects.push({ id: 'engMetricType', value: 'e', label: 'Engine e (0-1)' });
+        } else if (/\b(?:k_?r|fridge|freezer|refrigerator|køleskab|fryser)\b/.test(lowQ)) {
+          unitSelectId = 'engMetricType'; unitSelectVal = 'kr'; displayUnit = '';
+          selects.push({ id: 'engMetricType', value: 'kr', label: 'Fridge K_R' });
+        }
+      }
+
+      // Prefer selecting a matching companion unit <select> option when available
+      if (!unitSelectVal && f.unitSelectId && f.unitOptions.length && p.scaleFactor === 1) {
         const matchOpt = f.unitOptions.find(o => o.parsed && o.parsed.unitCode === q.rawUnit);
         if (matchOpt) {
           unitSelectId = f.unitSelectId;
@@ -1102,9 +1262,14 @@ const QRPrefill = (() => {
         }
       }
 
-      // Otherwise convert SI -> field's target unit
+      // Otherwise convert SI -> field's target unit (and reset companion unitSelectId to match tgtCode
+      // so stale non-SI HTML defaults like igPu=atm or gcQu=kJ never mis-scale the converted value!)
       if (!unitSelectVal) {
         const tgtCode = (f.dim === 'temp' && tempUnitIsC && !f.roles.has('delta')) ? 'degc' : f.targetUnit;
+        if (f.unitSelectId && f.unitOptions.length) {
+          const baseOpt = f.unitOptions.find(o => o.parsed && o.parsed.unitCode === tgtCode);
+          if (baseOpt) { unitSelectId = f.unitSelectId; unitSelectVal = baseOpt.value; }
+        }
         if (f.dim === 'temp' && (f.roles.has('delta') || q.roles.has('delta'))) {
           // Temperature difference ΔT is identical in K and °C (never subtract/add 273.15)
           displayUnit = PRETTY_UNIT[tgtCode] || 'K';
@@ -1139,6 +1304,19 @@ const QRPrefill = (() => {
       });
     }
 
+    // Calorimetry smart defaults: heater (not freezer/fridge/COP) -> COP = 1; boil -> T_final = 100 °C; freeze -> T_final = 0 °C
+    if (card.key === 'calOut' && fills.length > 0) {
+      const filledIdSet = new Set(fills.map(x => x.id));
+      const calPhaseSel = selects.find(s => s.id === 'calPhase');
+      if (!filledIdSet.has('calCop') && !/\b(?:freezer|fridge|refrigerator|heat\s+pump|cop|k_?[rp]|fryser|køleskab|varmepumpe)\b/i.test(rawQuestion)) {
+        fills.push({ id: 'calCop', label: 'COP / K_R', value: '1', numValue: 1, unit: '', unitSelectId: null, unitSelectVal: null, dim: 'cop', rawText: 'heater (COP=1)', implicit: true, note: '', isOptExtra: false });
+      }
+      if (!filledIdSet.has('calT2') && calPhaseSel) {
+        if (calPhaseSel.value === 'boil') fills.push({ id: 'calT2', label: 'T_final', value: '100', numValue: 100, unit: '°C', unitSelectId: null, unitSelectVal: null, dim: 'temp', rawText: 'boil (100 °C)', implicit: true, note: '', isOptExtra: false });
+        else if (calPhaseSel.value === 'freeze') fills.push({ id: 'calT2', label: 'T_final', value: '0', numValue: 0, unit: '°C', unitSelectId: null, unitSelectVal: null, dim: 'temp', rawText: 'freeze (0 °C)', implicit: true, note: '', isOptExtra: false });
+      }
+    }
+
     // Count denominator Y ("Fills X of Y vars"):
     const reqNumCount = numFields.filter(f => !f.isOptExtra).length;
     const filledOptCount = fills.filter(fl => fl.isOptExtra).length;
@@ -1146,7 +1324,7 @@ const QRPrefill = (() => {
     const filledCount = fills.length;
 
     // Clear unfilled blank-by-default fields on ALL cards so a leftover preset/previous value never hijacks
-    // the solver; also clear unfilled demo defaults on blank-to-solve cards.
+    // the solver; also clear unfilled demo defaults on blank-to-solve cards and conditional inverse targets.
     const filledIds = new Set(fills.map(x => x.id));
     const clearIds = filledCount > 0
       ? numFields
@@ -1154,6 +1332,13 @@ const QRPrefill = (() => {
             (CLEAR_UNFILLED_CARDS.has(card.key) || f.defaultVal === null))
           .map(f => f.id)
       : [];
+    if (card.key === 'incOut' && filledIds.has('incTargetA') && !filledIds.has('incF')) clearIds.push('incF');
+    if (card.key === 'wrOut' && filledIds.has('wrRtarget') && !filledIds.has('wrDT')) clearIds.push('wrDT');
+    if (card.key === 'enOut' && filledCount >= 2) {
+      for (const id of ['enY1', 'enV1', 'enV2', 'enK', 'enFd', 'enD']) {
+        if (!filledIds.has(id) && !clearIds.includes(id)) clearIds.push(id);
+      }
+    }
 
     const summary = fills.map(fl => `${fl.label.split('(')[0].trim()} = ${fl.value}${fl.unit ? ' ' + fl.unit : ''}`).join(', ');
     return {
