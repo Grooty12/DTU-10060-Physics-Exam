@@ -1027,6 +1027,17 @@ test.describe('new solver modes (prefill + solver)', () => {
     assert.doesNotMatch(out.text, /v_{\\max}/);
   });
 
+  test('rolling sphere: energies in joules, K_rot = 2/7 of Mgh = 7.014 J', () => {
+    const q = 'A homogeneous solid sphere of mass 2.0 kg and radius 0.10 m is released from rest at the top of a rough incline with angle 30° to the horizontal. It rolls without slipping a distance of 2.5 m along the incline. Use g = 9.82 m/s². What is the sphere\'s kinetic energy of rotation about its centre of mass after it has rolled this distance?';
+    const plan = QRP.planPrefill(q, BY_KEY.get('rollOut'));
+    const v = afterPlan(plan, { rollC: '0.5', rollAng: '20', rollH: '1', rollM: '1', rollR: '0.05' });
+    assert.equal(v.rollC, '0.4');
+    const out = runCard(['src/js/modules/06-rotation.js'], v, 'calcRolling()', 'rollOut');
+    near(num(out.text, 'Mgh$ at bottom '), 24.55, 0.01, 'K_total');
+    near(num(out.text, 'Mv^2$ '), 17.536, 0.01, 'K_trans');
+    near(num(out.text, 'I\\omega^2$ '), 7.014, 0.01, 'K_rot');
+  });
+
   test('banked curve: frictionless / no friction / friktionsfri / uden friktion / negligible friction -> mu_s = 0; explicit mu kept', () => {
     // python3: v = sqrt(50*9.82*tan 20°) = 13.368 m/s; v_max(R=200, 10°, mu=0.4) = 34.897 m/s
     for (const q of [
