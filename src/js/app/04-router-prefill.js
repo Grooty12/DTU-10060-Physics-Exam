@@ -1,0 +1,1410 @@
+// ---------- QUESTION ROUTER PREFILL: deterministic value extraction & solver prefilling ----------
+// 100% offline, 100% deterministic & algorithmic (zero ML). Pure planning core + DOM apply glue.
+// No DOM access in extractQuantities / classifyField / planPrefill, so Node can test them directly.
+
+const QRPrefill = (() => {
+  const MAX_CHARS = 4000;
+
+  // Strip MCQ option blocks (including bilingual Svarmuligheder/Options and 2-option inline "A) ... B) ...")
+  // so answer distractors never leak into prefilled values.
+  function stripOptionBlocks(raw) {
+    let s = raw;
+    if (typeof QR !== 'undefined' && typeof QR.splitZones === 'function') {
+      const z = QR.splitZones(s);
+      s = [z.setup, z.ask].filter(Boolean).join('\n\n');
+    }
+    // Strip any leftover bilingual option header block ("**Svarmuligheder (Dansk):** ..." up to next Question/End)
+    s = s.replace(/\*{0,2}(?:Svarmuligheder|Options)\s*(?:\([^)]*\))?\s*:\*{0,2}[\s\S]*?(?=\*{0,2}(?:Question|Spørgsmål)\s+\d|$)/gi, '\n\n');
+    // Strip inline 2+ option runs ("A) <val> B) <val>" at sentence end or after punctuation)
+    s = s.replace(/(?:^|(?<=[.?!:;]\s+))A\)\s+[^.\n]{1,60}?\s+B\)\s+[^?\n]{1,60}?(?=\s+(?:Hvad|Hvilke|What|Which|Find|Bestem|Beregn|Calculate|Determine)\b|$|\n)/g, ' ');
+    return s;
+  }
+
+  // ---- Case-preserving preprocessor (preserves SI prefix/unit case: mT vs MT, V vs v, T vs t) ----
+  function prepStem(rawText) {
+    let raw = stripOptionBlocks(String(rawText || '').slice(0, MAX_CHARS));
+    // Bilingual exam pastes: keep the English half so every number isn't extracted twice.
+    const enSplit = raw.match(/(?:\*\*)?Question\s+\d+\s*\(English\)\s*:?(?:\*\*)?/i);
+    if (enSplit && /Spørgsmål\s+\d+/i.test(raw.slice(0, enSplit.index))) {
+      raw = raw.slice(enSplit.index + enSplit[0].length);
+    } else if (/Spørgsmål\s*\/\s*Question/i.test(raw) && /[æøåÆØÅ]/.test(raw)) {
+      const paras = raw.split(/\n{2,}/).filter(p => p.trim() && !/^\*?Spørgsmål\s*\/\s*Question/i.test(p.trim()));
+      const enParas = paras.filter(p => !/[æøåÆØÅ]/.test(p) && /\b(?:the|is|are|with|from|what|find|how|a|an)\b/i.test(p));
+      if (enParas.length) raw = enParas.join('\n\n');
+    }
+    let s = raw;
+    s = s.replace(/[∘˚º]/g, '°');
+    s = s.replace(/µ/g, 'μ').replace(/℃/g, '°C').replace(/Ω/g, 'Ω');
+    s = s.replace(/[\u200b-\u200d\u2060\ufeff\u00ad]/g, '');
+    s = s.replace(/[−–—]/g, '-').replace(/[×✕]/g, ' * ').replace(/[∗·⋅]/g, ' * ');
+    // Convert ANY contiguous Unicode superscript run (e.g. 10⁻¹⁹, 10⁴, m⁻³, m²) to ^<ascii>
+    const SUP_MAP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '+' };
+    s = s.replace(/[⁻⁺⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, m => '^' + [...m].map(c => SUP_MAP[c]).join(''));
+    s = s.replace(/\*\*/g, '^');
+    // Typst math
+    s = s.replace(/\b(?:upright|bold|italic|op|vec|hat|arrow|overline|text)\(([^()]*)\)/g, ' $1 ');
+    s = s.replace(/(\d)\s*(?:times|dot|dot\.op|ast)\s*(?=10\b)/g, '$1 * ');
+    s = s.replace(/\bdegree\.c\b/gi, '°C').replace(/\bplus\.minus\b/gi, '±');
+    // Remove algebraic fractions like \frac{3g}{2l} before stripping braces so "3g" doesn't parse as 3 grams
+    s = s.replace(/\\frac\s*\{\s*\d+\s*[a-zA-Z]\s*\}\s*\{[^}]*\}/g, ' ');
+    // LaTeX commands
+    s = s.replace(/\^\s*\{?\s*\\circ\s*\}?/g, '°').replace(/\\circ\b/g, '°').replace(/\\(?:degree|textdegree)\b/g, '°');
+    s = s.replace(/\\pm\b|\\mp\b/g, ' ± ');
+    s = s.replace(/\\(?:text|mathrm|mathbf|boldsymbol|vec|hat|operatorname)\s*\{([^}]*)\}/g, ' $1 ');
+    s = s.replace(/\\(?:times|cdot)\b/g, ' * ');
+    s = s.replace(/\\(?:quad|qquad|left|right|,|;|!)/g, ' ');
+    s = s.replace(/\\mu\b/g, 'μ').replace(/\\Omega\b/g, 'Ω').replace(/\\theta\b/g, 'θ')
+         .replace(/\\phi\b/g, 'φ').replace(/\\omega\b/g, 'ω').replace(/\\alpha\b/g, 'α')
+         .replace(/\\gamma\b/g, 'γ').replace(/\\rho\b/g, 'ρ').replace(/\\sigma\b/g, 'σ')
+         .replace(/\\eta\b/g, 'η').replace(/\\tau\b/g, 'τ').replace(/\\Delta\b/g, 'Δ')
+         .replace(/\\chi\b/g, 'χ');
+    s = s.replace(/[${}\\]/g, ' ');
+    // Rejoin subscripts & split LaTeX prefix+unit ("1.0 μ C" -> "1.0 μC", "35.0 m Ω" -> "35.0 mΩ", "m ^2" -> "m^2")
+    s = s.replace(/([A-Za-zμθφωαγρσητΔ])_\s+([A-Za-z0-9]+)/g, '$1_$2');
+    s = s.replace(/\s+\^\s*/g, '^');
+    // Close space after unary minus ("- 4.0 m/s" -> "-4.0 m/s", "= - 20 °C" -> "= -20 °C")
+    s = s.replace(/(?:^|(?<=[=(,:\s]))-\s+(?=\d)/g, '-');
+    s = s.replace(/(\d\.?)\s+([pnuμmkMGc])\s+(C(?:\/m\^2|\/m|\*m)?|Ω|T|V|A|W|J|N|Pa|Hz|s|m)\b/g, '$1 $2$3');
+    s = s.replace(/(\d\.?)\s+([pnuμmkMGc])\s+Ω/g, '$1 $2Ω');
+    // Convert scientific notation: "1.6 * 10^-19", "1.6x10^-19", and PDF-broken "1.5 * 10 -19"
+    s = s.replace(/(\d(?:[.,]\d*)?)\s*(?:\*|x)\s*10\s*\^\s*([-+]?\s*\d+)/gi, (_, m, e) => `${m}e${e.replace(/\s+/g, '')}`);
+    s = s.replace(/(\d(?:[.,]\d*)?)\s*\*\s*10\s+([-+]\d+)/g, (_, m, e) => `${m}e${e}`);
+    s = s.replace(/(?<![A-Za-z0-9.])10\s*\^\s*([-+]?\s*\d+)/g, (_, e) => `1e${e.replace(/\s+/g, '')}`);
+    // Danish decimal comma (with or without unit: "1,5 kg", "μ_s = 0,4,", "γ = 1,4"; space-separated "0, 2" stays untouched)
+    s = s.replace(/(?<![A-Za-z0-9.])(\d+),(\d+)(?![A-Za-z0-9.])/g, '$1.$2');
+    // Elided temperature ranges: "from 20 to 80 °C" / "fra 80 til 20 °C" -> "from 20 °C to 80 °C"
+    s = s.replace(/\b(from|fra)\s+(-?\d+(?:\.\d+)?)\s+(to|til)\s+(-?\d+(?:\.\d+)?)\s*(°\s*C|K)\b/gi, '$1 $2 $5 $3 $4 $5');
+    return s.replace(/\s+/g, ' ').trim();
+  }
+
+  // ---- Unit conversion table (case-sensitive where needed; compound units before simple) ----
+  // Allows DTU trailing decimal dots (e.g. "50. g", "20. N", "150. °C") and "val ± unc unit".
+  const NUM_PART = String.raw`(?<![A-Za-z0-9_.])(-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)(?:\s*±\s*(\d+(?:\.\d*)?(?:[eE][-+]?\d+)?))?\s*`;
+  const END_W = String.raw`(?![A-Za-z0-9_])`;
+
+  const UNIT_SPECS = [
+    // Compound units first
+    [String.raw`Pa\s*\*?\s*m\^6\s*\/\s*mol\^2\b`, 'vdw_a', v => v, 'pam6/mol2', ''],
+    [String.raw`m\^3\s*\/\s*mol\b`, 'vdw_b', v => v, 'm3/mol', ''],
+    [String.raw`kW\s*\/\s*\(?\s*(?:m\s*\*?\s*K|K\s*\*?\s*m)\s*\)?`, 'thermcond', v => v * 1e3, 'kw/mk', ''],
+    [String.raw`W\s*\/\s*\(?\s*(?:m\s*\*?\s*(?:K|°C)|(?:K|°C)\s*\*?\s*m)\s*\)?`, 'thermcond', v => v, 'w/mk', ''],
+    [String.raw`kJ\s*\/\s*\(?\s*kg\s*\*?\s*(?:K|°C)\s*\)?`, 'specheat', v => v * 1e3, 'kj/kgk', ''],
+    [String.raw`J\s*\/\s*\(?\s*kg\s*\*?\s*(?:K|°C)\s*\)?`, 'specheat', v => v, 'j/kgk', ''],
+    [String.raw`J\s*\/\s*\(?\s*g\s*\*?\s*(?:K|°C)\s*\)?`, 'specheat', v => v * 1e3, 'j/gk', ''],
+    [String.raw`MJ\s*\/\s*kg\b`, 'latent', v => v * 1e6, 'mj/kg', ''],
+    [String.raw`kJ\s*\/\s*kg\b`, 'latent', v => v * 1e3, 'kj/kg', ''],
+    [String.raw`J\s*\/\s*kg\b`, 'latent', v => v, 'j/kg', ''],
+    [String.raw`kg\s*\/\s*mol\b`, 'molarmass', v => v * 1e3, 'kg/mol', ''],
+    [String.raw`g\s*\/\s*mol\b`, 'molarmass', v => v, 'g/mol', ''],
+    [String.raw`MJ\s*\/\s*m\^3\b`, 'edens', v => v * 1e6, 'mj/m3', ''],
+    [String.raw`kJ\s*\/\s*m\^3\b`, 'edens', v => v * 1e3, 'kj/m3', ''],
+    [String.raw`J\s*\/\s*m\^3\b`, 'edens', v => v, 'j/m3', ''],
+    [String.raw`(?:Ω|ohm)\s*\*?\s*m\b`, 'resistivity', v => v, 'ohmm', 'i'],
+    [String.raw`nC\s*\/\s*m\^2\b`, 'sigma', v => v * 1e-9, 'nc/m2', ''],
+    [String.raw`[μu]C\s*\/\s*m\^2\b`, 'sigma', v => v * 1e-6, 'uc/m2', ''],
+    [String.raw`mC\s*\/\s*m\^2\b`, 'sigma', v => v * 1e-3, 'mc/m2', ''],
+    [String.raw`C\s*\/\s*m\^2\b`, 'sigma', v => v, 'c/m2', ''],
+    [String.raw`nC\s*\/\s*m\b`, 'lambda_q', v => v * 1e-9, 'nc/m', ''],
+    [String.raw`[μu]C\s*\/\s*m\b`, 'lambda_q', v => v * 1e-6, 'uc/m', ''],
+    [String.raw`mC\s*\/\s*m\b`, 'lambda_q', v => v * 1e-3, 'mc/m', ''],
+    [String.raw`C\s*\/\s*m\b`, 'lambda_q', v => v, 'c/m', ''],
+    [String.raw`C\s*\*\s*m\b`, 'dipole', v => v, 'cm_dip', ''],
+    [String.raw`J\s*\/\s*T\b`, 'magmom', v => v, 'j/t', ''],
+    [String.raw`kg\s*\/\s*m\^3\b`, 'density', v => v, 'kg/m3', ''],
+    [String.raw`g\s*\/\s*cm\^3\b`, 'density', v => v * 1e3, 'g/cm3', ''],
+    [String.raw`kg\s*\/\s*s\b`, 'damping', v => v, 'kg/s', ''],
+    [String.raw`kg\s*\*?\s*m\^2\b`, 'moi', v => v, 'kgm2', ''],
+    [String.raw`kN\s*\*\s*m\b`, 'torque', v => v * 1e3, 'knm', ''],
+    [String.raw`N\s*\*\s*m\b`, 'torque', v => v, 'nm', ''],
+    [String.raw`mT\s*\/\s*s\b`, 'dbdt', v => v * 1e-3, 'mt/s', ''],
+    [String.raw`T\s*\/\s*s\b`, 'dbdt', v => v, 't/s', ''],
+    [String.raw`rad\s*\/\s*s\^2\b`, 'angacc', v => v, 'rad/s2', ''],
+    [String.raw`mrad\s*\/\s*s\b(?!\s*\^)`, 'angvel', v => v * 1e-3, 'mrad/s', ''],
+    [String.raw`rad\s*\/\s*s\b(?!\s*\^)`, 'angvel', v => v, 'rad/s', ''],
+    [String.raw`cm\s*\/\s*s\^2\b`, 'accel', v => v * 1e-2, 'cm/s2', ''],
+    [String.raw`m\s*\/\s*s\^2\b|m\s*\/\s*s\s*\/\s*s\b|m\s*\*?\s*s\^-2\b`, 'accel', v => v, 'm/s2', ''],
+    [String.raw`km\s*\/\s*[ht]\b`, 'vel', v => v / 3.6, 'km/h', 'i'],
+    [String.raw`km\s*\/\s*s\b`, 'vel', v => v * 1e3, 'km/s', ''],
+    [String.raw`cm\s*\/\s*s\b`, 'vel', v => v * 1e-2, 'cm/s', ''],
+    [String.raw`mm\s*\/\s*s\b`, 'vel', v => v * 1e-3, 'mm/s', ''],
+    [String.raw`m\s*\/\s*s\b(?!\s*\^)|m\s*\*?\s*s\^-1\b`, 'vel', v => v, 'm/s', ''],
+    [String.raw`rpm\b|omdr\.?\s*\/\s*min\b`, 'rpm', v => v, 'rpm', 'i'],
+    [String.raw`kN\s*\/\s*m\b`, 'springk', v => v * 1e3, 'kn/m', ''],
+    [String.raw`N\s*\/\s*cm\b`, 'springk', v => v * 100, 'n/cm', ''],
+    [String.raw`N\s*\/\s*mm\b`, 'springk', v => v * 1e3, 'n/mm', ''],
+    [String.raw`N\s*\/\s*m\b`, 'springk', v => v, 'n/m', ''],
+    [String.raw`MV\s*\/\s*m\b`, 'efield', v => v * 1e6, 'mv/m', ''],
+    [String.raw`k(?:V\s*\/\s*m|N\s*\/\s*C)\b`, 'efield', v => v * 1e3, 'kv/m', ''],
+    [String.raw`V\s*\/\s*cm\b`, 'efield', v => v * 100, 'v/cm', ''],
+    [String.raw`(?:V\s*\/\s*m|N\s*\/\s*C)\b`, 'efield', v => v, 'v/m', ''],
+    [String.raw`kJ\s*\/\s*K\b`, 'entropy', v => v * 1e3, 'kj/k', ''],
+    [String.raw`J\s*\/\s*K\b`, 'entropy', v => v, 'j/k', ''],
+    [String.raw`mPa\s*\*?\s*s\b`, 'visc', v => v * 1e-3, 'mpas', ''],
+    [String.raw`Pa\s*\*?\s*s\b`, 'visc', v => v, 'pas', ''],
+    [String.raw`(?:1\s*\/\s*K|\/\s*K|K\^-1|°C\^-1)` + END_W, 'invtemp', v => v, '1/k', ''],
+    [String.raw`s\^-1` + END_W, 'angvel', v => v, '1/s', ''],
+    [String.raw`m\^-3|1\s*\/\s*m\^3` + END_W, 'numdens', v => v, '1/m3', ''],
+    [String.raw`m\^-1|1\s*\/\s*m` + END_W, 'invlen', v => v, '1/m', ''],
+    [String.raw`cm\^3\b(?!\s*\/)`, 'vol', v => v * 1e-6, 'cm3', ''],
+    [String.raw`mm\^3\b(?!\s*\/)`, 'vol', v => v * 1e-9, 'mm3', ''],
+    [String.raw`dm\^3\b(?!\s*\/)`, 'vol', v => v * 1e-3, 'l', ''],
+    [String.raw`m\^3\b(?!\s*\/)`, 'vol', v => v, 'm3', ''],
+    [String.raw`m[Ll]\b`, 'vol', v => v * 1e-6, 'ml', ''],
+    [String.raw`(?:L|liters?|litres?)\b`, 'vol', v => v * 1e-3, 'l', ''],
+    [String.raw`km\^2\b`, 'area', v => v * 1e6, 'km2', ''],
+    [String.raw`cm\^2\b`, 'area', v => v * 1e-4, 'cm2', ''],
+    [String.raw`mm\^2\b`, 'area', v => v * 1e-6, 'mm2', ''],
+    [String.raw`m\^2\b`, 'area', v => v, 'm2', ''],
+    // Pressure / Stress (guard against Pa*m^6/mol^2)
+    [String.raw`GPa\b(?!\s*[/*])`, 'press', v => v * 1e9, 'gpa', ''],
+    [String.raw`MPa\b(?!\s*[/*])`, 'press', v => v * 1e6, 'mpa', ''],
+    [String.raw`kPa\b(?!\s*[/*])`, 'press', v => v * 1e3, 'kpa', ''],
+    [String.raw`Pa\b(?!\s*[/*])`, 'press', v => v, 'pa', ''],
+    [String.raw`atm\b`, 'press', v => v * 101325, 'atm', 'i'],
+    [String.raw`mbar\b`, 'press', v => v * 100, 'mbar', 'i'],
+    [String.raw`bar\b`, 'press', v => v * 1e5, 'bar', 'i'],
+    [String.raw`mmHg\b|torr\b`, 'press', v => v * 133.322368, 'mmhg', 'i'],
+    [String.raw`psi\b`, 'press', v => v * 6894.757, 'psi', 'i'],
+    // Temperature (guard K against K^-1; include "degrees Celsius", "grader Celsius", "deg. C")
+    [String.raw`°\s*C\b(?!\s*\^)|(?:deg\.?|degrees?|grader)\s*(?:C|Celsius)\b|Celsius\b`, 'temp', v => v + 273.15, 'degc', 'i'],
+    [String.raw`(?:K|Kelvin)\b(?!\s*[g/^])`, 'temp', v => v, 'k', ''],
+    // Resistance (use END_W instead of \b because Ω is non-ASCII!)
+    [String.raw`G(?:Ω|ohm)` + END_W, 'resist', v => v * 1e9, 'gohm', ''],
+    [String.raw`M(?:Ω|ohm)` + END_W, 'resist', v => v * 1e6, 'mohm_mega', ''],
+    [String.raw`k(?:Ω|ohm)` + END_W, 'resist', v => v * 1e3, 'kohm', 'i'],
+    [String.raw`m(?:Ω|ohm)` + END_W, 'resist', v => v * 1e-3, 'mohm', ''],
+    [String.raw`(?:Ω|ohm)` + END_W, 'resist', v => v, 'ohm', 'i'],
+    // Force
+    [String.raw`MN\b(?!\s*[/*])`, 'force', v => v * 1e6, 'mn', ''],
+    [String.raw`kN\b(?!\s*[/*])`, 'force', v => v * 1e3, 'kn', ''],
+    [String.raw`mN\b(?!\s*[/*])`, 'force', v => v * 1e-3, 'mn_milli', ''],
+    [String.raw`N\b(?!\s*[/*])`, 'force', v => v, 'n', ''],
+    // Mass (AMU case-insensitive)
+    [String.raw`kg\b(?!\s*[/*])`, 'mass', v => v, 'kg', ''],
+    [String.raw`mg\b(?!\s*[/*])`, 'mass', v => v * 1e-6, 'mg', ''],
+    [String.raw`g\b(?!\s*[/*])`, 'mass', v => v * 1e-3, 'g', ''],
+    [String.raw`(?:tons?|tonnes?)\b`, 'mass', v => v * 1e3, 't', 'i'],
+    [String.raw`(?:AMU|amu|u)\b(?!\s*[/*])`, 'mass', v => v * 1.6605390666e-27, 'u', ''],
+    // Energy (guard all prefixes against /kg, /m^3, /K)
+    [String.raw`GJ\b(?!\s*\/)`, 'energy', v => v * 1e9, 'gj', ''],
+    [String.raw`MJ\b(?!\s*\/)`, 'energy', v => v * 1e6, 'mj', ''],
+    [String.raw`kJ\b(?!\s*\/)`, 'energy', v => v * 1e3, 'kj', ''],
+    [String.raw`mJ\b(?!\s*\/)`, 'energy', v => v * 1e-3, 'mj_milli', ''],
+    [String.raw`J\b(?!\s*\/)`, 'energy', v => v, 'j', ''],
+    [String.raw`GeV\b`, 'energy', v => v * 1.602176634e-10, 'gev', ''],
+    [String.raw`MeV\b`, 'energy', v => v * 1.602176634e-13, 'mev', ''],
+    [String.raw`keV\b`, 'energy', v => v * 1.602176634e-16, 'kev', ''],
+    [String.raw`eV\b`, 'energy', v => v * 1.602176634e-19, 'ev', ''],
+    [String.raw`kWh\b`, 'energy', v => v * 3.6e6, 'kwh', 'i'],
+    [String.raw`kcal\b`, 'energy', v => v * 4184, 'kcal', 'i'],
+    [String.raw`cal\b`, 'energy', v => v * 4.184, 'cal', 'i'],
+    // Power
+    [String.raw`GW\b(?!\s*\/)`, 'power', v => v * 1e9, 'gw', ''],
+    [String.raw`MW\b(?!\s*\/)`, 'power', v => v * 1e6, 'mw', ''],
+    [String.raw`kW\b(?!\s*\/)`, 'power', v => v * 1e3, 'kw', ''],
+    [String.raw`mW\b(?!\s*\/)`, 'power', v => v * 1e-3, 'mw_milli', ''],
+    [String.raw`W\b(?!\s*\/)`, 'power', v => v, 'w', ''],
+    // Moles
+    [String.raw`mmol\b`, 'mol', v => v * 1e-3, 'mmol', ''],
+    [String.raw`mol\b`, 'mol', v => v, 'mol', 'i'],
+    // Charge
+    [String.raw`mC\b(?!\s*[/*])`, 'charge', v => v * 1e-3, 'mc', ''],
+    [String.raw`[μu]C\b(?!\s*[/*])`, 'charge', v => v * 1e-6, 'uc', ''],
+    [String.raw`nC\b(?!\s*[/*])`, 'charge', v => v * 1e-9, 'nc', ''],
+    [String.raw`pC\b(?!\s*[/*])`, 'charge', v => v * 1e-12, 'pc', ''],
+    [String.raw`C\b(?!\s*[/*])`, 'charge', v => v, 'c', ''],
+    // Voltage
+    [String.raw`MV\b(?!\s*\/)`, 'voltage', v => v * 1e6, 'mv_mega', ''],
+    [String.raw`kV\b(?!\s*\/)`, 'voltage', v => v * 1e3, 'kv', ''],
+    [String.raw`mV\b(?!\s*\/)`, 'voltage', v => v * 1e-3, 'mv', ''],
+    [String.raw`[μu]V\b(?!\s*\/)`, 'voltage', v => v * 1e-6, 'uv', ''],
+    [String.raw`V\b(?!\s*\/)`, 'voltage', v => v, 'v', ''],
+    // Current
+    [String.raw`kA\b(?!\s*\/)`, 'current', v => v * 1e3, 'ka', ''],
+    [String.raw`mA\b(?!\s*\/)`, 'current', v => v * 1e-3, 'ma', ''],
+    [String.raw`[μu]A\b(?!\s*\/)`, 'current', v => v * 1e-6, 'ua', ''],
+    [String.raw`nA\b(?!\s*\/)`, 'current', v => v * 1e-9, 'na', ''],
+    [String.raw`A\b(?!\s*\/)`, 'current', v => v, 'a', ''],
+    // Magnetic field
+    [String.raw`mT\b(?!\s*\/)`, 'bfield', v => v * 1e-3, 'mt', ''],
+    [String.raw`[μu]T\b(?!\s*\/)`, 'bfield', v => v * 1e-6, 'ut', ''],
+    [String.raw`nT\b(?!\s*\/)`, 'bfield', v => v * 1e-9, 'nt', ''],
+    [String.raw`(?:T|tesla)\b(?!\s*\/)`, 'bfield', v => v, 't', ''],
+    [String.raw`gauss\b`, 'bfield', v => v * 1e-4, 'gauss', 'i'],
+    // Frequency
+    [String.raw`GHz\b`, 'freq', v => v * 1e9, 'ghz', 'i'],
+    [String.raw`MHz\b`, 'freq', v => v * 1e6, 'mhz', 'i'],
+    [String.raw`kHz\b`, 'freq', v => v * 1e3, 'khz', 'i'],
+    [String.raw`Hz\b`, 'freq', v => v, 'hz', 'i'],
+    // Angle (canonical = deg; guard "grader" against "grader Celsius")
+    [String.raw`°(?!\s*[CFK]\b)|deg(?:rees?)?\b(?!\.?\s*(?:C|F|K|Celsius)\b)|grader\b(?!\s*(?:C|Celsius)\b)`, 'angle', v => v, 'deg', 'i'],
+    [String.raw`rad\b(?!\s*\/)`, 'angle', v => v * 180 / Math.PI, 'rad', ''],
+    [String.raw`rev(?:olutions?)?\b`, 'angle', v => v * 360, 'rev', 'i'],
+    // Length / Position
+    [String.raw`km\b(?!\s*[/*^])`, 'pos', v => v * 1e3, 'km', ''],
+    [String.raw`cm\b(?!\s*[/*^])`, 'pos', v => v * 1e-2, 'cm', ''],
+    [String.raw`mm\b(?!\s*[/*^])`, 'pos', v => v * 1e-3, 'mm', ''],
+    [String.raw`[μu]m\b(?!\s*[/*^])`, 'pos', v => v * 1e-6, 'um', ''],
+    [String.raw`nm\b(?!\s*[/*^])`, 'pos', v => v * 1e-9, 'nm', ''],
+    [String.raw`pm\b(?!\s*[/*^])`, 'pos', v => v * 1e-12, 'pm', ''],
+    [String.raw`AU\b`, 'pos', v => v * 1.495978707e11, 'au', ''],
+    [String.raw`m\b(?!\s*(?:\/|\^|\*\s*s))`, 'pos', v => v, 'm', ''],
+    // Time (includes Danish "sekunder"/"sek")
+    [String.raw`ms\b(?!\s*\/)`, 'time', v => v * 1e-3, 'ms', ''],
+    [String.raw`[μu]s\b(?!\s*\/)`, 'time', v => v * 1e-6, 'us', ''],
+    [String.raw`ns\b(?!\s*\/)`, 'time', v => v * 1e-9, 'ns', ''],
+    [String.raw`(?:min(?:utes?|utter)?)\b`, 'time', v => v * 60, 'min', 'i'],
+    [String.raw`(?:hours?|timer)\b`, 'time', v => v * 3600, 'h', 'i'],
+    [String.raw`(?:days?|døgn|doegn)\b`, 'time', v => v * 86400, 'day', 'i'],
+    [String.raw`(?:years?|yr|år)\b`, 'time', v => v * 31557600, 'yr', 'i'],
+    [String.raw`(?:s|sec(?:onds?)?|sek(?:under)?)\b(?!\s*[\/^])`, 'time', v => v, 's', ''],
+    // Percentage
+    [String.raw`%`, 'pct', v => v, 'pct', ''],
+  ].map(([u, dim, toSI, code, flags]) => [new RegExp(NUM_PART + '(?:' + u + ')', 'g' + flags), dim, toSI, code]);
+
+  // ---- Infer preceding symbol (case-preserved + lowercase) & local prose role ----
+  function inferContext(s, start, end, dim) {
+    const before = s.slice(Math.max(0, start - 36), start);
+    const after = s.slice(end, Math.min(s.length, end + 16));
+    const win = (before + ' ' + after).toLowerCase();
+    const befLow = before.toLowerCase();
+
+    // Direct symbol assignment immediately before: "m_1 = ", "M = ", "I = ", "i = ", "ΔT = "
+    let rawSymbol = null, symbol = null;
+    const symM = before.match(/(?:^|[^A-Za-z0-9_])((?:Δ|delta\s*)?[A-Za-zμθφωαγρσητ](?:_[A-Za-z0-9]{1,3}|[012])?)\s*(?:=|≈|is)\s*$/);
+    if (symM) {
+      rawSymbol = symM[1].replace(/[\s_]/g, '');
+      symbol = rawSymbol.toLowerCase();
+    }
+
+    const roles = new Set();
+    if (/\b(?:initial|initially|start|starts|starting|before|at t\s*=\s*0|orig|begyndelses|fra start|from|fra)\s*(?:a\s+|an\s+|the\s+|en\s+|et\s+)?(?:[a-z]+\s+(?:of|på)\s+)?$/.test(befLow) || /\b(?:initial|initially|begyndelses)\b/.test(befLow)) roles.add('initial');
+    if (/\b(?:final|finally|after|reaches|ends|slut|to|til|over|lands?\s+on)\s*(?:a\s+|an\s+|the\s+|en\s+|et\s+)?(?:[a-z]+\s+(?:of|på)\s+)?$/.test(befLow) || /\b(?:final|finally|reaches|slut|lands?\s+on)\b/.test(befLow)) roles.add('final');
+    // Tight 20-char window for hot/cold so adjacent sink & source don't cross-contaminate
+    const nearTemp = (s.slice(Math.max(0, start - 22), start) + ' ' + after).toLowerCase();
+    if (/\b(?:hot|warm|varm|varme|high(?:er)?\s+temp|hob|heater|absorbs?|takes?\s+in)\b/.test(nearTemp) || (dim === 'temp' && /\bsource\b/.test(nearTemp))) roles.add('hot');
+    if (/\b(?:cold|cool|kold|sink|low(?:er)?\s+temp|freezer|fridge|rejects?|removes?|waste\s+heat|exhaust)\b/.test(nearTemp)) roles.add('cold');
+    if ((dim === 'energy' || dim === 'power') && /\b(?:outputs?|mechanical\s+power|work\s+done|delivers?)\b/.test(befLow)) roles.add('work_out');
+    if (dim === 'mass') {
+      const nearM = s.slice(Math.max(0, start - 22), Math.min(s.length, end + 16)).toLowerCase();
+      if (rawSymbol === 'M' || /\b(?:planet|star|stjerne|earth|jorden|sun|solen|central)\b/.test(befLow)) roles.add('central');
+      else if (/\b(?:satellite|satellit|rocket|raket|spacecraft|probe|orbiting)\b/.test(nearM)) roles.add('sat');
+    }
+    if (/\b(?:static|statisk)\b/.test(befLow)) roles.add('static');
+    if (/\b(?:kinetic|kinetisk|sliding|glidende)\b/.test(befLow)) roles.add('kinetic');
+    if (dim === 'pos') {
+      if (/\b(?:diameter|diametre)\b/.test(befLow)) roles.add('diameter');
+      if (/\b(?:radius|radii)\b/.test(befLow)) roles.add('radius');
+      if (/\b(?:height|altitude|above|hoejde|højde|cliff|tower|roof|drop(?:ped)?\s+from)\b/.test(befLow)) roles.add('height');
+      if (/\b(?:length|long|laengde|længde|wire|rod|beam|ladder|string|rope)\b/.test(befLow)) roles.add('length');
+      if (/\b(?:distance|apart|away|far|travel|stopping|runway|range|afstand|vejlaengde)\b/.test(befLow)) roles.add('distance');
+      if (/\b(?:thick(?:ness)?|tykkelse)\b/.test(befLow)) roles.add('thickness');
+      if (/\b(?:width|wide|bredde)\b/.test(befLow)) roles.add('width');
+    }
+    if (/\b(?:first|1st|første|foerste|top|object\s*1|mass\s*1|block\s*1|car\s*1|cart\s*1)\b/.test(befLow)) roles.add('index1');
+    if (/\b(?:second|2nd|anden|andet|bottom|hanging|object\s*2|mass\s*2|block\s*2|car\s*2|cart\s*2)\b/.test(befLow)) roles.add('index2');
+    if (dim === 'pct' && /\b(?:decreas|reduc|drop|compress|less|smaller|mindsk|mindre|fald|reduk)\w*\b/.test(win)) roles.add('neg_delta');
+    if (dim === 'pct' && /\b(?:efficien|virkningsgrad)\w*\b/.test(win)) roles.add('eff_pct');
+    if (dim === 'temp' && (/\b(?:change|difference|increase|decrease|rise|rises|drop|drops|heated\s+by|cooled\s+by|warms?\s+by|temperatur(?:ændring|forskel|stigning|fald)|(?:opvarmes|afkøles|stiger|falder)\s+(?:det\s+|den\s+)?med)\b/.test(befLow) || (symbol && (symbol === 'δt' || symbol === 'deltat')))) {
+      roles.add('delta');
+    }
+    if (dim === 'accel' && /\b(?:decelerat|retard|braking|slow(?:s|ing)?\s+down)\w*\b/.test(befLow)) roles.add('neg_sign');
+    if (dim === 'vel' && /\b(?:moving\s+left|to\s+the\s+left|opposite\s+direction|mod\s+venstre)\b/.test(befLow)) roles.add('neg_sign');
+    if (dim === 'angle' && /\b(?:below\s+(?:the\s+)?horizontal|under\s+vandret)\b/.test((before + ' ' + s.slice(end, Math.min(s.length, end + 28))).toLowerCase())) roles.add('neg_sign');
+
+    // Derive roles from explicit symbol (guarded by physical dimension!)
+    if (symbol) {
+      if (/^[a-z]0$/.test(symbol) || symbol === 'vi') roles.add('initial');
+      if (/^[a-z]f$/.test(symbol) && dim !== 'latent') roles.add('final');
+      if (/^[a-z]1$/.test(symbol)) roles.add('index1');
+      if (/^[a-z]2$/.test(symbol)) roles.add('index2');
+      if (symbol === 'th' || symbol === 'qh') roles.add('hot');
+      if (symbol === 'tc' || symbol === 'qc') roles.add('cold');
+      if (symbol === 'μs' || symbol === 'mus') roles.add('static');
+      if (symbol === 'μk' || symbol === 'muk') roles.add('kinetic');
+      if (dim === 'pos') {
+        if (symbol === 'r') roles.add('radius');
+        if (symbol === 'h' || symbol === 'y0' || symbol === 'y') roles.add('height');
+        if (symbol === 'l') roles.add('length');
+      }
+    }
+    return { rawSymbol, symbol, roles };
+  }
+
+  // ---- Stage 1: Extract all physical quantities from stem (setup + ask, never MCQ options) ----
+  function extractQuantities(rawQuestion) {
+    const s = prepStem(rawQuestion);
+    const claimed = [];
+    const overlaps = (a, b) => claimed.some(([x, y]) => a < y && b > x);
+    const out = [];
+
+    // 1. Number + Unit matches (compound before simple)
+    for (const [re, dim, toSI, rawUnit] of UNIT_SPECS) {
+      re.lastIndex = 0;
+      let m;
+      while ((m = re.exec(s)) !== null) {
+        const start = m.index, end = start + m[0].length;
+        if (overlaps(start, end)) continue;
+        // Skip stray MCQ letter "0 G)" (only when ')' follows without an opening '(' nearby)
+        if (s[end] === ')' && !s.slice(Math.max(0, start - 28), start).includes('(')) continue;
+        // Skip unit conversion definitions like "1 AMU = 1.661e-27 kg"
+        const beforeShort = s.slice(Math.max(0, start - 16), start);
+        if (/\b1\s*(?:AMU|amu|u|eV|atm|bar|cal)\s*=\s*$/i.test(beforeShort)) continue;
+        if (/^\s*=\s*\d/.test(s.slice(end, end + 12)) && rawUnit === 'u' && m[1] === '1') continue;
+
+        const rawVal = parseFloat(m[1]);
+        if (!Number.isFinite(rawVal)) continue;
+
+        // Guard algebraic multiples without space ("4m", "2T") when single-letter unit is glued to digit
+        // except common typed forms ("300K", "5A", "50g", "20cm", "3uC", "450mT")
+        const matchStr = m[0];
+        if ((rawUnit === 'm' || rawUnit === 't') && /^\d+[mT]$/.test(matchStr.trim())) continue;
+
+        const unc = m[2] !== undefined ? parseFloat(m[2]) : null;
+        const ctx = inferContext(s, start, end, dim);
+
+        // Skip gravitational constant declarations ("g = 9.82 m/s²", "gravitational acceleration 9.81 m/s²")
+        if (dim === 'accel') {
+          const nearG = s.slice(Math.max(0, start - 32), start).toLowerCase();
+          if (ctx.symbol === 'g' || /\b(?:gravitational\s+accel|gravity|tyngdeaccel)\w*\b/.test(nearG)) {
+            claimed.push([start, end]);
+            continue;
+          }
+        }
+
+        // Reinterpret "5 g" / "8500 g" in acceleration context as g-force acceleration, not grams!
+        let effDim = dim, effUnit = rawUnit, siVal = toSI(rawVal);
+        if (dim === 'mass' && rawUnit === 'g') {
+          const nearA = (s.slice(Math.max(0, start - 28), start) + ' ' + s.slice(end, end + 16)).toLowerCase();
+          if (ctx.symbol === 'ac' || ctx.symbol === 'a' || /\b(?:accelerat|centripetal|g-force|centrifuge|decelerat)\w*\b/.test(nearA)) {
+            effDim = 'accel';
+            effUnit = 'g_acc';
+            siVal = rawVal * 9.82;
+          }
+        }
+
+        // Temperature difference ΔT in °C: NO +273.15 offset!
+        if (effDim === 'temp' && effUnit === 'degc' && ctx.roles.has('delta')) {
+          siVal = rawVal;
+        }
+        // Negative sign for decreases / decelerations / below horizontal
+        if ((effDim === 'pct' && ctx.roles.has('neg_delta') && siVal > 0) ||
+            (ctx.roles.has('neg_sign') && siVal > 0)) {
+          siVal = -siVal;
+        }
+
+        claimed.push([start, end]);
+        out.push({
+          dim: effDim,
+          siVal,
+          rawVal: ctx.roles.has('neg_sign') && rawVal > 0 ? -rawVal : rawVal,
+          rawUnit: effUnit,
+          tempC: effUnit === 'degc' ? rawVal : null,
+          unc,
+          rawSymbol: ctx.rawSymbol,
+          symbol: ctx.symbol,
+          roles: ctx.roles,
+          implicit: false,
+          pos: start,
+          rawText: matchStr.trim(),
+        });
+      }
+    }
+
+    // 2. Dimensionless named / symbol-assigned quantities (μ_s, μ_k, μ, γ, C_D, e, COP, turns N, ratios)
+    const DIMLESS = [
+      [/(?:μ_?s|mu_?s)\s*(?:=|≈|is)?\s*(\d+(?:\.\d*)?)(?![eE][-+]?\d)/gi, 'mu', 'mus', ['static']],
+      [/(?:μ_?k|mu_?k)\s*(?:=|≈|is)?\s*(\d+(?:\.\d*)?)(?![eE][-+]?\d)/gi, 'mu', 'muk', ['kinetic']],
+      [/\bstatic\s+friction(?:\s+coeff(?:icient)?)?(?:\s+(?:is|of|=|på))?\s*(\d+(?:\.\d*)?)/gi, 'mu', 'mus', ['static']],
+      [/\bkinetic\s+friction(?:\s+coeff(?:icient)?)?(?:\s+(?:is|of|=|på))?\s*(\d+(?:\.\d*)?)/gi, 'mu', 'muk', ['kinetic']],
+      [/(?:(?:coefficient\s+of\s+friction|friction\s+coefficient|friktionskoefficient\w*)\s*(?:is|of|=|på)?\s*|(?:^|[^A-Za-z])μ\s*(?:=|≈)\s*)(\d+(?:\.\d*)?)(?![eE][-+]?\d)/gi, 'mu', 'mu', []],
+      [/(?:γ|gamma)\s*(?:=|≈)\s*(\d+(?:\.\d*)?)/gi, 'gamma', 'gamma', []],
+      [/(?:C_?D|drag\s+coeff(?:icient)?)\s*(?:=|≈|is|of)?\s*(\d+(?:\.\d*)?)/gi, 'cd', 'cd', []],
+      [/\bemissivity\s*(?:e\s*)?(?:=|≈|is|of)?\s*(\d+(?:\.\d*)?)/gi, 'emiss', 'e', []],
+      [/\b(?:restitution\s*(?:coeff(?:icient)?)?\s*(?:e\s*)?(?:=|≈|is|of)?)\s*(0(?:\.\d+)?|1(?:\.0+)?)(?!\.\d)/gi, 'restitution', 'e', []],
+      [/\b(?:efficien\w*|virkningsgrad\w*)\s*(?:e\s*)?(?:=|≈|is|of|på)?\s*(0\.\d+)(?!\.\d|%)/gi, 'cop', 'eff', ['eff_frac']],
+      [/\b(?:COP|K_?[RP])\s*(?:=|≈|is|of|på)?\s*(\d+(?:\.\d*)?)(?!\.\d)/gi, 'cop', 'cop', []],
+      [/\bcompression\s+ratio\s*(?:r\s*)?(?:=|≈|is|of)?\s*(\d+(?:\.\d*)?)/gi, 'comp_r', 'r', []],
+      [/\bcutoff\s+ratio\s*(?:r_?c\s*)?(?:=|≈|is|of)?\s*(\d+(?:\.\d*)?)/gi, 'cutoff_rc', 'rc', []],
+      [/(?:χ|chi|susceptibility)\s*(?:=|≈|is|of)?\s*(-?\d+(?:\.\d*)?(?:[eE][-+]?\d+)?)/gi, 'chi', 'chi', []],
+      [/\b(\d+)\s*[-]?\s*(?:turns?|loops?|windings?|vindinger)\b/gi, 'count', 'n', []],
+      [/(?:^|[^A-Za-z])N\s*=\s*(\d+)\b/g, 'count', 'n', []],
+      [/\bV_?2\s*\/\s*V_?1\s*=\s*(\d+(?:\.\d*)?)/gi, 'vratio', 'vratio', []],
+      [/\bp_?2\s*\/\s*p_?1\s*=\s*(\d+(?:\.\d*)?)/gi, 'pratio', 'pratio', []],
+    ];
+    for (const [re, dim, sym, roleArr] of DIMLESS) {
+      re.lastIndex = 0;
+      let m;
+      while ((m = re.exec(s)) !== null) {
+        const start = m.index, end = start + m[0].length;
+        if (overlaps(start, end)) continue;
+        const val = parseFloat(m[1]);
+        if (!Number.isFinite(val)) continue;
+        claimed.push([start, end]);
+        out.push({
+          dim, siVal: val, rawVal: val, rawUnit: '', tempC: null, unc: null,
+          rawSymbol: sym, symbol: sym, roles: new Set(roleArr), implicit: false, pos: start, rawText: m[0].trim(),
+        });
+      }
+    }
+
+    // 3. Implicit physics zeros & keywords from prose
+    const low = s.toLowerCase();
+    if (/\b(?:starts?\s+from\s+rest|from\s+rest|initially\s+at\s+rest|released\s+from\s+rest|is\s+stationary|står\s+stille|fra\s+hvile|start(?:er)?\s+fra\s+hvile|dropped\s+from)\b/.test(low)) {
+      out.push({ dim: 'vel', siVal: 0, rawVal: 0, rawUnit: 'm/s', tempC: null, unc: null, rawSymbol: 'v0', symbol: 'v0', roles: new Set(['initial']), implicit: true, pos: 99990, rawText: 'from rest (0 m/s)' });
+      out.push({ dim: 'angvel', siVal: 0, rawVal: 0, rawUnit: 'rad/s', tempC: null, unc: null, rawSymbol: 'ω0', symbol: 'ω0', roles: new Set(['initial']), implicit: true, pos: 99990, rawText: 'from rest (0 rad/s)' });
+    }
+    if (/\b(?:comes?\s+to\s+(?:a\s+)?(?:complete\s+)?(?:stop|rest)|brought\s+to\s+(?:a\s+)?(?:stop|rest)|to\s+a\s+(?:complete\s+)?stop|til\s+(?:standsning|stilstand)|stanser)\b/.test(low)) {
+      out.push({ dim: 'vel', siVal: 0, rawVal: 0, rawUnit: 'm/s', tempC: null, unc: null, rawSymbol: 'v', symbol: 'v', roles: new Set(['final']), implicit: true, pos: 99991, rawText: 'stops (0 m/s)' });
+      out.push({ dim: 'angvel', siVal: 0, rawVal: 0, rawUnit: 'rad/s', tempC: null, unc: null, rawSymbol: 'ω', symbol: 'ω', roles: new Set(['final']), implicit: true, pos: 99991, rawText: 'stops (0 rad/s)' });
+    }
+    if (/\b(?:frictionless|smooth|glat|gnidningsfri\w*|friktionsfri\w*|(?:no|zero|without|ingen|uden)\s+(?:friction|friktion|gnidning))\b/.test(low)) {
+      out.push({ dim: 'mu', siVal: 0, rawVal: 0, rawUnit: '', tempC: null, unc: null, rawSymbol: 'μs', symbol: 'mus', roles: new Set(['static']), implicit: true, pos: 99992, rawText: 'frictionless (0)' });
+      out.push({ dim: 'mu', siVal: 0, rawVal: 0, rawUnit: '', tempC: null, unc: null, rawSymbol: 'μk', symbol: 'muk', roles: new Set(['kinetic']), implicit: true, pos: 99993, rawText: 'frictionless (0)' });
+    }
+    if (/\b(?:constant\s+(?:speed|velocity)|konstant\s+(?:fart|hastighed))\b/.test(low)) {
+      out.push({ dim: 'accel', siVal: 0, rawVal: 0, rawUnit: 'm/s2', tempC: null, unc: null, rawSymbol: 'a', symbol: 'a', roles: new Set(['target']), implicit: true, pos: 99994, rawText: 'constant v (a=0)' });
+    }
+    if (/\b(?:stick\s+together|sticks\s+together|lock\s+together|perfectly\s+inelastic|embeds?\s+in|hænger\s+sammen|fuldstændig\s+uelastisk)\b/.test(low)) {
+      out.push({ dim: 'restitution', siVal: 0, rawVal: 0, rawUnit: '', tempC: null, unc: null, rawSymbol: 'e', symbol: 'e', roles: new Set(), implicit: true, pos: 99995, rawText: 'inelastic (e=0)' });
+    } else if (/\b(?:elastic\s+collision|elastisk\s+stød)\b/.test(low)) {
+      out.push({ dim: 'restitution', siVal: 1, rawVal: 1, rawUnit: '', tempC: null, unc: null, rawSymbol: 'e', symbol: 'e', roles: new Set(), implicit: true, pos: 99995, rawText: 'elastic (e=1)' });
+    }
+
+    out.sort((a, b) => a.pos - b.pos);
+    return out;
+  }
+
+  // ---- Target unit conversion: SI -> field's expected unit ----
+  const FROM_SI = {
+    m: v => v, km: v => v / 1e3, cm: v => v * 1e2, mm: v => v * 1e3, um: v => v * 1e6, nm: v => v * 1e9, pm: v => v * 1e12, au: v => v / 1.495978707e11,
+    'm/s': v => v, 'km/h': v => v * 3.6, 'cm/s': v => v * 100, 'mm/s': v => v * 1e3, 'km/s': v => v / 1e3,
+    'm/s2': v => v, 'cm/s2': v => v * 100, g_acc: v => v / 9.82,
+    s: v => v, ms: v => v * 1e3, us: v => v * 1e6, ns: v => v * 1e9, min: v => v / 60, h: v => v / 3600, day: v => v / 86400, yr: v => v / 31557600,
+    kg: v => v, g: v => v * 1e3, mg: v => v * 1e6, t: v => v / 1e3, u: v => v / 1.6605390666e-27,
+    n: v => v, kn: v => v / 1e3, mn: v => v / 1e6,
+    j: v => v, kj: v => v / 1e3, mj: v => v / 1e6, gj: v => v / 1e9, ev: v => v / 1.602176634e-19, kev: v => v / 1.602176634e-16, mev: v => v / 1.602176634e-13,
+    w: v => v, kw: v => v / 1e3, mw: v => v / 1e6, gw: v => v / 1e9,
+    pa: v => v, kpa: v => v / 1e3, mpa: v => v / 1e6, gpa: v => v / 1e9, atm: v => v / 101325, bar: v => v / 1e5, mmhg: v => v / 133.322368, psi: v => v / 6894.757,
+    m3: v => v, l: v => v * 1e3, ml: v => v * 1e6, cm3: v => v * 1e6,
+    m2: v => v, cm2: v => v * 1e4, mm2: v => v * 1e6,
+    k: v => v, degc: v => v - 273.15,
+    mol: v => v, mmol: v => v * 1e3,
+    c: v => v, mc: v => v * 1e3, uc: v => v * 1e6, nc: v => v * 1e9, pc: v => v * 1e12,
+    v: v => v, kv: v => v / 1e3, mv: v => v * 1e3,
+    a: v => v, ka: v => v / 1e3, ma: v => v * 1e3, ua: v => v * 1e6,
+    t_bfield: v => v, mt: v => v * 1e3, ut: v => v * 1e6, gauss: v => v * 1e4,
+    ohm: v => v, kohm: v => v / 1e3, mohm_mega: v => v / 1e6,
+    hz: v => v, khz: v => v / 1e3, mhz: v => v / 1e6, ghz: v => v / 1e9,
+    deg: v => v, rad: v => v * Math.PI / 180, rev: v => v / 360,
+    'n/m': v => v, 'kn/m': v => v / 1e3, 'v/m': v => v, 'kv/m': v => v / 1e3,
+    'j/k': v => v, 'w/mk': v => v, 'j/kgk': v => v, 'kj/kg': v => v / 1e3, 'j/kg': v => v,
+    'g/mol': v => v, 'kg/mol': v => v / 1e3, '1/k': v => v, '1/s': v => v, '1/m3': v => v, '1/m': v => v,
+    'kg/m3': v => v, 'g/cm3': v => v / 1e3, 'kg/s': v => v, 'mj/m3': v => v / 1e6, 'ohmm': v => v,
+    'c/m2': v => v, 'uc/m2': v => v * 1e6, 'c/m': v => v, 'uc/m': v => v * 1e6, 'cm_dip': v => v, 'j/t': v => v,
+    'kgm2': v => v, 'nm': v => v, 'pas': v => v, 't/s': v => v, 'rad/s': v => v, 'rad/s2': v => v,
+    'pam6/mol2': v => v, 'm3/mol': v => v, rpm: v => v, pct: v => v, '': v => v,
+  };
+
+  const PRETTY_UNIT = {
+    m: 'm', km: 'km', cm: 'cm', mm: 'mm', um: 'μm', nm: 'nm', pm: 'pm', au: 'AU',
+    'm/s': 'm/s', 'km/h': 'km/h', 'cm/s': 'cm/s', 'mm/s': 'mm/s', 'km/s': 'km/s',
+    'm/s2': 'm/s²', 'cm/s2': 'cm/s²', g_acc: 'g',
+    s: 's', ms: 'ms', us: 'μs', ns: 'ns', min: 'min', h: 'h', day: 'days', yr: 'yr',
+    kg: 'kg', g: 'g', mg: 'mg', t: 't', u: 'u',
+    n: 'N', kn: 'kN', mn: 'MN',
+    j: 'J', kj: 'kJ', mj: 'MJ', gj: 'GJ', ev: 'eV', kev: 'keV', mev: 'MeV',
+    w: 'W', kw: 'kW', mw: 'MW', gw: 'GW',
+    pa: 'Pa', kpa: 'kPa', mpa: 'MPa', gpa: 'GPa', atm: 'atm', bar: 'bar', mmhg: 'mmHg', psi: 'psi',
+    m3: 'm³', l: 'L', ml: 'mL', cm3: 'cm³', m2: 'm²', cm2: 'cm²', mm2: 'mm²',
+    k: 'K', degc: '°C', mol: 'mol', mmol: 'mmol',
+    c: 'C', mc: 'mC', uc: 'μC', nc: 'nC', pc: 'pC',
+    v: 'V', kv: 'kV', mv: 'mV', a: 'A', ka: 'kA', ma: 'mA', ua: 'μA',
+    t_bfield: 'T', mt: 'mT', ut: 'μT', gauss: 'G',
+    ohm: 'Ω', kohm: 'kΩ', mohm_mega: 'MΩ',
+    hz: 'Hz', khz: 'kHz', mhz: 'MHz', ghz: 'GHz',
+    deg: '°', rad: 'rad', rev: 'rev', pct: '%',
+    'n/m': 'N/m', 'kn/m': 'kN/m', 'v/m': 'V/m', 'kv/m': 'kV/m',
+    'j/k': 'J/K', 'w/mk': 'W/(m·K)', 'j/kgk': 'J/(kg·K)', 'kj/kg': 'kJ/kg', 'j/kg': 'J/kg',
+    'g/mol': 'g/mol', 'kg/mol': 'kg/mol', '1/k': '1/K', '1/s': 's⁻¹', '1/m3': 'm⁻³', '1/m': 'm⁻¹',
+    'kg/m3': 'kg/m³', 'g/cm3': 'g/cm³', 'kg/s': 'kg/s', 'mj/m3': 'MJ/m³', 'ohmm': 'Ω·m',
+    'c/m2': 'C/m²', 'uc/m2': 'μC/m²', 'c/m': 'C/m', 'uc/m': 'μC/m', 'cm_dip': 'C·m', 'j/t': 'J/T',
+    kgm2: 'kg·m²', nm: 'N·m', pas: 'Pa·s', 't/s': 'T/s', 'rad/s': 'rad/s', 'rad/s2': 'rad/s²',
+    'pam6/mol2': 'Pa·m⁶/mol²', 'm3/mol': 'm³/mol', rpm: 'rpm', '': '',
+  };
+
+  function cleanNum(x) {
+    if (!Number.isFinite(x)) return '';
+    if (x === 0) return '0';
+    return String(Number(x.toPrecision(7)));
+  }
+
+  // Parse a single unit label string — preserves compound parens like J/(kg·K) and W/(m·K)!
+  function parseFieldUnit(uRaw) {
+    let u = String(uRaw || '').replace(/\$[^$]*\$/g, ' ').replace(/µ/g, 'μ');
+    // Convert negative superscripts BEFORE positive ones so m⁻³ -> m^-3 (not m⁻^3!)
+    u = u.replace(/⁻¹/g, '^-1').replace(/⁻²/g, '^-2').replace(/⁻³/g, '^-3')
+      .replace(/²/g, '^2').replace(/³/g, '^3').replace(/⁶/g, '^6')
+      .replace(/[·⋅]/g, '*').trim();
+    // Strip trailing note parens like "(opt)", "(blank = solve)", "(Cu=0.0039)" — NOT denominator parens "/(kg*K)"!
+    u = u.replace(/(?<!\/)\s*\([^)]*\)/g, ' ').replace(/\bopt(?:ional)?\b.*$/i, '').replace(/→.*$/, '').trim();
+    if (!u) return null;
+    const tests = [
+      [/^Pa\*?m\^6\/mol\^2$/i, 'vdw_a', 'pam6/mol2'],
+      [/^m\^3\/mol$/i, 'vdw_b', 'm3/mol'],
+      [/^W\s*\/\s*\(?m\*?K\)?$/i, 'thermcond', 'w/mk'],
+      [/^J\s*\/\s*\(?kg\*?K\)?$/i, 'specheat', 'j/kgk'],
+      [/^kJ\s*\/\s*kg$/i, 'latent', 'kj/kg'],
+      [/^J\s*\/\s*kg$/i, 'latent', 'j/kg'],
+      [/^kg\s*\/\s*mol$/i, 'molarmass', 'kg/mol'],
+      [/^g\s*\/\s*mol$/i, 'molarmass', 'g/mol'],
+      [/^MJ\s*\/\s*m\^3$/i, 'edens', 'mj/m3'],
+      [/^(?:Ω|ohm)\*?m$/i, 'resistivity', 'ohmm'],
+      [/^[μu]C\s*\/\s*m\^2$/i, 'sigma', 'uc/m2'],
+      [/^C\s*\/\s*m\^2$/i, 'sigma', 'c/m2'],
+      [/^[μu]C\s*\/\s*m$/i, 'lambda_q', 'uc/m'],
+      [/^C\s*\/\s*m$/i, 'lambda_q', 'c/m'],
+      [/^C\*m$/i, 'dipole', 'cm_dip'],
+      [/^J\s*\/\s*T$/i, 'magmom', 'j/t'],
+      [/^kg\s*\/\s*m\^3$/i, 'density', 'kg/m3'],
+      [/^g\s*\/\s*cm\^3$/i, 'density', 'g/cm3'],
+      [/^kg\s*\/\s*s$/i, 'damping', 'kg/s'],
+      [/^kg\*?m\^2$/i, 'moi', 'kgm2'],
+      [/^N\*m$/i, 'torque', 'nm'],
+      [/^T\s*\/\s*s$/i, 'dbdt', 't/s'],
+      [/^rad\s*\/\s*s\^2$/i, 'angacc', 'rad/s2'],
+      [/^rad\s*\/\s*s$/i, 'angvel', 'rad/s'],
+      [/^m\s*\/\s*s\^2$/i, 'accel', 'm/s2'],
+      [/^cm\s*\/\s*s\^2$/i, 'accel', 'cm/s2'],
+      [/^g$/i, null, null], // handled below with case sensitivity
+      [/^km\s*\/\s*s$/i, 'vel', 'km/s'],
+      [/^km\s*\/\s*h$/i, 'vel', 'km/h'],
+      [/^cm\s*\/\s*s$/i, 'vel', 'cm/s'],
+      [/^m\s*\/\s*s$/i, 'vel', 'm/s'],
+      [/^rpm$/i, 'rpm', 'rpm'],
+      [/^kN\s*\/\s*m$/i, 'springk', 'kn/m'],
+      [/^N\s*\/\s*m$/i, 'springk', 'n/m'],
+      [/^kV\s*\/\s*m$/i, 'efield', 'kv/m'],
+      [/^(?:V\s*\/\s*m|N\s*\/\s*C)$/i, 'efield', 'v/m'],
+      [/^J\s*\/\s*K$/i, 'entropy', 'j/k'],
+      [/^Pa\*?s$/i, 'visc', 'pas'],
+      [/^(?:1\/K|K\^-1)$/i, 'invtemp', '1/k'],
+      [/^(?:1\/s|s\^-1)$/i, 'angvel', '1/s'],
+      [/^(?:1\/m\^3|m\^-3)$/i, 'numdens', '1/m3'],
+      [/^(?:1\/m|m\^-1)$/i, 'invlen', '1/m'],
+      [/^m\^3$/i, 'vol', 'm3'],
+      [/^cm\^3$/i, 'vol', 'cm3'],
+      [/^mL$/i, 'vol', 'ml'],
+      [/^L$/i, 'vol', 'l'],
+      [/^m\^2$/i, 'area', 'm2'],
+      [/^cm\^2$/i, 'area', 'cm2'],
+      [/^GPa$/, 'press', 'gpa'],
+      [/^MPa$/, 'press', 'mpa'],
+      [/^kPa$/i, 'press', 'kpa'],
+      [/^Pa$/i, 'press', 'pa'],
+      [/^atm$/i, 'press', 'atm'],
+      [/^bar$/i, 'press', 'bar'],
+      [/^(?:mmHg|Torr)(?:\s*\/\s*Torr)?$/i, 'press', 'mmhg'],
+      [/^psi$/i, 'press', 'psi'],
+      [/^°C$/i, 'temp', 'degc'],
+      [/^K$/, 'temp', 'k'],
+      [/^(?:K\s+or\s+°C|°C\s+or\s+K)$/i, 'temp', 'k'],
+      [/^MN$/, 'force', 'mn'],
+      [/^kN$/i, 'force', 'kn'],
+      [/^N$/, 'force', 'n'],
+      [/^kg$/i, 'mass', 'kg'],
+      [/^t$/, 'mass', 't'],
+      [/^MeV$/, 'energy', 'mev'],
+      [/^keV$/i, 'energy', 'kev'],
+      [/^eV$/i, 'energy', 'ev'],
+      [/^MJ$/, 'energy', 'mj'],
+      [/^kJ$/i, 'energy', 'kj'],
+      [/^J$/, 'energy', 'j'],
+      [/^MW$/, 'power', 'mw'],
+      [/^kW$/i, 'power', 'kw'],
+      [/^W$/, 'power', 'w'],
+      [/^mol$/i, 'mol', 'mol'],
+      [/^[μu]C$/i, 'charge', 'uc'],
+      [/^nC$/i, 'charge', 'nc'],
+      [/^mC$/, 'charge', 'mc'],
+      [/^C$/, 'charge', 'c'],
+      [/^kV$/i, 'voltage', 'kv'],
+      [/^mV$/, 'voltage', 'mv'],
+      [/^V$/, 'voltage', 'v'],
+      [/^mA$/, 'current', 'ma'],
+      [/^[μu]A$/i, 'current', 'ua'],
+      [/^A$/, 'current', 'a'],
+      [/^mT$/, 'bfield', 'mt'],
+      [/^[μu]T$/i, 'bfield', 'ut'],
+      [/^T$/, 'bfield', 't_bfield'],
+      [/^k(?:Ω|ohm)$/i, 'resist', 'kohm'],
+      [/^(?:Ω|ohm)$/i, 'resist', 'ohm'],
+      [/^MHz$/i, 'freq', 'mhz'],
+      [/^kHz$/i, 'freq', 'khz'],
+      [/^Hz$/i, 'freq', 'hz'],
+      [/^(?:deg|°)$/i, 'angle', 'deg'],
+      [/^rad$/i, 'angle', 'rad'],
+      [/^rev$/i, 'angle', 'rev'],
+      [/^km$/i, 'pos', 'km'],
+      [/^cm$/i, 'pos', 'cm'],
+      [/^mm$/i, 'pos', 'mm'],
+      [/^[μu]m$/i, 'pos', 'um'],
+      [/^nm$/i, 'pos', 'nm'],
+      [/^pm$/i, 'pos', 'pm'],
+      [/^AU$/i, 'pos', 'au'],
+      [/^m(?:\s+or\s+m\^3)?$/, 'pos', 'm'],
+      [/^ms$/i, 'time', 'ms'],
+      [/^min$/i, 'time', 'min'],
+      [/^h$/i, 'time', 'h'],
+      [/^days?$/i, 'time', 'day'],
+      [/^(?:yr|years?)$/i, 'time', 'yr'],
+      [/^s$/i, 'time', 's'],
+      [/^%$/, 'pct', 'pct'],
+    ];
+    for (const [re, dim, code] of tests) {
+      if (re.test(u)) {
+        if (dim === null) return { dim: 'mass', unitCode: 'g' };
+        return { dim, unitCode: code };
+      }
+    }
+    return null;
+  }
+
+  // ---- Stage 2: Generic field classifier (works across all 117 cards from DOM metadata) ----
+  const OPT_EXTRA_RE = /\b(?:opt|optional)\b|^\s*or\b|\bor\s+(?:direct|use|volume|pressure|start)\b/i;
+
+  function classifyField(fl) {
+    if (!fl || !fl.id) return null;
+    const isNum = fl.type === 'number';
+    const isSel = fl.type === 'select';
+    if (!isNum && !isSel) return null;
+
+    const rawLabel = String(fl.label || '');
+    const unitJoined = (fl.units || []).join(' ');
+    const ph = String(fl.ph || '');
+    const isOptExtra = OPT_EXTRA_RE.test(rawLabel) || OPT_EXTRA_RE.test(unitJoined) || /\boptional\b/i.test(ph);
+
+    if (isSel) {
+      return { id: fl.id, isSelect: true, isNumeric: false, label: rawLabel, options: fl.selectOptions || [], hidden: !!fl.hidden };
+    }
+
+    // Parse dim + target unit from first matching unit entry (preferring .unit or first unitOption)
+    let dim = null, targetUnit = '';
+    const unitCandidates = fl.unitOptions && fl.unitOptions.length
+      ? [fl.unitOptions[0].label, ...(fl.units || [])]
+      : (fl.units || []);
+    for (const u of unitCandidates) {
+      const parsed = parseFieldUnit(u);
+      if (parsed) { dim = parsed.dim; targetUnit = parsed.unitCode; break; }
+    }
+
+    // Clean label for symbol & role extraction (and strip trailing .unit text for concise display)
+    let displayLab = rawLabel;
+    for (const u of (fl.units || [])) {
+      if (u && displayLab.endsWith(u)) displayLab = displayLab.slice(0, -u.length).trim();
+    }
+    const cleanStr = s => s
+      .replace(/\\(?:text|mathrm|mathbf)\s*\{([^}]*)\}/g, '$1')
+      .replace(/\\[,;!]/g, '')
+      .replace(/\\mu\b/g, 'μ').replace(/\\theta\b/g, 'θ').replace(/\\phi\b/g, 'φ')
+      .replace(/\\omega\b/g, 'ω').replace(/\\alpha\b/g, 'α').replace(/\\gamma\b/g, 'γ')
+      .replace(/\\rho\b/g, 'ρ').replace(/\\sigma\b/g, 'σ').replace(/\\eta\b/g, 'η')
+      .replace(/\\tau\b/g, 'τ').replace(/\\Delta\b/g, 'Δ').replace(/\\chi\b/g, 'χ')
+      .replace(/[$\\{}]/g, '').replace(/\s+/g, ' ').trim();
+    const cleanLab = cleanStr(rawLabel);
+    const shortLab = cleanStr(displayLab) || cleanLab;
+    const lowLab = cleanLab.replace(/_/g, ' ').toLowerCase();
+
+    // Fallback dim from label if no unit span parsed
+    if (!dim) {
+      if (fl.id === 'emField') { dim = 'efield'; targetUnit = 'v/m'; }
+      else if (fl.id === 'ew3K') { dim = 'energy'; targetUnit = 'ev'; }
+      else if (/\brestitution\b/.test(lowLab)) { dim = 'restitution'; targetUnit = ''; }
+      else if (/\bcop\b|\bperformance\s+metric\b/.test(lowLab)) { dim = 'cop'; targetUnit = ''; }
+      else if (/\bcompression\s+ratio\b/.test(lowLab)) { dim = 'comp_r'; targetUnit = ''; }
+      else if (/\bcutoff\s+ratio\b/.test(lowLab)) { dim = 'cutoff_rc'; targetUnit = ''; }
+      else if (/\bsusceptibility\b|χ/.test(lowLab)) { dim = 'chi'; targetUnit = ''; }
+      else if (/\bvolume\s+ratio\b/.test(lowLab)) { dim = 'vratio'; targetUnit = ''; }
+      else if (/\bpressure\s+ratio\b/.test(lowLab)) { dim = 'pratio'; targetUnit = ''; }
+      else if (/\b(?:friction|mu\s*[skf])\b|(?:^|[^a-z])μ(?:\s*[skf])?(?![a-z])/.test(lowLab)) { dim = 'mu'; targetUnit = ''; }
+      else if (/(?:γ|gamma)/.test(lowLab)) { dim = 'gamma'; targetUnit = ''; }
+      else if (/\bdrag\s*coeff|\bc\s*d\b/.test(lowLab)) { dim = 'cd'; targetUnit = ''; }
+      else if (/\bemissiv/.test(lowLab)) { dim = 'emiss'; targetUnit = ''; }
+      else if (/\b(?:turns|loops|count|number of)\b/.test(lowLab)) { dim = 'count'; targetUnit = ''; }
+      else if (/%|percent/.test(lowLab)) { dim = 'pct'; targetUnit = 'pct'; }
+      else if (/\blatent\s+heat\b/.test(lowLab)) { dim = 'latent'; targetUnit = 'kj/kg'; }
+      else if (/\bspecific\s+heat\b/.test(lowLab)) { dim = 'specheat'; targetUnit = 'j/kgk'; }
+      else if (/\bmolar\s+mass\b/.test(lowLab)) { dim = 'molarmass'; targetUnit = 'g/mol'; }
+      else if (/\btemp(?:erature)?\b|\bt\s+[1230hcab]\b|\bt\s+(?:hot|cold|max|min)\b|\bδ\s*t\b/.test(lowLab)) { dim = 'temp'; targetUnit = 'k'; }
+      else if (/\bpressure\b|\bp\s*[12]\b/.test(lowLab)) { dim = 'press'; targetUnit = 'pa'; }
+      else if (/\bvolume\b|\bv\s*[12]\b/.test(lowLab) && !/\b(?:speed|velocity|initial|final)\b/.test(lowLab) && !/v_?[12]\s*(?:initial|final)/i.test(cleanLab)) { dim = 'vol'; targetUnit = 'm3'; }
+      else if (/\bmoles?\b|\(mol\)/.test(lowLab)) { dim = 'mol'; targetUnit = 'mol'; }
+      else if (/\bangle\b|[θφ]/.test(lowLab)) { dim = 'angle'; targetUnit = 'deg'; }
+      else if (/\bmass\b/.test(lowLab)) { dim = 'mass'; targetUnit = 'kg'; }
+      else if (/\bspeed\b|\bvelocity\b|^v\s*[012]\b/.test(lowLab)) { dim = 'vel'; targetUnit = 'm/s'; }
+      else if (/\bq\s*[hc]\b|\bwork\b|\bheat\b|\benergy\b/.test(lowLab)) { dim = 'energy'; targetUnit = 'j'; }
+    }
+
+    // Extract symbol candidates (both case-preserved and lowercase) from displayLab (excludes trailing .unit notes)
+    const symbols = new Set();
+    const rawSymbols = new Set();
+    for (const m of displayLab.matchAll(/\$([^$]+)\$/g)) {
+      const tokRaw = m[1].replace(/\\(?:text|mathrm|mathbf)\s*\{([^}]*)\}/g, '$1')
+        .replace(/\\[,;!]/g, '')
+        .replace(/\\mu\b/g, 'mu').replace(/\\theta\b/g, 'theta').replace(/\\phi\b/g, 'phi')
+        .replace(/\\omega\b/g, 'omega').replace(/\\gamma\b/g, 'gamma').replace(/\\rho\b/g, 'rho')
+        .replace(/\\sigma\b/g, 'sigma').replace(/\\eta\b/g, 'eta').replace(/\\tau\b/g, 'tau')
+        .replace(/\\Delta\b/g, 'delta').replace(/[\\{}\s_|]/g, '');
+      const tok = tokRaw.toLowerCase();
+      if (tok && tok.length <= 8) { symbols.add(tok); rawSymbols.add(tokRaw); }
+    }
+    if (symbols.has('thot')) symbols.add('th');
+    if (symbols.has('tcold')) symbols.add('tc');
+    if (symbols.has('μs')) symbols.add('mus');
+    if (symbols.has('μk')) symbols.add('muk');
+
+    // Unsigned magnitude field? (e.g. "$|q|$", "Charge $|q|$")
+    const absOnly = /\|\s*[qQ]\s*\|/.test(cleanLab);
+
+    // Infer field roles (guarded by dim!)
+    const roles = new Set();
+    if (/\b(?:initial|start|orig)\b/.test(lowLab) || [...symbols].some(x => /^[a-z]0$|^[a-z]10$|^[a-z]i$/.test(x))) roles.add('initial');
+    if (/\b(?:final|end|landing|target)\b/.test(lowLab) || [...symbols].some(x => /^[a-z]f$/.test(x))) roles.add('final');
+    if (/\b(?:hot|warm|high)\b/.test(lowLab) || symbols.has('th') || symbols.has('qh')) roles.add('hot');
+    if (/\b(?:cold|cool|low)\b/.test(lowLab) || symbols.has('tc') || symbols.has('qc')) roles.add('cold');
+    if (fl.id === 'engW') roles.add('work_out');
+    if (dim === 'mass') {
+      if (/\b(?:satellite|orbiting|rocket)\b/.test(lowLab)) roles.add('sat');
+      if (/\b(?:central|planet|star)\b/.test(lowLab)) roles.add('central');
+    }
+    if (/\bstatic\b/.test(lowLab) || symbols.has('mus')) roles.add('static');
+    if (/\bkinetic\b/.test(lowLab) || symbols.has('muk')) roles.add('kinetic');
+    if (/\bδ\s*t\b|\bdelta\s*t\b|\btemp(?:erature)?\s*(?:change|diff)/i.test(lowLab)) roles.add('delta');
+    if (dim === 'pos') {
+      if (/\bdiameter\b/.test(lowLab)) roles.add('diameter');
+      if (/\bradius\b/.test(lowLab) || (symbols.has('r') && !/\baltitude\b/.test(lowLab))) roles.add('radius');
+      if (/\bheight\b|\baltitude\b/.test(lowLab) || symbols.has('h') || symbols.has('y0') || symbols.has('y1')) roles.add('height');
+      if (/\blength\b/.test(lowLab) || symbols.has('l')) roles.add('length');
+      if (/\bdistance\b|\brange\b|\bposition\b/.test(lowLab)) roles.add('distance');
+      if (/\bthick/.test(lowLab)) roles.add('thickness');
+      if (/\bwidth\b/.test(lowLab)) roles.add('width');
+    }
+    if (/\btarget\b/.test(lowLab)) roles.add('target');
+    const shortLow = shortLab.replace(/_/g, ' ').toLowerCase();
+    if (/[a-z]\s*1\b|obj\s*1|mass\s*1|state\s*1|\(1\)/.test(shortLow) || [...symbols].some(x => /^[a-z]1$/.test(x))) roles.add('index1');
+    if (/[a-z]\s*2\b|obj\s*2|mass\s*2|state\s*2|\(2\)/.test(shortLow) || [...symbols].some(x => /^[a-z]2$/.test(x))) roles.add('index2');
+
+    // Companion unit <select>
+    const unitOptions = (fl.unitOptions || []).map(o => ({
+      value: o.value,
+      label: o.label,
+      parsed: (dim === 'accel' && o.value === 'g') ? { dim: 'accel', unitCode: 'g_acc' } : parseFieldUnit(o.label),
+    }));
+
+    return {
+      id: fl.id,
+      isNumeric: true,
+      isSelect: false,
+      label: shortLab,
+      dim,
+      targetUnit,
+      unitSelectId: fl.unitSelectId || null,
+      unitOptions,
+      rawSymbols,
+      symbols,
+      roles,
+      absOnly,
+      isOptExtra,
+      hidden: !!fl.hidden,
+      defaultVal: fl.defaultVal,
+    };
+  }
+
+  // ---- Blank-to-solve cards & conditional field reveals ----
+  const CLEAR_UNFILLED_CARDS = new Set([
+    'suvOut', 'igOut', 'cgOut', 'oiOut', 'engOut',
+    'geOut', 'rsOut', 'circOut', 'ohmOut', 'bpOut', 'tpOut',
+  ]);
+  const KEEP_DEFAULT_IDS = new Set(['suvX0', 'enY2', 'enX1', 'enX2', 'enI', 'enW1', 'enW2', 'enWother', 'tpN', 'tpP1']);
+
+  // Plan <select> switches from question keywords (gas atomicity, thermo process, pulley, drag, incline, Faraday, EM, units)
+  function planSelects(rawQuestion, classifiedFields, quantities) {
+    const low = prepStem(rawQuestion).toLowerCase();
+    const selects = [];
+    const revealedIds = new Set();
+    const hiddenIds = new Set();
+
+    for (const f of classifiedFields) {
+      if (!f.isSelect || !f.options.length) continue;
+      const optVals = new Set(f.options.map(o => o.value));
+
+      // Gas degrees of freedom (3 = monatomic, 5 = diatomic, 6 = polyatomic)
+      if (optVals.has('3') && optVals.has('5') && /gas|d\b/i.test(f.label)) {
+        if (/\b(?:monatomic|monoatomic|monoatomisk|enatomig|helium|argon|neon|krypton|xenon)\b/.test(low)) {
+          selects.push({ id: f.id, value: '3', label: 'Monatomic (d=3)' });
+        } else if (/\b(?:diatomic|diatomisk|toatomig|air|luft|nitrogen|oxygen|hydrogen|n2|o2|h2)\b/.test(low)) {
+          selects.push({ id: f.id, value: '5', label: 'Diatomic (d=5)' });
+        } else if (optVals.has('6') && /\b(?:polyatomic|polyatomisk|fleratomig|co2|ch4|methane)\b/.test(low)) {
+          selects.push({ id: f.id, value: '6', label: 'Polyatomic (d=6)' });
+        }
+      }
+
+      // Single thermo process type (tpType)
+      if (f.id === 'tpType') {
+        const hasRatioOrPct = quantities.some(q => q.dim === 'pct' || q.dim === 'vratio' || q.dim === 'pratio');
+        const hasMolOrP = quantities.some(q => q.dim === 'mol' || q.dim === 'press');
+        if (/\b(?:adiabatic\w*|adiabatisk\w*|thermally insulated|no heat|uden varmeudveksling)\b/.test(low)) {
+          if (hasRatioOrPct && !hasMolOrP) {
+            selects.push({ id: 'tpType', value: 'adiab_ratio', label: 'Adiabatic Ratio-Only' });
+            revealedIds.add('tpVpct'); revealedIds.add('tpVratio'); revealedIds.add('tpPratio');
+            ['tpN', 'tpV1', 'tpV2', 'tpP2', 'tpT2'].forEach(id => hiddenIds.add(id));
+          } else {
+            selects.push({ id: 'tpType', value: 'adiabatic', label: 'Adiabatic' });
+          }
+        } else if (/\b(?:isothermal\w*|isoterm\w*|constant temperature|konstant temperatur)\b/.test(low)) {
+          selects.push({ id: 'tpType', value: 'isothermal', label: 'Isothermal' });
+        } else if (/\b(?:isobaric\w*|isobar\w*|constant pressure|konstant tryk)\b/.test(low)) {
+          selects.push({ id: 'tpType', value: 'isobaric', label: 'Isobaric' });
+        } else if (/\b(?:isochoric\w*|isokor\w*|constant volume|rigid|konstant volumen)\b/.test(low)) {
+          selects.push({ id: 'tpType', value: 'isochoric', label: 'Isochoric' });
+        }
+      }
+
+      // Engine energy/power unit selector (engUnit) & metric type (engMetricType)
+      if (f.id === 'engUnit') {
+        const eQ = quantities.find(q => q.dim === 'energy' || q.dim === 'power');
+        if (eQ) {
+          const map = { j: 'J', kj: 'kJ', mj: 'MJ', w: 'W', kw: 'kW', mw: 'MW' };
+          const v = map[eQ.rawUnit];
+          if (v && optVals.has(v)) selects.push({ id: 'engUnit', value: v, label: v });
+        }
+      }
+      if (f.id === 'engMetricType') {
+        if (quantities.some(q => q.dim === 'pct' && q.roles.has('eff_pct')) && optVals.has('epct')) {
+          selects.push({ id: 'engMetricType', value: 'epct', label: 'Engine e (%)' });
+        } else if (quantities.some(q => q.dim === 'cop' && q.roles.has('eff_frac')) && optVals.has('e')) {
+          selects.push({ id: 'engMetricType', value: 'e', label: 'Engine e (0-1)' });
+        } else if (/\b(?:k_?r|fridge|freezer|refrigerator|køleskab|fryser)\b/.test(low) && optVals.has('kr')) {
+          selects.push({ id: 'engMetricType', value: 'kr', label: 'Fridge K_R' });
+        }
+      }
+
+      // Calorimetry phase selector (calPhase)
+      if (f.id === 'calPhase') {
+        if (/\b(?:boil|boils|boiling|steam|vaporiz\w*|kog\w*|fordamp\w*)\b/.test(low) && optVals.has('boil')) {
+          selects.push({ id: 'calPhase', value: 'boil', label: 'Boil' });
+        } else if (/\b(?:freeze|freezes|freezing|frys\w*)\b/.test(low) && optVals.has('freeze')) {
+          selects.push({ id: 'calPhase', value: 'freeze', label: 'Freeze' });
+        } else if (/\b(?:melt|melts|melting|smelt\w*)\b/.test(low) && optVals.has('melt')) {
+          selects.push({ id: 'calPhase', value: 'melt', label: 'Melt' });
+        } else if (optVals.has('none') && !/\b(?:ice|is|steam|damp)\b/.test(low)) {
+          selects.push({ id: 'calPhase', value: 'none', label: 'No phase change' });
+        }
+      }
+
+      // Mixing & Entropy & Equilibrium mode selectors
+      if (f.id === 'mixMode') {
+        if (/\b(?:ice|melt|smelt|is)\b/.test(low) && optVals.has('melt')) selects.push({ id: 'mixMode', value: 'melt', label: 'Ice Melting' });
+        else if (/\b(?:steam|condens\w*|damp)\b/.test(low) && optVals.has('condense')) selects.push({ id: 'mixMode', value: 'condense', label: 'Steam Condensing' });
+      }
+      if (f.id === 'entMode') {
+        if (/\b(?:melt|freeze|boil|latent|smelt|frys|kog)\w*\b/.test(low) && optVals.has('phase')) selects.push({ id: 'entMode', value: 'phase', label: 'Phase Change' });
+        else if (/\b(?:reservoir|isothermal\s+reservoir)\b/.test(low) && optVals.has('iso')) selects.push({ id: 'entMode', value: 'iso', label: 'Isothermal Reservoir' });
+        else if (quantities.some(q => q.dim === 'specheat') && optVals.has('heat')) selects.push({ id: 'entMode', value: 'heat', label: 'Solid/Liquid Heating' });
+      }
+      if (f.id === 'eqMode' && /\b(?:ladder|stige)\b/.test(low) && optVals.has('ladder')) {
+        selects.push({ id: 'eqMode', value: 'ladder', label: 'Leaning Ladder' });
+      }
+
+      // Speed unit selector on enOut (enVu)
+      if (f.id === 'enVu') {
+        const vQ = quantities.find(q => q.dim === 'vel' && !q.implicit);
+        if (vQ && vQ.rawUnit === 'km/h' && optVals.has('kmh')) {
+          selects.push({ id: 'enVu', value: 'kmh', label: 'km/h' });
+        }
+      }
+
+      // Temperature unit selector (K vs °C)
+      if (optVals.has('K') && optVals.has('C') && /temp/i.test(f.label)) {
+        const absTemps = quantities.filter(q => q.dim === 'temp' && !q.roles.has('delta'));
+        const hasDegC = absTemps.some(q => q.rawUnit === 'degc');
+        const hasK = absTemps.some(q => q.rawUnit === 'k');
+        if (hasDegC && !hasK) selects.push({ id: f.id, value: 'C', label: '°C' });
+        else if (hasK) selects.push({ id: f.id, value: 'K', label: 'K' });
+      }
+
+      // Incline force direction (incFMode, incDir)
+      if (f.id === 'incFMode' && /\b(?:horizontal\s+(?:force|push|pull)|horizontally|vandret\s+kraft)\b/.test(low)) {
+        selects.push({ id: 'incFMode', value: 'horiz', label: 'Horizontal' });
+      }
+      if (f.id === 'incDir' && /\b(?:up(?:hill|\s+the\s+(?:ramp|incline|slope))|op\s+ad)\b/.test(low)) {
+        selects.push({ id: 'incDir', value: 'up', label: 'Sliding Uphill' });
+      }
+
+      // Hanging mass + rolling cylinder mode (hrMode)
+      if (f.id === 'hrMode' && /\b(?:incline|inclined|ramp|slope|skråplan)\b/.test(low)) {
+        selects.push({ id: 'hrMode', value: 'incline', label: 'Rolling Incline' });
+        revealedIds.add('hrTh');
+      }
+
+      // Pulley / Atwood / Elevator selectors
+      if (f.id === 'pulType') {
+        if (/\b(?:elevator|lift|cab|kabine)\b/.test(low)) {
+          selects.push({ id: 'pulType', value: 'elevator', label: 'Elevator' });
+        } else if (/\batwood\b/.test(low)) {
+          selects.push({ id: 'pulType', value: 'atwood', label: 'Atwood' });
+        }
+      }
+      if (f.id === 'pulElevDir' && /\b(?:down|downward|ned|nedad)\b/.test(low) && optVals.has('down')) {
+        selects.push({ id: 'pulElevDir', value: 'down', label: 'Downward' });
+      }
+      if (f.id === 'pulElevSense') {
+        if (/\b(?:slow(?:s|ing)?\s+down|decelerat\w*|braking|bremser)\b/.test(low) && optVals.has('slow')) {
+          selects.push({ id: 'pulElevSense', value: 'slow', label: 'Slowing down' });
+        } else if (/\b(?:constant\s+(?:speed|velocity)|konstant\s+(?:fart|hastighed))\b/.test(low) && optVals.has('const')) {
+          selects.push({ id: 'pulElevSense', value: 'const', label: 'Constant speed' });
+        }
+      }
+
+      // Drag model selector (drgMode)
+      if (f.id === 'drgMode' && (quantities.some(q => q.dim === 'visc') || /\b(?:stokes|viscosity|viskositet|viscous)\b/.test(low))) {
+        selects.push({ id: 'drgMode', value: 'stokes', label: 'Stokes Linear' });
+      }
+
+      // Spring-release / decay mode (srMode)
+      if (f.id === 'srMode' && quantities.some(q => q.dim === 'energy') && optVals.has('E')) {
+        selects.push({ id: 'srMode', value: 'E', label: 'Total Energy E' });
+      }
+
+      // Uniform E-field source & gravity (emSrc, emGrav) & Charged pendulum (cpMode)
+      if (f.id === 'emSrc') {
+        if (quantities.some(q => q.dim === 'efield') && !quantities.some(q => q.dim === 'sigma') && optVals.has('direct')) {
+          selects.push({ id: 'emSrc', value: 'direct', label: 'Direct E_y' });
+        } else if (quantities.some(q => q.dim === 'sigma') && /\b(?:parallel\s+plates?|two\s+plates?)\b/.test(low) && optVals.has('plates')) {
+          selects.push({ id: 'emSrc', value: 'plates', label: 'Parallel Plates' });
+        }
+      }
+      if (f.id === 'emGrav' && /\b(?:neglect\s+gravity|ignore\s+gravity|no\s+gravity|uden\s+tyngdekraft)\b/.test(low) && optVals.has('0')) {
+        selects.push({ id: 'emGrav', value: '0', label: 'No gravity' });
+      }
+      if (f.id === 'cpMode' && /\b(?:gravity|tyngdekraft|horizontal\s+e|both)\b/.test(low) && optVals.has('both')) {
+        selects.push({ id: 'cpMode', value: 'both', label: 'E + Gravity' });
+      }
+
+      // Magnetic field geometry (bfType)
+      if (f.id === 'bfType') {
+        if (/\b(?:solenoid|spole)\b/.test(low) && optVals.has('solenoid')) {
+          selects.push({ id: 'bfType', value: 'solenoid', label: 'Solenoid' });
+        } else if (/\b(?:two\s+parallel\s+wires?|parallel\s+wires?)\b/.test(low) && optVals.has('parallel2')) {
+          selects.push({ id: 'bfType', value: 'parallel2', label: 'Two Parallel Wires' });
+        } else if (/\b(?:long\s+straight\s+wire|straight\s+wire|lige\s+ledning)\b/.test(low) && optVals.has('wire')) {
+          selects.push({ id: 'bfType', value: 'wire', label: 'Long Wire' });
+        }
+      }
+
+      // Faraday induction mode (farMode)
+      if (f.id === 'farMode') {
+        if (quantities.some(q => q.dim === 'dbdt') && optVals.has('dbdt')) {
+          selects.push({ id: 'farMode', value: 'dbdt', label: 'dB/dt' });
+        } else if (quantities.some(q => q.dim === 'vel' && !q.implicit) && /\b(?:rail|rod|bar|sliding|motional|stang)\b/.test(low) && optVals.has('rail')) {
+          selects.push({ id: 'farMode', value: 'rail', label: 'Motional EMF' });
+        } else if (/\b(?:sin\s*\(|cos\s*\(|sinusoid)\w*\b/.test(low) && optVals.has('sin')) {
+          selects.push({ id: 'farMode', value: 'sin', label: 'Sinusoidal B(t)' });
+        } else if (quantities.some(q => q.dim === 'freq' || q.dim === 'angvel') && /\b(?:ac|generator|rotating|oscillat)\w*\b/.test(low) && optVals.has('ac')) {
+          selects.push({ id: 'farMode', value: 'ac', label: 'AC Generator' });
+        }
+      }
+
+      // Magnetic force mode (mfMode)
+      if (f.id === 'mfMode') {
+        if (quantities.some(q => q.dim === 'current') && quantities.some(q => q.dim === 'area') && optVals.has('dipole')) {
+          selects.push({ id: 'mfMode', value: 'dipole', label: 'Magnetic Dipole' });
+        } else if (quantities.some(q => q.dim === 'current') && optVals.has('wire')) {
+          selects.push({ id: 'mfMode', value: 'wire', label: 'Wire Force ILB' });
+        }
+      }
+
+      // Hall / Mass Spec mode (hsMode — actual HTML option value is 'mass')
+      if (f.id === 'hsMode' && /\b(?:mass\s+spectrometer|massespektrometer|velocity\s+selector)\b/.test(low) && optVals.has('mass')) {
+        selects.push({ id: 'hsMode', value: 'mass', label: 'Mass Spectrometer' });
+      }
+
+      // Particle presets (vsPart, ew3Part) when no explicit mass/charge was given
+      if ((f.id === 'vsPart' || f.id === 'ew3Part') && !quantities.some(q => q.dim === 'mass')) {
+        if (/\b(?:electron|elektron)\b/.test(low) && optVals.has('electron')) selects.push({ id: f.id, value: 'electron', label: 'Electron' });
+        else if (/\b(?:proton)\b/.test(low) && optVals.has('proton')) selects.push({ id: f.id, value: 'proton', label: 'Proton' });
+        else if (/\b(?:alpha|alfa)\b/.test(low) && optVals.has('alpha')) selects.push({ id: f.id, value: 'alpha', label: 'Alpha' });
+      }
+    }
+    return { selects, revealedIds, hiddenIds };
+  }
+
+  // ---- Compatibility scoring between one extracted quantity and one numeric field ----
+  function pairScore(q, f, dimOrderIdx, fieldOrderIdx) {
+    let dimMatch = q.dim === f.dim;
+    let convNote = '';
+    if (!dimMatch && q.dim === 'press' && f.dim === 'stress') dimMatch = true;
+    if (!dimMatch && q.dim === 'rpm' && f.dim === 'angvel') { dimMatch = true; convNote = 'rpm→rad/s'; }
+    if (!dimMatch && q.dim === 'angvel' && f.dim === 'rpm') { dimMatch = true; convNote = 'rad/s→rpm'; }
+    if (!dimMatch && q.dim === 'rpm' && f.unitOptions && f.unitOptions.some(o => o.parsed && o.parsed.unitCode === 'rpm')) {
+      dimMatch = true;
+    }
+    if (!dimMatch && q.dim === 'vol' && f.id === 'calM') {
+      dimMatch = true; convNote = '1 L=1 kg';
+    }
+    if (!dimMatch && q.dim === 'pct' && q.roles.has('eff_pct') && f.id === 'engKp') {
+      dimMatch = true;
+    }
+    if (!dimMatch) return null;
+
+    let score = 10;
+
+    // Exact case-sensitive symbol match (M vs m, I vs i, R vs r, D vs d) beats case-insensitive match
+    if (q.rawSymbol && f.rawSymbols && f.rawSymbols.has(q.rawSymbol)) score += 14;
+    else if (q.symbol && f.symbols.has(q.symbol) && !(q.rawSymbol === 'd' && f.rawSymbols && f.rawSymbols.has('D'))) score += 9;
+
+    // Separate object index (index1/index2) from time state (initial/final) when a field has BOTH
+    // (e.g. colV2: "Initial speed of m_2" has initial + index2 -> must accept v_2!).
+    const fIsObjIndexed = (f.roles.has('index1') || f.roles.has('index2')) && f.roles.has('initial') && !f.roles.has('final');
+    if (fIsObjIndexed) {
+      if ((q.roles.has('index1') && f.roles.has('index2')) || (q.roles.has('index2') && f.roles.has('index1'))) return null;
+      if ((q.roles.has('index1') && f.roles.has('index1')) || (q.roles.has('index2') && f.roles.has('index2'))) score += 8;
+    } else {
+      const qInit = q.roles.has('initial') || q.roles.has('index1');
+      const qFin  = q.roles.has('final')   || q.roles.has('index2');
+      const fInit = f.roles.has('initial') || f.roles.has('index1');
+      const fFin  = f.roles.has('final')   || f.roles.has('index2');
+      if ((qInit && fFin && !qFin) || (qFin && fInit && !qInit)) return null;
+      if ((qInit && fInit) || (qFin && fFin)) score += 6;
+    }
+
+    // Delta temperature (ΔT) should strongly match ΔT fields and avoid absolute T fields when a ΔT field exists
+    if (q.dim === 'temp') {
+      if (q.roles.has('delta') && f.roles.has('delta')) score += 10;
+      else if (q.roles.has('delta') && !f.roles.has('delta')) score -= 6;
+    }
+
+    const conflicts = [['hot', 'cold'], ['static', 'kinetic'], ['sat', 'central']];
+    for (const [a, b] of conflicts) {
+      if ((q.roles.has(a) && f.roles.has(b)) || (q.roles.has(b) && f.roles.has(a))) return null;
+      if ((q.roles.has(a) && f.roles.has(a)) || (q.roles.has(b) && f.roles.has(b))) score += 6;
+    }
+    if (q.roles.has('work_out') && f.roles.has('work_out')) score += 10;
+    else if (q.roles.has('work_out') && (f.roles.has('hot') || f.roles.has('cold'))) score -= 8;
+
+    // Pos sub-roles (only apply d/2 when quantity is explicitly diameter and NOT radius!)
+    let scaleFactor = 1;
+    if (q.dim === 'pos') {
+      if (q.roles.has('diameter') && !q.roles.has('radius') && f.roles.has('radius') && !f.roles.has('diameter')) {
+        score += 5; scaleFactor = 0.5; convNote = 'd/2';
+      } else if (q.roles.has('radius') && !q.roles.has('diameter') && f.roles.has('diameter') && !f.roles.has('radius')) {
+        score += 5; scaleFactor = 2; convNote = '2r';
+      } else {
+        for (const r of ['radius', 'diameter', 'height', 'length', 'distance', 'thickness', 'width']) {
+          if (q.roles.has(r) && f.roles.has(r)) score += 5;
+        }
+      }
+    }
+
+    // Prefer explicit numbers over implicit prose zeros
+    if (q.implicit) score -= 4;
+
+    // Prefer matching order of appearance for multiple same-dimension fields
+    if (dimOrderIdx === fieldOrderIdx) score += 2;
+    else score -= Math.abs(dimOrderIdx - fieldOrderIdx) * 0.5;
+
+    // Slightly prefer required fields over optional extras when otherwise tied
+    if (f.isOptExtra) score -= 1.5;
+
+    return { score, scaleFactor, convNote };
+  }
+
+  // ---- Stage 3: Plan prefill for (question, card) — pure, deterministic, Node-testable ----
+  function planPrefill(rawQuestion, card) {
+    if (!card || !Array.isArray(card.fields) || !card.fields.length) {
+      return { key: card ? card.key : null, fills: [], selects: [], clearIds: [], filledCount: 0, totalVars: 0, summary: '' };
+    }
+
+    const quantities = extractQuantities(rawQuestion);
+    const classified = card.fields.map(classifyField).filter(Boolean);
+    const { selects, revealedIds, hiddenIds } = planSelects(rawQuestion, classified, quantities);
+
+    const engUnitSel = selects.find(s => s.id === 'engUnit');
+    const engUnitCode = engUnitSel ? engUnitSel.value.toLowerCase() : null;
+    const pulTypeSel = selects.find(s => s.id === 'pulType');
+    const enVuSel = selects.find(s => s.id === 'enVu');
+    const farModeSel = selects.find(s => s.id === 'farMode');
+    const mfModeSel = selects.find(s => s.id === 'mfMode');
+    const emSrcSel = selects.find(s => s.id === 'emSrc');
+
+    // Eligible numeric fields (visible and not hidden by a planned select, or revealed by one)
+    const numFields = classified.filter(f => f.isNumeric && !hiddenIds.has(f.id) && (!f.hidden || revealedIds.has(f.id)));
+
+    // Dynamic field-dim remapping driven by planned mode selects
+    for (const f of numFields) {
+      if (card.key === 'pulOut' && f.id === 'pulMu') {
+        if (!pulTypeSel || pulTypeSel.value !== 'elevator') { f.dim = 'mu'; f.targetUnit = ''; }
+      }
+      if (card.key === 'enOut' && (f.id === 'enV1' || f.id === 'enV2') && enVuSel && enVuSel.value === 'kmh') {
+        f.targetUnit = 'km/h';
+      }
+      if (card.key === 'engOut' && engUnitCode && (f.id === 'engQh' || f.id === 'engQc' || f.id === 'engW')) {
+        if (/^(?:w|kw|mw)$/.test(engUnitCode)) { f.dim = 'power'; f.targetUnit = engUnitCode; }
+        else if (/^(?:j|kj|mj)$/.test(engUnitCode)) { f.dim = 'energy'; f.targetUnit = engUnitCode; }
+      }
+      if (card.key === 'emOut' && f.id === 'emField') {
+        if (!emSrcSel || emSrcSel.value !== 'direct') { f.dim = 'sigma'; f.targetUnit = 'uc/m2'; }
+        else { f.dim = 'efield'; f.targetUnit = 'v/m'; }
+      }
+      if (card.key === 'farOut' && farModeSel) {
+        if (farModeSel.value === 'rail' && f.id === 'farV') { f.dim = 'vel'; f.targetUnit = 'm/s'; }
+        else if (farModeSel.value === 'dbdt' && f.id === 'farB') { f.dim = 'dbdt'; f.targetUnit = 't/s'; }
+        else if ((farModeSel.value === 'dbdt' || farModeSel.value === 'sin' || farModeSel.value === 'ac') && f.id === 'farL') { f.dim = 'area'; f.targetUnit = 'm2'; }
+      }
+      if (card.key === 'mfOut' && mfModeSel) {
+        if (mfModeSel.value === 'wire') {
+          if (f.id === 'mfA') { f.dim = 'current'; f.targetUnit = 'a'; }
+          else if (f.id === 'mfB') { f.dim = 'pos'; f.targetUnit = 'm'; }
+        } else if (mfModeSel.value === 'dipole') {
+          if (f.id === 'mfA') { f.dim = 'current'; f.targetUnit = 'a'; }
+          else if (f.id === 'mfB') { f.dim = 'area'; f.targetUnit = 'm2'; }
+          else if (f.id === 'mfExtra') { f.dim = 'count'; f.targetUnit = ''; }
+        }
+      }
+    }
+    const fillableFields = numFields.filter(f => f.dim !== null);
+
+    // Special physics ordering: T_H > T_C when a card has both hot & cold temp fields and 2+ unlabelled temps
+    const hasHotField = fillableFields.some(f => f.dim === 'temp' && f.roles.has('hot'));
+    const hasColdField = fillableFields.some(f => f.dim === 'temp' && f.roles.has('cold'));
+    const workQs = quantities.map(q => ({ ...q, roles: new Set(q.roles) }));
+    if (hasHotField && hasColdField) {
+      const temps = workQs.filter(q => q.dim === 'temp' && !q.roles.has('hot') && !q.roles.has('cold') && !q.roles.has('delta'));
+      if (temps.length >= 2) {
+        const sorted = [...temps].sort((a, b) => b.siVal - a.siVal);
+        sorted[0].roles.add('hot');
+        sorted[sorted.length - 1].roles.add('cold');
+      }
+    }
+
+    // Track per-dim appearance index for quantities and fields
+    const qDimIdx = new Map(), fDimIdx = new Map();
+    const qIdxArr = workQs.map(q => {
+      const i = qDimIdx.get(q.dim) || 0;
+      qDimIdx.set(q.dim, i + 1);
+      return i;
+    });
+    const fIdxArr = fillableFields.map(f => {
+      const i = fDimIdx.get(f.dim) || 0;
+      fDimIdx.set(f.dim, i + 1);
+      return i;
+    });
+
+    // Build all valid candidate pairs and greedily pick highest-scoring 1-to-1 matches
+    const pairs = [];
+    for (let qi = 0; qi < workQs.length; qi++) {
+      for (let fi = 0; fi < fillableFields.length; fi++) {
+        const res = pairScore(workQs[qi], fillableFields[fi], qIdxArr[qi], fIdxArr[fi]);
+        if (res) pairs.push({ qi, fi, ...res });
+      }
+    }
+    pairs.sort((a, b) => b.score - a.score || a.fi - b.fi || a.qi - b.qi);
+
+    // Check if temperature unit is °C: only when a planned *Tu select is 'C', OR a shared companion *Tu
+    // select exists AND all absolute temps are °C (if any temp is K, keep K so mixed K+°C converts consistently!).
+    let tempUnitIsC = selects.some(s => s.value === 'C' && /Tu$/i.test(s.id));
+    if (!tempUnitIsC) {
+      const hasSharedTu = fillableFields.some(f => f.unitSelectId && /Tu$/i.test(f.unitSelectId));
+      const absTemps = workQs.filter(q => q.dim === 'temp' && !q.roles.has('delta'));
+      if (hasSharedTu && absTemps.length && absTemps.every(q => q.rawUnit === 'degc')) {
+        tempUnitIsC = true;
+      }
+    }
+
+    const usedQ = new Set(), usedF = new Set();
+    const fills = [];
+    for (const p of pairs) {
+      if (usedQ.has(p.qi) || usedF.has(p.fi)) continue;
+      usedQ.add(p.qi);
+      usedF.add(p.fi);
+
+      const q = workQs[p.qi];
+      const f = fillableFields[p.fi];
+      let val = q.siVal * p.scaleFactor;
+      if (q.dim === 'vol' && f.id === 'calM') val = q.siVal * 1000; // water: 1 m³ = 1000 kg (1 L = 1 kg)
+      if (q.dim === 'rpm' && f.dim === 'angvel') val = q.siVal * 2 * Math.PI / 60;
+      else if (q.dim === 'angvel' && f.dim === 'rpm') val = q.siVal * 60 / (2 * Math.PI);
+
+      let unitSelectId = null, unitSelectVal = null, displayUnit = f.targetUnit;
+      // Special companion select for engKp (engMetricType: kp | kr | e | epct)
+      if (f.id === 'engKp' && f.unitSelectId === 'engMetricType') {
+        const lowQ = prepStem(rawQuestion).toLowerCase();
+        if (q.dim === 'pct' && q.roles.has('eff_pct')) {
+          unitSelectId = 'engMetricType'; unitSelectVal = 'epct'; displayUnit = '%';
+          selects.push({ id: 'engMetricType', value: 'epct', label: 'Engine e (%)' });
+        } else if (q.roles.has('eff_frac')) {
+          unitSelectId = 'engMetricType'; unitSelectVal = 'e'; displayUnit = '';
+          selects.push({ id: 'engMetricType', value: 'e', label: 'Engine e (0-1)' });
+        } else if (/\b(?:k_?r|fridge|freezer|refrigerator|køleskab|fryser)\b/.test(lowQ)) {
+          unitSelectId = 'engMetricType'; unitSelectVal = 'kr'; displayUnit = '';
+          selects.push({ id: 'engMetricType', value: 'kr', label: 'Fridge K_R' });
+        }
+      }
+
+      // Prefer selecting a matching companion unit <select> option when available
+      if (!unitSelectVal && f.unitSelectId && f.unitOptions.length && p.scaleFactor === 1) {
+        const matchOpt = f.unitOptions.find(o => o.parsed && o.parsed.unitCode === q.rawUnit);
+        if (matchOpt) {
+          unitSelectId = f.unitSelectId;
+          unitSelectVal = matchOpt.value;
+          val = q.rawVal;
+          displayUnit = matchOpt.label;
+        }
+      }
+
+      // Otherwise convert SI -> field's target unit (and reset companion unitSelectId to match tgtCode
+      // so stale non-SI HTML defaults like igPu=atm or gcQu=kJ never mis-scale the converted value!)
+      if (!unitSelectVal) {
+        const tgtCode = (f.dim === 'temp' && tempUnitIsC && !f.roles.has('delta')) ? 'degc' : f.targetUnit;
+        if (f.unitSelectId && f.unitOptions.length) {
+          const baseOpt = f.unitOptions.find(o => o.parsed && o.parsed.unitCode === tgtCode);
+          if (baseOpt) { unitSelectId = f.unitSelectId; unitSelectVal = baseOpt.value; }
+        }
+        if (f.dim === 'temp' && (f.roles.has('delta') || q.roles.has('delta'))) {
+          // Temperature difference ΔT is identical in K and °C (never subtract/add 273.15)
+          displayUnit = PRETTY_UNIT[tgtCode] || 'K';
+        } else {
+          const conv = FROM_SI[tgtCode] || (v => v);
+          val = conv(val);
+          displayUnit = PRETTY_UNIT[tgtCode] !== undefined ? PRETTY_UNIT[tgtCode] : tgtCode;
+        }
+      }
+
+      if (f.absOnly) val = Math.abs(val);
+      // 1D Collision speeds are unsigned magnitudes paired with direction selects colV1d / colV2d (+1 / -1)
+      if (card.key === 'colOut' && (f.id === 'colV1' || f.id === 'colV2')) {
+        selects.push({ id: f.id + 'd', value: val < 0 ? '-1' : '1', label: val < 0 ? '← Left' : '→ Right' });
+        val = Math.abs(val);
+      }
+
+      const valStr = cleanNum(val);
+      fills.push({
+        id: f.id,
+        label: f.label,
+        value: valStr,
+        numValue: Number(valStr),
+        unit: displayUnit,
+        unitSelectId,
+        unitSelectVal,
+        dim: f.dim,
+        rawText: q.rawText,
+        implicit: q.implicit,
+        note: p.convNote,
+        isOptExtra: f.isOptExtra,
+      });
+    }
+
+    // Calorimetry smart defaults: heater (not freezer/fridge/COP) -> COP = 1; boil -> T_final = 100 °C; freeze -> T_final = 0 °C
+    if (card.key === 'calOut' && fills.length > 0) {
+      const filledIdSet = new Set(fills.map(x => x.id));
+      const calPhaseSel = selects.find(s => s.id === 'calPhase');
+      if (!filledIdSet.has('calCop') && !/\b(?:freezer|fridge|refrigerator|heat\s+pump|cop|k_?[rp]|fryser|køleskab|varmepumpe)\b/i.test(rawQuestion)) {
+        fills.push({ id: 'calCop', label: 'COP / K_R', value: '1', numValue: 1, unit: '', unitSelectId: null, unitSelectVal: null, dim: 'cop', rawText: 'heater (COP=1)', implicit: true, note: '', isOptExtra: false });
+      }
+      if (!filledIdSet.has('calT2') && calPhaseSel) {
+        if (calPhaseSel.value === 'boil') fills.push({ id: 'calT2', label: 'T_final', value: '100', numValue: 100, unit: '°C', unitSelectId: null, unitSelectVal: null, dim: 'temp', rawText: 'boil (100 °C)', implicit: true, note: '', isOptExtra: false });
+        else if (calPhaseSel.value === 'freeze') fills.push({ id: 'calT2', label: 'T_final', value: '0', numValue: 0, unit: '°C', unitSelectId: null, unitSelectVal: null, dim: 'temp', rawText: 'freeze (0 °C)', implicit: true, note: '', isOptExtra: false });
+      }
+    }
+
+    // Count denominator Y ("Fills X of Y vars"):
+    const reqNumCount = numFields.filter(f => !f.isOptExtra).length;
+    const filledOptCount = fills.filter(fl => fl.isOptExtra).length;
+    const totalVars = Math.max(fills.length, reqNumCount + filledOptCount);
+    const filledCount = fills.length;
+
+    // Clear unfilled blank-by-default fields on ALL cards so a leftover preset/previous value never hijacks
+    // the solver; also clear unfilled demo defaults on blank-to-solve cards and conditional inverse targets.
+    const filledIds = new Set(fills.map(x => x.id));
+    const clearIds = filledCount > 0
+      ? numFields
+          .filter(f => !filledIds.has(f.id) && !KEEP_DEFAULT_IDS.has(f.id) &&
+            (CLEAR_UNFILLED_CARDS.has(card.key) || f.defaultVal === null))
+          .map(f => f.id)
+      : [];
+    if (card.key === 'incOut' && filledIds.has('incTargetA') && !filledIds.has('incF')) clearIds.push('incF');
+    if (card.key === 'wrOut' && filledIds.has('wrRtarget') && !filledIds.has('wrDT')) clearIds.push('wrDT');
+    if (card.key === 'enOut' && filledCount >= 2) {
+      for (const id of ['enY1', 'enV1', 'enV2', 'enK', 'enFd', 'enD']) {
+        if (!filledIds.has(id) && !clearIds.includes(id)) clearIds.push(id);
+      }
+    }
+
+    const summary = fills.map(fl => `${fl.label.split('(')[0].trim()} = ${fl.value}${fl.unit ? ' ' + fl.unit : ''}`).join(', ');
+    return {
+      key: card.key,
+      fills,
+      selects,
+      clearIds,
+      filledCount,
+      totalVars,
+      summary,
+    };
+  }
+
+  // ---- DOM Glue: apply a planned prefill to the live card & trigger calculation ----
+  function applyPrefill(target, plan) {
+    if (typeof document === 'undefined' || !target || !plan) return;
+
+    // 1. Apply mode/gas/unit <select> switches first so conditional fields unhide
+    for (const sel of (plan.selects || [])) {
+      const el = document.getElementById(sel.id);
+      if (!el) continue;
+      el.value = sel.value;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    // 2. Clear stale demo/optional defaults
+    for (const id of (plan.clearIds || [])) {
+      const el = document.getElementById(id);
+      if (el) { el.value = ''; el.classList.remove('qr-prefilled'); }
+    }
+
+    // 3. Fill matched numeric inputs + companion unit selects
+    for (const fl of (plan.fills || [])) {
+      if (fl.unitSelectId && fl.unitSelectVal !== null) {
+        const uEl = document.getElementById(fl.unitSelectId);
+        if (uEl) uEl.value = fl.unitSelectVal;
+      }
+      const el = document.getElementById(fl.id);
+      if (!el) continue;
+      el.value = fl.value;
+      el.classList.add('qr-prefilled');
+      el.addEventListener('input', () => el.classList.remove('qr-prefilled'), { once: true });
+    }
+
+    // 4. Show dismissible prefill summary banner inside the card
+    const host = target.card;
+    if (host) {
+      host.querySelectorAll('.qr-prefill-bar').forEach(n => n.remove());
+      if (plan.filledCount > 0) {
+        const bar = document.createElement('div');
+        bar.className = 'qr-prefill-bar';
+        const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        bar.innerHTML = `<span><strong>Auto-filled ${plan.filledCount} of ${plan.totalVars} ${plan.totalVars === 1 ? 'var' : 'vars'}:</strong> ${esc(plan.summary)}</span>` +
+          `<button class="qr-prefill-close" type="button" title="Dismiss">&times;</button>`;
+        bar.querySelector('.qr-prefill-close').addEventListener('click', () => bar.remove());
+        const head = host.querySelector('.card-head');
+        if (head && head.nextSibling) head.parentNode.insertBefore(bar, head.nextSibling);
+        else host.prepend(bar);
+      }
+    }
+
+    // 5. Trigger the section's primary solve button so output updates immediately
+    const btn = (target.els || []).map(e => (e.matches && e.matches('button.btn-primary') ? e : e.querySelector && e.querySelector('button.btn-primary'))).find(Boolean);
+    if (btn && typeof btn.click === 'function') btn.click();
+  }
+
+  return { prepStem, extractQuantities, classifyField, planPrefill, applyPrefill };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = QRPrefill;
