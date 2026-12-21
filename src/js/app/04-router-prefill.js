@@ -499,6 +499,22 @@ const QRPrefill = (() => {
       out.push({ dim: 'restitution', siVal: 1, rawVal: 1, rawUnit: '', tempC: null, unc: null, rawSymbol: 'e', symbol: 'e', roles: new Set(), implicit: true, pos: 99995, rawText: 'elastic (e=1)' });
     }
 
+    // Volume ratio V2/V1 from words: "en tredjedel af startvolumenet", "to half its initial volume", "volumet halveres"
+    if (!out.some(q => q.dim === 'vratio')) {
+      const FRAC = { halvdel: 1 / 2, half: 1 / 2, tredjedel: 1 / 3, third: 1 / 3, fjerdedel: 1 / 4, quarter: 1 / 4, fourth: 1 / 4, femtedel: 1 / 5, fifth: 1 / 5 };
+      const MULT = { halveres: 0.5, halverer: 0.5, halved: 0.5, halves: 0.5, halving: 0.5, fordobles: 2, fordobler: 2, doubled: 2, doubles: 2, doubling: 2,
+        tredobles: 3, tredobler: 3, tripled: 3, triples: 3, tripling: 3, firdobles: 4, firdobler: 4, quadrupled: 4, quadruples: 4, quadrupling: 4 };
+      const VOL = String.raw`(?:start|initial|begyndelses)?(?:volum|rumfang)`;
+      const fm = low.match(new RegExp(String.raw`\b(?:(?:en|et|one|a)\s+)?(halvdel|half|tredjedel|third|fjerdedel|quarter|fourth|femtedel|fifth)\s+(?:af\s+|of\s+)?(?:(?:its|the|dets?|dens?|gassens|initial|original|oprindelige|starting)\s+){0,3}` + VOL));
+      const mm = low.match(new RegExp(VOL + String.raw`\w*\s+(?:\w+\s+){0,3}?(?:is\s+|bliver\s+)?(halveres|halved|halves|fordobles|doubled|doubles|tredobles|tripled|triples|firdobles|quadrupled|quadruples)\b`)) ||
+        low.match(new RegExp(String.raw`\b(halving|halverer|doubling|fordobler|tripling|tredobler|quadrupling|firdobler)\s+(?:(?:the|its|of|gassens|dets?|dens?)\s+){0,2}` + VOL));
+      const vr = fm ? FRAC[fm[1]] : (mm ? MULT[mm[1]] : null);
+      if (vr) {
+        out.push({ dim: 'vratio', siVal: vr, rawVal: vr, rawUnit: '', tempC: null, unc: null, rawSymbol: 'vratio', symbol: 'vratio', roles: new Set(), implicit: false, pos: (fm || mm).index, rawText: (fm || mm)[0] });
+        out.sort((a, b) => a.pos - b.pos);
+      }
+    }
+
     out.sort((a, b) => a.pos - b.pos);
     return out;
   }
@@ -868,11 +884,15 @@ const QRPrefill = (() => {
 
       // Gas degrees of freedom (3 = monatomic, 5 = diatomic, 6 = polyatomic)
       if (optVals.has('3') && optVals.has('5') && /gas|d\b/i.test(f.label)) {
-        if (/\b(?:monatomic|monoatomic|monoatomisk|enatomig|helium|argon|neon|krypton|xenon)\b/.test(low)) {
+        // Heat capacity given as a fraction of R: C_V = 3/2 R or C_p = 5/2 R -> d = 3; C_V = 5/2 R or C_p = 7/2 R -> d = 5
+        const cvM = low.match(/\bc_?([vp])\s*=\s*\(?\s*(?:[td]?frac\s*)?([357])\s*\/?\s*2\s*\)?\s*\*?\s*r\b/) ||
+          low.match(/\bc_?([vp])\s*=\s*([357])\s*\*?\s*r\s*\/\s*2\b/);
+        const cvD = cvM ? String(Number(cvM[2]) - (cvM[1] === 'p' ? 2 : 0)) : null;
+        if (cvD === '3' || /\b(?:monatomic|monoatomic|monoatomisk|en-?atomig|helium|argon|neon|krypton|xenon)\b/.test(low)) {
           selects.push({ id: f.id, value: '3', label: 'Monatomic (d=3)' });
-        } else if (/\b(?:diatomic|diatomisk|toatomig|air|luft|nitrogen|oxygen|hydrogen|n2|o2|h2)\b/.test(low)) {
+        } else if (cvD === '5' || /\b(?:diatomic|diatomisk|to-?atomig|air|luft|nitrogen|oxygen|hydrogen|n2|o2|h2)\b/.test(low)) {
           selects.push({ id: f.id, value: '5', label: 'Diatomic (d=5)' });
-        } else if (optVals.has('6') && /\b(?:polyatomic|polyatomisk|fleratomig|co2|ch4|methane)\b/.test(low)) {
+        } else if (optVals.has('6') && /\b(?:polyatomic|polyatomisk|fler-?atomig|co2|ch4|methane)\b/.test(low)) {
           selects.push({ id: f.id, value: '6', label: 'Polyatomic (d=6)' });
         }
       }
@@ -880,12 +900,15 @@ const QRPrefill = (() => {
       // Single thermo process type (tpType)
       if (f.id === 'tpType') {
         const hasRatioOrPct = quantities.some(q => q.dim === 'pct' || q.dim === 'vratio' || q.dim === 'pratio');
-        const hasMolOrP = quantities.some(q => q.dim === 'mol' || q.dim === 'press');
+        // Ratio-only mode needs no absolute volume or pressure; moles stay usable there (W = n C_V ΔT)
+        const hasVolOrP = quantities.some(q => q.dim === 'vol' || q.dim === 'press');
+        const hasMol = quantities.some(q => q.dim === 'mol');
         if (/\b(?:adiabatic\w*|adiabatisk\w*|thermally insulated|no heat|uden varmeudveksling)\b/.test(low)) {
-          if (hasRatioOrPct && !hasMolOrP) {
+          if (hasRatioOrPct && !hasVolOrP) {
             selects.push({ id: 'tpType', value: 'adiab_ratio', label: 'Adiabatic Ratio-Only' });
             revealedIds.add('tpVpct'); revealedIds.add('tpVratio'); revealedIds.add('tpPratio');
-            ['tpN', 'tpV1', 'tpV2', 'tpP2', 'tpT2'].forEach(id => hiddenIds.add(id));
+            ['tpV1', 'tpV2', 'tpP2', 'tpT2'].forEach(id => hiddenIds.add(id));
+            if (!hasMol) hiddenIds.add('tpN');
           } else {
             selects.push({ id: 'tpType', value: 'adiabatic', label: 'Adiabatic' });
           }
@@ -1614,6 +1637,10 @@ const QRPrefill = (() => {
       : [];
     if (card.key === 'incOut' && filledIds.has('incTargetA') && !filledIds.has('incF')) clearIds.push('incF');
     if (card.key === 'wrOut' && filledIds.has('wrRtarget') && !filledIds.has('wrDT')) clearIds.push('wrDT');
+    // Ratio-only adiabatic: demo n and p1 would print a work and pressure for a gas the question never gave
+    if (card.key === 'tpOut' && selects.some(sl => sl.id === 'tpType' && sl.value === 'adiab_ratio')) {
+      for (const id of ['tpN', 'tpP1']) if (!filledIds.has(id) && !clearIds.includes(id)) clearIds.push(id);
+    }
     // A new plate gap H makes the old start height meaningless; leave y0 blank for the user when the text gives none
     if (card.key === 'emOut' && filledIds.has('emH') && !filledIds.has('emY0')) clearIds.push('emY0');
     if (card.key === 'enOut' && filledCount >= 2) {
