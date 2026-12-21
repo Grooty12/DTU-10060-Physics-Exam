@@ -701,4 +701,26 @@ test.describe('prefill regressions', () => {
     // km/h and kWh stay speed and energy
     assert.deepEqual(QRP.extractQuantities('It drives at 90 km/h and uses 2 kWh.').map(x => x.dim), ['vel', 'energy']);
   });
+
+  test('errOut: stated formula g = 4 pi^2 L / T^2 with a 20-oscillation timing becomes T = t20/20', () => {
+    // python3: g = 4*pi^2*0.850/(37.1/20)^2 = 9.752 m/s^2, delta g = g*sqrt((0.004/0.85)^2 + (2*0.2/37.1)^2) = 0.1147 m/s^2
+    const q = String.raw`A student determines the gravitational acceleration with a simple pendulum using $g = 4\pi^2 L / T^2$. The pendulum length is measured as $L = (0.850 \pm 0.004)\ \mathrm{m}$. The time for 20 complete oscillations is measured as $t_{20} = (37.1 \pm 0.2)\ \mathrm{s}$. The uncertainties are independent and random.`;
+    const plan = QRP.planPrefill(q, BY_KEY.get('errOut'));
+    const tf = new Map(plan.textFills.map(t => [t.id, t.value]));
+    assert.equal(tf.get('errVars'), 'L = 0.85, 0.004\nt20 = 37.1, 0.2');
+    assert.equal(tf.get('errExpr'), '4 * pi^2 * L / (t20/20)^2');
+    // "pi^2 L" must not leak "2 L" (2 litres) as an extra variable
+    assert.equal(QRP.extractQuantities(q).some(x => x.dim === 'vol'), false);
+    // Evaluate the planned expression the way errOut does and propagate in quadrature
+    const f = new Function('L', 't20', 'pi', `return ${tf.get('errExpr').replace(/\^/g, '**')};`);
+    const g0 = f(0.85, 37.1, Math.PI);
+    const dL = f(0.854, 37.1, Math.PI) - g0, dT = f(0.85, 37.3, Math.PI) - g0;
+    assert.ok(Math.abs(g0 - 9.752) < 1e-3, `g = ${g0}`);
+    assert.ok(Math.abs(Math.hypot(dL, dT) - 0.1147) < 2e-3, `dg = ${Math.hypot(dL, dT)}`);
+
+    const da = QRP.planPrefill('Et pendul har længden L = (1.20 ± 0.01) m. Tiden for 10 svingninger er t = (22.0 ± 0.3) s.', BY_KEY.get('errOut'));
+    assert.equal(da.textFills.find(t => t.id === 'errExpr').value, '4 * pi^2 * L / (t/10)^2');
+    const pw = QRP.planPrefill('Using P = U^2/R where U = (230 ± 2) V and R = (50 ± 1) ohm.', BY_KEY.get('errOut'));
+    assert.equal(pw.textFills.find(t => t.id === 'errExpr').value, 'U^2 / R');
+  });
 });
