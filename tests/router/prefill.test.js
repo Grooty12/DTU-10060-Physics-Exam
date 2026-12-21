@@ -595,4 +595,11 @@ test.describe('prefill regressions', () => {
     assert.equal(fmDa.get('emY0').unit, fmDa.get('emH').unit);
     assert.equal(pDa.clearIds.includes('emY0'), false);
   });
+
+  test('engOut ticks Carnot only for Carnot/reversible questions and never plans an untick', () => {
+    const pC = QRP.planPrefill('A reversible heat engine works between 600 K and 300 K and absorbs 5.0 kJ per cycle.', BY_KEY.get('engOut'));
+    assert.deepEqual(pC.checks.map(c => [c.id, c.checked]), [['engCarnot', true]]);
+    const pN = QRP.planPrefill('A heat engine takes in Q_H = 2000 J and rejects Q_C = 1500 J per cycle.', BY_KEY.get('engOut'));
+    assert.equal(pN.checks.some(c => c.id === 'engCarnot'), false);
+  });
 });
