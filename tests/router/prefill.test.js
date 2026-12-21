@@ -648,4 +648,10 @@ test.describe('prefill regressions', () => {
     const more = QRP.extractQuantities(String.raw`$q = 1.6 \times 10^{-19}\,\mathrm{C}$, $r = 2\cdot10^{6}\ \mathrm{m}$, $M = 10^{24}\ \mathrm{kg}$, $x = 3.0 \cdot 10^{ -3 } \mathrm{m}$`);
     assert.deepEqual(more.map(q => [q.dim, q.siVal]), [['charge', 1.6e-19], ['pos', 2e6], ['mass', 1e24], ['pos', 0.003]]);
   });
+
+  test('LaTeX Danish decimal comma 0{,}50 / 1{,}66 / 8{,}314', () => {
+    const qs = QRP.extractQuantities(String.raw`En cylinder indeholder $n = 0{,}50\ \mathrm{mol}$ gas; arbejdet er $1{,}66\ \mathrm{kJ}$.`);
+    assert.deepEqual(qs.map(q => [q.dim, q.siVal]), [['mol', 0.5], ['energy', 1660]]);
+    assert.match(QRP.prepStem(String.raw`$R = 8{,}314\ \mathrm{J/(mol\,K)}$`), /R = 8\.314 /);
+  });
 });
