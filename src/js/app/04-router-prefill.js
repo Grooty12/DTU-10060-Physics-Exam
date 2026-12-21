@@ -49,6 +49,8 @@ const QRPrefill = (() => {
     s = s.replace(/\bdegree\.c\b/gi, '°C').replace(/\bplus\.minus\b/gi, '±');
     // Remove algebraic fractions like \frac{3g}{2l} before stripping braces so "3g" doesn't parse as 3 grams
     s = s.replace(/\\frac\s*\{\s*\d+\s*[a-zA-Z]\s*\}\s*\{[^}]*\}/g, ' ');
+    // LaTeX decimal comma "0{,}50" -> "0,50" before braces are stripped (the Danish-comma rule below makes it 0.50)
+    s = s.replace(/(\d)\s*\{\s*,\s*\}\s*(\d)/g, '$1,$2');
     // LaTeX commands
     s = s.replace(/\^\s*\{?\s*\\circ\s*\}?/g, '°').replace(/\\circ\b/g, '°').replace(/\\(?:degree|textdegree)\b/g, '°');
     s = s.replace(/\\pm\b|\\mp\b/g, ' ± ');
