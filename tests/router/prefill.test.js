@@ -683,4 +683,22 @@ test.describe('prefill regressions', () => {
     assert.equal(selMap(QRP.planPrefill('An ideal gas with C_V = 3/2 R is compressed adiabatically to half its volume.', BY_KEY.get('tpOut'))).get('tpD'), '3');
     assert.equal(selMap(QRP.planPrefill('A gas with C_p = 7/2 R is compressed adiabatically to half its volume.', BY_KEY.get('tpOut'))).get('tpD'), '5');
   });
+
+  test('grOut: orbital period "2.00 h" fills the period with its hour unit (h / hours / timer / døgn)', () => {
+    // python3: r = (G*M*T^2/(4*pi^2))^(1/3) = 8.0580e6 m, h = r - R_E = 1688 km (G = 6.6743e-11, T = 7200 s)
+    const q = String.raw`A satellite moves in a circular orbit around the Earth with an orbital period of exactly $2.00\ \mathrm{h}$. Use $G = 6.674\times10^{-11}\ \mathrm{N\,m^2/kg^2}$, Earth's mass $M_E = 5.97\times10^{24}\ \mathrm{kg}$ and Earth's radius $R_E = 6.37\times10^{6}\ \mathrm{m}$.`;
+    const fm = fillMap(QRP.planPrefill(q, BY_KEY.get('grOut')));
+    assert.equal(fm.get('grM').numValue, 5.97e24);
+    assert.equal(fm.get('grR').numValue, 6.37e6);
+    assert.equal(fm.get('grT').numValue, 2);
+    assert.equal(fm.get('grT').unitSelectId, 'grTu');
+    assert.equal(fm.get('grT').unitSelectVal, '3600');
+    const units = [['2.00 h', 7200], ['3 hours', 10800], ['2,0 timer', 7200], ['1 døgn', 86400]];
+    for (const [txt, si] of units) {
+      const t = QRP.extractQuantities(`The orbital period is ${txt}.`).find(x => x.dim === 'time');
+      assert.ok(t && Math.abs(t.siVal - si) < 1e-9, txt);
+    }
+    // km/h and kWh stay speed and energy
+    assert.deepEqual(QRP.extractQuantities('It drives at 90 km/h and uses 2 kWh.').map(x => x.dim), ['vel', 'energy']);
+  });
 });
