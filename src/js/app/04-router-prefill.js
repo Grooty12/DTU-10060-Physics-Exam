@@ -490,8 +490,14 @@ const QRPrefill = (() => {
       out.push({ dim: 'angvel', siVal: 0, rawVal: 0, rawUnit: 'rad/s', tempC: null, unc: null, rawSymbol: 'ω', symbol: 'ω', roles: new Set(['final']), implicit: true, pos: 99991, rawText: 'stops (0 rad/s)' });
     }
     if (/\b(?:frictionless|smooth|glat|gnidningsfri\w*|friktionsfri\w*|(?:no|zero|without|ingen|uden)\s+(?:friction|friktion|gnidning))\b/.test(low)) {
-      out.push({ dim: 'mu', siVal: 0, rawVal: 0, rawUnit: '', tempC: null, unc: null, rawSymbol: 'μs', symbol: 'mus', roles: new Set(['static']), implicit: true, pos: 99992, rawText: 'frictionless (0)' });
-      out.push({ dim: 'mu', siVal: 0, rawVal: 0, rawUnit: '', tempC: null, unc: null, rawSymbol: 'μk', symbol: 'muk', roles: new Set(['kinetic']), implicit: true, pos: 99993, rawText: 'frictionless (0)' });
+      // "frictionless wall" / "glat væg" only zeroes the wall's friction (and "smooth floor" only the floor's)
+      const FR = String.raw`(?:frictionless|smooth|glat(?:te)?|gnidningsfri[a-zæøå]*|friktionsfri[a-zæøå]*)`;
+      const surf = [...low.matchAll(new RegExp(String.raw`\b${FR}\s+(?:vertical\s+|lodrette?\s+)?([a-zæøå]+)|\b([a-zæøå]+)\s+(?:is|er)\s+(?:completely\s+|helt\s+)?${FR}`, 'g'))].map(m =>
+        /^(?:walls?|væg(?:gen)?)$/.test(m[1] || m[2]) ? 'wall' : /^(?:floor|ground|gulv(?:et)?|jorden?)$/.test(m[1] || m[2]) ? 'floor' : 'other');
+      const only = surf.length && surf.every(x => x === surf[0]) && surf[0] !== 'other' ? surf[0] : null;
+      const mk = (sym, symbol, role, pos) => ({ dim: 'mu', siVal: 0, rawVal: 0, rawUnit: '', tempC: null, unc: null, rawSymbol: sym, symbol, roles: new Set(only ? [role, only] : [role]), implicit: true, pos, rawText: only ? `frictionless ${only} (0)` : 'frictionless (0)' });
+      out.push(mk('μs', 'mus', 'static', 99992));
+      out.push(mk('μk', 'muk', 'kinetic', 99993));
     }
     if (/\b(?:constant\s+(?:speed|velocity)|konstant\s+(?:fart|hastighed))\b/.test(low)) {
       out.push({ dim: 'accel', siVal: 0, rawVal: 0, rawUnit: 'm/s2', tempC: null, unc: null, rawSymbol: 'a', symbol: 'a', roles: new Set(['target']), implicit: true, pos: 99994, rawText: 'constant v (a=0)' });
@@ -825,6 +831,8 @@ const QRPrefill = (() => {
       if (/\b(?:central|planet|star)\b/.test(lowLab)) roles.add('central');
     }
     if (/\bstatic\b/.test(lowLab) || symbols.has('mus')) roles.add('static');
+    if (dim === 'mu' && /\bwall\b/.test(lowLab)) roles.add('wall');
+    if (dim === 'mu' && /\b(?:floor|ground)\b/.test(lowLab)) roles.add('floor');
     if (/\bkinetic\b/.test(lowLab) || symbols.has('muk')) roles.add('kinetic');
     if (/\bδ\s*t\b|\bdelta\s*t\b|\btemp(?:erature)?\s*(?:change|diff)/i.test(lowLab)) roles.add('delta');
     if (dim === 'pos') {
@@ -1247,7 +1255,7 @@ const QRPrefill = (() => {
       else if (q.roles.has('delta') && !f.roles.has('delta')) score -= 6;
     }
 
-    const conflicts = [['hot', 'cold'], ['static', 'kinetic'], ['sat', 'central']];
+    const conflicts = [['hot', 'cold'], ['static', 'kinetic'], ['sat', 'central'], ['wall', 'floor']];
     for (const [a, b] of conflicts) {
       if ((q.roles.has(a) && f.roles.has(b)) || (q.roles.has(b) && f.roles.has(a))) return null;
       if ((q.roles.has(a) && f.roles.has(a)) || (q.roles.has(b) && f.roles.has(b))) score += 6;

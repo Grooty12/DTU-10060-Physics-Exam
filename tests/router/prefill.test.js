@@ -763,6 +763,21 @@ test.describe('prefill regressions', () => {
     assert.ok(Math.abs(fillMap(pX).get('emQ').numValue + 1.6e-19) < 1e-24);
     assert.equal(fillMap(pX).get('emM').unitSelectVal, '1');
   });
+  test('eqOut ladder: "frictionless wall" / "glat væg" zeroes only the wall friction, "floor is frictionless" only the floor', () => {
+    const pEn = QRP.planPrefill('A uniform ladder of length 5 m and mass 20 kg leans against a frictionless wall at 60° with the floor.', BY_KEY.get('eqOut'));
+    assert.equal(fillMap(pEn).get('eqMuw').numValue, 0);
+    assert.equal(fillMap(pEn).has('eqMuf'), false);
+    const pDa = QRP.planPrefill('En stige på 5 m og 20 kg står op ad en glat væg. Vinklen med gulvet er 60°.', BY_KEY.get('eqOut'));
+    assert.equal(fillMap(pDa).get('eqMuw').numValue, 0);
+    assert.equal(fillMap(pDa).has('eqMuf'), false);
+    const pFl = QRP.planPrefill('A ladder of length 5 m and mass 20 kg leans against a wall at 60°; the floor is frictionless and a rope holds the base.', BY_KEY.get('eqOut'));
+    assert.equal(fillMap(pFl).get('eqMuf').numValue, 0);
+    assert.equal(fillMap(pFl).has('eqMuw'), false);
+    // Surface-free wording still zeroes both coefficients on other cards
+    const pInc = fillMap(QRP.planPrefill('A 2.0 kg block slides down a 30° frictionless incline.', BY_KEY.get('incOut')));
+    assert.equal(pInc.get('incMus').numValue, 0);
+    assert.equal(pInc.get('incMuk').numValue, 0);
+  });
 });
 
 // ------------------------------------------------------------------------------------------------
