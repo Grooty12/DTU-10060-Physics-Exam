@@ -68,12 +68,16 @@ const QRPrefill = (() => {
     s = s.replace(/(?:^|(?<=[=(,:\s]))-\s+(?=\d)/g, '-');
     s = s.replace(/(\d\.?)\s+([pnuμmkMGc])\s+(C(?:\/m\^2|\/m|\*m)?|Ω|T|V|A|W|J|N|Pa|Hz|s|m)\b/g, '$1 $2$3');
     s = s.replace(/(\d\.?)\s+([pnuμmkMGc])\s+Ω/g, '$1 $2Ω');
-    // Convert scientific notation: "1.6 * 10^-19", "1.6x10^-19", and PDF-broken "1.5 * 10 -19"
+    // Convert scientific notation: "(2.5 ± 0.1) * 10^-3", "1.6 * 10^-19", "1.6x10^-19", and PDF-broken "1.5 * 10 -19"
+    s = s.replace(/\(\s*(-?(?:\d+(?:[.,]\d*)?|\.\d+))\s*±\s*((?:\d+(?:[.,]\d*)?|\.\d+))\s*\)\s*(?:\*|x)\s*10\s*\^\s*([-+]?\s*\d+)/gi,
+      (_, a, b, e) => { const exp = e.replace(/\s+/g, ''); return `${a}e${exp} ± ${b}e${exp}`; });
     s = s.replace(/(\d(?:[.,]\d*)?)\s*(?:\*|x)\s*10\s*\^\s*([-+]?\s*\d+)/gi, (_, m, e) => `${m}e${e.replace(/\s+/g, '')}`);
     s = s.replace(/(\d(?:[.,]\d*)?)\s*\*\s*10\s+([-+]\d+)/g, (_, m, e) => `${m}e${e}`);
     s = s.replace(/(?<![A-Za-z0-9.])10\s*\^\s*([-+]?\s*\d+)/g, (_, e) => `1e${e.replace(/\s+/g, '')}`);
     // Danish decimal comma (with or without unit: "1,5 kg", "μ_s = 0,4,", "γ = 1,4"; space-separated "0, 2" stays untouched)
     s = s.replace(/(?<![A-Za-z0-9.])(\d+),(\d+)(?![A-Za-z0-9.])/g, '$1.$2');
+    // Unwrap parenthesized uncertainties: "m = (248.0 ± 1.5) g" -> "m = 248.0 ± 1.5 g"
+    s = s.replace(/\(\s*(-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?\s*±\s*(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)\s*\)/g, '$1');
     // Elided temperature ranges: "from 20 to 80 °C" / "fra 80 til 20 °C" -> "from 20 °C to 80 °C"
     s = s.replace(/\b(from|fra)\s+(-?\d+(?:\.\d+)?)\s+(to|til)\s+(-?\d+(?:\.\d+)?)\s*(°\s*C|K)\b/gi, '$1 $2 $5 $3 $4 $5');
     return s.replace(/\s+/g, ' ').trim();
@@ -1046,9 +1050,11 @@ const QRPrefill = (() => {
 
       // Magnetic force mode (mfMode)
       if (f.id === 'mfMode') {
-        if (quantities.some(q => q.dim === 'current') && quantities.some(q => q.dim === 'area') && optVals.has('dipole')) {
+        const hasParticle = (quantities.some(q => q.dim === 'charge') && quantities.some(q => q.dim === 'vel' && !q.implicit)) ||
+          /\b(?:electron|elektron|proton|alpha\s+particle|ion|cyclotron|circular\s+(?:path|orbit|trajectory))\b/.test(low);
+        if (!hasParticle && quantities.some(q => q.dim === 'current') && quantities.some(q => q.dim === 'area') && optVals.has('dipole')) {
           selects.push({ id: 'mfMode', value: 'dipole', label: 'Magnetic Dipole' });
-        } else if (quantities.some(q => q.dim === 'current') && optVals.has('wire')) {
+        } else if (!hasParticle && quantities.some(q => q.dim === 'current') && optVals.has('wire')) {
           selects.push({ id: 'mfMode', value: 'wire', label: 'Wire Force ILB' });
         }
       }
@@ -1216,6 +1222,11 @@ const QRPrefill = (() => {
     }
     if (has('v') && has('r') && /\b(?:centripetal)\b/.test(low)) {
       return 'v^2 / r';
+    }
+    if (/\b(?:density|densitet|massefylde)\b/.test(low)) {
+      if (has('m') && has('d') && has('h') && /\bcylinder\b/.test(low)) return '4 * m / (pi * d^2 * h)';
+      if (has('m') && has('r') && has('h') && /\bcylinder\b/.test(low)) return 'm / (pi * r^2 * h)';
+      if (has('m') && has('V')) return 'm / V';
     }
     return null;
   }

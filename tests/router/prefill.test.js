@@ -490,4 +490,29 @@ test.describe('past exam prefill verification (dev.json)', () => {
     const fm = fillMap(plan);
     assert.ok(Math.abs(fm.get('vsM').numValue - 35 * 1.6605390666e-27) < 1e-27, `got ${fm.get('vsM').numValue}`);
   });
+
+  test('Blind Q3 (mfOut — stays charge mode despite solenoid current I=1.35 A)', () => {
+    const q = 'A long solenoid with N = 720 turns and length l = 0.45 m carries a steady current I = 1.35 A. An electron (m_e = 9.109e-31 kg, e = 1.60218e-19 C) enters the uniform magnetic field inside the solenoid perpendicular to the magnetic field with speed v = 5.4e6 m/s. What is the radius r of the electron\'s circular trajectory?';
+    const plan = QRP.planPrefill(q, BY_KEY.get('mfOut'));
+    const sm = selMap(plan);
+    const fm = fillMap(plan);
+    assert.notEqual(sm.get('mfMode'), 'wire', 'must stay charge mode when electron charge+speed are present');
+    assert.ok(Math.abs(fm.get('mfA').numValue - 1.60218e-19) < 1e-24, `expected q=1.60218e-19, got ${fm.get('mfA')?.numValue}`);
+    assert.equal(fm.get('mfB').numValue, 5.4e6);
+    assert.ok(Math.abs(fm.get('mfExtra').numValue - 9.109e-31) < 1e-35, `expected m=9.109e-31, got ${fm.get('mfExtra')?.numValue}`);
+  });
+
+  test('Blind Q5 (errOut — parenthesized uncertainties m=(248.0 ± 1.5) g, d=(32.4 ± 0.2) mm, h=(38.5 ± 0.3) mm)', () => {
+    const q = 'A solid metal cylinder has mass m = (248.0 ± 1.5) g, diameter d = (32.4 ± 0.2) mm, and height h = (38.5 ± 0.3) mm. What is the density and its uncertainty?';
+    const plan = QRP.planPrefill(q, BY_KEY.get('errOut'));
+    const tf = new Map(plan.textFills.map(t => [t.id, t.value]));
+    assert.equal(plan.filledCount, 4);
+    assert.equal(tf.get('errVars'), 'm = 0.248, 0.0015\nd = 0.0324, 0.0002\nh = 0.0385, 0.0003');
+    assert.equal(tf.get('errExpr'), '4 * m / (pi * d^2 * h)');
+    // Also verify parenthesized scientific notation
+    const qs = QRP.extractQuantities('A wire has resistance R = (2.5 ± 0.1) × 10^-3 Ω.');
+    assert.equal(qs.length, 1);
+    assert.ok(Math.abs(qs[0].siVal - 2.5e-3) < 1e-9);
+    assert.ok(Math.abs(qs[0].siUnc - 1e-4) < 1e-10);
+  });
 });
