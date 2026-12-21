@@ -16,22 +16,22 @@
             <span class="card-sub">Leave ONE variable blank to solve — auto converts atm, bar, L, °C!</span>
           </div>
           <div class="form-grid">
-            <div class="field"><label>Pressure p</label>
+            <div class="field"><label>Pressure $p$</label>
               <div class="input-unit-row"><input id="igP" type="number" step="any" value="1.35" /><select id="igPu"><option value="1">Pa</option><option value="1e3">kPa</option><option value="1e5">bar</option><option value="101325" selected>atm</option><option value="133.322387415">mmHg</option><option value="133.322368421">Torr</option><option value="6894.757293168">psi</option></select></div>
             </div>
-            <div class="field"><label>Volume V</label>
+            <div class="field"><label>Volume $V$</label>
               <div class="input-unit-row"><input id="igV" type="number" step="any" value="3.20" /><select id="igVu"><option value="1">m³</option><option value="1e-3" selected>L</option><option value="1e-6">cm³</option></select></div>
             </div>
-            <div class="field"><label>Moles n <span class="unit">(or use m, M below)</span></label>
+            <div class="field"><label>Moles $n$ <span class="unit">(or use $m$, $M$ below)</span></label>
               <div class="input-unit-row"><input id="igN" type="number" step="any" value="0.0200" /><select id="igNu"><option value="mol" selected>mol</option><option value="N">molecules</option></select></div>
             </div>
-            <div class="field"><label>Temperature T</label>
+            <div class="field"><label>Temperature $T$</label>
               <div class="input-unit-row"><input id="igT" type="number" step="any" placeholder="blank = solve" /><select id="igTu"><option value="K" selected>K</option><option value="C">°C</option></select></div>
             </div>
-            <div class="field"><label>Optional Mass m <span class="unit">(n = m/M)</span></label>
+            <div class="field"><label>Optional Mass $m$ <span class="unit">($n = m/M$)</span></label>
               <div class="input-unit-row"><input id="igMass" type="number" step="any" placeholder="optional" /><select id="igMassU"><option value="1e-3" selected>g</option><option value="1">kg</option></select></div>
             </div>
-            <div class="field"><label>Optional Molar Mass M <span class="unit">g/mol</span></label><input id="igMolar" type="number" step="any" placeholder="e.g. 28.97" /></div>
+            <div class="field"><label>Optional Molar Mass $M$ <span class="unit">g/mol</span></label><input id="igMolar" type="number" step="any" placeholder="e.g. 28.97" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="calcIdealGas()">Solve Ideal Gas</button>
@@ -40,16 +40,16 @@
           <div class="out-box" id="igOut"></div>
 
           <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
-          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Combined Gas Law (p₁V₁/T₁ = p₂V₂/T₂ — Dec 2025 Q11 Snack Bag!)</div>
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Combined Gas Law ($p_1 V_1 / T_1 = p_2 V_2 / T_2$ — Dec 2025 Q11 Snack Bag!)</div>
           <div class="form-grid">
-            <div class="field"><label>p₁ <span class="unit">any unit</span></label><input id="cgP1" type="number" step="any" value="1.0" /></div>
-            <div class="field"><label>V₁ <span class="unit">any unit</span></label><input id="cgV1" type="number" step="any" value="250" /></div>
-            <div class="field"><label>T₁</label>
+            <div class="field"><label>$p_1$ <span class="unit">any unit</span></label><input id="cgP1" type="number" step="any" value="1.0" /></div>
+            <div class="field"><label>$V_1$ <span class="unit">any unit</span></label><input id="cgV1" type="number" step="any" value="250" /></div>
+            <div class="field"><label>$T_1$</label>
               <div class="input-unit-row"><input id="cgT1" type="number" step="any" value="10" /><select id="cgTu"><option value="C" selected>°C</option><option value="K">K</option></select></div>
             </div>
-            <div class="field"><label>p₂ <span class="unit">blank=solve</span></label><input id="cgP2" type="number" step="any" placeholder="blank" /></div>
-            <div class="field"><label>V₂ <span class="unit">same as V₁</span></label><input id="cgV2" type="number" step="any" value="350" /></div>
-            <div class="field"><label>T₂ <span class="unit">(same unit as T₁)</span></label><input id="cgT2" type="number" step="any" value="22" /></div>
+            <div class="field"><label>$p_2$ <span class="unit">blank=solve</span></label><input id="cgP2" type="number" step="any" placeholder="blank" /></div>
+            <div class="field"><label>$V_2$ <span class="unit">same as $V_1$</span></label><input id="cgV2" type="number" step="any" value="350" /></div>
+            <div class="field"><label>$T_2$ <span class="unit">(same unit as $T_1$)</span></label><input id="cgT2" type="number" step="any" value="22" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-sm btn-primary" onclick="calcCombinedGas()">Solve State 2</button>
@@ -60,9 +60,9 @@
           <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
           <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Kinetic Theory, Maxwell-Boltzmann &amp; Two-Gas Comparator (Dec 2025 Q12!)</div>
           <div class="form-grid">
-            <div class="field"><label>Temperature T <span class="unit">K</span></label><input id="ktT" type="number" step="any" value="300" /></div>
-            <div class="field"><label>Molar Mass M <span class="unit">g/mol (H₂=2, N₂=28, O₂=32)</span></label><input id="ktM" type="number" step="any" value="28.01" /></div>
-            <div class="field"><label>Degrees of freedom d</label>
+            <div class="field"><label>Temperature $T$ <span class="unit">K</span></label><input id="ktT" type="number" step="any" value="300" /></div>
+            <div class="field"><label>Molar Mass $M$ <span class="unit">g/mol (H₂=2, N₂=28, O₂=32)</span></label><input id="ktM" type="number" step="any" value="28.01" /></div>
+            <div class="field"><label>Degrees of freedom $d$</label>
               <select id="ktD"><option value="3">Monatomic (d=3, He/Ar)</option><option value="5" selected>Diatomic (d=5, H₂/N₂/O₂)</option><option value="6">Polyatomic (d=6)</option></select>
             </div>
           </div>
@@ -75,18 +75,18 @@
           <div class="card">
             <div class="card-head">
               <h2 class="card-title">Multi-Phase Water Heating / Freezing (With Freezer COP!)</h2>
-              <span class="card-sub">Q = mcΔT ± mL, time = |Q| / (P·COP) — Solves Dec 2025 Q10 &amp; Dec 2024 Q11!</span>
+              <span class="card-sub">$Q = mc\Delta T \pm mL$, $t = |Q| / (P \cdot \mathrm{COP})$ — Solves Dec 2025 Q10 &amp; Dec 2024 Q11!</span>
             </div>
             <div class="form-grid">
-              <div class="field"><label>Mass m <span class="unit">kg (1 L = 1 kg)</span></label><input id="calM" type="number" step="any" value="1" /></div>
-              <div class="field"><label>T_initial <span class="unit">°C</span></label><input id="calT1" type="number" step="any" value="20" /></div>
-              <div class="field"><label>T_final <span class="unit">°C</span></label><input id="calT2" type="number" step="any" value="0" /></div>
+              <div class="field"><label>Mass $m$ <span class="unit">kg (1 L = 1 kg)</span></label><input id="calM" type="number" step="any" value="1" /></div>
+              <div class="field"><label>$T_{\text{initial}}$ <span class="unit">°C</span></label><input id="calT1" type="number" step="any" value="20" /></div>
+              <div class="field"><label>$T_{\text{final}}$ <span class="unit">°C</span></label><input id="calT2" type="number" step="any" value="0" /></div>
               <div class="field"><label>Include 0°C Freeze/Melt?</label>
                 <select id="calPhase"><option value="auto">Auto (crosses 0°C/100°C)</option><option value="freeze" selected>Yes — Freeze completely at 0°C</option><option value="boil">Yes — Boil completely at 100°C</option></select>
               </div>
-              <div class="field"><label>Electric Power P <span class="unit">W</span></label><input id="calP" type="number" step="any" value="150" /></div>
-              <div class="field"><label>COP / K_R <span class="unit">1 for heater</span></label><input id="calCop" type="number" step="any" value="2.50" /></div>
-              <div class="field"><label>Liquid c_w <span class="unit">J/(kg·K)</span></label><input id="calCw" type="number" step="any" value="4186" /></div>
+              <div class="field"><label>Electric Power $P$ <span class="unit">W</span></label><input id="calP" type="number" step="any" value="150" /></div>
+              <div class="field"><label>COP / $K_R$ <span class="unit">1 for heater</span></label><input id="calCop" type="number" step="any" value="2.50" /></div>
+              <div class="field"><label>Liquid $c_w$ <span class="unit">J/(kg·K)</span></label><input id="calCw" type="number" step="any" value="4186" /></div>
             </div>
             <div class="btn-row">
               <button class="btn btn-primary" onclick="calcWaterHeating()">Compute Q &amp; Time</button>
@@ -100,30 +100,30 @@
               <h2 class="card-title">Thermal Expansion &amp; Heat Transfer (Conduction / Series Rod / Radiation)</h2>
             </div>
             <div class="form-grid">
-              <div class="field"><label>L₀ / V₀ <span class="unit">m or m³</span></label><input id="expL0" type="number" step="any" value="10" /></div>
-              <div class="field"><label>Linear α <span class="unit">1/K (e.g. 1.2e-5)</span></label><input id="expA" type="number" step="any" value="1.2e-5" /></div>
-              <div class="field"><label>Volume β <span class="unit">1/K (opt; blank=3α)</span></label><input id="expB" type="number" step="any" placeholder="default = 3α" /></div>
-              <div class="field"><label>ΔT <span class="unit">K or °C</span></label><input id="expDT" type="number" step="any" value="50" /></div>
+              <div class="field"><label>$L_0$ / $V_0$ <span class="unit">m or m³</span></label><input id="expL0" type="number" step="any" value="10" /></div>
+              <div class="field"><label>Linear $\alpha$ <span class="unit">1/K (e.g. 1.2e-5)</span></label><input id="expA" type="number" step="any" value="1.2e-5" /></div>
+              <div class="field"><label>Volume $\beta$ <span class="unit">1/K (opt; blank=$3\alpha$)</span></label><input id="expB" type="number" step="any" placeholder="default = 3α" /></div>
+              <div class="field"><label>$\Delta T$ <span class="unit">K or °C</span></label><input id="expDT" type="number" step="any" value="50" /></div>
             </div>
             <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcExpansion()">Compute ΔL, ΔA, ΔV</button></div>
             <div class="out-box" id="expOut"></div>
 
             <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
-            <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Heat Transfer — Solve ANY 1 Blank in Conduction (P, k₁, A/D, d₁, ΔT) + Radiation</div>
+            <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Heat Transfer — Solve ANY 1 Blank in Conduction ($P, k_1, A/D, d_1, \Delta T$) + Radiation</div>
             <div class="form-grid">
-              <div class="field"><label>Power P <span class="unit">W (blank = solve)</span></label><input id="htP" type="number" step="any" placeholder="blank = solve" /></div>
-              <div class="field"><label>Area A <span class="unit">m² (opt if D)</span></label><input id="htA" type="number" step="any" value="2" placeholder="blank = solve" /></div>
-              <div class="field"><label>Circle Diameter D <span class="unit">m (opt → πD²/4)</span></label><input id="htDiam" type="number" step="any" placeholder="optional" /></div>
+              <div class="field"><label>Power $P$ <span class="unit">W (blank = solve)</span></label><input id="htP" type="number" step="any" placeholder="blank = solve" /></div>
+              <div class="field"><label>Area $A$ <span class="unit">m² (opt if $D$)</span></label><input id="htA" type="number" step="any" value="2" placeholder="blank = solve" /></div>
+              <div class="field"><label>Circle Diameter $D$ <span class="unit">m (opt → $\pi D^2/4$)</span></label><input id="htDiam" type="number" step="any" placeholder="optional" /></div>
               <div class="field"><label>Temp Unit</label>
                 <select id="htTu"><option value="K" selected>K</option><option value="C">°C</option></select>
               </div>
-              <div class="field"><label>T_hot <span class="unit">(blank = solve)</span></label><input id="htTh" type="number" step="any" value="300" placeholder="blank = solve" /></div>
-              <div class="field"><label>T_cold / env <span class="unit">(blank = solve)</span></label><input id="htTc" type="number" step="any" value="273.15" placeholder="blank = solve" /></div>
-              <div class="field"><label>OR ΔT = T_h−T_c <span class="unit">K (opt)</span></label><input id="htDT" type="number" step="any" placeholder="auto = T_h−T_c" /></div>
-              <div class="field"><label>Cond. k₁ <span class="unit">W/(m·K)</span></label><input id="htK" type="number" step="any" value="0.8" placeholder="blank = solve" /></div>
-              <div class="field"><label>Thickness d₁ <span class="unit">m</span></label><input id="htD" type="number" step="any" value="0.01" placeholder="blank = solve" /></div>
-              <div class="field"><label>Series 2nd layer k₂, d₂ <span class="unit">opt</span></label><input id="htK2" type="text" placeholder="e.g. 205, 0.5" /></div>
-              <div class="field"><label>Emissivity e <span class="unit">0–1</span></label><input id="htE" type="number" step="any" value="0.9" /></div>
+              <div class="field"><label>$T_{\text{hot}}$ <span class="unit">(blank = solve)</span></label><input id="htTh" type="number" step="any" value="300" placeholder="blank = solve" /></div>
+              <div class="field"><label>$T_{\text{cold}}$ / env <span class="unit">(blank = solve)</span></label><input id="htTc" type="number" step="any" value="273.15" placeholder="blank = solve" /></div>
+              <div class="field"><label>OR $\Delta T = T_h - T_c$ <span class="unit">K (opt)</span></label><input id="htDT" type="number" step="any" placeholder="auto = T_h−T_c" /></div>
+              <div class="field"><label>Cond. $k_1$ <span class="unit">W/(m·K)</span></label><input id="htK" type="number" step="any" value="0.8" placeholder="blank = solve" /></div>
+              <div class="field"><label>Thickness $d_1$ <span class="unit">m</span></label><input id="htD" type="number" step="any" value="0.01" placeholder="blank = solve" /></div>
+              <div class="field"><label>Series 2nd layer $k_2$, $d_2$ <span class="unit">opt</span></label><input id="htK2" type="text" placeholder="e.g. 205, 0.5" /></div>
+              <div class="field"><label>Emissivity $e$ <span class="unit">0–1</span></label><input id="htE" type="number" step="any" value="0.9" /></div>
             </div>
             <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcHeatTransfer()">Solve Conduction &amp; Radiation</button></div>
             <div class="out-box" id="htOut"></div>
@@ -136,20 +136,20 @@
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">Generic Calorimetry &amp; Two-Body Thermal Mixing</h2>
-            <span class="card-sub">Solve for ANY unknown in Q = mcΔT + mL or two-body mixing ΣmcΔT = 0 (with ΔS_mix!)</span>
+            <span class="card-sub">Solve for ANY unknown in $Q = mc\Delta T + mL$ or two-body mixing $\Sigma mc\Delta T = 0$ (with $\Delta S_{\text{mix}}$!)</span>
           </div>
-          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Single Substance: Q = m·c·(T_f − T_i) + m·L (leave ONE blank)</div>
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Single Substance: $Q = m \cdot c \cdot (T_f - T_i) + m \cdot L$ (leave ONE blank)</div>
           <div class="form-grid">
-            <div class="field"><label>Mass m</label>
+            <div class="field"><label>Mass $m$</label>
               <div class="input-unit-row"><input id="gcM" type="number" step="any" value="0.5" placeholder="blank = solve" /><select id="gcMu"><option value="1" selected>kg</option><option value="1e-3">g</option></select></div>
             </div>
-            <div class="field"><label>Specific Heat c <span class="unit">J/(kg·K)</span></label><input id="gcC" type="number" step="any" value="385" placeholder="blank = solve" /></div>
-            <div class="field"><label>T_i <span class="unit">°C</span></label><input id="gcTi" type="number" step="any" value="20" placeholder="blank = solve" /></div>
-            <div class="field"><label>T_f <span class="unit">°C</span></label><input id="gcTf" type="number" step="any" value="100" placeholder="blank = solve" /></div>
-            <div class="field"><label>Latent Heat L <span class="unit">kJ/kg (blank = solve)</span></label>
+            <div class="field"><label>Specific Heat $c$ <span class="unit">J/(kg·K)</span></label><input id="gcC" type="number" step="any" value="385" placeholder="blank = solve" /></div>
+            <div class="field"><label>$T_i$ <span class="unit">°C</span></label><input id="gcTi" type="number" step="any" value="20" placeholder="blank = solve" /></div>
+            <div class="field"><label>$T_f$ <span class="unit">°C</span></label><input id="gcTf" type="number" step="any" value="100" placeholder="blank = solve" /></div>
+            <div class="field"><label>Latent Heat $L$ <span class="unit">kJ/kg (blank = solve)</span></label>
               <div class="input-unit-row"><input id="gcL" type="number" step="any" value="0" placeholder="blank = solve" /><select id="gcLsign"><option value="1" selected>+ Melt / Boil</option><option value="-1">− Freeze / Cond.</option></select></div>
             </div>
-            <div class="field"><label>Heat Q</label>
+            <div class="field"><label>Heat $Q$</label>
               <div class="input-unit-row"><input id="gcQ" type="number" step="any" placeholder="blank = solve" /><select id="gcQu"><option value="1">J</option><option value="1e3" selected>kJ</option><option value="1e6">MJ</option></select></div>
             </div>
           </div>
@@ -162,7 +162,7 @@
           <div class="out-box" id="gcOut"></div>
 
           <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
-          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Two-Body Thermal Mixing (with optional Phase Change — Ice Melting / Steam Condensing)</div>
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Two-Body Thermal Mixing (with optional Phase Change — Ice Melting / Steam Condensing; simple: $m_1 c_1 (T_{\text{eq}} - T_1) + m_2 c_2 (T_{\text{eq}} - T_2) = 0$)</div>
           <div class="form-grid">
             <div class="field" style="grid-column:span 2"><label>Mixing Mode</label>
               <select id="mixMode" onchange="onMixModeChange()">
@@ -171,16 +171,16 @@
                 <option value="condense">Phase Change: Hot Vapor (Body 1) Condenses in Cool Liquid (Body 2)</option>
               </select>
             </div>
-            <div class="field"><label id="mixLblM1">m₁ <span class="unit">kg</span></label><input id="mixM1" type="number" step="any" value="0.25" placeholder="blank = solve" /></div>
-            <div class="field"><label id="mixLblC1">c₁ <span class="unit">J/(kg·K)</span></label><input id="mixC1" type="number" step="any" value="385" placeholder="blank = solve" /></div>
-            <div class="field"><label id="mixLblT1">T₁ <span class="unit">°C</span></label><input id="mixT1" type="number" step="any" value="95" placeholder="blank = solve" /></div>
-            <div class="field"><label>m₂ <span class="unit">kg</span></label><input id="mixM2" type="number" step="any" value="0.50" placeholder="blank = solve" /></div>
-            <div class="field"><label>c₂ <span class="unit">J/(kg·K)</span></label><input id="mixC2" type="number" step="any" value="4186" placeholder="blank = solve" /></div>
-            <div class="field"><label>T₂ <span class="unit">°C</span></label><input id="mixT2" type="number" step="any" value="20" placeholder="blank = solve" /></div>
-            <div class="field" id="mixTeqField"><label>T_eq <span class="unit">°C (blank = solve)</span></label><input id="mixTeq" type="number" step="any" placeholder="blank = solve" /></div>
-            <div class="field" id="mixLField" style="display:none"><label>Latent Heat L <span class="unit">kJ/kg</span></label><input id="mixL" type="number" step="any" value="334" /></div>
-            <div class="field" id="mixTmField" style="display:none"><label>Phase Temp T_m/T_b <span class="unit">°C</span></label><input id="mixTm" type="number" step="any" value="0" /></div>
-            <div class="field" id="mixCLiqField" style="display:none"><label>After-Phase c₁' <span class="unit">J/(kg·K)</span></label><input id="mixCLiq" type="number" step="any" value="4186" /></div>
+            <div class="field"><label id="mixLblM1">$m_1$ <span class="unit">kg</span></label><input id="mixM1" type="number" step="any" value="0.25" placeholder="blank = solve" /></div>
+            <div class="field"><label id="mixLblC1">$c_1$ <span class="unit">J/(kg·K)</span></label><input id="mixC1" type="number" step="any" value="385" placeholder="blank = solve" /></div>
+            <div class="field"><label id="mixLblT1">$T_1$ <span class="unit">°C</span></label><input id="mixT1" type="number" step="any" value="95" placeholder="blank = solve" /></div>
+            <div class="field"><label>$m_2$ <span class="unit">kg</span></label><input id="mixM2" type="number" step="any" value="0.50" placeholder="blank = solve" /></div>
+            <div class="field"><label>$c_2$ <span class="unit">J/(kg·K)</span></label><input id="mixC2" type="number" step="any" value="4186" placeholder="blank = solve" /></div>
+            <div class="field"><label>$T_2$ <span class="unit">°C</span></label><input id="mixT2" type="number" step="any" value="20" placeholder="blank = solve" /></div>
+            <div class="field" id="mixTeqField"><label>$T_{\text{eq}}$ <span class="unit">°C (blank = solve)</span></label><input id="mixTeq" type="number" step="any" placeholder="blank = solve" /></div>
+            <div class="field" id="mixLField" style="display:none"><label>Latent Heat $L$ <span class="unit">kJ/kg</span></label><input id="mixL" type="number" step="any" value="334" /></div>
+            <div class="field" id="mixTmField" style="display:none"><label>Phase Temp $T_m/T_b$ <span class="unit">°C</span></label><input id="mixTm" type="number" step="any" value="0" /></div>
+            <div class="field" id="mixCLiqField" style="display:none"><label>After-Phase $c_1'$ <span class="unit">J/(kg·K)</span></label><input id="mixCLiq" type="number" step="any" value="4186" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-sm btn-primary" onclick="calcThermalMix()">Solve Mixing &amp; ΔS_univ</button>
@@ -195,23 +195,23 @@
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">Mean Free Path λ, Mean Free Time τ &amp; Inverse v_rms</h2>
-            <span class="card-sub">λ = k_B T / (4√2 π r² p), τ = λ / v_rms — leave ANY ONE of (T, p, r, λ) blank!</span>
+            <span class="card-sub">$\lambda = k_B T / (4\sqrt{2}\pi r^2 p)$, $\tau = \lambda / v_{\text{rms}}$ — leave ANY ONE of ($T$, $p$, $r$, $\lambda$) blank!</span>
           </div>
           <div class="form-grid">
-            <div class="field"><label>Temperature T</label>
+            <div class="field"><label>Temperature $T$</label>
               <div class="input-unit-row"><input id="mfpT" type="number" step="any" value="300" placeholder="blank = solve" /><select id="mfpTu"><option value="K" selected>K</option><option value="C">°C</option></select></div>
             </div>
-            <div class="field"><label>Pressure p</label>
+            <div class="field"><label>Pressure $p$</label>
               <div class="input-unit-row"><input id="mfpP" type="number" step="any" value="1" placeholder="blank = solve" /><select id="mfpPu"><option value="1">Pa</option><option value="1e3">kPa</option><option value="1e5">bar</option><option value="101325" selected>atm</option></select></div>
             </div>
-            <div class="field"><label>Molecular Radius r</label>
+            <div class="field"><label>Molecular Radius $r$</label>
               <div class="input-unit-row"><input id="mfpR" type="number" step="any" value="150" placeholder="blank = solve" /><select id="mfpRu"><option value="1e-12" selected>pm</option><option value="1e-10">Å</option><option value="1e-9">nm</option><option value="1">m</option></select></div>
             </div>
-            <div class="field"><label>Mean Free Path λ</label>
+            <div class="field"><label>Mean Free Path $\lambda$</label>
               <div class="input-unit-row"><input id="mfpLam" type="number" step="any" placeholder="blank = solve" /><select id="mfpLamu"><option value="1e-9" selected>nm</option><option value="1e-6">μm</option><option value="1e-3">mm</option><option value="1">m</option></select></div>
             </div>
-            <div class="field"><label>Molar Mass M <span class="unit">g/mol (opt, for τ)</span></label><input id="mfpM" type="number" step="any" value="28.97" placeholder="blank = solve from v_rms" /></div>
-            <div class="field"><label>Target v_rms <span class="unit">m/s (opt, solves T or M)</span></label><input id="mfpVrms" type="number" step="any" placeholder="optional" /></div>
+            <div class="field"><label>Molar Mass $M$ <span class="unit">g/mol (opt, for τ)</span></label><input id="mfpM" type="number" step="any" value="28.97" placeholder="blank = solve from v_rms" /></div>
+            <div class="field"><label>Target $v_{\text{rms}}$ <span class="unit">m/s (opt, solves T or M)</span></label><input id="mfpVrms" type="number" step="any" placeholder="optional" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="calcMfp()">Solve λ, τ &amp; Kinetic Speeds</button>
@@ -227,7 +227,7 @@
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">Van der Waals Real Gas Equation Solver</h2>
-            <span class="card-sub">(p + a·n²/V²)(V − nb) = nRT — Leave p OR T blank to solve &amp; compare with Ideal Gas!</span>
+            <span class="card-sub">$(p + a n^2/V^2)(V - nb) = nRT$ — Leave $p$ OR $T$ blank to solve &amp; compare with Ideal Gas!</span>
           </div>
           <div class="form-grid">
             <div class="field"><label>Gas Preset</label>
@@ -239,16 +239,16 @@
                 <option value="ideal">Ideal (a=0, b=0)</option>
               </select>
             </div>
-            <div class="field"><label>Moles n <span class="unit">mol</span></label><input id="vdwN" type="number" step="any" value="1" /></div>
-            <div class="field"><label>Volume V</label>
+            <div class="field"><label>Moles $n$ <span class="unit">mol</span></label><input id="vdwN" type="number" step="any" value="1" /></div>
+            <div class="field"><label>Volume $V$</label>
               <div class="input-unit-row"><input id="vdwV" type="number" step="any" value="1" /><select id="vdwVu"><option value="1">m³</option><option value="1e-3" selected>L</option><option value="1e-6">cm³</option></select></div>
             </div>
-            <div class="field"><label>a <span class="unit">Pa·m⁶/mol²</span></label><input id="vdwA" type="number" step="any" value="0.3640" /></div>
-            <div class="field"><label>b <span class="unit">m³/mol</span></label><input id="vdwB" type="number" step="any" value="4.267e-5" /></div>
-            <div class="field"><label>Pressure p <span class="unit">(blank = solve)</span></label>
+            <div class="field"><label>$a$ <span class="unit">Pa·m⁶/mol²</span></label><input id="vdwA" type="number" step="any" value="0.3640" /></div>
+            <div class="field"><label>$b$ <span class="unit">m³/mol</span></label><input id="vdwB" type="number" step="any" value="4.267e-5" /></div>
+            <div class="field"><label>Pressure $p$ <span class="unit">(blank = solve)</span></label>
               <div class="input-unit-row"><input id="vdwP" type="number" step="any" placeholder="blank = solve" /><select id="vdwPu"><option value="1">Pa</option><option value="1e3">kPa</option><option value="1e5">bar</option><option value="101325" selected>atm</option></select></div>
             </div>
-            <div class="field"><label>Temperature T <span class="unit">(blank = solve)</span></label>
+            <div class="field"><label>Temperature $T$ <span class="unit">(blank = solve)</span></label>
               <div class="input-unit-row"><input id="vdwT" type="number" step="any" value="300" placeholder="blank = solve" /><select id="vdwTu"><option value="K" selected>K</option><option value="C">°C</option></select></div>
             </div>
           </div>
@@ -263,25 +263,25 @@
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">Two-Gas Comparator (Gas A vs Gas B — Dec 2025 Q12!)</h2>
-            <span class="card-sub">Compares v_rms, v_av, v_mp, p, E_int = (d/2)nRT and exact ratios A/B</span>
+            <span class="card-sub">Compares $v_{\text{rms}}$, $v_{\text{av}}$, $v_{\text{mp}}$, $p$, $E_{\text{int}} = \frac{d}{2}nRT$ and exact ratios $A/B$</span>
           </div>
           <div class="form-grid">
-            <div class="field"><label>Gas A: n_A <span class="unit">mol</span></label><input id="tgNa" type="number" step="any" value="5" /></div>
-            <div class="field"><label>Gas A: M_A <span class="unit">g/mol (H₂=2.02)</span></label><input id="tgMa" type="number" step="any" value="2.016" /></div>
-            <div class="field"><label>Gas A: d_A</label>
+            <div class="field"><label>Gas A: $n_A$ <span class="unit">mol</span></label><input id="tgNa" type="number" step="any" value="5" /></div>
+            <div class="field"><label>Gas A: $M_A$ <span class="unit">g/mol (H₂=2.02)</span></label><input id="tgMa" type="number" step="any" value="2.016" /></div>
+            <div class="field"><label>Gas A: $d_A$</label>
               <select id="tgDa"><option value="3">Monatomic (d=3)</option><option value="5" selected>Diatomic (d=5)</option><option value="6">Polyatomic (d=6)</option></select>
             </div>
-            <div class="field"><label>Gas A: T_A</label>
+            <div class="field"><label>Gas A: $T_A$</label>
               <div class="input-unit-row"><input id="tgTa" type="number" step="any" value="300" /><select id="tgTu"><option value="K" selected>K</option><option value="C">°C</option></select></div>
             </div>
-            <div class="field"><label>Gas A: V_A <span class="unit">L (same unit as V_B)</span></label><input id="tgVa" type="number" step="any" value="10" /></div>
-            <div class="field"><label>Gas B: n_B <span class="unit">mol</span></label><input id="tgNb" type="number" step="any" value="10" /></div>
-            <div class="field"><label>Gas B: M_B <span class="unit">g/mol (O₂=32.0)</span></label><input id="tgMb" type="number" step="any" value="32.00" /></div>
-            <div class="field"><label>Gas B: d_B</label>
+            <div class="field"><label>Gas A: $V_A$ <span class="unit">L (same unit as $V_B$)</span></label><input id="tgVa" type="number" step="any" value="10" /></div>
+            <div class="field"><label>Gas B: $n_B$ <span class="unit">mol</span></label><input id="tgNb" type="number" step="any" value="10" /></div>
+            <div class="field"><label>Gas B: $M_B$ <span class="unit">g/mol (O₂=32.0)</span></label><input id="tgMb" type="number" step="any" value="32.00" /></div>
+            <div class="field"><label>Gas B: $d_B$</label>
               <select id="tgDb"><option value="3">Monatomic (d=3)</option><option value="5" selected>Diatomic (d=5)</option><option value="6">Polyatomic (d=6)</option></select>
             </div>
-            <div class="field"><label>Gas B: T_B <span class="unit">(same unit as T_A)</span></label><input id="tgTb" type="number" step="any" value="300" /></div>
-            <div class="field"><label>Gas B: V_B <span class="unit">L (same unit as V_A)</span></label><input id="tgVb" type="number" step="any" value="10" /></div>
+            <div class="field"><label>Gas B: $T_B$ <span class="unit">(same unit as $T_A$)</span></label><input id="tgTb" type="number" step="any" value="300" /></div>
+            <div class="field"><label>Gas B: $V_B$ <span class="unit">L (same unit as $V_A$)</span></label><input id="tgVb" type="number" step="any" value="10" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="calcTwoGas()">Compare Gas A vs Gas B</button>
@@ -296,14 +296,14 @@
         <div class="note-body">
           <div class="callout trap" style="margin-bottom:10px">
             <strong>Errata &amp; Sign Notes (Slides Check):</strong>
-            (1) <strong>Radiation sign:</strong> <code>P_net = eσA(T⁴ − T_env⁴)</code> is net power <em>emitted</em> by the object at <code>T</code> (positive when <code>T &gt; T_env</code>, negative when absorbing); writing <code>T_env⁴ − T⁴</code> gives net power <em>absorbed</em>.
-            (2) <strong>Slide typo (`e26_01` Slides 20 &amp; 23):</strong> Heating-curve x-axes say <code>MJ/kg</code> while ticks/values match <code>kJ/kg</code> (or vice versa) — always anchor on water's real latent heats: <code>L_f = 334 kJ/kg = 0.334 MJ/kg</code> and <code>L_v = 2256 kJ/kg = 2.256 MJ/kg</code>!
+            (1) <strong>Radiation sign:</strong> $P_{\text{net}} = e\sigma A(T^4 - T_{\text{env}}^4)$ is net power <em>emitted</em> by the object at $T$ (positive when $T \gt T_{\text{env}}$, negative when absorbing); writing $T_{\text{env}}^4 - T^4$ gives net power <em>absorbed</em>.
+            (2) <strong>Slide typo (<code>e26_01</code> Slides 20 &amp; 23):</strong> Heating-curve x-axes say <code>MJ/kg</code> while ticks/values match <code>kJ/kg</code> (or vice versa) — always anchor on water's real latent heats: $L_f = 334\text{ kJ/kg} = 0.334\text{ MJ/kg}$ and $L_v = 2256\text{ kJ/kg} = 2.256\text{ MJ/kg}$!
           </div>
           <div class="formula-grid">
-            <div class="f-card"><div class="f-name">Temperature &amp; Expansion</div><div class="f-eq">T_K = T_C + 273.15<br>ΔL = αL₀ΔT | ΔA = 2αA₀ΔT | ΔV = 3αV₀ΔT</div><div class="f-note">Zeroth Law: Thermal equilibrium is transitive (defines temperature).</div></div>
-            <div class="f-card"><div class="f-name">Heating Curve Phases (Exam Q11!)</div><div class="f-eq">Slope 1: Solid → Plateau 1: Melting (S+L)<br>Slope 2: Pure Liquid → Plateau 2: Boiling (L+G) → Slope 3: Gas</div><div class="f-note">Water: c_ice=2100, L_f=334 kJ/kg, c_water=4186, L_v=2256 kJ/kg, c_steam=2010 J/(kg·K). For freezer cooling rate: Q̇_C = K_R · P_elec!</div></div>
-            <div class="f-card"><div class="f-name">Maxwell-Boltzmann &amp; Comparing Gases (2025 Q12!)</div><div class="f-eq">v_rms = √(3RT/M) ∝ 1/√M &nbsp;|&nbsp; p = nRT/V ∝ n<br>E_int = (d/2)nRT ∝ d·n·T</div><div class="f-note">Same T &amp; V: lighter molecules (H₂ vs O₂) have HIGHER v_rms; more moles (10 vs 5 mol) have HIGHER p and HIGHER E_int!</div></div>
-            <div class="f-card"><div class="f-name">Equipartition &amp; Heat Capacities</div><div class="f-eq">C_V = (d/2)R | C_P = C_V + R = ((d+2)/2)R<br>γ = C_P/C_V = (d+2)/d</div><div class="f-note">Monatomic: d=3 (C_V=1.5R, C_P=2.5R, γ=5/3≈1.67). Diatomic: d=5 (C_V=2.5R, C_P=3.5R, γ=7/5=1.40).</div></div>
+            <div class="f-card"><div class="f-name">Temperature &amp; Expansion</div><div class="f-eq">$T_K = T_C + 273.15$<br>$\Delta L = \alpha L_0 \Delta T \quad|\quad \Delta A = 2\alpha A_0 \Delta T \quad|\quad \Delta V = 3\alpha V_0 \Delta T$</div><div class="f-note">Zeroth Law: Thermal equilibrium is transitive (defines temperature).</div></div>
+            <div class="f-card"><div class="f-name">Heating Curve Phases (Exam Q11!)</div><div class="f-eq">$\text{Slope 1: Solid} \to \text{Plateau 1: Melting (S+L)}$<br>$\text{Slope 2: Pure Liquid} \to \text{Plateau 2: Boiling (L+G)} \to \text{Slope 3: Gas}$</div><div class="f-note">Water: $c_{\text{ice}}=2100$, $L_f=334\text{ kJ/kg}$, $c_{\text{water}}=4186$, $L_v=2256\text{ kJ/kg}$, $c_{\text{steam}}=2010\text{ J/(kg}\cdot\text{K)}$. For freezer cooling rate: $\dot{Q}_C = K_R \cdot P_{\text{elec}}$!</div></div>
+            <div class="f-card"><div class="f-name">Maxwell-Boltzmann &amp; Comparing Gases (2025 Q12!)</div><div class="f-eq">$v_{\text{rms}} = \sqrt{\frac{3RT}{M}} \propto \frac{1}{\sqrt{M}} \quad|\quad p = \frac{nRT}{V} \propto n$<br>$E_{\text{int}} = \frac{d}{2}nRT \propto d\cdot n\cdot T$</div><div class="f-note">Same $T$ &amp; $V$: lighter molecules ($\text{H}_2$ vs $\text{O}_2$) have HIGHER $v_{\text{rms}}$; more moles (10 vs 5 mol) have HIGHER $p$ and HIGHER $E_{\text{int}}$!</div></div>
+            <div class="f-card"><div class="f-name">Equipartition &amp; Heat Capacities</div><div class="f-eq">$C_V = \frac{d}{2}R \quad|\quad C_P = C_V + R = \frac{d+2}{2}R$<br>$\gamma = \frac{C_P}{C_V} = \frac{d+2}{d}$</div><div class="f-note">Monatomic: $d=3$ ($C_V=1.5R$, $C_P=2.5R$, $\gamma=5/3\approx 1.67$). Diatomic: $d=5$ ($C_V=2.5R$, $C_P=3.5R$, $\gamma=7/5=1.40$).</div></div>
           </div>
         </div>
       </details>

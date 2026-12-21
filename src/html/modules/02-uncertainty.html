@@ -44,7 +44,7 @@
           </select>
         </div>
         <div class="field">
-          <label>Formula f(vars) — supports + - * / ^, sin, cos, tan, sqrt, log, ln, exp, pi (angles in rad unless <code>*pi/180</code>)</label>
+          <label>Formula $f(\text{vars})$ — supports + - * / ^, sin, cos, tan, sqrt, log, ln, exp, pi (angles in rad unless <code>*pi/180</code>)</label>
           <input id="errExpr" type="text" value="rho * l / A" />
         </div>
         <div class="field" style="margin-top:10px">
@@ -94,8 +94,8 @@ C: 1.05, 2.2, 0.40, 1.25, 0.60, 0.50, 1.7</textarea>
             <span class="card-sub">Finds scaling exponent p via log-log regression — Solves June 2025 Q3!</span>
           </div>
           <div class="form-grid">
-            <div class="field"><label>x values (comma/space sep)</label><input id="fitX" type="text" value="1, 2, 4, 8, 16" /></div>
-            <div class="field"><label>y values (comma/space sep)</label><input id="fitY" type="text" value="2.0, 2.83, 4.0, 5.66, 8.0" /></div>
+            <div class="field"><label>$x$ values (comma/space sep)</label><input id="fitX" type="text" value="1, 2, 4, 8, 16" /></div>
+            <div class="field"><label>$y$ values (comma/space sep)</label><input id="fitY" type="text" value="2.0, 2.83, 4.0, 5.66, 8.0" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="calcCurveFit()">Fit Linear &amp; Power Law</button>
@@ -116,10 +116,10 @@ C: 1.05, 2.2, 0.40, 1.25, 0.60, 0.50, 1.7</textarea>
             <textarea id="statData" rows="2">1.2, 1.3, 1.4, 1.15, 1.3</textarea>
           </div>
           <div class="form-grid" style="margin-top:8px">
-            <div class="field"><label>Systematic δ_sys <span class="unit">optional</span></label><input id="statSys" type="number" step="any" value="0" /></div>
-            <div class="field"><label>Test new value x_new <span class="unit">Z-score</span></label><input id="statNew" type="number" step="any" placeholder="optional" /></div>
+            <div class="field"><label>Systematic $\delta_{\text{sys}}$ <span class="unit">optional</span></label><input id="statSys" type="number" step="any" value="0" /></div>
+            <div class="field"><label>Test new value $x_{\text{new}}$ <span class="unit">Z-score</span></label><input id="statNew" type="number" step="any" placeholder="optional" /></div>
             <div class="field"><label>Target SDOM <span class="unit">opt → solves N_req</span></label><input id="statTargetSdom" type="number" step="any" placeholder="e.g. 0.01" /></div>
-            <div class="field"><label>Sample rate f <span class="unit">Hz (opt → Δt = N/f)</span></label><input id="statFreq" type="number" step="any" placeholder="optional" /></div>
+            <div class="field"><label>Sample rate $f$ <span class="unit">Hz (opt → Δt = N/f)</span></label><input id="statFreq" type="number" step="any" placeholder="optional" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="calcStats()">Analyze Series</button>
@@ -136,8 +136,8 @@ C: 1.05, 2.2, 0.40, 1.25, 0.60, 0.50, 1.7</textarea>
                 <option value="ref">Single vs Reference (signed std_score)</option>
               </select>
             </div>
-            <div class="field"><label>x_meas ± δx_meas</label><input id="cmpX" type="text" value="9.75, 0.08" /></div>
-            <div class="field"><label>y ± δy (or exact x_ref)</label><input id="cmpY" type="text" value="9.82, 0.01" /></div>
+            <div class="field"><label>$x_{\text{meas}} \pm \delta x_{\text{meas}}$</label><input id="cmpX" type="text" value="9.75, 0.08" /></div>
+            <div class="field"><label>$y \pm \delta y$ (or exact $x_{\text{ref}}$)</label><input id="cmpY" type="text" value="9.82, 0.01" /></div>
             <div class="field"><label>Scale Interval Width</label><input id="instW" type="number" step="any" value="0.1" /></div>
           </div>
           <div class="btn-row">
@@ -165,7 +165,7 @@ C: 1.05, 2.2, 0.40, 1.25, 0.60, 0.50, 1.7</textarea>
           <div class="out-box" id="dimCheckOut"></div>
 
           <hr style="border:none; border-top:1px solid var(--border); margin:14px 0" />
-          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Solve Natural Scale X = Aᵃ · Bᵇ · Cᶜ (e.g., find Time or Length scale from v, g)</div>
+          <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Solve Natural Scale $X = A^a \cdot B^b \cdot C^c$ (e.g., find Time or Length scale from $v, g$)</div>
           <div class="form-grid">
             <div class="field"><label>Target Dimension [M,L,T,I]</label>
               <select id="dimTarget">
@@ -208,17 +208,17 @@ C: 1.05, 2.2, 0.40, 1.25, 0.60, 0.50, 1.7</textarea>
         <summary>Complete Notes &amp; Exam Traps — Uncertainty &amp; Dimensional Analysis</summary>
         <div class="note-body">
           <div class="formula-grid">
-            <div class="f-card"><div class="f-name">DTU 1-2-3 Rounding Rule</div><div class="f-eq">First sig fig of δx is 1, 2, or 3 → keep 2 sig figs<br>First sig fig is 4–9 → keep 1 sig fig</div><div class="f-note">Match decimal places of best estimate x to δx! Example: 0.2652 ± 0.0260 → 0.265 ± 0.026.</div></div>
-            <div class="f-card"><div class="f-name">Independent vs Dependent (CRITICAL!)</div><div class="f-eq">Indep: δf = √[ Σ (∂f/∂xᵢ · δxᵢ)² ]<br>Dep (worst-case): δf = Σ |∂f/∂xᵢ| · δxᵢ</div><div class="f-note"><strong>EXAM TRAP (Q2):</strong> If the SAME measured quantity L appears in two terms (e.g., v₁=L/t₁ and v₂=L/t₂), write f directly in terms of L BEFORE propagating! That automatically treats the shared variable L as correlated!</div></div>
-            <div class="f-card"><div class="f-name">Statistics &amp; Distributions</div><div class="f-eq">s_x = √[ Σ(xᵢ−x̄)² / (N−1) ] &nbsp;|&nbsp; δx̄ = s_x / √N<br>Analog (triangle): width / √24<br>Digital (uniform): width / √12</div><div class="f-note">Combined random + systematic: δx = √(δx_rand² + δx_sys²). Normal dist: 1σ=68%, 2σ=95%, 3σ=99.7%.</div></div>
-            <div class="f-card"><div class="f-name">Z-Score (Standard Score)</div><div class="f-eq">Two meas: z = |x − y| / √(δx² + δy²)<br>Single vs ref: std_score = (x_meas − x_ref) / δx_meas</div><div class="f-note">z &lt; 2: Good agreement • 2 &lt; z &lt; 3: Grey zone • z &gt; 3: Reject / significant discrepancy.</div></div>
+            <div class="f-card"><div class="f-name">DTU 1-2-3 Rounding Rule</div><div class="f-eq">$\text{First sig fig of } \delta x \text{ is 1, 2, or 3} \to \text{keep 2 sig figs}$<br>$\text{First sig fig is 4–9} \to \text{keep 1 sig fig}$</div><div class="f-note">Match decimal places of best estimate $x$ to $\delta x$! Example: $0.2652 \pm 0.0260 \to 0.265 \pm 0.026$.</div></div>
+            <div class="f-card"><div class="f-name">Independent vs Dependent (CRITICAL!)</div><div class="f-eq">$\text{Indep: } \delta f = \sqrt{\sum \left(\frac{\partial f}{\partial x_i}\,\delta x_i\right)^2}$<br>$\text{Dep (worst-case): } \delta f = \sum \left|\frac{\partial f}{\partial x_i}\right|\delta x_i$</div><div class="f-note"><strong>EXAM TRAP (Q2):</strong> If the SAME measured quantity $L$ appears in two terms (e.g., $v_1 = L/t_1$ and $v_2 = L/t_2$), write $f$ directly in terms of $L$ BEFORE propagating! That automatically treats the shared variable $L$ as correlated!</div></div>
+            <div class="f-card"><div class="f-name">Statistics &amp; Distributions</div><div class="f-eq">$s_x = \sqrt{\frac{\sum (x_i - \bar{x})^2}{N - 1}} \quad|\quad \delta\bar{x} = \frac{s_x}{\sqrt{N}}$<br>$\text{Analog (triangle): } \frac{\text{width}}{\sqrt{24}}$<br>$\text{Digital (uniform): } \frac{\text{width}}{\sqrt{12}}$</div><div class="f-note">Combined random + systematic: $\delta x = \sqrt{\delta x_{\text{rand}}^2 + \delta x_{\text{sys}}^2}$. Normal dist: $1\sigma=68\%$, $2\sigma=95\%$, $3\sigma=99.7\%$.</div></div>
+            <div class="f-card"><div class="f-name">Z-Score (Standard Score)</div><div class="f-eq">$\text{Two meas: } z = \frac{|x - y|}{\sqrt{\delta x^2 + \delta y^2}}$<br>$\text{Single vs ref: } \text{std\_score} = \frac{x_{\text{meas}} - x_{\text{ref}}}{\delta x_{\text{meas}}}$</div><div class="f-note">$z \lt 2$: Good agreement • $2 \lt z \lt 3$: Grey zone • $z \gt 3$: Reject / significant discrepancy.</div></div>
           </div>
           <div class="callout trap" style="margin-top:12px; margin-bottom:0">
             <strong>Official Slide / Booklet Errata (Watch Out!):</strong>
             <ul style="margin:6px 0 0 18px; padding:0">
-              <li><strong>L3 Slide 6:</strong> Relative-error formula has a repeated <code>(δx/|x|)²</code> typo — each variable should contribute its <em>own</em> relative term <code>(δxᵢ/|xᵢ|)²</code>.</li>
-              <li><strong>DTU Booklet §6:</strong> Mislabelled <em>"independent"</em> directly above the dependent/worst-case linear product sum (<code>Σ |∂f/∂xᵢ|·δxᵢ</code>).</li>
-              <li><strong>Python <code>uncertainties.ufloat.std_score(ref)</code> (L4 Slide 10):</strong> Computes <code>(ref − x_meas) / δx_meas</code>, which has the <strong>opposite sign</strong> of the course definition <code>(x_meas − x_ref) / δx_meas</code>!</li>
+              <li><strong>L3 Slide 6:</strong> Relative-error formula has a repeated $(\delta x/|x|)^2$ typo — each variable should contribute its <em>own</em> relative term $(\delta x_i/|x_i|)^2$.</li>
+              <li><strong>DTU Booklet §6:</strong> Mislabelled <em>"independent"</em> directly above the dependent/worst-case linear product sum ($\sum |\partial f/\partial x_i|\,\delta x_i$).</li>
+              <li><strong>Python <code>uncertainties.ufloat.std_score(ref)</code> (L4 Slide 10):</strong> Computes $(\text{ref} - x_{\text{meas}})/\delta x_{\text{meas}}$, which has the <strong>opposite sign</strong> of the course definition $(x_{\text{meas}} - x_{\text{ref}})/\delta x_{\text{meas}}$!</li>
             </ul>
           </div>
         </div>

@@ -25,8 +25,8 @@ function syncRhrVecFromSel(which) {
 
 function onRhrModeChange() {
   const mode = $('rhrMode').value;
-  if ($('rhrLblA')) $('rhrLblA').textContent = mode === 'inverse' ? 'Velocity v' : 'Vector A (v, l, μ, r)';
-  if ($('rhrLblB')) $('rhrLblB').textContent = mode === 'inverse' ? 'Force F' : 'Vector B (B or F)';
+  if ($('rhrLblA')) { $('rhrLblA').innerHTML = mode === 'inverse' ? 'Velocity $\\vec{v}$' : 'Vector $\\vec{A}$ ($v, l, \\mu, r$)'; renderMath($('rhrLblA')); }
+  if ($('rhrLblB')) { $('rhrLblB').innerHTML = mode === 'inverse' ? 'Force $\\vec{F}$' : 'Vector $\\vec{B}$ ($B$ or $F$)'; renderMath($('rhrLblB')); }
   calcRHR();
 }
 
@@ -58,8 +58,8 @@ function calcRHR() {
     const v2 = magA * magA;
     const Bperp = [uxv[0] / v2, uxv[1] / v2, uxv[2] / v2];
     setOut('rhrOut', resGrid([
-      ['Input v & F (q = ' + s + ')', `v=(${A.map(x => fmt(x, 3)).join(', ')}) | F=(${B.map(x => fmt(x, 3)).join(', ')})`],
-      ['Deduced B⊥ Direction', `${vecName(Bperp)}  (${Bperp.map(x => fmt(x, 4)).join(', ')})`, true],
+      [`Input $\\vec{v}$ & $\\vec{F}$ ($q =$ ${s})`, `v=(${A.map(x => fmt(x, 3)).join(', ')}) | F=(${B.map(x => fmt(x, 3)).join(', ')})`],
+      ['Deduced $\\vec{B}_{\\perp}$ Direction', `${vecName(Bperp)}  (${Bperp.map(x => fmt(x, 4)).join(', ')})`, true],
       ['Note', 'Any parallel component B∥ along v gives zero force (v × B∥ = 0).']
     ]), 'ok');
     return;
@@ -73,7 +73,7 @@ function calcRHR() {
   const R = [mult * cx, mult * cy, mult * cz];
   const flipNote = (mode === 'lorentz' && s < 0) ? 'YES — negative charge (electron) REVERSED A × B!' : (mode === 'wire' && s < 0) ? 'YES — negative current reversed l × B!' : 'No sign flip (positive scalar).';
   setOut('rhrOut', resGrid([
-    ['Raw Cross Product A × B', `${vecName([cx, cy, cz])}  (${fmt(cx, 4)}, ${fmt(cy, 4)}, ${fmt(cz, 4)}) | mag = ${fmt(cmag, 4)}`],
+    ['Raw Cross Product $\\vec{A} \\times \\vec{B}$', `${vecName([cx, cy, cz])}  (${fmt(cx, 4)}, ${fmt(cy, 4)}, ${fmt(cz, 4)}) | mag = ${fmt(cmag, 4)}`],
     ['Sign Flip Applied?', flipNote],
     ['FINAL Force / Torque Direction', `${vecName(R)}  (${fmt(R[0], 4)}, ${fmt(R[1], 4)}, ${fmt(R[2], 4)})`, true]
   ]), 'ok');
@@ -126,18 +126,18 @@ function calcVelSelector() {
   const T = 2 * Math.PI / wc;
   const tArc = (arcDeg * Math.PI / 180) / wc;
   const items = [
-    ['Speed from ΔV: v = √(2qΔV/m)', `${fmt(v, 5)} m/s`, true],
-    ['Electric Field E (between ±σ plates)', isNum(E) ? `${fmt(E, 5)} V/m` : '—'],
-    ['Required B = E / v (Straight Line!)', isNum(Bsel) ? `${fmt(Bsel, 5)} T` : '—', true],
-    ['Cyclotron Radius r = mv/(|q|B)', `${fmt(r, 4)} m (${fmt(r * 100, 4)} cm)`],
-    ['ω_c = |q|B/m & Period T', `ω_c = ${fmt(wc, 4)} rad/s | T = ${fmt(T, 4)} s (f = ${fmt(1 / T, 4)} Hz)`],
-    [`Arc Transit Time t (${fmt(arcDeg, 3)}°)`, `${fmt(tArc, 5)} s  [t = θm/(|q|B)]`, true]
+    ['Speed from $\\Delta V$: $v = \\sqrt{\\frac{2q\\Delta V}{m}}$', `${fmt(v, 5)} m/s`, true],
+    ['Electric Field $E$ (between $\\pm\\sigma$ plates)', isNum(E) ? `${fmt(E, 5)} V/m` : '—'],
+    ['Required $B = E/v$ (Straight Line!)', isNum(Bsel) ? `${fmt(Bsel, 5)} T` : '—', true],
+    ['Cyclotron Radius $r = \\frac{mv}{|q|B}$', `${fmt(r, 4)} m (${fmt(r * 100, 4)} cm)`],
+    ['$\\omega_c = |q|B/m$ & Period $T$', `ω_c = ${fmt(wc, 4)} rad/s | T = ${fmt(T, 4)} s (f = ${fmt(1 / T, 4)} Hz)`],
+    [`Arc Transit Time $t$ (${fmt(arcDeg, 3)}°)`, `${fmt(tArc, 5)} s  [t = θm/(|q|B)]`, true]
   ];
   if (isNum(Rmax) && Rmax > 0) {
     const vMax = (q * Bcyc * Rmax) / m;
     const Kmax = 0.5 * m * vMax * vMax;
-    items.push(['Cyclotron v_max = |q|BR/m', `${fmt(vMax, 5)} m/s (${fmt(vMax / PHYS.c * 100, 3)}% c)`, true]);
-    items.push(['Max Kinetic Energy K_max', `${fmt(Kmax, 4)} J (${fmt(Kmax / (PHYS.e * 1e6), 4)} MeV)`]);
+    items.push(['Cyclotron $v_{\\max} = |q|BR/m$', `${fmt(vMax, 5)} m/s (${fmt(vMax / PHYS.c * 100, 3)}% c)`, true]);
+    items.push(['Max Kinetic Energy $K_{\\max}$', `${fmt(Kmax, 4)} J (${fmt(Kmax / (PHYS.e * 1e6), 4)} MeV)`]);
   }
   setOut('vsOut', resGrid(items), 'ok');
 }
@@ -158,13 +158,15 @@ function onBfTypeChange() {
   set('bfL2Field', t === 'coaxial2');
   set('bfDsepField', t === 'coaxial2');
   if ($('bfLblY')) {
-    if (t === 'finite_solenoid' || t === 'solenoid') $('bfLblY').innerHTML = 'Solenoid Length L <span class="unit">m</span>';
-    else if (t === 'coaxial2') $('bfLblY').innerHTML = 'Len L₁ (sol.) / Axis y <span class="unit">m</span>';
-    else if (t === 'concentric') $('bfLblY').innerHTML = 'Outer Radius b <span class="unit">m</span>';
-    else $('bfLblY').innerHTML = 'Axis y / Length L / b_out <span class="unit">m</span>';
+    if (t === 'finite_solenoid' || t === 'solenoid') $('bfLblY').innerHTML = 'Solenoid Length $L$ <span class="unit">m</span>';
+    else if (t === 'coaxial2') $('bfLblY').innerHTML = 'Len $L_1$ (sol.) / Axis $y$ <span class="unit">m</span>';
+    else if (t === 'concentric') $('bfLblY').innerHTML = 'Outer Radius $b$ <span class="unit">m</span>';
+    else $('bfLblY').innerHTML = 'Axis $y$ / Length $L$ / $b_{\\text{out}}$ <span class="unit">m</span>';
+    renderMath($('bfLblY'));
   }
   if ($('bfLblX')) {
-    $('bfLblX').innerHTML = t === 'coaxial2' ? 'Coil #2 offset y₂ <span class="unit">m (for loops)</span>' : 'Axial offset x from center <span class="unit">m</span>';
+    $('bfLblX').innerHTML = t === 'coaxial2' ? 'Coil #2 offset $y_2$ <span class="unit">m (for loops)</span>' : 'Axial offset $x$ from center <span class="unit">m</span>';
+    renderMath($('bfLblX'));
   }
   calcBField();
 }
@@ -175,12 +177,12 @@ function calcBField() {
   if (t === 'wire') {
     if (!isNum(I1) || !isNum(R) || R <= 0) { setOut('bfOut', 'Enter numeric I and strictly positive radius R > 0.', 'err'); return; }
     const B = mu * I1 / (2 * Math.PI * R);
-    setOut('bfOut', resGrid([['B (Straight Wire: μI/(2πR))', `${fmt(B, 5)} T`, true]]), 'ok');
+    setOut('bfOut', resGrid([['$B$ (Straight Wire: $\\mu I/(2\\pi R)$)', `${fmt(B, 5)} T`, true]]), 'ok');
   } else if (t === 'parallel') {
     if (!isNum(I1) || !isNum(I2) || !isNum(R) || R <= 0) { setOut('bfOut', 'Enter numeric I₁, I₂ and distance r > 0.', 'err'); return; }
     const Fpl = PHYS.mu0 * I1 * I2 / (2 * Math.PI * R);
     setOut('bfOut', resGrid([
-      ['Force per Length F/l', `${fmt(Fpl, 5)} N/m`, true],
+      ['Force per Length $F/\\ell$', `${fmt(Fpl, 5)} N/m`, true],
       ['Direction', 'Same current direction → ATTRACT; Opposite → REPEL']
     ]), 'ok');
   } else if (t === 'loop') {
@@ -188,15 +190,15 @@ function calcBField() {
     const B = mu * N * I1 * R * R / (2 * Math.pow(R * R + y * y, 1.5));
     const B0 = mu * N * I1 / (2 * R);
     setOut('bfOut', resGrid([
-      [`B on axis at y=${y} m`, `${fmt(B, 5)} T`, true],
-      ['B at center (y = 0)', `${fmt(B0, 5)} T`]
+      [`$B$ on axis at $y =$ ${y} m`, `${fmt(B, 5)} T`, true],
+      ['$B$ at center ($y = 0$)', `${fmt(B0, 5)} T`]
     ]), 'ok');
   } else if (t === 'solenoid') {
     if (!isNum(I1) || !isNum(y) || y <= 0) { setOut('bfOut', 'Enter positive solenoid length L > 0.', 'err'); return; }
     const B = mu * (N / y) * I1;
     const mat = chi > 10 ? 'Ferromagnetic' : chi > 0 ? 'Paramagnetic' : chi < 0 ? 'Diamagnetic' : 'Vacuum / Air';
     setOut('bfOut', resGrid([
-      ['Solenoid B = (1+χ)μ₀(N/L)I', `${fmt(B, 5)} T`, true],
+      ['Solenoid $B = (1+\\chi)\\mu_0 \\frac{N}{L} I$', `${fmt(B, 5)} T`, true],
       ['Material Type', `${mat} (μ_r = ${fmt(1 + chi, 4)})`]
     ]), 'ok');
   } else if (t === 'finite_solenoid') {
@@ -212,9 +214,9 @@ function calcBField() {
     const B = (mu * N * I1 / (2 * y)) * sinDiff;
     const Binf = mu * (N / y) * I1;
     setOut('bfOut', resGrid([
-      [`Finite Solenoid B (x = ${fmt(x, 3)} m)`, `${fmt(B, 5)} T (${fmt(B / Binf * 100, 3)}% of infinite)`, true],
-      ['Infinite Approx. μ(N/L)I', `${fmt(Binf, 5)} T`],
-      ['Endpoint Angles (sinθ₂, sinθ₁)', `sinθ₂ = ${fmt(s1, 4)} | sinθ₁ = ${fmt(-s2, 4)} | Δ = ${fmt(sinDiff, 4)}`]
+      [`Finite Solenoid $B$ ($x =$ ${fmt(x, 3)} m)`, `${fmt(B, 5)} T (${fmt(B / Binf * 100, 3)}% of infinite)`, true],
+      ['Infinite Approx. $\\mu (N/L) I$', `${fmt(Binf, 5)} T`],
+      ['Endpoint Angles ($\\sin\\theta_2, \\sin\\theta_1$)', `sinθ₂ = ${fmt(s1, 4)} | sinθ₁ = ${fmt(-s2, 4)} | Δ = ${fmt(sinDiff, 4)}`]
     ]), 'ok');
   } else if (t === 'coaxial2') {
     const kind = $('bfCoaxKind') ? $('bfCoaxKind').value : 'solenoids';
@@ -238,14 +240,14 @@ function calcBField() {
     }
     const Bnet = B1 + B2;
     setOut('bfOut', resGrid([
-      ['B₁ / B₂ (signed)', `${fmt(B1, 5)} T  /  ${fmt(B2, 5)} T`],
-      ['Net B_net = B₁ + B₂', `${fmt(Bnet, 5)} T  (|B_net| = ${fmt(Math.abs(Bnet), 5)} T)`, true],
+      ['$B_1$ / $B_2$ (signed)', `${fmt(B1, 5)} T  /  ${fmt(B2, 5)} T`],
+      ['Net $B_{\\text{net}} = B_1 + B_2$', `${fmt(Bnet, 5)} T  (|B_net| = ${fmt(Math.abs(Bnet), 5)} T)`, true],
       ['Sense / Config', `${Bnet === 0 ? 'CANCELLED (0)' : Bnet > 0 ? '+axis (same as +I₁)' : '−axis (opposite +I₁)'} • ${desc}`]
     ]), 'ok');
   } else if (t === 'toroid') {
     if (!isNum(I1) || !isNum(R) || R <= 0) { setOut('bfOut', 'Enter positive toroid radius r > 0.', 'err'); return; }
     const B = mu * N * I1 / (2 * Math.PI * R);
-    setOut('bfOut', resGrid([['Toroid B = μNI/(2πr)', `${fmt(B, 5)} T`, true]]), 'ok');
+    setOut('bfOut', resGrid([['Toroid $B = \\frac{\\mu NI}{2\\pi r}$', `${fmt(B, 5)} T`, true]]), 'ok');
   } else if (t === 'concentric') {
     if (!isNum(I1) || !isNum(I2) || R <= 0 || y <= 0) { setOut('bfOut', 'Enter positive radii a and b.', 'err'); return; }
     // Rep p.42-43: outer radius b=y, inner radius a=R, currents I1, I2
@@ -253,9 +255,9 @@ function calcBField() {
     const muIn = Math.PI * R * R * I2;
     const W = 2 * muIn * Bout;
     setOut('bfOut', resGrid([
-      ['Outer Loop B at center', `${fmt(Bout, 5)} T`],
-      ['Inner Dipole μ = πa²I₂', `${fmt(muIn, 5)} A·m²`],
-      ['Work to Flip 180°: W = 2μB', `${fmt(W, 5)} J (${fmt(W * 1e9, 4)} nJ)`, true]
+      ['Outer Loop $B$ at center', `${fmt(Bout, 5)} T`],
+      ['Inner Dipole $\\mu = \\pi a^2 I_2$', `${fmt(muIn, 5)} A·m²`],
+      ['Work to Flip 180°: $W = 2\\mu B$', `${fmt(W, 5)} J (${fmt(W * 1e9, 4)} nJ)`, true]
     ]), 'ok');
   }
 }
@@ -313,70 +315,71 @@ function calcLenz() {
 
   setOut('lenzOut', resGrid([
     ['Active Case', caseTxt],
-    ['Induced B_ind (opposes ΔΦ!)', bInd],
-    ['Induced Current Direction', curDir, true]
+    ['Induced $B_{\\text{ind}}$ (opposes $\\Delta\\Phi$!)', bInd],
+    ['Induced Current Direction', curDir, true],
+    ['Key Insight (Q26!)', 'Lenz depends ONLY on the sign of $dB/dt$, NOT on the sign of $B$ itself! (Even at $B = 0$, if $dB/dt \\neq 0$, current is NON-ZERO!)']
   ]) + matrix, 'ok');
 }
 
 function onFarModeChange(skipReset) {
   const mode = $('farMode').value;
-  const setLbl = (id, html) => { if ($(id)) $(id).innerHTML = html; };
+  const setLbl = (id, html) => { if ($(id)) { $(id).innerHTML = html; renderMath($(id)); } };
   const setShow = (id, show) => { if ($(id)) $(id).style.display = show ? '' : 'none'; };
 
   setShow('farThField', mode !== 'hall' && mode !== 'rod');
   setShow('farTField', mode === 'exp' || mode === 'sin');
 
   if (mode === 'lin') {
-    setLbl('farLblB', 'B₀ <span class="unit">T</span>');
-    setLbl('farLblL', 'Square Side a <span class="unit">m</span>');
-    setLbl('farLblV', 'Rate ω = (dB/dt)/B₀ <span class="unit">s⁻¹</span>');
-    setLbl('farLblR', 'Resistance R <span class="unit">Ω</span>');
-    setLbl('farLblExtra', 'Turns N');
+    setLbl('farLblB', '$B_0$ <span class="unit">T</span>');
+    setLbl('farLblL', 'Square Side $a$ <span class="unit">m</span>');
+    setLbl('farLblV', 'Rate $\\omega = (dB/dt)/B_0$ <span class="unit">s⁻¹</span>');
+    setLbl('farLblR', 'Resistance $R$ <span class="unit">Ω</span>');
+    setLbl('farLblExtra', 'Turns $N$');
   } else if (mode === 'dbdt') {
-    setLbl('farLblB', 'dB/dt <span class="unit">T/s (signed)</span>');
-    setLbl('farLblL', 'Coil Area A <span class="unit">m²</span>');
-    setLbl('farLblV', 'Radius r for E_ind <span class="unit">m (opt)</span>');
-    setLbl('farLblR', 'Resistance R <span class="unit">Ω</span>');
-    setLbl('farLblExtra', 'Turns N');
+    setLbl('farLblB', '$dB/dt$ <span class="unit">T/s (signed)</span>');
+    setLbl('farLblL', 'Coil Area $A$ <span class="unit">m²</span>');
+    setLbl('farLblV', 'Radius $r$ for $E_{\\text{ind}}$ <span class="unit">m (opt)</span>');
+    setLbl('farLblR', 'Resistance $R$ <span class="unit">Ω</span>');
+    setLbl('farLblExtra', 'Turns $N$');
     if (!skipReset) { $('farB').value = '0.5'; $('farL').value = '0.02'; $('farV').value = '0.08'; $('farR').value = '2'; $('farExtra').value = '50'; $('farTh').value = '0'; }
   } else if (mode === 'sin') {
-    setLbl('farLblB', 'Peak B₀ <span class="unit">T</span>');
-    setLbl('farLblL', 'Coil Area A <span class="unit">m²</span>');
-    setLbl('farLblV', 'Angular Freq ω <span class="unit">rad/s</span>');
-    setLbl('farLblR', 'Resistance R <span class="unit">Ω</span>');
-    setLbl('farLblExtra', 'Turns N');
+    setLbl('farLblB', 'Peak $B_0$ <span class="unit">T</span>');
+    setLbl('farLblL', 'Coil Area $A$ <span class="unit">m²</span>');
+    setLbl('farLblV', 'Angular Freq $\\omega$ <span class="unit">rad/s</span>');
+    setLbl('farLblR', 'Resistance $R$ <span class="unit">Ω</span>');
+    setLbl('farLblExtra', 'Turns $N$');
     if (!skipReset) { $('farB').value = '0.5'; $('farL').value = '0.02'; $('farV').value = '100'; $('farR').value = '5'; $('farExtra').value = '20'; $('farTh').value = '0'; $('farT').value = '0'; }
   } else if (mode === 'exp') {
-    setLbl('farLblB', 'Initial B₀ <span class="unit">T</span>');
-    setLbl('farLblL', 'Loop Radius r <span class="unit">m</span>');
-    setLbl('farLblV', 'Decay Rate α <span class="unit">s⁻¹</span>');
-    setLbl('farLblR', 'Resistance R <span class="unit">Ω</span>');
-    setLbl('farLblExtra', 'Turns N');
+    setLbl('farLblB', 'Initial $B_0$ <span class="unit">T</span>');
+    setLbl('farLblL', 'Loop Radius $r$ <span class="unit">m</span>');
+    setLbl('farLblV', 'Decay Rate $\\alpha$ <span class="unit">s⁻¹</span>');
+    setLbl('farLblR', 'Resistance $R$ <span class="unit">Ω</span>');
+    setLbl('farLblExtra', 'Turns $N$');
     if (!skipReset) { $('farB').value = '0.4'; $('farL').value = '0.05'; $('farV').value = '2.0'; $('farR').value = '1.0'; $('farExtra').value = '1'; $('farTh').value = '0'; $('farT').value = '0.5'; }
   } else if (mode === 'rail') {
-    setLbl('farLblB', 'Magnetic Field B <span class="unit">T</span>');
-    setLbl('farLblL', 'Rail Length l <span class="unit">m</span>');
-    setLbl('farLblV', 'Rail Speed v <span class="unit">m/s</span>');
-    setLbl('farLblR', 'Resistance R <span class="unit">Ω</span>');
-    setLbl('farLblExtra', 'Turns N (unused)');
+    setLbl('farLblB', 'Magnetic Field $B$ <span class="unit">T</span>');
+    setLbl('farLblL', 'Rail Length $\\ell$ <span class="unit">m</span>');
+    setLbl('farLblV', 'Rail Speed $v$ <span class="unit">m/s</span>');
+    setLbl('farLblR', 'Resistance $R$ <span class="unit">Ω</span>');
+    setLbl('farLblExtra', 'Turns $N$ (unused)');
   } else if (mode === 'rod') {
-    setLbl('farLblB', 'Magnetic Field B <span class="unit">T</span>');
-    setLbl('farLblL', 'Rod Length r <span class="unit">m</span>');
-    setLbl('farLblV', 'Angular Speed ω <span class="unit">rad/s</span>');
-    setLbl('farLblR', 'Resistance R <span class="unit">Ω</span>');
-    setLbl('farLblExtra', 'Turns N (unused)');
+    setLbl('farLblB', 'Magnetic Field $B$ <span class="unit">T</span>');
+    setLbl('farLblL', 'Rod Length $r$ <span class="unit">m</span>');
+    setLbl('farLblV', 'Angular Speed $\\omega$ <span class="unit">rad/s</span>');
+    setLbl('farLblR', 'Resistance $R$ <span class="unit">Ω</span>');
+    setLbl('farLblExtra', 'Turns $N$ (unused)');
   } else if (mode === 'ac') {
-    setLbl('farLblB', 'Magnetic Field B <span class="unit">T</span>');
-    setLbl('farLblL', 'Coil Area A <span class="unit">m²</span>');
-    setLbl('farLblV', 'Angular Speed ω <span class="unit">rad/s</span>');
-    setLbl('farLblR', 'Resistance R <span class="unit">Ω</span>');
-    setLbl('farLblExtra', 'Turns N');
+    setLbl('farLblB', 'Magnetic Field $B$ <span class="unit">T</span>');
+    setLbl('farLblL', 'Coil Area $A$ <span class="unit">m²</span>');
+    setLbl('farLblV', 'Angular Speed $\\omega$ <span class="unit">rad/s</span>');
+    setLbl('farLblR', 'Resistance $R$ <span class="unit">Ω</span>');
+    setLbl('farLblExtra', 'Turns $N$');
   } else if (mode === 'hall') {
-    setLbl('farLblB', 'Magnetic Field B <span class="unit">T</span>');
-    setLbl('farLblL', 'Strip Width l <span class="unit">m</span>');
-    setLbl('farLblV', 'Current I <span class="unit">A</span>');
-    setLbl('farLblR', 'Carrier Density n <span class="unit">m⁻³</span>');
-    setLbl('farLblExtra', 'Cross-Sec Area A <span class="unit">m²</span>');
+    setLbl('farLblB', 'Magnetic Field $B$ <span class="unit">T</span>');
+    setLbl('farLblL', 'Strip Width $\\ell$ <span class="unit">m</span>');
+    setLbl('farLblV', 'Current $I$ <span class="unit">A</span>');
+    setLbl('farLblR', 'Carrier Density $n$ <span class="unit">m⁻³</span>');
+    setLbl('farLblExtra', 'Cross-Sec Area $A$ <span class="unit">m²</span>');
     if (!skipReset) { $('farB').value = '0.5'; $('farL').value = '0.01'; $('farV').value = '10'; $('farR').value = '8.5e28'; $('farExtra').value = '2e-5'; }
   }
   calcFaraday();
@@ -400,11 +403,11 @@ function calcFaraday() {
     const rEq = L / Math.sqrt(Math.PI);
     const Eind_circ = (emf / N) / (2 * Math.PI * rEq);
     setOut('farOut', resGrid([
-      ['Flux Rate |dΦ/dt| = a²·B₀ω·|cosθ|', `${fmt(A * Math.abs(cosT * dBdt), 5)} Wb/s (Area a² = ${fmt(A, 4)} m²)`],
-      ['Induced EMF |ε| = N·a²·B₀ω·|cosθ|', `${fmt(emf, 5)} V (${fmt(emf * 1e3, 4)} mV)`, true],
-      ['Induced Current I = ε / R', `${fmt(I, 5)} A (${fmt(I * 1e3, 4)} mA)`, true],
-      ['Induced E_ind (square / equiv. circle)', `${fmt(Eind_sq, 5)} V/m  |  ${fmt(Eind_circ, 5)} V/m`],
-      ['Power P = εI & Scaling (Q23!)', `${fmt(P * 1e3, 4)} mW • 2a → 4ε & 4I | 2R → same ε, ½I`]
+      ['Flux Rate $|d\\Phi/dt| = a^2 B_0 \\omega |\\cos\\theta|$', `${fmt(A * Math.abs(cosT * dBdt), 5)} Wb/s (Area a² = ${fmt(A, 4)} m²)`],
+      ['Induced EMF $|\\varepsilon| = N a^2 B_0 \\omega |\\cos\\theta|$', `${fmt(emf, 5)} V (${fmt(emf * 1e3, 4)} mV)`, true],
+      ['Induced Current $I = \\varepsilon/R$', `${fmt(I, 5)} A (${fmt(I * 1e3, 4)} mA)`, true],
+      ['Induced $E_{\\text{ind}}$ (square / equiv. circle)', `${fmt(Eind_sq, 5)} V/m  |  ${fmt(Eind_circ, 5)} V/m`],
+      ['Power $P = \\varepsilon I$ & Scaling (Q23!)', `${fmt(P * 1e3, 4)} mW • 2a → 4ε & 4I | 2R → same ε, ½I`]
     ]), 'ok');
   } else if (mode === 'dbdt') {
     if (![B, L, R].every(isNum) || L <= 0 || R <= 0) { setOut('farOut', 'Enter positive A, R and numeric dB/dt.', 'err'); return; }
@@ -413,12 +416,12 @@ function calcFaraday() {
     const I = emf / R;
     const P = emf * I;
     const items = [
-      ['Signed EMF ε = −N·A·cosθ·(dB/dt)', `${fmt(emfSigned, 5)} V  (|ε| = ${fmt(emf, 5)} V)`, true],
-      ['Induced Current I = |ε| / R', `${fmt(I, 5)} A (${fmt(I * 1e3, 4)} mA)`, true],
-      ['Dissipated Power P = εI', `${fmt(P, 5)} W`]
+      ['Signed EMF $\\varepsilon = -NA\\cos\\theta\\,(dB/dt)$', `${fmt(emfSigned, 5)} V  (|ε| = ${fmt(emf, 5)} V)`, true],
+      ['Induced Current $I = |\\varepsilon|/R$', `${fmt(I, 5)} A (${fmt(I * 1e3, 4)} mA)`, true],
+      ['Dissipated Power $P = \\varepsilon I$', `${fmt(P, 5)} W`]
     ];
     if (isNum(V) && V > 0) {
-      items.push(['Induced E_ind = |ε|/(2πrN)', `${fmt(emf / (2 * Math.PI * V * N), 5)} V/m`, true]);
+      items.push(['Induced $E_{\\text{ind}} = \\frac{|\\varepsilon|}{2\\pi r N}$', `${fmt(emf / (2 * Math.PI * V * N), 5)} V/m`, true]);
     }
     setOut('farOut', resGrid(items), 'ok');
   } else if (mode === 'sin') {
@@ -428,27 +431,27 @@ function calcFaraday() {
     const emfT = -N * L * B * V * cosT * Math.cos(V * t);
     const It = emfT / R;
     setOut('farOut', resGrid([
-      ['Peak EMF ε_max = N·A·B₀ω·|cosθ|', `${fmt(emfMax, 5)} V (ε_rms = ${fmt(emfMax / Math.SQRT2, 5)} V)`, true],
-      [`At t = ${fmt(t, 4)} s: B(t) / ε(t)`, `B = ${fmt(Bt, 4)} T | ε = ${fmt(emfT, 5)} V`, true],
-      [`Current I(t) / I_max`, `I(t) = ${fmt(It, 5)} A | I_max = ${fmt(emfMax / R, 5)} A`]
+      ['Peak EMF $\\varepsilon_{\\max} = NAB_0\\omega|\\cos\\theta|$', `${fmt(emfMax, 5)} V (ε_rms = ${fmt(emfMax / Math.SQRT2, 5)} V)`, true],
+      [`At $t =$ ${fmt(t, 4)} s: $B(t)$ / $\\varepsilon(t)$`, `B = ${fmt(Bt, 4)} T | ε = ${fmt(emfT, 5)} V`, true],
+      ['Current $I(t)$ / $I_{\\max}$', `I(t) = ${fmt(It, 5)} A | I_max = ${fmt(emfMax / R, 5)} A`]
     ]), 'ok');
   } else if (mode === 'rail') {
     if (![B, L, V, R].every(isNum) || R <= 0) { setOut('farOut', 'Enter positive R and numeric B, l, v.', 'err'); return; }
     const emf = B * L * V * cosT, I = emf / R, Fm = B * I * L * cosT, P = emf * I;
     setOut('farOut', resGrid([
-      ['Motional EMF ε = Blv·cosθ', `${fmt(emf, 5)} V`, true],
-      ['Induced Current I = ε/R', `${fmt(I, 5)} A`, true],
-      ['Braking Force F_m = B²l²v cos²θ / R', `${fmt(Fm, 5)} N`],
-      ['Dissipated Power P = I²R', `${fmt(P, 5)} W`]
+      ['Motional EMF $\\varepsilon = B\\ell v\\cos\\theta$', `${fmt(emf, 5)} V`, true],
+      ['Induced Current $I = \\varepsilon/R$', `${fmt(I, 5)} A`, true],
+      ['Braking Force $F_m = \\frac{B^2 \\ell^2 v \\cos^2\\theta}{R}$', `${fmt(Fm, 5)} N`],
+      ['Dissipated Power $P = I^2 R$', `${fmt(P, 5)} W`]
     ]), 'ok');
   } else if (mode === 'rod') {
     if (![B, L, V, R].every(isNum) || R <= 0) { setOut('farOut', 'Enter positive R and numeric B, r, ω.', 'err'); return; }
     const emf = 0.5 * B * L * L * V, I = emf / R, tau = 0.5 * I * B * L * L, P = emf * I;
     setOut('farOut', resGrid([
-      ['Rotating Rod EMF ε = ½Br²ω', `${fmt(emf, 5)} V`, true],
-      ['Current I = Br²ω/(2R)', `${fmt(I, 5)} A`, true],
-      ['Magnetic Torque τ = ½IBr²', `${fmt(tau, 5)} N·m`],
-      ['Power P = B²r⁴ω²/(4R)', `${fmt(P, 5)} W`]
+      ['Rotating Rod EMF $\\varepsilon = \\frac{1}{2} B r^2 \\omega$', `${fmt(emf, 5)} V`, true],
+      ['Current $I = \\frac{B r^2 \\omega}{2R}$', `${fmt(I, 5)} A`, true],
+      ['Magnetic Torque $\\tau = \\frac{1}{2} I B r^2$', `${fmt(tau, 5)} N·m`],
+      ['Power $P = \\frac{B^2 r^4 \\omega^2}{4R}$', `${fmt(P, 5)} W`]
     ]), 'ok');
   } else if (mode === 'exp') {
     if (![B, L, V, R].every(isNum) || L <= 0 || R <= 0) { setOut('farOut', 'Enter positive r, R and numeric B₀, α.', 'err'); return; }
@@ -458,18 +461,18 @@ function calcFaraday() {
     const I = emf / R;
     const Eind = emf / (2 * Math.PI * L * N);
     setOut('farOut', resGrid([
-      [`B(t = ${fmt(t, 4)} s)`, `${fmt(Bt, 4)} T`],
-      ['Induced EMF |ε| = N·α·πr²B(t)|cosθ|', `${fmt(emf, 5)} V`, true],
-      ['Current I = ε/R', `${fmt(I, 5)} A`],
-      ['Induced E-field = |ε|/(2πrN)', `${fmt(Eind, 5)} V/m`, true]
+      [`$B(t =$ ${fmt(t, 4)} s$)$`, `${fmt(Bt, 4)} T`],
+      ['Induced EMF $|\\varepsilon| = N\\alpha\\pi r^2 B(t)|\\cos\\theta|$', `${fmt(emf, 5)} V`, true],
+      ['Current $I = \\varepsilon/R$', `${fmt(I, 5)} A`],
+      ['Induced $E$-field $= \\frac{|\\varepsilon|}{2\\pi r N}$', `${fmt(Eind, 5)} V/m`, true]
     ]), 'ok');
   } else if (mode === 'ac') {
     if (![B, L, V, R].every(isNum) || R <= 0) { setOut('farOut', 'Enter positive R and numeric B, A, ω.', 'err'); return; }
     const emfMax = Math.abs(N * B * L * V * cosT), Imax = emfMax / R;
     setOut('farOut', resGrid([
-      ['Peak AC EMF ε_max = NBAω|cosθ|', `${fmt(emfMax, 5)} V`, true],
-      ['RMS EMF ε_rms = ε_max/√2', `${fmt(emfMax / Math.SQRT2, 5)} V`],
-      ['Peak Current I_max', `${fmt(Imax, 5)} A`]
+      ['Peak AC EMF $\\varepsilon_{\\max} = NBA\\omega|\\cos\\theta|$', `${fmt(emfMax, 5)} V`, true],
+      ['RMS EMF $\\varepsilon_{\\text{rms}} = \\frac{\\varepsilon_{\\max}}{\\sqrt{2}}$', `${fmt(emfMax / Math.SQRT2, 5)} V`],
+      ['Peak Current $I_{\\max}$', `${fmt(Imax, 5)} A`]
     ]), 'ok');
   } else if (mode === 'hall') {
     if (![B, L, V, R].every(isNum) || R <= 0) { setOut('farOut', 'Enter positive carrier density n and numeric B, l, I.', 'err'); return; }
@@ -477,8 +480,8 @@ function calcFaraday() {
     const VH = (V * B * L) / (R * PHYS.e * A);
     const vd = V / (R * PHYS.e * A);
     setOut('farOut', resGrid([
-      ['Hall Voltage V_H = IBl/(neA)', `${fmt(VH, 5)} V (${fmt(VH * 1e6, 4)} µV)`, true],
-      ['Drift Velocity v_d = I/(neA)', `${fmt(vd, 4)} m/s`]
+      ['Hall Voltage $V_H = \\frac{IB\\ell}{neA}$', `${fmt(VH, 5)} V (${fmt(VH * 1e6, 4)} µV)`, true],
+      ['Drift Velocity $v_d = \\frac{I}{neA}$', `${fmt(vd, 4)} m/s`]
     ]), 'ok');
   }
 }
@@ -512,10 +515,10 @@ function calcMagBalance() {
 
   const Fmag = I * l * B * sinT;
   setOut('mbOut', resGrid([
-    ['Current I', `${fmt(I, 5)} A`, solved === 'I'],
-    ['Mass m (g = ' + fmt(g, 5) + ' m/s²)', `${fmt(m, 5)} kg (${fmt(m * 1e3, 4)} g)`, solved === 'm'],
-    ['Wire Length l / Field B', `l = ${fmt(l, 4)} m | B = ${fmt(B, 5)} T`, solved === 'l' || solved === 'B'],
-    ['Strands n_strands / Force F_mag', `n = ${fmt(nS, 4)} | F_mag = ${fmt(Fmag, 5)} N`, solved === 'nS']
+    ['Current $I$', `${fmt(I, 5)} A`, solved === 'I'],
+    [`Mass $m$ ($g =$ ${fmt(g, 5)} m/s²)`, `${fmt(m, 5)} kg (${fmt(m * 1e3, 4)} g)`, solved === 'm'],
+    ['Wire Length $l$ / Field $B$', `l = ${fmt(l, 4)} m | B = ${fmt(B, 5)} T`, solved === 'l' || solved === 'B'],
+    ['Strands $n_{\\text{strands}}$ / Force $F_{\\text{mag}}$', `n = ${fmt(nS, 4)} | F_mag = ${fmt(Fmag, 5)} N`, solved === 'nS']
   ]), 'ok');
 }
 function presetMb2024Q24() {
@@ -540,21 +543,21 @@ function calcInhomLoop() {
   const ay = Fnet / m;
   const dirTxt = Math.abs(Fmag) < 1e-12 ? '0 (uniform B)' : (Fmag > 0 ? 'UP (+y)' : 'DOWN (−y)');
   const items = [
-    ['ΔB = B_top − B_bot', `${fmt(dB, 5)} T`],
-    ['Magnetic Force F_mag,y = I·w·ΔB', `${fmt(Fmag, 5)} N (${dirTxt})`, true],
-    ['Weight F_g & Net Force F_net,y', `F_g = ${fmt(Fg, 4)} N | F_net = ${fmt(Fnet, 5)} N`],
-    ['Vertical Acceleration a_y', `${fmt(ay, 5)} m/s²`, true]
+    ['$\\Delta B = B_{\\text{top}} - B_{\\text{bot}}$', `${fmt(dB, 5)} T`],
+    ['Magnetic Force $F_{\\text{mag},y} = I w \\Delta B$', `${fmt(Fmag, 5)} N (${dirTxt})`, true],
+    ['Weight $F_g$ & Net Force $F_{\\text{net},y}$', `F_g = ${fmt(Fg, 4)} N | F_net = ${fmt(Fnet, 5)} N`],
+    ['Vertical Acceleration $a_y$', `${fmt(ay, 5)} m/s²`, true]
   ];
   if (Math.abs(vy) > 1e-12) {
     // dPhi/dt = w * dB * vy (since dB/dy * h = dB)
     const dPhidt = w * dB * vy;
     const emf = -dPhidt;
     const dirInd = Math.abs(dPhidt) < 1e-12 ? 'ZERO' : (dPhidt > 0 ? 'CW (↻) — opposes increasing ⊙ flux' : 'CCW (↺) — opposes decreasing ⊙ flux');
-    items.push(['Motional EMF ε = −w·ΔB·v_y', `${fmt(emf, 5)} V (${dirInd})`, true]);
+    items.push(['Motional EMF $\\varepsilon = -w \\Delta B v_y$', `${fmt(emf, 5)} V (${dirInd})`, true]);
     if (isNum(R) && R > 0) {
       const Iind = Math.abs(emf) / R;
       const Fbrake = -w * w * dB * dB * vy / R;
-      items.push(['Induced I_ind & Braking F_brake', `I = ${fmt(Iind, 4)} A | F_brake = ${fmt(Fbrake, 5)} N`]);
+      items.push(['Induced $I_{\\text{ind}}$ & Braking $F_{\\text{brake}}$', `I = ${fmt(Iind, 4)} A | F_brake = ${fmt(Fbrake, 5)} N`]);
     }
   }
   setOut('ilOut', resGrid(items), 'ok');
@@ -572,8 +575,8 @@ function calcFourWires() {
   const dir4 = Math.abs(I4) < 1e-12 ? '0 A (already cancelled!)' : `${fmt(Math.abs(I4), 4)} A directed ${I4 > 0 ? 'RIGHT (→)' : 'LEFT (←)'}`;
   setOut('sqWOut', resGrid([
     ['Wire #1 (Left) / #2 (Right) / #3 (Top)', `${zLbl(b1)} | ${zLbl(b2)} | ${zLbl(b3)}`],
-    ['Net B from Wires #1–#3 (∝ ΣI_z)', zLbl(sum123)],
-    ['Required Wire #4 (Bottom) for B=0', dir4, true]
+    ['Net $B$ from Wires #1–#3 ($\\propto \\sum I_z$)', zLbl(sum123)],
+    ['Required Wire #4 (Bottom) for $B = 0$', dir4, true]
   ]), 'ok');
 }
 function preset2025Q20() {
@@ -588,9 +591,9 @@ function calcLoopWire() {
   const Ffar = (PHYS.mu0 * I * i * a) / (2 * Math.PI * (h + a));
   const Fnet = Fnear - Ffar;
   setOut('lwOut', resGrid([
-    ['Near-Side Force F_near', `${fmt(Fnear, 5)} N (${fmt(Fnear * 1e6, 4)} µN)`],
-    ['Far-Side Force F_far', `${fmt(Ffar, 5)} N (${fmt(Ffar * 1e6, 4)} µN)`],
-    ['Net Force F_net = F_near − F_far', `${fmt(Fnet, 5)} N (${fmt(Fnet * 1e6, 4)} µN)`, true],
+    ['Near-Side Force $F_{\\text{near}}$', `${fmt(Fnear, 5)} N (${fmt(Fnear * 1e6, 4)} µN)`],
+    ['Far-Side Force $F_{\\text{far}}$', `${fmt(Ffar, 5)} N (${fmt(Ffar * 1e6, 4)} µN)`],
+    ['Net Force $F_{\\text{net}} = F_{\\text{near}} - F_{\\text{far}}$', `${fmt(Fnet, 5)} N (${fmt(Fnet * 1e6, 4)} µN)`, true],
     ['Direction Rule', 'Near side parallel to wire I → ATTRACTED; antiparallel → REPELLED (side legs cancel!)']
   ]), 'ok');
 }
@@ -615,17 +618,17 @@ function calcMagForceDipole() {
       else if (!isNum(Bfield)) Bfield = F / (Math.abs(A) * B_in * Math.abs(sinT));
     }
     const items = mode === 'charge' ? [
-      ['Magnetic Force |F_B| = |q|vB sinθ', `${fmt(F, 5)} N`, !isNum(num('mfF'))],
-      ['Charge |q| / Speed v / Field B', `|q|=${fmt(Math.abs(A), 4)} C | v=${fmt(B_in, 4)} m/s | B=${fmt(Bfield, 4)} T`, true]
+      ['Magnetic Force $|F_B| = |q|vB \\sin\\theta$', `${fmt(F, 5)} N`, !isNum(num('mfF'))],
+      ['Charge $|q|$ / Speed $v$ / Field $B$', `|q|=${fmt(Math.abs(A), 4)} C | v=${fmt(B_in, 4)} m/s | B=${fmt(Bfield, 4)} T`, true]
     ] : [
-      ['Wire Force |F| = I·L·B sinθ', `${fmt(F, 5)} N`, !isNum(num('mfF'))],
-      ['Current I / Length L / Field B', `I=${fmt(A, 5)} A | L=${fmt(B_in, 4)} m | B=${fmt(Bfield, 4)} T`, true]
+      ['Wire Force $|F| = ILB \\sin\\theta$', `${fmt(F, 5)} N`, !isNum(num('mfF'))],
+      ['Current $I$ / Length $L$ / Field $B$', `I=${fmt(A, 5)} A | L=${fmt(B_in, 4)} m | B=${fmt(Bfield, 4)} T`, true]
     ];
     if (mode === 'charge' && isNum(extra) && extra > 0 && Math.abs(A) > 0 && Bfield > 0) {
       const rHelix = extra * B_in * Math.abs(sinT) / (Math.abs(A) * Bfield);
       const Tcyc = 2 * Math.PI * extra / (Math.abs(A) * Bfield);
-      items.push(['Helical / Cyclotron Radius r = mv sinθ/(|q|B)', `${fmt(rHelix, 5)} m (${fmt(rHelix * 1e2, 4)} cm)`]);
-      items.push(['Full Period T / 90° Arc Time', `T = ${fmt(Tcyc, 4)} s | t_90° = ${fmt(Tcyc / 4, 4)} s`]);
+      items.push(['Helical / Cyclotron Radius $r = \\frac{mv \\sin\\theta}{|q|B}$', `${fmt(rHelix, 5)} m (${fmt(rHelix * 1e2, 4)} cm)`]);
+      items.push(['Full Period $T$ / 90° Arc Time', `T = ${fmt(Tcyc, 4)} s | t_90° = ${fmt(Tcyc / 4, 4)} s`]);
     }
     setOut('mfOut', resGrid(items), 'ok');
     return;
@@ -646,10 +649,10 @@ function calcMagForceDipole() {
   const mu = N * A * B_in;
   const U = -mu * Bfield * cosT;
   setOut('mfOut', resGrid([
-    ['Magnetic Dipole Moment μ = NIA', `${fmt(mu, 5)} A·m² (J/T)`, true],
-    ['Torque |τ| = μB sinθ', `${fmt(F, 5)} N·m`, !isNum(num('mfF'))],
-    ['Potential Energy U = −μB cosθ', `${fmt(U, 5)} J (180° flip W = ${fmt(2 * Math.abs(mu * Bfield), 5)} J)`, true],
-    ['I / Area A / Field B (N=' + N + ')', `I=${fmt(A, 4)} A | A=${fmt(B_in, 4)} m² | B=${fmt(Bfield, 4)} T`]
+    ['Magnetic Dipole Moment $\\mu = NIA$', `${fmt(mu, 5)} A·m² (J/T)`, true],
+    ['Torque $|\\tau| = \\mu B \\sin\\theta$', `${fmt(F, 5)} N·m`, !isNum(num('mfF'))],
+    ['Potential Energy $U = -\\mu B \\cos\\theta$', `${fmt(U, 5)} J (180° flip W = ${fmt(2 * Math.abs(mu * Bfield), 5)} J)`, true],
+    ['$I$ / Area $A$ / Field $B$ ($N=' + N + '$)', `I=${fmt(A, 4)} A | A=${fmt(B_in, 4)} m² | B=${fmt(Bfield, 4)} T`]
   ]), 'ok');
 }
 function onMfModeChange(skipReset) {
@@ -739,9 +742,9 @@ function calcHallSpec() {
     else if (!isNum(v3)) v3 = (v1 * v2) / (Y * e * v4);
     else if (!isNum(v4)) v4 = (v1 * v2) / (Y * v3 * e);
     setOut('hsOut', resGrid([
-      ['Hall Voltage V_H', `${fmt(Y, 5)} V (${fmt(Y * 1e6, 4)} µV)`, !isNum(num('hsY'))],
-      ['Current I / Field B', `I = ${fmt(v1, 5)} A | B = ${fmt(v2, 5)} T`, !isNum(num('hs1')) || !isNum(num('hs2'))],
-      ['Carrier Density n / Thickness t', `n = ${fmt(v3, 4)} m⁻³ | t = ${fmt(v4 * 1e3, 4)} mm`, !isNum(num('hs3')) || !isNum(num('hs4'))]
+      ['Hall Voltage $V_H$', `${fmt(Y, 5)} V (${fmt(Y * 1e6, 4)} µV)`, !isNum(num('hsY'))],
+      ['Current $I$ / Field $B$', `I = ${fmt(v1, 5)} A | B = ${fmt(v2, 5)} T`, !isNum(num('hs1')) || !isNum(num('hs2'))],
+      ['Carrier Density $n$ / Thickness $t$', `n = ${fmt(v3, 4)} m⁻³ | t = ${fmt(v4 * 1e3, 4)} mm`, !isNum(num('hs3')) || !isNum(num('hs4'))]
     ]), 'ok');
   } else {
     // Mass spec: m/q = B_sel * B0 * R / E  (Y=m/q, v1=E, v2=B_sel, v3=B0, v4=R)
@@ -754,10 +757,10 @@ function calcHallSpec() {
     const mSingleE = Y * PHYS.e;
     const uKg = 1.6605390666e-27;
     setOut('hsOut', resGrid([
-      ['Mass-to-Charge Ratio m/q', `${fmt(Y, 5)} kg/C`, !isNum(num('hsY'))],
-      ['Mass if singly ionized (q = +e)', `${fmt(mSingleE, 5)} kg (${fmt(mSingleE / uKg, 4)} u)`, true],
-      ['Selected Speed v = E / B_sel', `${fmt(vSel, 5)} m/s`],
-      ['E / B_sel / B₀ / R', `E=${fmt(v1, 4)} V/m | B_sel=${fmt(v2, 4)} T | B₀=${fmt(v3, 4)} T | R=${fmt(v4, 4)} m`, !isNum(num('hs1')) || !isNum(num('hs2')) || !isNum(num('hs3')) || !isNum(num('hs4'))]
+      ['Mass-to-Charge Ratio $m/q$', `${fmt(Y, 5)} kg/C`, !isNum(num('hsY'))],
+      ['Mass if singly ionized ($q = +e$)', `${fmt(mSingleE, 5)} kg (${fmt(mSingleE / uKg, 4)} u)`, true],
+      ['Selected Speed $v = E / B_{\\text{sel}}$', `${fmt(vSel, 5)} m/s`],
+      ['$E$ / $B_{\\text{sel}}$ / $B_0$ / $R$', `E=${fmt(v1, 4)} V/m | B_sel=${fmt(v2, 4)} T | B₀=${fmt(v3, 4)} T | R=${fmt(v4, 4)} m`, !isNum(num('hs1')) || !isNum(num('hs2')) || !isNum(num('hs3')) || !isNum(num('hs4'))]
     ]), 'ok');
   }
 }
@@ -793,9 +796,9 @@ function calcMultiWireB() {
   const Bmag = Math.hypot(Bx, By);
   const ang = Math.atan2(By, Bx) * 180 / Math.PI;
   setOut('mwOut', resGrid([
-    ['Net B(P) Vector (B_x, B_y)', `(${fmt(Bx, 5)}, ${fmt(By, 5)}) T`, true],
-    ['Magnitude |B_net(P)|', `${fmt(Bmag, 5)} T (${fmt(Bmag * 1e6, 4)} µT)`, true],
-    ['Direction Angle (from +x)', `${fmt(ang, 3)}°`]
+    ['Net $\\vec{B}(P)$ Vector $(B_x, B_y)$', `(${fmt(Bx, 5)}, ${fmt(By, 5)}) T`, true],
+    ['Magnitude $|\\vec{B}_{\\text{net}}(P)|$', `${fmt(Bmag, 5)} T (${fmt(Bmag * 1e6, 4)} µT)`, true],
+    ['Direction Angle (from $+x$)', `${fmt(ang, 3)}°`]
   ]), 'ok');
 }
 

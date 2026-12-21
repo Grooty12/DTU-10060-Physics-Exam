@@ -12,17 +12,17 @@
       <div class="card" style="margin-bottom:16px">
         <div class="card-head">
           <h2 class="card-title">Curved &amp; Open/Closed pV-Diagram Process Builder (Graph Ideal-Gas Solver!)</h2>
-          <span class="card-sub">Draws exact curves (Isobaric, Isochoric, Isothermal p∝1/V, Adiabatic p∝1/V^γ, Linear) — branching open paths OR closed cycles + exact W, ΔE, Q &amp; ΔS!</span>
+          <span class="card-sub">Draws exact curves (Isobaric, Isochoric, Isothermal $p \propto 1/V$, Adiabatic $p \propto 1/V^{\gamma}$, Linear) — branching open paths OR closed cycles + exact $W$, $\Delta E$, $Q$ &amp; $\Delta S$!</span>
         </div>
         <div class="form-grid">
-          <div class="field"><label>Gas Type (d, γ)</label>
+          <div class="field"><label>Gas Type ($d$, $\gamma$)</label>
             <select id="pvbD"><option value="3">Monatomic (d=3, γ=5/3)</option><option value="5" selected>Diatomic (d=5, γ=1.4)</option><option value="6">Polyatomic (d=6, γ=4/3)</option></select>
           </div>
-          <div class="field"><label>Moles n <span class="unit">mol (opt, for J/K)</span></label><input id="pvbN" type="number" step="any" value="1" /></div>
+          <div class="field"><label>Moles $n$ <span class="unit">mol (opt, for J/K)</span></label><input id="pvbN" type="number" step="any" value="1" /></div>
           <div class="field"><label>Start State Name</label><input id="pvbName0" type="text" value="A" /></div>
-          <div class="field"><label>Start V₀ <span class="unit">m³</span></label><input id="pvbV0" type="number" step="any" value="1.0" /></div>
-          <div class="field"><label>Start p₀ <span class="unit">Pa (or leave blank if T₀)</span></label><input id="pvbP0" type="number" step="any" value="2.0" /></div>
-          <div class="field"><label>OR Start T₀ <span class="unit">K (opt)</span></label><input id="pvbT0" type="number" step="any" placeholder="auto from p₀,V₀" /></div>
+          <div class="field"><label>Start $V_0$ <span class="unit">m³</span></label><input id="pvbV0" type="number" step="any" value="1.0" /></div>
+          <div class="field"><label>Start $p_0$ <span class="unit">Pa (or leave blank if T₀)</span></label><input id="pvbP0" type="number" step="any" value="2.0" /></div>
+          <div class="field"><label>OR Start $T_0$ <span class="unit">K (opt)</span></label><input id="pvbT0" type="number" step="any" placeholder="auto from p₀,V₀" /></div>
         </div>
         <div class="field" style="margin-top:10px">
           <label>Segments (one per line): <code>From -&gt; To, type, target=value</code> &nbsp;(types: <code>isobaric</code>, <code>isochoric</code>, <code>isothermal</code>, <code>adiabatic</code>, <code>linear</code>; target: <code>V=..</code>, <code>p=..</code>, <code>T=..</code>, or <code>V=.., p=..</code> for linear!)</label>
@@ -60,7 +60,7 @@ A -> D, adiabatic, V=3.0</textarea>
                 <option value="adiab_ratio">Adiabatic Ratio-Only (V₂/V₁ or %ΔV, custom γ)</option>
               </select>
             </div>
-            <div class="field"><label>Gas Type (d)</label>
+            <div class="field"><label>Gas Type ($d$)</label>
               <select id="tpD">
                 <option value="3">Monatomic (d=3, γ=5/3)</option>
                 <option value="5" selected>Diatomic (d=5, γ=1.4)</option>
@@ -70,17 +70,17 @@ A -> D, adiabatic, V=3.0</textarea>
             <div class="field"><label>Temp Unit (°C / K)</label>
               <select id="tpTu"><option value="K" selected>K</option><option value="C">°C</option></select>
             </div>
-            <div class="field"><label>Custom γ <span class="unit">(opt; overrides d)</span></label><input id="tpGamma" type="number" step="any" placeholder="auto from d" /></div>
-            <div class="field" id="tpNField"><label>Moles n <span class="unit">mol</span></label><input id="tpN" type="number" step="any" value="0.78" /></div>
-            <div class="field" id="tpP1Field"><label>p₁ <span class="unit">Pa (opt)</span></label><input id="tpP1" type="number" step="any" value="1500" /></div>
-            <div class="field" id="tpV1Field"><label>V₁ <span class="unit">m³ (opt)</span></label><input id="tpV1" type="number" step="any" placeholder="auto from p,T" /></div>
-            <div class="field" id="tpT1Field"><label>T₁ <span class="unit">(K or °C)</span></label><input id="tpT1" type="number" step="any" value="347.15" /></div>
-            <div class="field" id="tpP2Field"><label>p₂ <span class="unit">Pa (opt)</span></label><input id="tpP2" type="number" step="any" placeholder="auto" /></div>
-            <div class="field" id="tpV2Field"><label>V₂ <span class="unit">m³ (opt)</span></label><input id="tpV2" type="number" step="any" value="0.85" /></div>
-            <div class="field" id="tpT2Field"><label>T₂ <span class="unit">(opt)</span></label><input id="tpT2" type="number" step="any" placeholder="auto" /></div>
-            <div class="field" id="tpVratioField" style="display:none"><label>Volume Ratio V₂/V₁ <span class="unit">(opt)</span></label><input id="tpVratio" type="number" step="any" placeholder="e.g. 0.5 or 2" /></div>
+            <div class="field"><label>Custom $\gamma$ <span class="unit">(opt; overrides $d$)</span></label><input id="tpGamma" type="number" step="any" placeholder="auto from d" /></div>
+            <div class="field" id="tpNField"><label>Moles $n$ <span class="unit">mol</span></label><input id="tpN" type="number" step="any" value="0.78" /></div>
+            <div class="field" id="tpP1Field"><label>$p_1$ <span class="unit">Pa (opt)</span></label><input id="tpP1" type="number" step="any" value="1500" /></div>
+            <div class="field" id="tpV1Field"><label>$V_1$ <span class="unit">m³ (opt)</span></label><input id="tpV1" type="number" step="any" placeholder="auto from p,T" /></div>
+            <div class="field" id="tpT1Field"><label>$T_1$ <span class="unit">(K or °C)</span></label><input id="tpT1" type="number" step="any" value="347.15" /></div>
+            <div class="field" id="tpP2Field"><label>$p_2$ <span class="unit">Pa (opt)</span></label><input id="tpP2" type="number" step="any" placeholder="auto" /></div>
+            <div class="field" id="tpV2Field"><label>$V_2$ <span class="unit">m³ (opt)</span></label><input id="tpV2" type="number" step="any" value="0.85" /></div>
+            <div class="field" id="tpT2Field"><label>$T_2$ <span class="unit">(opt)</span></label><input id="tpT2" type="number" step="any" placeholder="auto" /></div>
+            <div class="field" id="tpVratioField" style="display:none"><label>Volume Ratio $V_2/V_1$ <span class="unit">(opt)</span></label><input id="tpVratio" type="number" step="any" placeholder="e.g. 0.5 or 2" /></div>
             <div class="field" id="tpVpctField" style="display:none"><label>OR Volume % Change <span class="unit">(e.g. −20)</span></label><input id="tpVpct" type="number" step="any" placeholder="e.g. -20" /></div>
-            <div class="field" id="tpPratioField" style="display:none"><label>OR Pressure Ratio p₂/p₁ <span class="unit">(opt)</span></label><input id="tpPratio" type="number" step="any" placeholder="optional" /></div>
+            <div class="field" id="tpPratioField" style="display:none"><label>OR Pressure Ratio $p_2/p_1$ <span class="unit">(opt)</span></label><input id="tpPratio" type="number" step="any" placeholder="optional" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="calcThermoProcess()">Solve Process (W, Q, ΔE, ΔS)</button>
@@ -94,18 +94,18 @@ A -> D, adiabatic, V=3.0</textarea>
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">Polygon pV-Cycle Diagram &amp; W / Q / ΔS Sign Analyzer</h2>
-            <span class="card-sub">Now includes System Entropy Change ΔS per leg! Solves 2025 Q15 &amp; 2024 Q14</span>
+            <span class="card-sub">Now includes System Entropy Change $\Delta S$ per leg! Solves 2025 Q15 &amp; 2024 Q14</span>
           </div>
           <div class="form-grid" style="margin-bottom:8px">
-            <div class="field"><label>Gas d (for Q, ΔE, ΔS)</label>
+            <div class="field"><label>Gas $d$ (for $Q$, $\Delta E$, $\Delta S$)</label>
               <select id="cycD"><option value="3">Monatomic (d=3)</option><option value="5" selected>Diatomic (d=5)</option></select>
             </div>
-            <div class="field"><label>Moles n <span class="unit">mol (opt, for ΔS J/K)</span></label><input id="cycN" type="number" step="any" placeholder="optional" /></div>
+            <div class="field"><label>Moles $n$ <span class="unit">mol (opt, for ΔS J/K)</span></label><input id="cycN" type="number" step="any" placeholder="optional" /></div>
             <div class="field"><label>Close Loop?</label>
               <select id="cycClose"><option value="1" selected>Yes (Closed Cycle)</option><option value="0">No (Open Path)</option></select>
             </div>
-            <div class="field"><label>Ref. Vertex <span class="unit">(opt, for all Tᵢ)</span></label><input id="cycRefV" type="text" placeholder="e.g. A" /></div>
-            <div class="field"><label>Ref. Temp T_ref <span class="unit">(opt)</span></label>
+            <div class="field"><label>Ref. Vertex <span class="unit">(opt, for all $T_i$)</span></label><input id="cycRefV" type="text" placeholder="e.g. A" /></div>
+            <div class="field"><label>Ref. Temp $T_{\text{ref}}$ <span class="unit">(opt)</span></label>
               <div class="input-unit-row"><input id="cycRefT" type="number" step="any" placeholder="optional" /><select id="cycRefTu"><option value="K" selected>K</option><option value="C">°C</option></select></div>
             </div>
           </div>
@@ -131,13 +131,13 @@ D, 2, 2</textarea>
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">Heat Engines, Refrigerators, Heat Pumps &amp; Carnot</h2>
-            <span class="card-sub">Generic solve-for-any-unknown across (T_C, T_H, |Q_H|, |Q_C|, |W|, e, K_R, K_P) + 2nd-Law check</span>
+            <span class="card-sub">Generic solve-for-any-unknown across ($T_C, T_H, |Q_H|, |Q_C|, |W|, e, K_R, K_P$) + 2nd-Law check</span>
           </div>
           <div class="form-grid">
-            <div class="field"><label>T_cold <span class="unit">°C or K</span></label>
+            <div class="field"><label>$T_{\text{cold}}$ <span class="unit">°C or K</span></label>
               <div class="input-unit-row"><input id="engTc" type="number" step="any" value="-18" placeholder="blank = solve" /><select id="engTcu"><option value="C" selected>°C</option><option value="K">K</option></select></div>
             </div>
-            <div class="field"><label>T_hot <span class="unit">°C or K</span></label>
+            <div class="field"><label>$T_{\text{hot}}$ <span class="unit">°C or K</span></label>
               <div class="input-unit-row"><input id="engTh" type="number" step="any" value="23" placeholder="blank = solve" /><select id="engThu"><option value="C" selected>°C</option><option value="K">K</option></select></div>
             </div>
             <div class="field"><label>Energy / Power Unit</label>
@@ -150,9 +150,9 @@ D, 2, 2</textarea>
                 <option value="MJ">MJ (energy)</option>
               </select>
             </div>
-            <div class="field"><label>|Q_H| (hot side)</label><input id="engQh" type="number" step="any" placeholder="blank = solve" /></div>
-            <div class="field"><label>|Q_C| (cold side)</label><input id="engQc" type="number" step="any" value="192" placeholder="blank = solve" /></div>
-            <div class="field"><label>|W| (work / power)</label><input id="engW" type="number" step="any" value="60" placeholder="blank = solve" /></div>
+            <div class="field"><label>$|\,Q_H\,|$ (hot side)</label><input id="engQh" type="number" step="any" placeholder="blank = solve" /></div>
+            <div class="field"><label>$|\,Q_C\,|$ (cold side)</label><input id="engQc" type="number" step="any" value="192" placeholder="blank = solve" /></div>
+            <div class="field"><label>$|\,W\,|$ (work / power)</label><input id="engW" type="number" step="any" value="60" placeholder="blank = solve" /></div>
             <div class="field" style="grid-column:span 2"><label>Known Performance Metric <span class="unit">optional</span></label>
               <div class="input-unit-row">
                 <input id="engKp" type="number" step="any" placeholder="e.g. 4.3 (blank = solve)" />
@@ -167,7 +167,7 @@ D, 2, 2</textarea>
           </div>
           <div class="btn-row">
             <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; cursor:pointer; margin-right:6px">
-              <input type="checkbox" id="engCarnot" /> Carnot / Reversible (couples T_C, T_H ↔ e, K_R, K_P)
+              <input type="checkbox" id="engCarnot" /> Carnot / Reversible (couples $T_C$, $T_H \leftrightarrow e, K_R, K_P$)
             </label>
           </div>
           <div class="btn-row">
@@ -182,9 +182,9 @@ D, 2, 2</textarea>
           <hr style="border:none; border-top:1px solid var(--border); margin:12px 0" />
           <div class="card-sub" style="font-weight:700; color:var(--ink); margin-bottom:6px">Combined / Cascaded Two-Stage Heat Engine (Exam Q16!)</div>
           <div class="form-grid">
-            <div class="field"><label>|Q_h| (input) <span class="unit">J</span></label><input id="casQh" type="number" step="any" value="1000" /></div>
-            <div class="field"><label>|Q_c| (between) <span class="unit">J</span></label><input id="casQc" type="number" step="any" value="500" /></div>
-            <div class="field"><label>|Q_c2| (exhaust) <span class="unit">J</span></label><input id="casQc2" type="number" step="any" value="300" /></div>
+            <div class="field"><label>$|\,Q_h\,|$ (input) <span class="unit">J</span></label><input id="casQh" type="number" step="any" value="1000" /></div>
+            <div class="field"><label>$|\,Q_c\,|$ (between) <span class="unit">J</span></label><input id="casQc" type="number" step="any" value="500" /></div>
+            <div class="field"><label>$|\,Q_{c2}\,|$ (exhaust) <span class="unit">J</span></label><input id="casQc2" type="number" step="any" value="300" /></div>
           </div>
           <div class="btn-row"><button class="btn btn-sm btn-primary" onclick="calcCascaded()">Solve Combined Efficiency</button></div>
           <div class="out-box" id="casOut"></div>
@@ -208,14 +208,14 @@ D, 2, 2</textarea>
             <div class="field"><label>Temp Unit</label>
               <select id="entTu"><option value="K" selected>K</option><option value="C">°C</option></select>
             </div>
-            <div class="field"><label id="entLblA">n (mol)</label><input id="entA" type="number" step="any" value="1" /></div>
-            <div class="field" id="entBField"><label id="entLblB">d (3, 5, 6)</label><input id="entB" type="number" step="any" value="5" /></div>
-            <div class="field"><label id="entLblT1">T₁</label><input id="entT1" type="number" step="any" value="300" /></div>
-            <div class="field" id="entT2Field"><label id="entLblT2">T₂</label><input id="entT2" type="number" step="any" value="300" /></div>
-            <div class="field" id="entV1Field"><label>V₁ <span class="unit">m³</span></label><input id="entV1" type="number" step="any" value="2" /></div>
-            <div class="field" id="entV2Field"><label>V₂ <span class="unit">m³</span></label><input id="entV2" type="number" step="any" value="1" /></div>
-            <div class="field" id="entLField" style="display:none"><label>Latent Heat L <span class="unit">kJ/kg (+melt/−freeze)</span></label><input id="entL" type="number" step="any" value="334" /></div>
-            <div class="field" id="entTresField" style="display:none"><label>Reservoir Temp T_res <span class="unit">(same unit)</span></label><input id="entTres" type="number" step="any" value="293.15" /></div>
+            <div class="field"><label id="entLblA">$n$ (mol)</label><input id="entA" type="number" step="any" value="1" /></div>
+            <div class="field" id="entBField"><label id="entLblB">$d$ (3, 5, 6)</label><input id="entB" type="number" step="any" value="5" /></div>
+            <div class="field"><label id="entLblT1">$T_1$</label><input id="entT1" type="number" step="any" value="300" /></div>
+            <div class="field" id="entT2Field"><label id="entLblT2">$T_2$</label><input id="entT2" type="number" step="any" value="300" /></div>
+            <div class="field" id="entV1Field"><label>$V_1$ <span class="unit">m³</span></label><input id="entV1" type="number" step="any" value="2" /></div>
+            <div class="field" id="entV2Field"><label>$V_2$ <span class="unit">m³</span></label><input id="entV2" type="number" step="any" value="1" /></div>
+            <div class="field" id="entLField" style="display:none"><label>Latent Heat $L$ <span class="unit">kJ/kg (+melt/−freeze)</span></label><input id="entL" type="number" step="any" value="334" /></div>
+            <div class="field" id="entTresField" style="display:none"><label>Reservoir Temp $T_{\text{res}}$ <span class="unit">(same unit)</span></label><input id="entTres" type="number" step="any" value="293.15" /></div>
             <div class="field" id="entRevField"><label>Process Reversibility</label>
               <select id="entRev"><option value="rev" selected>Reversible (slow, in eq. with reservoir)</option><option value="irrev">Irreversible (isolated / free expansion)</option></select>
             </div>
@@ -232,18 +232,18 @@ D, 2, 2</textarea>
       <div class="card" style="margin-top:16px">
         <div class="card-head">
           <h2 class="card-title">Otto, Diesel &amp; Stirling Cycle Efficiency &amp; Comparison</h2>
-          <span class="card-sub">Closed-form efficiencies from compression ratio r, cutoff ratio r_c, γ, and T_min/T_max (e26_04 Slide 13)</span>
+          <span class="card-sub">Closed-form efficiencies from compression ratio $r$, cutoff ratio $r_c$, $\gamma$, and $T_{\min}/T_{\max}$ (e26_04 Slide 13)</span>
         </div>
         <div class="form-grid">
-          <div class="field"><label>Compression Ratio r = V_max/V_min</label><input id="ocR" type="number" step="any" value="8" /></div>
-          <div class="field"><label>Diesel Cutoff Ratio r_c = V₃/V₂</label><input id="ocRc" type="number" step="any" value="2" /></div>
-          <div class="field"><label>Adiabatic Index γ <span class="unit">(air = 1.4)</span></label><input id="ocGamma" type="number" step="any" value="1.4" /></div>
+          <div class="field"><label>Compression Ratio $r = V_{\max}/V_{\min}$</label><input id="ocR" type="number" step="any" value="8" /></div>
+          <div class="field"><label>Diesel Cutoff Ratio $r_c = V_3/V_2$</label><input id="ocRc" type="number" step="any" value="2" /></div>
+          <div class="field"><label>Adiabatic Index $\gamma$ <span class="unit">(air = 1.4)</span></label><input id="ocGamma" type="number" step="any" value="1.4" /></div>
           <div class="field"><label>Temp Unit</label>
             <select id="ocTu"><option value="K" selected>K</option><option value="C">°C</option></select>
           </div>
-          <div class="field"><label>T_min (T₁) <span class="unit">(opt for Stirling/states)</span></label><input id="ocTmin" type="number" step="any" value="300" /></div>
-          <div class="field"><label>T_max (T₃) <span class="unit">(opt for Stirling/states)</span></label><input id="ocTmax" type="number" step="any" value="1200" /></div>
-          <div class="field"><label>Moles n <span class="unit">mol (opt, for J)</span></label><input id="ocN" type="number" step="any" placeholder="optional" /></div>
+          <div class="field"><label>$T_{\min}$ ($T_1$) <span class="unit">(opt for Stirling/states)</span></label><input id="ocTmin" type="number" step="any" value="300" /></div>
+          <div class="field"><label>$T_{\max}$ ($T_3$) <span class="unit">(opt for Stirling/states)</span></label><input id="ocTmax" type="number" step="any" value="1200" /></div>
+          <div class="field"><label>Moles $n$ <span class="unit">mol (opt, for J)</span></label><input id="ocN" type="number" step="any" placeholder="optional" /></div>
         </div>
         <div class="btn-row">
           <button class="btn btn-primary" onclick="calcEngineCycle()">Compute Otto, Diesel &amp; Stirling</button>
@@ -256,40 +256,40 @@ D, 2, 2</textarea>
       <details class="note-block">
         <summary>Complete Notes &amp; Sign Conventions — 1st &amp; 2nd Laws of Thermodynamics</summary>
         <div class="note-body">
-          <div class="callout trap"><strong>DTU Sign Convention (CRITICAL!):</strong> <code>ΔE = Q − W</code> where <strong>Q &gt; 0</strong> is heat ADDED to the gas and <strong>W = ∫p dV &gt; 0</strong> is work DONE BY the gas (expansion: V₂ &gt; V₁). Compression (V₂ &lt; V₁) gives W &lt; 0 (work done ON the gas).</div>
+          <div class="callout trap"><strong>DTU Sign Convention (CRITICAL!):</strong> $\Delta E = Q - W$ where <strong>$Q \gt 0$</strong> is heat ADDED to the gas and <strong>$W = \int p\,dV \gt 0$</strong> is work DONE BY the gas (expansion: $V_2 \gt V_1$). Compression ($V_2 \lt V_1$) gives $W \lt 0$ (work done ON the gas).</div>
           <div class="callout warn" style="margin-top:8px">
             <strong>Official Slide Errata &amp; Sign Conventions (Verified!):</strong><br>
-            (1) <strong>Adiabatic work sign:</strong> <code>W_adiab = (p₁V₁ − p₂V₂) / (γ − 1) = nC_V(T₁ − T₂)</code> — NOT <code>1/(1 − γ)</code> as typo'd on some slides! Check: in expansion, <code>p₁V₁ &gt; p₂V₂</code> so <code>W_by &gt; 0</code>.<br>
-            (2) <strong>Heat pump COP (`e26_13` Slide 33 typo):</strong> <code>K_P = |Q_H| / |W| = K_R + 1 ≤ T_H / (T_H − T_C)</code> (NOT <code>K_R − 1</code> or <code>|Q_C|/|W|</code>!).<br>
-            (3) <strong>Signed vs Magnitude <code>Q_C, Q_H, W</code>:</strong> Using absolute magnitudes, <code>|Q_H| = |Q_C| + |W|</code> always. If using signed heat <em>into</em> a heat engine, <code>Q_H &gt; 0</code>, <code>Q_C &lt; 0</code>, and <code>W = Q_H + Q_C = |Q_H| − |Q_C|</code>.
+            (1) <strong>Adiabatic work sign:</strong> $W_{\text{adiab}} = \frac{p_1 V_1 - p_2 V_2}{\gamma - 1} = nC_V(T_1 - T_2)$ — NOT $1/(1 - \gamma)$ as typo'd on some slides! Check: in expansion, $p_1 V_1 \gt p_2 V_2$ so $W_{\text{by}} \gt 0$.<br>
+            (2) <strong>Heat pump COP (<code>e26_13</code> Slide 33 typo):</strong> $K_P = |Q_H|/|W| = K_R + 1 \le T_H/(T_H - T_C)$ (NOT $K_R - 1$ or $|Q_C|/|W|$!).<br>
+            (3) <strong>Signed vs Magnitude $Q_C, Q_H, W$:</strong> Using absolute magnitudes, $|Q_H| = |Q_C| + |W|$ always. If using signed heat <em>into</em> a heat engine, $Q_H \gt 0$, $Q_C \lt 0$, and $W = Q_H + Q_C = |Q_H| - |Q_C|$.
           </div>
           <div class="flow-chart" id="gasTempFlow" aria-label="Flowchart: does the ideal-gas temperature go up or down?">
-            <div class="flow-title">Does T go up or down? (Ideal Gas)</div>
+            <div class="flow-title">Does $T$ go up or down? (Ideal Gas)</div>
             <div class="flow-node flow-root">Which condition does the question give?</div>
             <div class="flow-branches">
               <div class="flow-col">
-                <div class="flow-node">No heat / insulated <span class="flow-tag">adiabatic, Q = 0</span></div>
+                <div class="flow-node">No heat / insulated <span class="flow-tag">adiabatic, $Q = 0$</span></div>
                 <div class="flow-node flow-leaf">Expand: colder.<br>Compress: hotter.</div>
-                <div class="flow-foot">Trap: free expansion into vacuum does no work → T unchanged.</div>
+                <div class="flow-foot">Trap: free expansion into vacuum does no work → $T$ unchanged.</div>
               </div>
               <div class="flow-col">
-                <div class="flow-node">Constant T <span class="flow-tag">isothermal</span></div>
+                <div class="flow-node">Constant $T$ <span class="flow-tag">isothermal</span></div>
                 <div class="flow-node flow-leaf">Temperature unchanged</div>
               </div>
               <div class="flow-col">
-                <div class="flow-node">Constant p <span class="flow-tag">isobaric</span></div>
-                <div class="flow-node flow-leaf">T follows V: bigger V means hotter</div>
+                <div class="flow-node">Constant $p$ <span class="flow-tag">isobaric</span></div>
+                <div class="flow-node flow-leaf">$T$ follows $V$: bigger $V$ means hotter</div>
               </div>
               <div class="flow-col">
-                <div class="flow-node">Constant V <span class="flow-tag">isochoric</span></div>
-                <div class="flow-node flow-leaf">T follows p: bigger p means hotter</div>
+                <div class="flow-node">Constant $V$ <span class="flow-tag">isochoric</span></div>
+                <div class="flow-node flow-leaf">$T$ follows $p$: bigger $p$ means hotter</div>
               </div>
             </div>
           </div>
           <div class="formula-grid">
-            <div class="f-card"><div class="f-name">4 Key Processes (Ideal Gas)</div><div class="f-eq">Isobaric: W = pΔV, Q = nC_P ΔT<br>Isochoric: W = 0, Q = ΔE = nC_V ΔT<br>Isothermal: ΔE = 0, Q = W = nRT·ln(V₂/V₁)<br>Adiabatic: Q = 0, pV^γ = const, TV^(γ−1) = const</div><div class="f-note">Adiabatic work: W = −ΔE = nC_V(T₁−T₂) = (p₁V₁ − p₂V₂)/(γ − 1).</div></div>
-            <div class="f-card"><div class="f-name">Engines, Refrigerators &amp; Heat Pumps</div><div class="f-eq">e = W/|Q_H| = 1 − |Q_C|/|Q_H| ≤ 1 − T_C/T_H<br>K_R = |Q_C|/|W| ≤ T_C/(T_H − T_C)<br>K_P = |Q_H|/|W| = K_R + 1 ≤ T_H/(T_H − T_C)</div><div class="f-note">ALWAYS convert T_C and T_H to Kelvin before computing Carnot efficiency or COP!</div></div>
-            <div class="f-card"><div class="f-name">Entropy &amp; 2nd Law (Exam Q18!)</div><div class="f-eq">ΔS = ∫(dQ_rev / T) &nbsp;|&nbsp; ΔS_universe ≥ 0</div><div class="f-note">Slow isothermal compression of ideal gas in thermal equilibrium with reservoir: ΔS_gas = nR·ln(V₂/V₁) &lt; 0, ΔS_surr = −ΔS_gas &gt; 0, so ΔS_universe = 0 (constant)!</div></div>
+            <div class="f-card"><div class="f-name">4 Key Processes (Ideal Gas)</div><div class="f-eq">$\text{Isobaric: } W = p\Delta V,\; Q = nC_P\Delta T$<br>$\text{Isochoric: } W = 0,\; Q = \Delta E = nC_V\Delta T$<br>$\text{Isothermal: } \Delta E = 0,\; Q = W = nRT\ln\left(\frac{V_2}{V_1}\right)$<br>$\text{Adiabatic: } Q = 0,\; pV^{\gamma} = \text{const},\; TV^{\gamma-1} = \text{const}$</div><div class="f-note">Adiabatic work: $W = -\Delta E = nC_V(T_1 - T_2) = (p_1 V_1 - p_2 V_2)/(\gamma - 1)$.</div></div>
+            <div class="f-card"><div class="f-name">Engines, Refrigerators &amp; Heat Pumps</div><div class="f-eq">$e = \frac{W}{|Q_H|} = 1 - \frac{|Q_C|}{|Q_H|} \le 1 - \frac{T_C}{T_H}$<br>$K_R = \frac{|Q_C|}{|W|} \le \frac{T_C}{T_H - T_C}$<br>$K_P = \frac{|Q_H|}{|W|} = K_R + 1 \le \frac{T_H}{T_H - T_C}$</div><div class="f-note">ALWAYS convert $T_C$ and $T_H$ to Kelvin before computing Carnot efficiency or COP!</div></div>
+            <div class="f-card"><div class="f-name">Entropy &amp; 2nd Law (Exam Q18!)</div><div class="f-eq">$\Delta S = \int \frac{dQ_{\text{rev}}}{T} \quad|\quad \Delta S_{\text{universe}} \ge 0$</div><div class="f-note">Slow isothermal compression of ideal gas in thermal equilibrium with reservoir: $\Delta S_{\text{gas}} = nR\ln(V_2/V_1) \lt 0$, $\Delta S_{\text{surr}} = -\Delta S_{\text{gas}} \gt 0$, so $\Delta S_{\text{universe}} = 0$ (constant)!</div></div>
           </div>
         </div>
       </details>
