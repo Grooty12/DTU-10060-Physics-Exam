@@ -68,13 +68,21 @@ function formatEngScales(val, unitLbl) {
   return exps.map(e => {
     const mant = val / Math.pow(10, e);
     const sup = ENG_EXP_SUP[String(e)] || `^${e}`;
-    return `<code>${fmt(mant, 5)} × 10${sup} ${unitLbl}</code>`;
-  }).join(' &nbsp;·&nbsp; ');
+    return `<span style="display:inline-block;padding:2px 7px;border-radius:6px;background:var(--surface);border:1px solid var(--border);font-size:12px" class="mono">${fmt(mant, 4)} × 10${sup} ${unitLbl}</span>`;
+  }).join('');
+}
+
+function setUnitTarget(toId, unitVal, isDrawer) {
+  const el = $(toId);
+  if (!el) return;
+  el.value = unitVal;
+  if (isDrawer) updateDrawerUnitConv(); else updateUnitConv();
 }
 
 function updateUnitConvPair(catId, valId, fromId, toId, outId) {
   const outEl = $(outId);
   if (!outEl) return;
+  const isDrawer = outId === 'drUcOut';
   const cat = $(catId).value, raw = ($(valId)?.value || '').trim();
   const f = $(fromId).value, t = $(toId).value;
   let v = NaN;
@@ -82,15 +90,23 @@ function updateUnitConvPair(catId, valId, fromId, toId, outId) {
   if (!isNum(v)) { outEl.textContent = 'Enter a numeric value (e.g. 1.49e8 or 149*10^6)'; return; }
   const res = convertUnitValue(cat, v, f, t);
   const scalesHtml = cat !== 'temp' && cat !== 'scale' ? formatEngScales(res, t) : '';
-  const allChips = Object.keys(UNIT_DEFS[cat]).map(u => {
+  const minW = isDrawer ? '96px' : '116px';
+  const cells = Object.keys(UNIT_DEFS[cat]).map(u => {
     const cv = convertUnitValue(cat, v, f, u);
-    const active = u === t ? ' style="font-weight:700;color:var(--accent)"' : '';
-    return `<span${active}>${fmt(cv, 5)} ${u}</span>`;
-  }).join(' &nbsp;|&nbsp; ');
+    const active = u === t;
+    const st = active
+      ? 'background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent);'
+      : 'background:var(--surface);border:1px solid var(--border);color:var(--ink);';
+    const uEsc = u.replace(/'/g, "\\'");
+    return `<button type="button" onclick="setUnitTarget('${toId}','${uEsc}',${isDrawer})" style="text-align:left;padding:5px 7px;border-radius:6px;cursor:pointer;${st}">` +
+      `<div style="font-size:10.5px;color:var(--ink-muted);line-height:1.1">${u}</div>` +
+      `<div class="mono" style="font-size:12px;font-weight:700;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${fmt(cv, 5)}</div>` +
+      `</button>`;
+  }).join('');
   outEl.innerHTML =
-    `<div>${fmt(v, 7)} ${f} &nbsp;=&nbsp; ${fmt(res, 7)} ${t}</div>` +
-    (scalesHtml ? `<div style="margin-top:5px;font-weight:500;font-size:12px;color:var(--ink-2)">Scales: ${scalesHtml}</div>` : '') +
-    `<div style="margin-top:5px;font-weight:400;font-size:11.5px;color:var(--ink-muted);line-height:1.6">${allChips}</div>`;
+    `<div class="mono" style="font-size:${isDrawer ? '14px' : '15.5px'};font-weight:700">${fmt(v, 7)} ${f} = ${fmt(res, 7)} ${t}</div>` +
+    (scalesHtml ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:7px">${scalesHtml}</div>` : '') +
+    `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${minW},1fr));gap:5px;margin-top:8px">${cells}</div>`;
 }
 
 function populateUnits() {
