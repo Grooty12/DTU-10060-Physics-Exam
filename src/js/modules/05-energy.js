@@ -44,7 +44,22 @@ function calcEnergy() {
   if (!isNum(v2)) {
     const E1 = 0.5 * m * v1 * v1 + 0.5 * I * w1 * w1 + m * g * y1 + 0.5 * k * x1 * x1;
     const K2 = E1 + Wuse - (0.5 * I * w2 * w2 + m * g * y2 + 0.5 * k * x2 * x2);
-    if (K2 < 0) { setOut('enOut', `Impossible! Final K₂,trans = ${fmt(K2)} J < 0 (not enough energy to reach state 2).`, 'err'); return; }
+    if (K2 < 0) {
+      if (hasDrag) {
+        const items = [
+          ['Drag/Friction Work W_nc = −F_d·d', `${fmt(Wdrag, 5)} J (${fmt(Wdrag / 1e3, 4)} kJ)`, true],
+          ['Thermal Energy Q = |W_nc| = F_d·d', `${fmt(-Wdrag, 5)} J (${fmt(-Wdrag / 1e3, 4)} kJ)`, true],
+          ['Note (v₂ unsolved)', `F_d·d (${fmt(-Wdrag, 4)} J) > E₁ (${fmt(E1, 4)} J), so K₂ < 0`]
+        ];
+        if (isNum(cSpec) && cSpec > 0) {
+          items.push(['Temperature Rise ΔT = |W_nc|/(m·c)', `${fmt(-Wdrag / (m * cSpec), 5)} K (°C)`, true]);
+        }
+        setOut('enOut', resGrid(items), 'warn');
+        return;
+      }
+      setOut('enOut', `Impossible! Final K₂,trans = ${fmt(K2)} J < 0 (not enough energy to reach state 2).`, 'err');
+      return;
+    }
     v2 = Math.sqrt(2 * K2 / m);
     solvedLbl = 'Final Speed v₂'; solvedVal = `${fmt(v2, 5)} m/s (${fmt(v2 * 3.6, 4)} km/h)`;
   } else if (!isNum(v1)) {
