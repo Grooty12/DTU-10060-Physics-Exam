@@ -263,25 +263,25 @@
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">Two-Gas Comparator (Gas A vs Gas B — Dec 2025 Q12!)</h2>
-            <span class="card-sub">Compares v_rms, v_av, v_mp, p, E_int = (d/2)nRT and exact ratios A/B</span>
+            <span class="card-sub">Compares v<sub>rms</sub>, v<sub>av</sub>, v<sub>mp</sub>, p, E<sub>int</sub> = (d/2) nRT and exact ratios A/B</span>
           </div>
           <div class="form-grid">
-            <div class="field"><label>Gas A: n_A <span class="unit">mol</span></label><input id="tgNa" type="number" step="any" value="5" /></div>
-            <div class="field"><label>Gas A: M_A <span class="unit">g/mol (H₂=2.02)</span></label><input id="tgMa" type="number" step="any" value="2.016" /></div>
-            <div class="field"><label>Gas A: d_A</label>
+            <div class="field"><label>Gas A: n<sub>A</sub> <span class="unit">mol</span></label><input id="tgNa" type="number" step="any" value="5" /></div>
+            <div class="field"><label>Gas A: M<sub>A</sub> <span class="unit">g/mol (H₂=2.02)</span></label><input id="tgMa" type="number" step="any" value="2.016" /></div>
+            <div class="field"><label>Gas A: d<sub>A</sub></label>
               <select id="tgDa"><option value="3">Monatomic (d=3)</option><option value="5" selected>Diatomic (d=5)</option><option value="6">Polyatomic (d=6)</option></select>
             </div>
-            <div class="field"><label>Gas A: T_A</label>
+            <div class="field"><label>Gas A: T<sub>A</sub></label>
               <div class="input-unit-row"><input id="tgTa" type="number" step="any" value="300" /><select id="tgTu"><option value="K" selected>K</option><option value="C">°C</option></select></div>
             </div>
-            <div class="field"><label>Gas A: V_A <span class="unit">L (same unit as V_B)</span></label><input id="tgVa" type="number" step="any" value="10" /></div>
-            <div class="field"><label>Gas B: n_B <span class="unit">mol</span></label><input id="tgNb" type="number" step="any" value="10" /></div>
-            <div class="field"><label>Gas B: M_B <span class="unit">g/mol (O₂=32.0)</span></label><input id="tgMb" type="number" step="any" value="32.00" /></div>
-            <div class="field"><label>Gas B: d_B</label>
+            <div class="field"><label>Gas A: V<sub>A</sub> <span class="unit">L (same unit as V<sub>B</sub>)</span></label><input id="tgVa" type="number" step="any" value="10" /></div>
+            <div class="field"><label>Gas B: n<sub>B</sub> <span class="unit">mol</span></label><input id="tgNb" type="number" step="any" value="10" /></div>
+            <div class="field"><label>Gas B: M<sub>B</sub> <span class="unit">g/mol (O₂=32.0)</span></label><input id="tgMb" type="number" step="any" value="32.00" /></div>
+            <div class="field"><label>Gas B: d<sub>B</sub></label>
               <select id="tgDb"><option value="3">Monatomic (d=3)</option><option value="5" selected>Diatomic (d=5)</option><option value="6">Polyatomic (d=6)</option></select>
             </div>
-            <div class="field"><label>Gas B: T_B <span class="unit">(same unit as T_A)</span></label><input id="tgTb" type="number" step="any" value="300" /></div>
-            <div class="field"><label>Gas B: V_B <span class="unit">L (same unit as V_A)</span></label><input id="tgVb" type="number" step="any" value="10" /></div>
+            <div class="field"><label>Gas B: T<sub>B</sub> <span class="unit">(same unit as T<sub>A</sub>)</span></label><input id="tgTb" type="number" step="any" value="300" /></div>
+            <div class="field"><label>Gas B: V<sub>B</sub> <span class="unit">L (same unit as V<sub>A</sub>)</span></label><input id="tgVb" type="number" step="any" value="10" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="calcTwoGas()">Compare Gas A vs Gas B</button>

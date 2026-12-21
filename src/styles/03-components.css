@@ -86,7 +86,7 @@
 
   /* ================= DRAWER (SCRATCHPAD & CONVERTER) ================= */
   .drawer-backdrop {
-    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.38); z-index: 70; display: none;
+    position: fixed; inset: 0; background: var(--backdrop); z-index: 70; display: none;
   }
   .drawer-backdrop.open { display: block; }
   .drawer {
@@ -108,8 +108,7 @@
     background: var(--surface-2); color: var(--ink-2); font-size: 12px; cursor: pointer; font-weight: 600;
   }
   .pill-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .pill-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  [data-theme="dark"] .pill-btn.active { color: #09131c; }
+  .pill-btn.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 
   details.note-block {
     border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
@@ -187,4 +186,3 @@
     .main { padding: 14px 12px 56px; }
     .brand-sub { display: none; }
   }
-

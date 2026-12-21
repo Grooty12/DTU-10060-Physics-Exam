@@ -12,11 +12,10 @@
   }
   .brand-mark {
     width: 32px; height: 32px; border-radius: 7px;
-    background: var(--accent); color: #fff;
+    background: var(--accent); color: var(--on-accent);
     display: grid; place-items: center;
     font-weight: 800; font-size: 13px; letter-spacing: -0.02em; flex-shrink: 0;
   }
-  [data-theme="dark"] .brand-mark { color: #09131c; }
   .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .brand-sub { font-size: 12px; color: var(--ink-muted); display: block; line-height: 1.1; }
 
@@ -94,9 +93,8 @@
   .btn:hover { background: var(--bg-subtle); }
   .btn:active { transform: translateY(1px); }
   .btn-primary {
-    background: var(--accent); border-color: var(--accent); color: #ffffff;
+    background: var(--accent); border-color: var(--accent); color: var(--on-accent);
   }
-  [data-theme="dark"] .btn-primary { color: #09131c; }
   .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
   .btn-sm { height: 28px; padding: 0 9px; font-size: 12px; border-radius: 6px; }
   .btn-ghost { border-color: transparent; background: transparent; }
@@ -135,8 +133,7 @@
     font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px;
     background: var(--bg-subtle); color: var(--ink-muted); flex-shrink: 0;
   }
-  .nav-btn.active .nav-code { background: var(--accent); color: #fff; }
-  [data-theme="dark"] .nav-btn.active .nav-code { color: #09131c; }
+  .nav-btn.active .nav-code { background: var(--accent); color: var(--on-accent); }
 
   .g-toggle-box {
     margin: 12px 6px 4px; padding: 10px; border-radius: 8px;
@@ -180,8 +177,7 @@
     background: var(--surface); color: var(--ink-2); font-size: 12.5px; font-weight: 600; cursor: pointer;
   }
   .subtab:hover { background: var(--bg-subtle); }
-  .subtab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-  [data-theme="dark"] .subtab.active { color: #09131c; }
+  .subtab.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
   .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -198,4 +194,3 @@
   }
   .card-title { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
   .card-sub { font-size: 12px; color: var(--ink-muted); }
-
