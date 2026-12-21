@@ -145,7 +145,12 @@ def run_tests(html_path: Path) -> bool:
         return False
     sys.stdout.flush()
     env = {**os.environ, "ROUTER_HTML": str(html_path.resolve())}
-    proc = subprocess.run([node_bin, "--test", str(ROOT / "tests" / "router")], cwd=ROOT, env=env)
+    # Pass the test files explicitly: Node 22 treats `--test <dir>` as a module path, not a directory.
+    test_files = [str(p) for p in sorted((ROOT / "tests" / "router").rglob("*.test.js"))]
+    if not test_files:
+        print("[FAIL] No *.test.js files found in tests/router/.", file=sys.stderr)
+        return False
+    proc = subprocess.run([node_bin, "--test", *test_files], cwd=ROOT, env=env)
     if proc.returncode != 0:
         print("[FAIL] Router tests failed (node --test tests/router/).", file=sys.stderr)
         return False
