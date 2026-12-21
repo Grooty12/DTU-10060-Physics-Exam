@@ -362,7 +362,7 @@ function presetAdiabRatio2025() {
   if ($('tpTu')) $('tpTu').value = 'C';
   $('tpT1').value = '20'; $('tpP1').value = '1';
   if ($('tpVratio')) $('tpVratio').value = '';
-  if ($('tpVpct')) $('tpVpct').value = '-20';
+  if ($('tpVpct')) $('tpVpct').value = '-10';
   if ($('tpPratio')) $('tpPratio').value = '';
   onTpTypeChange();
 }
