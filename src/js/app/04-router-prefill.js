@@ -286,10 +286,10 @@ const QRPrefill = (() => {
     const roles = new Set();
     if (/\b(?:initial|initially|start|starts|starting|before|at t\s*=\s*0|orig|begyndelses|fra start|from|fra)\s*(?:a\s+|an\s+|the\s+|en\s+|et\s+)?(?:[a-z]+\s+(?:of|på)\s+)?$/.test(befLow) || /\b(?:initial|initially|begyndelses)\b/.test(befLow)) roles.add('initial');
     if (/\b(?:final|finally|after|reaches|ends|slut|to|til|over|lands?\s+on)\s*(?:a\s+|an\s+|the\s+|en\s+|et\s+)?(?:[a-z]+\s+(?:of|på)\s+)?$/.test(befLow) || /\b(?:final|finally|reaches|slut|lands?\s+on)\b/.test(befLow)) roles.add('final');
-    // Tight 20-char window for hot/cold so adjacent sink & source don't cross-contaminate
-    const nearTemp = (s.slice(Math.max(0, start - 22), start) + ' ' + after).toLowerCase();
-    if (/\b(?:hot|warm|varm|varme|high(?:er)?\s+temp|hob|heater|absorbs?|takes?\s+in)\b/.test(nearTemp) || (dim === 'temp' && /\bsource\b/.test(nearTemp))) roles.add('hot');
-    if (/\b(?:cold|cool|kold|sink|low(?:er)?\s+temp|freezer|fridge|rejects?|removes?|waste\s+heat|exhaust)\b/.test(nearTemp)) roles.add('cold');
+    // Tight preceding-only window for hot/cold so upcoming clauses ("and a cold reservoir") never cross-contaminate
+    const befTemp = s.slice(Math.max(0, start - 26), start).toLowerCase();
+    if (/\b(?:hot|warm|varm|varme|high(?:er)?\s+temp|hob|heater|absorbs?|takes?\s+in)\b/.test(befTemp) || (dim === 'temp' && /\bsource\b/.test(befTemp))) roles.add('hot');
+    if (/\b(?:cold|cool|kold|sink|low(?:er)?\s+temp|freezer|fridge|rejects?|removes?|waste\s+heat|exhaust)\b/.test(befTemp)) roles.add('cold');
     if ((dim === 'energy' || dim === 'power') && /\b(?:outputs?|mechanical\s+power|work\s+done)\b/.test(befLow)) roles.add('work_out');
     else if ((dim === 'energy' || dim === 'power') && /\bdelivers?\b/.test(befLow)) {
       if (/\b(?:of\s+)?heat\b|\bvarme\b/.test(after.toLowerCase())) roles.add('hot');
@@ -328,8 +328,8 @@ const QRPrefill = (() => {
       if (/^[a-z]f$/.test(symbol) && dim !== 'latent') roles.add('final');
       if (/^[a-z]1$/.test(symbol)) roles.add('index1');
       if (/^[a-z]2$/.test(symbol)) roles.add('index2');
-      if (symbol === 'th' || symbol === 'qh') roles.add('hot');
-      if (symbol === 'tc' || symbol === 'qc') roles.add('cold');
+      if (symbol === 'th' || symbol === 'qh') { roles.add('hot'); roles.delete('cold'); }
+      if (symbol === 'tc' || symbol === 'qc') { roles.add('cold'); roles.delete('hot'); }
       if (symbol === 'μs' || symbol === 'mus') roles.add('static');
       if (symbol === 'μk' || symbol === 'muk') roles.add('kinetic');
       if (dim === 'pos') {
@@ -355,8 +355,13 @@ const QRPrefill = (() => {
       while ((m = re.exec(s)) !== null) {
         const start = m.index, end = start + m[0].length;
         if (overlaps(start, end)) continue;
-        // Skip stray MCQ letter "0 G)" (only when ')' follows without an opening '(' nearby)
-        if (s[end] === ')' && !s.slice(Math.max(0, start - 28), start).includes('(')) continue;
+        // Skip stray MCQ letter "0 G)" only when ')' does NOT close an earlier '('
+        if (s[end] === ')') {
+          const pre = s.slice(0, start);
+          const openIdx = pre.lastIndexOf('(');
+          const closeIdx = pre.lastIndexOf(')');
+          if (openIdx === -1 || closeIdx > openIdx) continue;
+        }
         // Skip unit conversion definitions like "1 AMU = 1.661e-27 kg"
         const beforeShort = s.slice(Math.max(0, start - 16), start);
         if (/\b1\s*(?:AMU|amu|u|eV|atm|bar|cal)\s*=\s*$/i.test(beforeShort)) continue;
@@ -1009,9 +1014,26 @@ const QRPrefill = (() => {
         selects.push({ id: 'srMode', value: 'E', label: 'Total Energy E' });
       }
 
+      // Rolling body shape (rollC)
+      if (f.id === 'rollC') {
+        if (/\b(?:solid\s+cylinder|disk|disc|massiv\s+cylinder|skive)\b/.test(low) && optVals.has('0.5')) {
+          selects.push({ id: 'rollC', value: '0.5', label: 'Solid Cylinder (c=1/2)' });
+        } else if (/\b(?:hollow\s+spher|spherical\s+shell|hul\s+kugle|kugleskal)\b/.test(low) && optVals.has('0.6666667')) {
+          selects.push({ id: 'rollC', value: '0.6666667', label: 'Hollow Sphere (c=2/3)' });
+        } else if (/\b(?:hoop|ring|hollow\s+cylinder|cylindrical\s+shell|hul\s+cylinder)\b/.test(low) && optVals.has('1')) {
+          selects.push({ id: 'rollC', value: '1', label: 'Hoop / Ring (c=1)' });
+        } else if (/\b(?:solid\s+sphere|massiv\s+kugle|bowling\s+ball|marble)\b/.test(low) && optVals.has('0.4')) {
+          selects.push({ id: 'rollC', value: '0.4', label: 'Solid Sphere (c=2/5)' });
+        } else if (/\b(?:frictionless|gnidningsfri)\b/.test(low) && !/\broll/.test(low) && optVals.has('0')) {
+          selects.push({ id: 'rollC', value: '0', label: 'Frictionless (c=0)' });
+        }
+      }
+
       // Uniform E-field source & gravity (emSrc, emGrav) & Charged pendulum (cpMode)
       if (f.id === 'emSrc') {
-        if (quantities.some(q => q.dim === 'efield') && !quantities.some(q => q.dim === 'sigma') && optVals.has('direct')) {
+        const hasV = quantities.some(q => q.dim === 'voltage');
+        const hasD = quantities.some(q => q.dim === 'pos');
+        if ((quantities.some(q => q.dim === 'efield') || (hasV && hasD)) && !quantities.some(q => q.dim === 'sigma') && optVals.has('direct')) {
           selects.push({ id: 'emSrc', value: 'direct', label: 'Direct E_y' });
         } else if (quantities.some(q => q.dim === 'sigma') && /\b(?:parallel\s+plates?|two\s+plates?)\b/.test(low) && optVals.has('plates')) {
           selects.push({ id: 'emSrc', value: 'plates', label: 'Parallel Plates' });
@@ -1037,7 +1059,9 @@ const QRPrefill = (() => {
 
       // Faraday induction mode (farMode)
       if (f.id === 'farMode') {
-        if (quantities.some(q => q.dim === 'dbdt') && optVals.has('dbdt')) {
+        const bCount = quantities.filter(q => q.dim === 'bfield').length;
+        const hasTime = quantities.some(q => q.dim === 'time' && q.siVal > 0);
+        if ((quantities.some(q => q.dim === 'dbdt') || (bCount >= 2 && hasTime)) && optVals.has('dbdt')) {
           selects.push({ id: 'farMode', value: 'dbdt', label: 'dB/dt' });
         } else if (quantities.some(q => q.dim === 'vel' && !q.implicit) && /\b(?:rail|rod|bar|sliding|motional|stang)\b/.test(low) && optVals.has('rail')) {
           selects.push({ id: 'farMode', value: 'rail', label: 'Motional EMF' });
@@ -1513,6 +1537,71 @@ const QRPrefill = (() => {
       }
     }
 
+    // Rolling down incline: convert slope distance d to vertical drop height h = d * sin(theta)
+    if (card.key === 'rollOut') {
+      const hFill = fills.find(x => x.id === 'rollH');
+      const angFill = fills.find(x => x.id === 'rollAng');
+      if (hFill && angFill && angFill.numValue > 0 && angFill.numValue < 90) {
+        const srcQ = workQs.find(q => q.rawText === hFill.rawText);
+        if (srcQ && (srcQ.roles.has('distance') || srcQ.roles.has('length')) && !srcQ.roles.has('height')) {
+          const hVal = hFill.numValue * Math.sin(angFill.numValue * Math.PI / 180);
+          hFill.value = cleanNum(hVal);
+          hFill.numValue = Number(hFill.value);
+          hFill.note = 'd·sinθ';
+        }
+      }
+    }
+
+    // Uniform E-field plates: derive E_y = ±V/d and midway y0 = H/2 when V and plate separation d are given
+    if (card.key === 'emOut') {
+      const filledIdSet = new Set(fills.map(x => x.id));
+      const hFill = fills.find(x => x.id === 'emH');
+      if (!filledIdSet.has('emField') && emSrcSel && emSrcSel.value === 'direct' && hFill && hFill.numValue > 0) {
+        const vQ = quantities.find(q => q.dim === 'voltage');
+        if (vQ) {
+          const negE = /\b(?:upper|top)\s+plate\s+(?:is\s+)?(?:at\s+(?:the\s+)?)?(?:higher\s+potential|positive)\b/i.test(rawQuestion);
+          const Ey = (negE ? -1 : 1) * (vQ.siVal / hFill.numValue);
+          const valStr = cleanNum(Ey);
+          fills.push({ id: 'emField', label: 'E_y', value: valStr, numValue: Number(valStr), unit: 'V/m', unitSelectId: null, unitSelectVal: null, dim: 'efield', rawText: 'V/d', implicit: false, note: 'V/d', isOptExtra: false });
+        }
+      }
+      if (!filledIdSet.has('emY0') && hFill && hFill.numValue > 0 &&
+          (/\b(?:midway|middle|halfway|center|centre|midt\s+imellem)\b/i.test(rawQuestion) || hFill.numValue < 1.25)) {
+        const y0Str = cleanNum(hFill.numValue / 2);
+        fills.push({ id: 'emY0', label: 'Start y_0', value: y0Str, numValue: Number(y0Str), unit: 'm', unitSelectId: null, unitSelectVal: null, dim: 'pos', rawText: 'H/2', implicit: true, note: 'midway', isOptExtra: false });
+      }
+    }
+
+    // Faraday Direct dB/dt mode: derive dB/dt = (B2 - B1)/dt and circular area A = pi*r^2
+    if (card.key === 'farOut' && farModeSel && farModeSel.value === 'dbdt') {
+      const filledIdSet = new Set(fills.map(x => x.id));
+      if (!filledIdSet.has('farB')) {
+        const bQs = quantities.filter(q => q.dim === 'bfield');
+        const tQ = quantities.find(q => q.dim === 'time' && q.siVal > 0);
+        if (bQs.length >= 2 && tQ) {
+          const dbdt = (bQs[bQs.length - 1].siVal - bQs[0].siVal) / tQ.siVal;
+          const valStr = cleanNum(dbdt);
+          fills.push({ id: 'farB', label: 'dB/dt', value: valStr, numValue: Number(valStr), unit: 'T/s', unitSelectId: null, unitSelectVal: null, dim: 'dbdt', rawText: 'ΔB/Δt', implicit: false, note: 'ΔB/Δt', isOptExtra: false });
+        }
+      }
+      if (!filledIdSet.has('farL')) {
+        const rQ = quantities.find(q => q.dim === 'pos' && (q.roles.has('radius') || q.roles.has('diameter')));
+        if (rQ && rQ.siVal > 0) {
+          const r = rQ.roles.has('diameter') ? rQ.siVal / 2 : rQ.siVal;
+          const A = Math.PI * r * r;
+          const valStr = cleanNum(A);
+          fills.push({ id: 'farL', label: 'Area A', value: valStr, numValue: Number(valStr), unit: 'm²', unitSelectId: null, unitSelectVal: null, dim: 'area', rawText: 'πr²', implicit: false, note: 'πr²', isOptExtra: false });
+        }
+      }
+    }
+
+    // Checkbox controls (e.g. Carnot / Reversible on engOut)
+    const checks = [];
+    if (card.key === 'engOut') {
+      const isCarnot = /\b(?:carnot|reversible|reversibel|ideal\s+(?:heat\s+engine|refrigerator|heat\s+pump)|max(?:imum)?\s+(?:possible\s+)?efficiency)\b/i.test(rawQuestion);
+      checks.push({ id: 'engCarnot', checked: isCarnot, label: 'Carnot' });
+    }
+
     // Count denominator Y ("Fills X of Y vars"):
     const reqNumCount = numFields.filter(f => !f.isOptExtra).length;
     const filledOptCount = fills.filter(fl => fl.isOptExtra).length;
@@ -1542,6 +1631,7 @@ const QRPrefill = (() => {
       fills,
       textFills: [],
       selects,
+      checks,
       clearIds,
       filledCount,
       totalVars,
@@ -1553,12 +1643,16 @@ const QRPrefill = (() => {
   function applyPrefill(target, plan) {
     if (typeof document === 'undefined' || !target || !plan) return;
 
-    // 1. Apply mode/gas/unit <select> switches first so conditional fields unhide
+    // 1. Apply mode/gas/unit <select> switches & checkboxes first so conditional fields unhide
     for (const sel of (plan.selects || [])) {
       const el = document.getElementById(sel.id);
       if (!el) continue;
       el.value = sel.value;
       el.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    for (const chk of (plan.checks || [])) {
+      const el = document.getElementById(chk.id);
+      if (el && el.type === 'checkbox') el.checked = !!chk.checked;
     }
 
     // 2. Clear stale demo/optional defaults

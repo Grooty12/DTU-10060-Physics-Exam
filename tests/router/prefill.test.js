@@ -515,4 +515,49 @@ test.describe('past exam prefill verification (dev.json)', () => {
     assert.ok(Math.abs(qs[0].siVal - 2.5e-3) < 1e-9);
     assert.ok(Math.abs(qs[0].siUnc - 1e-4) < 1e-10);
   });
+
+  test('Blind Batch 2 Q1 (rollOut — solid cylinder select + h = d*sin(theta))', () => {
+    const q = 'A solid cylinder (moment of inertia I = ½MR²) of mass M = 1.50 kg and radius R = 8.0 cm is released from rest at the top of a rough inclined plane that makes an angle θ = 25° with the horizontal. The cylinder rolls without slipping a distance d = 2.40 m down the incline.';
+    const plan = QRP.planPrefill(q, BY_KEY.get('rollOut'));
+    const sm = selMap(plan);
+    const fm = fillMap(plan);
+    assert.equal(sm.get('rollC'), '0.5');
+    assert.equal(fm.get('rollAng').numValue, 25);
+    assert.ok(Math.abs(fm.get('rollH').numValue - 2.40 * Math.sin(25 * Math.PI / 180)) < 1e-3, `expected h=d*sin(25)=1.0143, got ${fm.get('rollH')?.numValue}`);
+  });
+
+  test('Blind Batch 2 Q2 (engOut — T_H=420 °C not poisoned by "and a cold reservoir" + Carnot checkbox)', () => {
+    const q = 'A Carnot heat engine operates between a hot reservoir at T_H = 420 °C and a cold reservoir at T_C = 25 °C. In each cycle, the engine absorbs Q_H = 8.50 kJ of heat from the hot reservoir. How much net mechanical work W does the engine perform per cycle?';
+    const plan = QRP.planPrefill(q, BY_KEY.get('engOut'));
+    const fm = fillMap(plan);
+    assert.equal(fm.get('engTh').numValue, 420);
+    assert.equal(fm.get('engTc').numValue, 25);
+    assert.equal(fm.get('engQh').numValue, 8.5);
+    assert.equal(plan.checks.find(c => c.id === 'engCarnot')?.checked, true);
+  });
+
+  test('Blind Batch 2 Q3 (emOut — parenthetical q=-1.60e-19 C not dropped + E=-V/d + y0=H/2)', () => {
+    const q = 'A parallel-plate capacitor consists of two horizontal metal plates separated by a distance d = 10.0 mm, with a potential difference of V = 150 V maintained between them (the upper plate is at the higher potential). An electron (mass m = 9.11×10⁻³¹ kg, charge q = −1.60×10⁻¹⁹ C) enters the region midway between the plates horizontally with an initial speed v₀ = 2.00×10⁷ m/s. Ignore gravity.';
+    const plan = QRP.planPrefill(q, BY_KEY.get('emOut'));
+    const sm = selMap(plan);
+    const fm = fillMap(plan);
+    assert.equal(sm.get('emSrc'), 'direct');
+    assert.equal(sm.get('emGrav'), '0');
+    assert.equal(fm.get('emField').numValue, -15000);
+    assert.ok(Math.abs(fm.get('emQ').numValue - (-1.60e-19)) < 1e-24, `expected q=-1.6e-19, got ${fm.get('emQ')?.numValue}`);
+    assert.equal(fm.get('emH').numValue, 0.01);
+    assert.equal(fm.get('emY0').numValue, 0.005);
+  });
+
+  test('Blind Batch 2 Q4 (farOut — Direct dB/dt from B1, B2, dt + circular area A=pi*r^2)', () => {
+    const q = 'A circular coil consisting of N = 150 tightly wound turns has a radius r = 6.0 cm and a total electrical resistance R = 12.0 Ω. The magnitude of the magnetic field increases linearly from B₁ = 120 mT to B₂ = 520 mT over a time interval Δt = 0.25 s. What is the magnitude of the induced current?';
+    const plan = QRP.planPrefill(q, BY_KEY.get('farOut'));
+    const sm = selMap(plan);
+    const fm = fillMap(plan);
+    assert.equal(sm.get('farMode'), 'dbdt');
+    assert.equal(fm.get('farExtra').numValue, 150);
+    assert.equal(fm.get('farR').numValue, 12);
+    assert.ok(Math.abs(fm.get('farB').numValue - 1.6) < 1e-6, `expected dB/dt=1.6, got ${fm.get('farB')?.numValue}`);
+    assert.ok(Math.abs(fm.get('farL').numValue - Math.PI * 0.06 * 0.06) < 1e-5, `expected A=pi*0.06^2, got ${fm.get('farL')?.numValue}`);
+  });
 });
