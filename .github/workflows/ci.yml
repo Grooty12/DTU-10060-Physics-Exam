@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: build-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # build.py silently skips the JS checks when node is missing; fail loudly instead.
+      - name: Toolchain
+        run: |
+          python3 --version
+          node --version
+
+      # Build the single-file page, run the offline guard + node --check, and
+      # (once tests/router/ exists) the question-router test suite.
+      - name: Build and test
+        run: |
+          if [ -d tests/router ] && grep -q -- '--test' build.py; then
+            python3 build.py --test
+          else
+            python3 build.py --check
+          fi
+
+      - name: Built page exists
+        run: test -s dist/DTU_10060_Physics_Exam_Toolkit.html
