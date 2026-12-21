@@ -51,14 +51,14 @@ const QR = (() => {
     [String.raw`(?:k|m)?j\s*\/\s*\(?\s*k?g\s*\*?\s*(?:k|degc)\s*\)?`, 'u_specheat'],
     [String.raw`(?:n|mu|u|m)?c\s*\/\s*m\s*\^?\s*2`, 'u_sigma'],
     [String.raw`(?:k|m)?g\s*\/\s*(?:c?m)\s*\^?\s*3`, 'u_density'],
-    [String.raw`(?:k|m)?n\s*\*\s*m\b|(?:\b|\s)n\s+m\b`, 'u_torque'],
+    [String.raw`(?:k|m|c)?n\s*\*\s*m\b|(?:\b|\s)n\s+m\b`, 'u_torque'],
     [String.raw`kg\s*\*?\s*m\s*\^?\s*2`, 'u_moi'],
     [String.raw`(?:k|c|m)?m\s*\/\s*s\s*\^?\s*2|m\s*\/\s*s\s*\/\s*s|m\s*\*?\s*s\s*\^?\s*-2`, 'u_accel'],
     [String.raw`(?:k|c|m)?m\s*\/\s*s\b(?!\s*\^)|km\s*\/\s*h|km\/t`, 'u_velocity'],
     [String.raw`(?:k|m|c|mu|n)?m\s*\^?\s*3\b|(?:m|d)?l\b` + NOT_OPT, 'u_volume'],
     [String.raw`(?:k|c|m)?m\s*\^?\s*2\b`, 'u_area'],
-    [String.raw`n\s*\/\s*m\b`, 'u_springk'],
-    [String.raw`v\s*\/\s*m\b|n\s*\/\s*c\b`, 'u_efield'],
+    [String.raw`(?:k|m)?n\s*\/\s*m\b`, 'u_springk'],
+    [String.raw`(?:k|m|mu|u|n|g)?(?:v\s*\/\s*m|n\s*\/\s*c)\b`, 'u_efield'],
     [String.raw`(?:k|m|g)?j\s*\/\s*k\b`, 'u_entropy'],
     // Simple units
     [String.raw`(?:k|m|g)?n\b(?!\s*[\/\*])` + NOT_OPT, 'u_force'],
@@ -74,7 +74,7 @@ const QR = (() => {
     [String.raw`(?:m|mu|u|n)?t\b(?!\s*\/)` + NOT_OPT + String.raw`|tesla\b|gauss\b`, 'u_bfield'],
     [String.raw`(?:k|m|g)?ohm\b`, 'u_resist'],
     [String.raw`rpm\b|omdr`, 'u_rpm'],
-    [String.raw`rad\s*\/\s*s`, 'u_angvel'],
+    [String.raw`(?:m|mu|u)?rad\s*\/\s*s`, 'u_angvel'],
     [String.raw`(?:k|m|g)?hz\b`, 'u_freq'],
     [String.raw`(?:m|c|k|mu|u)?m\b(?!\s*(?:\/|\^|\*\s*s))` + NOT_OPT + String.raw`|\bau\b`, 'u_length'],
     [String.raw`(?:m|mu|u|n)?s\b(?!\s*\/)` + NOT_OPT + String.raw`|min(?:utter)?\b|hours?\b|timer?\b|days?\b|doegn\b|years?\b|yr\b`, 'u_time'],
@@ -95,7 +95,7 @@ const QR = (() => {
     [/\bl_?[a-d]\s*[<>]=?\s*l_?[a-d]\b/, 'eq_ang_cmp'],
     [/\br_?[ab]\s*\/\s*r_?[ab]\b|\brho\s*\*?\s*l\s*\/\s*a\b/, 'eq_res_ratio'],
     [/\bd\s*(?:theta|omega)\s*\/\s*d\s*t\b|\bsolve_ivp\b/, 'eq_ode'],
-    [/\b(?:q\s*)?v\s*x\s*b\b|\bq\s*e\s*=\s*q\s*v\s*b\b|\bf\s*=\s*q\s*e\b/, 'eq_lorentz'],
+    [/\b(?:q\s*)?v\s*x\s*b\b|\bq\s*e\s*=\s*q\s*v\s*b\b|\bf\s*=\s*q\s*e\b|\bcrossed\s+(?:uniform\s+)?(?:e\s+and\s+b|electric\s+and\s+magnetic)\s+fields?\b|\bwithout\s+deflect/, 'eq_lorentz'],
     [/\be\s*\(\s*[a-d]\s*\)\s*[<>]=?\s*e\s*\(\s*[a-d]\s*\)|\bv\s*\(\s*[a-d]\s*\)\s*[<>]=?\s*v\s*\(\s*[a-d]\s*\)/, 'eq_efield_cmp'],
     [/\b(?:b_?1\b.*\bb_?2\b|b_?2\b.*\bb_?1\b)/, 'eq_b_regions'],
     [/\bnp\.array\b|\bcurve_fit\b|\blog-?log\b/, 'eq_fit'],
@@ -107,81 +107,110 @@ const QR = (() => {
     [/\bf\s*=\s*k\s*\*?\s*t\b/, 'eq_ramp_force'],
   ];
 
+  // ---- Case-sensitive noun-anchored symbolic quantity extractor (for zero-unit symbolic questions) ----
+  const SYM_RULES = [
+    [/\b(?:mass|block|body|particle|planet|star|masse)\s+[mM]\b/, 'mass'],
+    [/\b(?:velocity|speed|fart|hastighed)\s+v(?:_[012if]|_?rms)?\b/, 'vel'],
+    [/\b(?:charge|ladning)\s+[qQ](?:_[012])?\b/, 'charge'],
+    [/\b(?:magnetic\s+)?field\s+B(?:_[012])?\b|\\mu_0|μ_0/, 'bfield'],
+    [/\b(?:electric\s+)?field\s+E(?:_[012])?\b|\\varepsilon_0|ε_0/, 'efield'],
+    [/\b(?:current|stroem)\s+I(?:_[012])?\b/, 'current'],
+    [/\b(?:resistance|modstand)\s+R(?:_[012abAB])?\b/, 'resist'],
+    [/\b(?:voltage|potential(?:\s+difference)?)\s+(?:Δ|delta\s*)?V\b/, 'efield'],
+    [/\b(?:temperature|temperatur)\s+T(?:_[12HC])?\b|k_B/, 'temp'],
+    [/\b(?:pressure|tryk)\s+[pP](?:_[12])?\b/, 'press'],
+    [/\b(?:volume|volumen)\s+V(?:_[12])?\b/, 'vol'],
+    [/\b(?:spring\s+)?constant\s+k\b/, 'springk'],
+    [/\b(?:moment\s+of\s+)?inertia\s+I(?:_[12])?\b/, 'moi'],
+    [/\b(?:force|tension|kraft)\s+[FTN]\b/, 'force'],
+    [/\b(?:angle|vinkel)\s+(?:\\theta|θ|theta|phi|φ)\b/, 'angle'],
+    [/\\omega(?:_[012if])?|ω/, 'vel'],
+    [/\\tau|τ/, 'torque'],
+  ];
+
+  // Negation / zero-friction pre-pass before PHRASES so "frictionless" or "ignore air resistance" don't fire ph_friction/ph_drag/ph_circuit
+  function stripNegatedPhysics(norm) {
+    return norm
+      .replace(/\b(?:ignore|ignoring|neglect|neglecting|without|no|zero|ingen|uden|se bort fra)\s+(?:the\s+)?(?:air resistance|drag|friction|friktion|luftmodstand|gnidning)\b/g, ' ')
+      .replace(/\b(?:frictionless|gnidningsfri(?:t|e)?|friktionsfri(?:t|e)?|smooth|glat)\b/g, ' ph_smooth ');
+  }
+
   // ---- Phrases (on normalised text) → strong concept features ----
   const PHRASES = [
     [/stick(?:s)? together|lock(?:s|ed)? together|move(?:s)? (?:off )?as one|slide off as one|haenger sammen|klistrer sammen|sidder fast|fuldstaendig uelastisk|perfectly inelastic|completely inelastic|totally inelastic/, 'ph_stick'],
-    [/head[- ]on|rear[- ]end|collid|collision|kollid|kollision|stoed|crash|impact(?:s)? (?:with|into)|bump|towards? each other|mod hinanden|(?:strikes|hits) (?:a|the|another) (?!ground|floor|earth)|rammer (?:en|den)|shot into|skydes ind|embeds?(?: itself)? into|sidder fast i/, 'ph_collision'],
+    [/head[- ]on|rear[- ]end|collid|collision|kollid|kollision|stoed(?![a-z0-9_])|crash|impact(?:s)? (?:with|into) (?!the (?:ground|floor|earth|planet))|bump|towards? each other|mod hinanden|(?:strikes|hits) (?:a|the|another) (?!ground|floor|earth|brakes?|bremse)|struck|hit (?:by|at)|rammer (?:en|den)|shot into|skydes ind|embeds?(?: itself)? into|sidder fast i/, 'ph_collision'],
     [/elastic(?:ally)? collision|elastisk (?:stoed|kollision)/, 'ph_elastic'],
     [/impulse|kraftens impuls|contact time|kontakttid|average force (?:on|exerted|during)/, 'ph_impulse'],
     [/ballistic pendulum|ballistisk pendul|bullet .* embeds? .* (?:wooden )?block .* (?:string|hang|swing)/, 'ph_ballistic'],
+    [/fusion|deuterium|tritium|radioactive|alpha particle|nuclear decay|decays? into/, 'ph_recoil'],
     [/constant (?:speed|velocity)|konstant (?:fart|hastighed)|uniform velocity/, 'ph_constvel'],
     [/constant (?:force|acceleration)|konstant (?:kraft|acceleration)/, 'ph_constacc'],
     [/slow(?:s|ing)? down|decelerat|brak(?:e|es|ing)|bremse|nedbremse|comes? to (?:a )?(?:complete )?(?:stop|rest)|standser|stopper/, 'ph_decel'],
     [/from rest|starts? (?:at|from) rest|released from rest|fra hvile|stillestaaende|standstill|stationary/, 'ph_rest'],
     [/free ?fall|frit fald|dropped|falls? from|slippes|tabes|thrown (?:vertically|straight) up|kastes lodret|lodret op/, 'ph_vertical'],
-    [/projectile|thrown at an angle|fires? a (?:shell|ball|projectile)|launch angle|skraat kast|kastes skraat|range of|point of impact|nedslag|initial angle|vinkel(?:en)? .* vandret|cliff/, 'ph_projectile'],
+    [/projectile|thrown at an angle|launched .* at (?:an )?angle|fires? a (?:shell|ball|projectile)|launch angle|skraat kast|kastes skraat|range of|point of impact|nedslag|initial angle|vinkel(?:en)? .* vandret|cliff/, 'ph_projectile'],
     [/inclined? plane|incline|slope|skraaplan|haeldning|ramp|hill|bakke/, 'ph_incline'],
     [/pulley|trisse|over a (?:massless )?(?:frictionless )?(?:pulley|wheel)|atwood/, 'ph_pulley'],
-    [/elevator|lift|elevatorkabine|elevatorstol/, 'ph_elevator'],
+    [/elevator|(?:an?|the|in (?:an?|the)) lift(?![a-z0-9_])|lift (?:cab|cable|acceler)|elevatorkabine|elevatorstol/, 'ph_elevator'],
     [/on top of (?:each other|one another)|stacked|ovenpaa hinanden|top block|bottom block|middle block|oeverste klods|nederste klods/, 'ph_stacked'],
-    [/spring|fjeder|hooke|compressed|sammenpresset|stretched|stramt/, 'ph_spring'],
+    [/spring|fjeder|hooke|(?:spring|fjeder) .* compressed|compressed (?:spring|fjeder|between)|sammenpresset|stretched|stramt/, 'ph_spring'],
     [/pendul|string (?:is|becomes) (?:horizontal|vertical)|snoren er (?:vandret|lodret)|swing|gynge/, 'ph_pendulum'],
-    [/physical pendulum|fysisk pendul|thin (?:homogeneous )?(?:rod|stick|bar)|tynd (?:homogen )?stang|rod|stick(?!s? together)|(?<!\d\s?)bar\b|stang|bearing|leje|pivot|omdrejningspunkt|(?:rotation|central) axis|omdrejningsakse|akse/, 'ph_rod'],
-    [/angular acceleration|vinkelacceleration|\balpha\b/, 'ph_angacc'],
-    [/conical pendulum|konisk(?:e)? pendul|horizontal circle|vandret cirkel|cone|kegle|banked (?:curve|road|turn)|doseret sving|rotor wall|rotating (?:cylinder|drum) wall/, 'ph_conical'],
+    [/physical pendulum|fysisk pendul|thin (?:homogeneous )?(?:rod|stick|bar)(?![a-z0-9_])|tynd (?:homogen )?stang|rod(?![a-z0-9_])|pind(?![a-z0-9_])|stick(?!s? together)|(?<!\d\s?)(?<!\.\d\s?)bar(?![a-z0-9_])(?!\s+(?:of|to|pressure|atm))|stang|bearing|leje|pivot|omdrejningspunkt|(?:rotation|central) axis|omdrejningsakse|akse(?![a-z0-9_])/, 'ph_rod'],
+    [/angular acceleration|vinkelacceleration|\balpha\b(?!\s*(?:particle|partikel|decay|expansion))/, 'ph_angacc'],
+    [/conical pendulum|konisk(?:e)? pendul|horizontal circular|horizontal circle|vandret cirkel|cone(?![a-z0-9_])|kegle|banked (?:curve|road|turn)|doseret sving|rotor wall|rotating (?:cylinder|drum) wall/, 'ph_conical'],
     [/circular (?:motion|path|orbit)|cirkelbevaegelse|centripetal|centrifuge|rpm|revolutions? per|omdr(?:ejninger)?|rotates? .* (?:per|\/) ?min/, 'ph_circular'],
-    [/roll(?:s|ing)? without slip|rolls?\b|ruller|rulning|rolling/, 'ph_rolling'],
-    [/moment of inertia|inertimoment|disk|disc|cylinder|flywheel|svinghjul|wheel|hjul/, 'ph_rigid'],
-    [/angular moment(?:um|a)|impulsmoment|spins? (?:faster|slower)|placed on top of the first dis|falls onto the first dis/, 'ph_angmom'],
+    [/roll(?:s|ing)? without slip|rolls?(?![a-z0-9_])|ruller|rulning|rolling/, 'ph_rolling'],
+    [/moment of inertia|inertimoment|disk|disc|(?<!gas\s)cylinder(?!.*(?:piston|stempel|ideal gas))|flywheel|svinghjul|wheel|hjul/, 'ph_rigid'],
+    [/angular moment(?:um|a)|impulsmoment|spins? (?:faster|slower)|placed on top of the first dis|falls? onto the first dis|falder ned paa|drops? onto|stationary dis[ck]|faelles vinkelhastighed|common angular/, 'ph_angmom'],
     [/torque|kraftmoment|lever arm|moment arm|momentarm/, 'ph_torque'],
-    [/static equilibrium|statisk ligevaegt|leaning ladder|ladder .* leans?|stige|beam on two supports|two supports|hinged/, 'ph_equilibrium'],
+    [/static equilibrium|statisk ligevaegt|leaning ladder|ladder .* leans?|stige(?![a-z0-9_])|beam on two supports|two supports|hinged/, 'ph_equilibrium'],
     [/yo-?yo|spool|spole .* (?:floor|angle|roll)|critical (?:pulling )?angle|reverses? .* rolling/, 'ph_spool'],
-    [/orbit|planet|satellite|star\b|stjerne|kepler|omloebstid|orbital period|escape (?:velocity|speed)|undvigelses|black hole|sort hul|gravitational constant/, 'ph_orbit'],
+    [/orbit|planet|satellite|star(?![a-z0-9_])|stjerne|kepler|omloebstid|orbital period|escape (?:velocity|speed)|undvigelses|black hole|sort hul|gravitational constant/, 'ph_orbit'],
     [/ellip/, 'ph_ellipse'],
     [/launched vertically from earth|maximum distance from earth|rocket .* earth|orbit transfer|hohmann|two radii/, 'ph_grav_energy'],
     [/uncertaint|usikkerhed|error propagation|fejlophobning|significant (?:digits|figures)|betydende cifre|dtu rounding/, 'ph_uncert'],
     [/standard deviation|standardafvigelse|mean value|middelvaerdi|series of (?:measurements|identical)|serie af|samples?|proeve|sdom|measured (?:values|repeatedly)/, 'ph_stats'],
     [/instrument|voltmeter|reference value|systematic|systematisk|random error|tilfaeldig|standard score|std_?score|do the values agree/, 'ph_instrument'],
     [/natural scale|naturlige skala|dimension(?:al)? analys|dimensionsanalys|dimensionless|dimensionsloes|enhedsanalys/, 'ph_dimension'],
-    [/power[- ]law|fit(?:ted|ting)?\b|curve_fit|np\.array|regression|residual|data(?:punkter| points)|logaritm|log-log/, 'ph_fit'],
+    [/power[- ]law|fit(?:ted|ting)?(?![a-z0-9_])|curve_fit|np\.array|regression|residual|data(?:punkter| points)|logaritm|log-log/, 'ph_fit'],
     [/graph|figure below shows|grafen|figuren (?:nedenfor )?viser|plot of|as a function of time|som funktion af tiden|area under/, 'ph_graph'],
     [/velocity (?:as a function of|vs\.?) time|v\s*\(\s*t\s*\)|hastigheden .* funktion af tiden|velocity-time|v-t/, 'ph_vt'],
     [/acceleration (?:as a function of|vs\.?) time|a\s*\(\s*t\s*\)|accelerationen .* funktion af tiden/, 'ph_at'],
-    [/catch(?:es)? up|meet(?:s)?\b|moedes|indhente|same (?:time|height)|samme hoejde|at the same moment/, 'ph_meet'],
-    [/relative to|relativt til|river|flod|current of the water|downstream|upstream|medstroems|modstroems|wind blows|still water|crosswind/, 'ph_relative'],
-    [/free[- ]body|force diagram|kraftdiagram|in contact with the ground|kontakt med jorden|runs?\b|running|walk|swim|loeber|svoemme|forces? (?:act|acting|shown)|which (?:of the )?forces|hvilke kraefter|how many forces|hvor mange kraefter/, 'ph_fbd'],
-    [/friction|gnidning|friktion|rough|ru (?:overflade|underlag)|smooth|glat|mu_?[sk]\b|kinetic friction|kinematisk friktion|friktionskoefficient/, 'ph_friction'],
+    [/catch(?:es)? up|meet(?:s)?(?![a-z0-9_])|moedes|indhente|same (?:time|height)|samme hoejde|at the same moment/, 'ph_meet'],
+    [/relative to (?!the (?:horizontal|vertical|ground|surface|x|y|z|axis|center|centre|pivot|origin))|relativt til|river|flod|current of the water|downstream|upstream|medstroems|modstroems|wind blows|still water|crosswind/, 'ph_relative'],
+    [/free[- ]body|force diagram|kraftdiagram|in contact with the ground|kontakt med jorden|runs?(?![a-z0-9_])|running|walk|loeber|forces? (?:act|acting|shown)|which (?:of the )?forces|hvilke kraefter|how many forces|hvor mange kraefter/, 'ph_fbd'],
+    [/friction|gnidning|friktion|rough|ru (?:overflade|underlag)|mu_?[sk](?![a-z0-9_])|kinetic friction|kinematisk friktion|friktionskoefficient/, 'ph_friction'],
     [/drag|air resistance|luftmodstand|terminal (?:velocity|speed)|stokes|viscosity|viskositet/, 'ph_drag'],
     [/work done|arbejde(?:t)? (?:udfoert|udført)|thermal energy|termisk energi|varmeenergi|energy (?:is )?(?:lost|dissipated|generated)|heat generated|kinetic energy|potential energy|kinetisk energi|potentiel energi|mechanical energy/, 'ph_energy'],
-    [/tensile|break(?:s)?\b|knaekker|fiber|carbon|kulfiber|mekanisk spaending|shear stress|stress\b/, 'ph_stress'],
-    [/differential equation|differentialligning|ode\b|solve_ivp|euler|numerical|numerisk|simulat/, 'ph_ode'],
+    [/tensile|break(?:s)?(?![a-z0-9_])|knaekker|fiber|carbon|kulfiber|mekanisk spaending|shear stress|stress(?![a-z0-9_])/, 'ph_stress'],
+    [/differential equation|differentialligning|ode(?![a-z0-9_])|solve_ivp|euler|numerical|numerisk|simulat/, 'ph_ode'],
     [/oscillat|svingning|harmonic|period of (?:the )?(?:pendulum|oscillation)|svingningstid/, 'ph_oscillation'],
     // Thermo
-    [/ideal gas|idealgas|ideal(?:e)? gas|moles?\b|mol\b|pv ?= ?nrt|containers?|beholder|tanks?\b|sealed|rigid (?:steel )?(?:container|tank|vessel)|vessel|gas bottle|gasflaske|lukket beholder/, 'ph_idealgas'],
+    [/ideal gas|idealgas|ideal(?:e)? gas|moles?(?![a-z0-9_])|mol(?![a-z0-9_])|pv ?= ?nrt|(?:sealed|rigid|gas) (?:steel )?(?:container|tank|vessel)|gas bottle|gasflaske|lukket beholder/, 'ph_idealgas'],
     [/van der waals|real gas/, 'ph_vdw'],
     [/mean free path|middelfri|vejlaengde|collision time|between (?:molecular )?collisions/, 'ph_mfp'],
-    [/kinetic (?:theory|gas)|kinetisk gasteori|(?:^|[^a-z0-9])rms\b|v_?rms|root mean square|molecul|molekyl|average (?:kinetic|translational)|internal energy|indre energi|molar mass|degrees? of freedom|maxwell|boltzmann|fusion|deuterium|tritium|radioactive|alpha particle|decay/, 'ph_kinetic'],
-    [/boil|koge|kog\b|melt|smelt|freez(?:e|es|ing)\b|fryse|ice\b|isen\b|isterning|water|vand|specific heat|specifik varmekapacitet|calorim|latent|warm(?:s)? up|opvarm|equilibrium temperature|dropped into .* water|pure (?:liquid|solid|gas)|heating curve|phase (?:change|transition)|faseovergang/, 'ph_heat'],
+    [/kinetic (?:theory|gas)|kinetisk gasteori|(?:^|[^a-z0-9])rms(?![a-z0-9_])|v_?rms|root mean square|molecul|molekyl|average (?:kinetic|translational)|molar mass|degrees? of freedom|maxwell|boltzmann|equipartition/, 'ph_kinetic'],
+    [/boil|koge(?![a-z0-9_])|kog(?![a-z0-9_])|melt|smelt|freez(?:e|es|ing)(?![a-z0-9_])|fryse|ice(?![a-z0-9_])|isen(?![a-z0-9_])|isterning|(?:specific heat|calorim|latent|warm(?:s)? up|opvarm|equilibrium temperature|dropped into .* water|pure (?:liquid|solid|gas)|heating curve|phase (?:change|transition)|faseovergang)/, 'ph_heat'],
     [/thermal conduct(?:iv|ion)|varmeledning|ledningsevne|heat (?:flow|transfer|loss|conduct)|radiat(?:e|ion|ive)|straaling|thermal insulat|stefan|emissiv|thickness|tykkelse|saucepan|gryde|kogeplade/, 'ph_conduction'],
     [/thermal expansion|linear expansion|volume expansion|area expansion|udvidelse|udvider/, 'ph_expansion'],
-    [/pv[- ]?diagram|p ?v ?-?diagram|cycle|kredsproces|cyclic|a ?-?> ?b ?-?> ?c|state (?:point|a|b)|punkt(?:et)? [a-d]\b|point [a-d]\b/, 'ph_cycle'],
-    [/otto cycle|diesel cycle|stirling cycle|compression ratio|cutoff ratio/, 'ph_otto'],
+    [/pv[- ]?diagram|p ?v ?-?diagram|cycle|kredsproces|cyclic|a ?-?> ?b ?-?> ?c|(?:thermo|gas|pv).*state (?:point|a|b)|(?:gas|pv|cycle|volume|pressure|temperature|volumen|tryk|temperatur|v_[a-d]|p_[a-d]|t_[a-d]).*(?:punkt(?:et)?|point) [a-d](?![a-z0-9_])|(?:punkt(?:et)?|point) [a-d](?![a-z0-9_]).*(?:volume|pressure|temperature|volumen|tryk|temperatur|v_[a-d]|p_[a-d]|t_[a-d])/, 'ph_cycle'],
+    [/otto cycle|diesel cycle|stirling cycle|compression ratio|cutoff ratio|(?:two|2) isochoric .* (?:two|2) adiabatic|(?:two|2) isobaric .* (?:two|2) adiabatic/, 'ph_otto'],
     [/isotherm|isobar|isochor|isokor|adiabat|piston|stempel|compress(?:ed|ion)? (?:slowly|reversibl|quickly|rapidly)|reversib|gamma ?=|volume (?:becomes|decreases|is reduced|halves)|volumen(?:et)? (?:bliver|halveres)/, 'ph_process'],
     [/entrop/, 'ph_entropy'],
-    [/heat engine|varmemaskine|refrigerator|freezer|koeleskab|koelemaskine|heat pump|varmepumpe|carnot|efficiency|virkningsgrad|cop\b|ydelsesfaktor|reservoir/, 'ph_engine'],
+    [/heat engine|varmemaskine|refrigerator|freezer|koeleskab|koelemaskine|heat pump|varmepumpe|carnot|efficiency|virkningsgrad|cop(?![a-z0-9_])|ydelsesfaktor|reservoir/, 'ph_engine'],
     // E&M
-    [/point charges?|punktladning|charges? (?:are )?(?:placed|fixed)|coulomb|electrostatic|electric force|equilateral|ligesidet|corners? of a square|ladningskonfiguration/, 'ph_charges'],
+    [/point charges?|punktladning|charges? (?:are )?(?:placed|fixed)|coulomb|electrostatic|electric force|equilateral|ligesidet|corners? of a square|ladningskonfiguration|(?:proton|electron|elektron|elementary particle|elementarpartikel)(?!.*(?:magnetic|magnetfelt|tesla|b\s*-?\s*field))/, 'ph_charges'],
     [/electric dipole|elektrisk dipol|dipole moment/, 'ph_dipole'],
-    [/electric field|elektrisk(?:e)? felt|field lines|feltlinjer|e-?field|uniform(?:t)? (?:electric )?field|homogen(?:t)? (?:elektrisk )?felt/, 'ph_efield'],
+    [/electric field|elektrisk(?:e)? felt|field lines|feltlinjer|e\s*-?\s*field|uniform(?:t)? (?:electric )?field|homogen(?:t)? (?:elektrisk )?felt/, 'ph_efield'],
     [/potential (?:difference|energy of the (?:charge )?configuration)|elektrisk potential|voltage|spaendingsforskel|equipotential/, 'ph_potential'],
     [/(?:infinite|charged|planar) (?:plane|sheet|plate)|planar charge|parallel plates?|surface charge|ladningstaethed|charge density|insulating floor|isolerende gulv/, 'ph_plane'],
-    [/resist(?:or|ance|ivity)|modstand|ohm|current (?:in|through) (?:the )?(?:wire|circuit|resistor)|circuit|kredsloeb|stroemkreds|power (?:dissipat|loss)|drift velocity|temperature coefficient/, 'ph_circuit'],
-    [/magnetic field|magnetfelt|magnetisk(?:e)? felt|b\s*-?\s*field|tesla|right[- ]hand|hoejrehaand|lorentz|qv ?x ?b|v ?x ?b/, 'ph_bfield'],
-    [/wire|ledning|ledere?\b|current-carrying|stroemfoerende|solenoid|spole|coil|biot|ampere|loop|sloejfe|ring\b|rectangle|rektangel/, 'ph_wire'],
+    [/(?<!air\s)resist(?:or|ance|ivity)|modstand|ohm|current (?:in|through) (?:the )?(?:wire|circuit|resistor)|circuit|kredsloeb|stroemkreds|power (?:dissipat|loss)|drift velocity|temperature coefficient/, 'ph_circuit'],
+    [/magnetic field|magnetfelt|magnetisk(?:e)? felt|b\s*-?\s*field|tesla|right[- ]hand(?:ed)? (?:rule|regel|koordinat)|hoejrehaandsregel|lorentz|qv ?x ?b|v ?x ?b/, 'ph_bfield'],
+    [/wire|ledning|ledere?(?![a-z0-9_])|current-carrying|stroemfoerende|solenoid|spole|coil|biot|ampere|(?<!vertical\s)(?<!closed\s)loop(?!\s+(?:track|coaster))|sloejfe|current ring|conducting ring|rectangle|rektangel/, 'ph_wire'],
     [/hall (?:probe|voltage|effect|strip)|carrier density|ladningsbaerer/, 'ph_hall'],
     [/inhomogeneous magnetic|inhomogent magnetfelt|falling .* loop .* magnetic|b\(y\)/, 'ph_inhom_b'],
-    [/moves? into|shoot(?:s)? (?:up|into)|enters|curves?|bane|trajectory|radius of (?:the |its )?(?:circular )?(?:motion|path|orbit)|cyclotron|mass spectrom|ion\b|chlor|klor|velocity selector|deflect|afboejes/, 'ph_trajectory'],
-    [/induc|lenz|faraday|flux|emf|generator|(?:electric |elektro)motor|time-?varying|tidsligt varierende|changing magnetic|db\/dt/, 'ph_induction'],
+    [/moves? into|shoot(?:s)? (?:up|into)|enters|(?<!banked\s)(?<!heating\s)(?<!cooling\s)(?<!energy\s)curves?(?![a-z0-9_])|bane(?![a-z0-9_])|trajectory|radius of (?:the |its )?(?:circular )?(?:motion|path|orbit)|cyclotron|mass spectrom|chlor|klor|velocity selector|deflect|afboejes/, 'ph_trajectory'],
+    [/induc|lenz|faraday|flux|(?:induced|motional)\s+emf|generator|(?:electric |elektro)motor|time-?varying|tidsligt varierende|changing magnetic|db\/dt/, 'ph_induction'],
     [/clockwise|counterclockwise|anti[- ]?clockwise|med uret|mod uret|i urets/, 'ph_cw_ccw'],
   ].map(([re, f]) => [new RegExp('(?<![a-z0-9_])(?:' + re.source + ')'), f]);
 
@@ -242,7 +271,7 @@ const QR = (() => {
     maskine: 'engine', varmemaskine: 'heat engine', varmepumpe: 'heat pump', koelemaskine: 'refrigerator',
     virkningsgrad: 'efficiency', kredsproces: 'cycle', proces: 'process', processen: 'process',
     isobar: 'isobaric', isokor: 'isochoric', isocor: 'isochoric', isoterm: 'isothermal', adiabat: 'adiabatic', isentrop: 'isentropic',
-    stang: 'rod', stangen: 'rod', leje: 'bearing', lejet: 'bearing', akse: 'axis', aksen: 'axis', stige: 'ladder',
+    stang: 'rod', stangen: 'rod', pind: 'rod', pinden: 'rod', leje: 'bearing', lejet: 'bearing', akse: 'axis', aksen: 'axis', stige: 'ladder',
     gynge: 'swing', gyngen: 'swing', skud: 'bullet', projektil: 'projectile', projektilet: 'projectile',
     perle: 'bead', beholder: 'container', jorden: 'ground', bord: 'table', bordet: 'table', gulv: 'floor', loft: 'ceiling',
     last: 'load', lodder: 'weight', moenter: 'coin', flod: 'river', baad: 'boat',
@@ -282,7 +311,7 @@ const QR = (() => {
     'shown figure below above assume assuming find determine calculate compute whats if so also only same about approximately approx just after before now ' +
     'en et den det de der som og eller af til i paa med fra for er var blive bliver har have ikke kan skal vil hvad hvilken hvilke hvor hvordan naar ved om ' +
     'saa sig sin sit sine hans hendes vi du jeg man denne dette disse to tre fire fem seks syv otte ni ti nedenfor ovenfor vist viser svar korrekt korrekte udsagn ' +
-    'spoergsmaal question dansk english engelsk version ved ikke ' +
+    'spoergsmaal question dansk english engelsk version ved ikke single multiple continuation fortsaettelse ' +
     // Diagram chrome words that add noise if pasted from Markdown [Diagram: ...] blocks
     'ticks gridlines arrowheads hatched shaded dashed dotted color blue orange red gray grey purple solid').split(/\s+/));
 
@@ -339,17 +368,23 @@ const QR = (() => {
   // ---- Zone splitting: [SETUP] + [ASK CLAUSE] + [OPTIONS A) B) ...] --------------------------
   function splitZones(rawText) {
     const raw = String(rawText || '');
-    // Match MCQ options (line-start or inline "A) ... B) ...")
     const optRe = /(?:^|[\n;]|(?<=\s))[-*]?\s*(?:\*\*)?([A-M])\)(?:\*\*)?\s+([^\n]+)/g;
-    const opts = [];
-    let firstOptIdx = raw.length;
+    const allOpts = [];
     let m;
     while ((m = optRe.exec(raw)) !== null) {
-      if (m.index < firstOptIdx) firstOptIdx = m.index;
-      opts.push({ letter: m[1], body: m[2].trim() });
+      allOpts.push({ letter: m[1], body: m[2].trim(), idx: m.index });
+    }
+    // If user pasted parent + continuation (multiple A) blocks), use the LAST A) block for options!
+    let opts = [], splitIdx = raw.length;
+    if (allOpts.length >= 2) {
+      let lastA = 0;
+      for (let i = 0; i < allOpts.length; i++) if (allOpts[i].letter === 'A') lastA = i;
+      opts = allOpts.slice(lastA);
+      if (opts.length < 2) opts = allOpts;
+      splitIdx = opts[0].idx;
     }
     const hasOpts = opts.length >= 2;
-    const stemRaw = hasOpts ? raw.slice(0, firstOptIdx).trim() : raw;
+    const stemRaw = hasOpts ? raw.slice(0, splitIdx).trim() : raw;
     const optBodies = hasOpts ? opts.map(o => o.body) : [];
 
     // Find the ask clause: last sentence ending in '?' or starting with an interrogative/imperative
@@ -358,11 +393,16 @@ const QR = (() => {
     for (let i = sents.length - 1; i >= 0; i--) {
       if (sents[i].includes('?')) { ask = sents[i]; break; }
     }
+    const askStart = /^(?:what|which|how\s+(?:much|many|far|long|fast|high|efficient)|find|determine|calculate|compute|select|choose|estimate|express|derive|show|write|give|hvad|hvilke|hvilken|hvor\s+(?:langt|lang|hoej|stor|meget|mange)|bestem|beregn|vaelg|udtryk|vis|opskriv|angiv)\b/i;
     if (!ask) {
-      const askStart = /^(?:what|which|how\s+(?:much|many|far|long|fast|high|efficient)|find|determine|calculate|compute|select|choose|estimate|hvad|hvilke|hvilken|hvor\s+(?:langt|lang|hoej|stor|meget|mange)|bestem|beregn|vaelg)\b/i;
       for (let i = sents.length - 1; i >= 0; i--) {
         if (askStart.test(sents[i])) { ask = sents[i]; break; }
       }
+    }
+    // Single-sentence fallback: "... , find/what/hvad/bestem ..."
+    if (!ask) {
+      const cm = stemRaw.match(/[,;]\s*((?:what|which|how\s+\w+|find|determine|calculate|express|derive|hvad|hvor\s+\w+|bestem|beregn|udtryk)\b.*)$/i);
+      if (cm) ask = cm[1].trim();
     }
     const setup = ask ? stemRaw.replace(ask, ' ').trim() : stemRaw;
     return { setup, ask, opts: optBodies, hasOpts };
@@ -370,28 +410,28 @@ const QR = (() => {
 
   // ---- Ask-clause target dimension extraction (ask_*) ----------------------------------------
   const ASK_RULES = [
-    [/\b(?:temperature|temperatur|sluttemperatur|warm(?:s)? up|degc|kelvin)\b/, 'ask_temp'],
+    [/\b(?:temperature|temperatur(?:en)?|sluttemperatur(?:en)?|warm(?:s)? up|degc|kelvin)\b/, 'ask_temp'],
     [/\b(?:how much heat|hvor meget varme|heat (?:added|released|transferred|supplied|removed)|varme (?:tilfoeres|overfoeres))\b/, 'ask_heat'],
-    [/\b(?:kinetic energy|potential energy|thermal energy|mechanical energy|work done|arbejde|energi|varmeenergi)\b/, 'ask_energy'],
-    [/\b(?:power|effekt|heat .* per second|rate of heat|per sekund)\b/, 'ask_power'],
-    [/\b(?:force|tension|normal force|snorkraft|normalkraft|friktionskraft|kraft(?:en)?|minimum force|net force)\b/, 'ask_force'],
-    [/\b(?:acceleration|accelerations?)\b/, 'ask_accel'],
-    [/\b(?:speed|velocity|fart|hastighed|rms speed|v_?rms|angular velocity|vinkelhastighed)\b/, 'ask_vel'],
-    [/\b(?:distance|how far|height|radius|diameter|length|position|hvor langt|hoejde|afstand|sidelaengde)\b/, 'ask_pos'],
-    [/\b(?:time|how long|period|svingningstid|omloebstid|hvor lang tid|at what time)\b/, 'ask_time'],
-    [/\b(?:pressure|tryk)\b/, 'ask_press'],
-    [/\b(?:entropy|entropi)\b/, 'ask_entropy'],
-    [/\b(?:efficiency|virkningsgrad|cop\b|ydelsesfaktor)\b/, 'ask_eff'],
-    [/\b(?:current|stroem|stroemstyrke)\b/, 'ask_current'],
-    [/\b(?:b\s*-?\s*field|magnetic field|magnetfelt)\b/, 'ask_bfield'],
-    [/\b(?:e[- ]?field|electric field|elektrisk felt|voltage|emf|potential difference|spaendingsforskel)\b/, 'ask_efield'],
-    [/\b(?:resistance|resistivity|modstand)\b/, 'ask_resist'],
-    [/\b(?:uncertainty|usikkerhed|standard score|std_?score|error)\b/, 'ask_uncert'],
-    [/\b(?:ratio|forhold|percent|%)\b/, 'ask_ratio'],
-    [/\b(?:direction|retning|which way|hvilken vej|clockwise|counterclockwise|into|out of|deflect)\b/, 'ask_dir'],
-    [/\b(?:moment of inertia|inertimoment)\b/, 'ask_moi'],
-    [/\b(?:torque|kraftmoment)\b/, 'ask_torque'],
-    [/\b(?:angle|vinkel)\b/, 'ask_angle'],
+    [/\b(?:kinetic energy|potential energy|thermal energy|mechanical energy|work done|arbejde(?:t)?|energi(?:en)?|varmeenergi(?:en)?)\b/, 'ask_energy'],
+    [/\b(?:power|effekt(?:en)?|heat .* per second|rate of heat|per sekund)\b/, 'ask_power'],
+    [/\b(?:force|tension|normal force|snorkraft(?:en)?|normalkraft(?:en)?|friktionskraft(?:en)?|kraft(?:en)?|minimum force|net force)\b/, 'ask_force'],
+    [/\b(?:acceleration(?:en)?|accelerations?)\b/, 'ask_accel'],
+    [/\b(?:speed|velocity|fart(?:en)?|hastighed(?:en)?|rms speed|v_?rms|angular velocity|vinkelhastighed(?:en)?)\b/, 'ask_vel'],
+    [/\b(?:distance|how far|height|radius|diameter|length|position(?:en)?|hvor langt|hoejde(?:n)?|afstand(?:en)?|sidelaengde(?:n)?)\b/, 'ask_pos'],
+    [/\b(?:time|how long|period(?:en)?|svingningstid(?:en)?|omloebstid(?:en)?|hvor lang tid|at what time)\b/, 'ask_time'],
+    [/\b(?:pressure|tryk(?:ket)?)\b/, 'ask_press'],
+    [/\b(?:entropy|entropi(?:en)?)\b/, 'ask_entropy'],
+    [/\b(?:efficiency|virkningsgrad(?:en)?|cop\b|ydelsesfaktor(?:en)?)\b/, 'ask_eff'],
+    [/\b(?:current|stroem(?:men)?|stroemstyrke(?:n)?)\b/, 'ask_current'],
+    [/\b(?:b\s*-?\s*field|magnetic field|magnetfelt(?:et)?)\b/, 'ask_bfield'],
+    [/\b(?:e\s*-?\s*field|electric field|elektrisk(?:e)? felt|voltage|emf|potential difference|spaendingsforskel(?:len)?)\b/, 'ask_efield'],
+    [/\b(?:resistance|resistivity|modstand(?:en)?)\b/, 'ask_resist'],
+    [/\b(?:uncertainty|usikkerhed(?:en)?|standard score|std_?score|error)\b/, 'ask_uncert'],
+    [/\b(?:ratio|forhold(?:et)?|percent|%)\b/, 'ask_ratio'],
+    [/\b(?:directions?|retning(?:en|er)?|which way|hvilken vej|clockwise|counterclockwise|into|out of|deflect)\b/, 'ask_dir'],
+    [/\b(?:moment of inertia|inertimoment(?:et)?)\b/, 'ask_moi'],
+    [/\b(?:torque|kraftmoment(?:et)?)\b/, 'ask_torque'],
+    [/\b(?:angle|vinkel|vinklen)\b/, 'ask_angle'],
     [/\b(?:which (?:of the following )?statements?|select the correct|choose the correct|hvilke (?:af foelgende )?udsagn|what can we state)\b/, 'ask_which_stmt'],
     [/\b(?:which (?:graph|curve|figure|plot)|hvilken graf)\b/, 'ask_which_graph'],
     [/\b(?:which (?:of the )?forces|how many forces|hvilke kraefter|hvor mange kraefter)\b/, 'ask_which_force'],
@@ -404,6 +444,8 @@ const QR = (() => {
     u_entropy: 'entropy', u_current: 'current', u_voltage: 'efield', u_efield: 'efield',
     u_resist: 'resist', u_volume: 'vol', u_mass: 'mass', u_mol: 'mol', u_charge: 'charge',
     u_moi: 'moi', u_torque: 'torque', u_angvel: 'vel', u_freq: 'time', u_rpm: 'vel', u_stress: 'stress',
+    u_springk: 'springk', u_thermcond: 'thermcond', u_specheat: 'specheat', u_sigma: 'sigma',
+    u_density: 'density', u_area: 'area',
   };
 
   function analyzeOptions(optBodies) {
@@ -419,7 +461,7 @@ const QR = (() => {
     const unitCounts = new Map();
 
     const dirRe = /\b(?:clockwise|counterclockwise|anti[- ]?clockwise|med uret|mod uret|into (?:the )?(?:plane|page|screen)|out of (?:the )?(?:plane|page|screen)|ind i planen|ud af planen|to the (?:left|right)|upward|downward|positive [xyz]|negative [xyz]|deflected)\b/;
-    const letterRe = /^(?:graph|figure|fig\.?|curve|vector|arrow)?\s*[a-h]\.?$/i;
+    const letterRe = /^(?:(?:graph|figure|fig\.?|curve|vector|arrow)\s+)?(?:[a-h]|[a-f]{2})\.?$/i;
     const countRe = /\b(?:exactly (?:one|two|three|four|five|six)|noetjagtig (?:en|et|to|tre|fire|fem))\b/i;
     const symRe = /(?:\\frac|\bmg\b|\bqe\b|\bbl\b|\b[imv]\s*_[12]\b|\bv_0\b|\bi_1\b)/i;
     const qualRe = /\b(?:increases|decreases|constant|zero|possible|impossible|heat engine|refrigerator|static|kinetic|varmemaskine|koelemaskine|vokser|aftager|uaendret|konstant)\b/;
@@ -533,15 +575,23 @@ const QR = (() => {
       }
     }
 
-    // Concept phrases on body + full (skip bare option boilerplate)
+    // Concept phrases on negation-stripped body + options
     const phrases = new Set();
+    const cleanBody = stripNegatedPhysics(normBody);
+    const cleanOpts = hasOpts ? stripNegatedPhysics(normalize(opts.join(' '))) : '';
     for (const [re, f] of PHRASES) {
-      if (re.test(normBody)) { phrases.add(f); bump(f, 1.2); }
-      else if (hasOpts && re.test(normalize(opts.join(' ')))) { phrases.add(f); bump(f, 0.7); }
+      if (re.test(cleanBody)) { phrases.add(f); bump(f, 1.2); }
+      else if (hasOpts && re.test(cleanOpts)) { phrases.add(f); bump(f, 0.7); }
     }
     // Special guard: ± uncertainty phrase on body (only when not charge density ±σ)
     if (/(?:±|\+-)/.test(nlBody) && !/(?:sigma|charge density|ladningstaethed|c\s*\/\s*m\s*\^?\s*2|planar charge)/.test(nlBody)) {
       phrases.add('ph_uncert'); bump('ph_uncert', 1.2);
+    }
+
+    // Case-sensitive noun-anchored symbolic quantity clues (for zero-unit symbolic questions)
+    const symDims = new Set();
+    for (const [re, dim] of SYM_RULES) {
+      if (re.test(question)) symDims.add(dim);
     }
 
     // Equation signatures on full question
@@ -550,11 +600,12 @@ const QR = (() => {
       if (re.test(nlFull)) { eqs.add(f); bump(f, 1.4); }
     }
 
-    // Ask-clause target dimensions
+    // Ask-clause target dimensions (checked against both raw normAsk and DA-translated ask words)
     const askDims = new Set();
     const askFeats = new Set();
+    const askExpanded = normAsk + ' ' + askWords.join(' ');
     for (const [re, f] of ASK_RULES) {
-      if (re.test(normAsk)) {
+      if (re.test(askExpanded)) {
         askFeats.add(f);
         bump(f, 1.5);
         if (!f.startsWith('ask_which')) askDims.add(f.slice(4));
@@ -565,8 +616,24 @@ const QR = (() => {
     const { feats: optFeats, domUnitDim, hasNumericOpts } = analyzeOptions(opts);
     for (const f of optFeats) bump(f, 1.4);
 
+    // Query unordered proximity pairs (distance <= 2 in stopword-filtered body) for SDM
+    const bodyAllWords = setupWords.concat(askWords);
+    const sdmPairs = [];
+    const seenPairs = new Set();
+    for (let i = 0; i < bodyAllWords.length; i++) {
+      for (let j = i + 2; j <= Math.min(bodyAllWords.length - 1, i + 3); j++) {
+        const a = bodyAllWords[i], b = bodyAllWords[j];
+        if (a === b) continue;
+        const pk = a < b ? a + '|' + b : b + '|' + a;
+        if (!seenPairs.has(pk)) { seenPairs.add(pk); sdmPairs.push([a, b]); }
+      }
+    }
+
     // Deterministic quantitative vs qualitative modeScore in [-3, +3]
     // Positive = qualitative / diagram / visual; Negative = numeric calculation
+    const isSymbolicDeriv = symDims.size >= 2 || /\b(?:in terms of|express|derive|show that|udtryk|vis at)\b|\\frac|\\sqrt/i.test(question);
+    const calcAskRe = /\b(?:how much|how many|how far|how long|calculate|compute|determine|find|express|derive|bestem|beregn|udtryk|what is the (?:magnitude|value|speed|velocity|acceleration|temperature|pressure|distance|time|height|radius|energy|work|power|current|efficiency|change in entropy)|hvor meget|hvor langt|hvad er (?:stoerrelsen|farten|hastigheden|temperaturen|afstanden|tiden|effekten|stroemstyrken))\b/;
+
     let modeScore = 0;
     if (optFeats.has('opt_pick_letter')) modeScore += 1.5;
     if (askFeats.has('ask_which_stmt') && !domUnitDim) modeScore += 1.2;
@@ -574,19 +641,25 @@ const QR = (() => {
     if (optFeats.has('opt_compare') && !domUnitDim) modeScore += 1.0;
     if (optFeats.has('opt_count') || askFeats.has('ask_which_force')) modeScore += 1.1;
     if (askFeats.has('ask_which_graph')) modeScore += 0.9;
-    if (numericGivenCount <= 1 && !optFeats.has('opt_uncert') && !domUnitDim) modeScore += 0.6;
+    if (numericGivenCount <= 1 && !optFeats.has('opt_uncert') && !domUnitDim && !isSymbolicDeriv && !calcAskRe.test(normAsk)) {
+      modeScore += 0.6;
+    }
 
     if (domUnitDim || optFeats.has('opt_uncert')) modeScore -= 1.5;
     if (numericGivenCount >= 2) modeScore -= 0.8;
-    if (/\b(?:how much|how many|how far|how long|what is the (?:magnitude|value|speed|velocity|acceleration|temperature|pressure|distance|time|height|radius|energy|work|power|current|efficiency|change in entropy)|hvor meget|hvor langt|hvad er (?:stoerrelsen|farten|hastigheden|temperaturen|afstanden|tiden|effekten|stroemstyrken))\b/.test(normAsk) && !optFeats.has('opt_dir')) {
-      modeScore -= 0.6;
-    }
+    if (isSymbolicDeriv && !optFeats.has('opt_pick_letter') && !askFeats.has('ask_which_stmt')) modeScore -= 0.5;
+    if (calcAskRe.test(normAsk) && !optFeats.has('opt_dir')) modeScore -= 0.6;
     if (optFeats.has('opt_symbolic')) modeScore -= 0.4;
     modeScore = Math.max(-3, Math.min(3, modeScore));
 
+    // All physical quantity dimensions present in query (for Tversky Set-Cover)
+    const qDims = new Set([...symDims, ...askDims]);
+    for (const u of bodyUnits) { const d = OPT_UNIT_TO_DIM[u]; if (d) qDims.add(d); }
+    if (domUnitDim) qDims.add(domUnitDim);
+
     return {
       qtf, phrases, eqs, askDims, askFeats, optFeats, domUnitDim,
-      bodyUnits, numericGivenCount, hasNumericOpts, modeScore, normBody, normAsk, nlFull,
+      bodyUnits, symDims, qDims, sdmPairs, numericGivenCount, hasNumericOpts, modeScore, normBody, normAsk, nlFull,
       isShortVisual: (setupWords.length + askWords.length) < 18 && modeScore > 0.5,
     };
   }
@@ -663,9 +736,71 @@ const QR = (() => {
     ['ui',      0.25, 0.85],
   ];
 
+  // ---- Auto Domain-Coherence (derived from mod/pane + curated profile, zero manual tagging) ----
+  const MOD_DOMAIN = {
+    'mod-kinematics': 'MECH', 'mod-forces': 'MECH', 'mod-ode': 'MECH', 'mod-energy': 'MECH', 'mod-rotation': 'MECH',
+    'dg-ang': 'MECH', 'dg-torque': 'MECH', 'dg-fbd': 'MECH', 'dg-kin': 'MECH', 'dg-pulley': 'MECH',
+    'mod-thermo1': 'THERMO', 'mod-thermo2': 'THERMO',
+    'mod-grav': 'GRAV', 'dg-orbit': 'GRAV',
+    'mod-elec': 'ELEC', 'dg-elec': 'ELEC', 'dg-efield': 'ELEC',
+    'mod-mag': 'MAG', 'dg-wires': 'MAG', 'dg-btraj': 'MAG', 'dg-induct': 'MAG',
+    'mod-overview': 'META', 'mod-uncertainty': 'META',
+  };
+  const DOMAIN_SIGNALS = {
+    MAG: ['u_bfield', 'ph_bfield', 'ph_induction', 'ph_hall', 'ph_inhom_b', 'eq_lorentz', 'eq_dbdt', 'eq_hall', 'eq_b_regions'],
+    ELEC: ['u_charge', 'u_voltage', 'u_efield', 'u_resist', 'u_sigma', 'ph_charges', 'ph_dipole', 'ph_efield', 'ph_plane', 'ph_circuit', 'eq_res_ratio', 'eq_efield_cmp'],
+    THERMO: ['u_temp', 'u_pressure', 'u_mol', 'u_entropy', 'u_thermcond', 'u_specheat', 'ph_idealgas', 'ph_kinetic', 'ph_heat', 'ph_conduction', 'ph_expansion', 'ph_cycle', 'ph_otto', 'ph_process', 'ph_entropy', 'ph_engine', 'ph_vdw', 'ph_mfp', 'eq_pvnrt', 'eq_two_state', 'eq_thermo_proc', 'eq_cycle_wq', 'eq_engine_vars', 'eq_entropy', 'eq_vdw'],
+    GRAV: ['ph_orbit', 'ph_ellipse', 'ph_grav_energy'],
+    MECH: ['u_accel', 'u_springk', 'u_moi', 'u_torque', 'u_rpm', 'u_angvel', 'ph_projectile', 'ph_incline', 'ph_pulley', 'ph_collision', 'ph_stick', 'ph_ballistic', 'ph_recoil', 'ph_rolling', 'ph_angmom', 'ph_equilibrium', 'ph_spool', 'ph_conical', 'ph_relative', 'ph_stacked', 'ph_impulse'],
+  };
+  const SIGNAL_TO_DOM = new Map();
+  for (const [dom, sigs] of Object.entries(DOMAIN_SIGNALS)) sigs.forEach(s => SIGNAL_TO_DOM.set(s, dom));
+
+  function queryDomainEvidence(q) {
+    const ev = { MAG: 0, ELEC: 0, THERMO: 0, GRAV: 0, MECH: 0 };
+    const seen = new Set([...q.bodyUnits, ...q.phrases, ...q.eqs]);
+    for (const tok of seen) {
+      const d = SIGNAL_TO_DOM.get(tok);
+      if (d) ev[d] += 1;
+    }
+    if (q.symDims.has('bfield')) ev.MAG += 1;
+    if (q.symDims.has('efield') || q.symDims.has('charge') || q.symDims.has('resist')) ev.ELEC += 1;
+    if (q.symDims.has('temp') || q.symDims.has('press') || q.symDims.has('vol')) ev.THERMO += 1;
+    return ev;
+  }
+
+  // Parse live DOM field unit hints into required vs optional physical dimensions (for Tversky Set-Cover)
+  const OPT_FIELD_RE = /(?:\bopt\b|optional|blank|^\s*or\b|\bor\s+(?:direct|use|rotation))/i;
+  function extractCardFieldDims(fields) {
+    const req = new Set(), opt = new Set();
+    for (const fl of (fields || [])) {
+      const isOpt = OPT_FIELD_RE.test(fl.label || '') || OPT_FIELD_RE.test(fl.ph || '');
+      const uText = (fl.units || []).join(' ');
+      if (!uText) continue;
+      const nl = normalizeLight('1 ' + uText.replace(/[,;/|]+/g, ' 1 '));
+      for (const [re, f] of UNIT_FEATS) {
+        re.lastIndex = 0;
+        if (re.test(nl)) {
+          const dim = OPT_UNIT_TO_DIM[f];
+          if (!dim) continue;
+          if (isOpt) opt.add(dim); else req.add(dim);
+        }
+      }
+    }
+    for (const d of req) opt.delete(d);
+    return { req, opt };
+  }
+
   // Bounded physics-law disambiguation (universal physics principles, zero exam-specific strings)
-  function disambigMultiplier(key, meta, q) {
+  function disambigMultiplier(key, meta, cardDoms, cardDims, dimIdf, q, domEv, maxDomEv) {
     let m = 1.0;
+
+    // 0. Auto Domain-Coherence soft conflict penalty (never hard-kills, never penalizes META)
+    if (!cardDoms.has('META') && maxDomEv >= 2) {
+      let ownEv = 0;
+      for (const d of cardDoms) ownEv = Math.max(ownEv, domEv[d] || 0);
+      if (ownEv === 0) m *= 0.72;
+    }
 
     // 1. Output-dimension match (ask_* and opt_u_*) — skip unit-mismatch penalty when answer is ± uncertainty
     const outDims = meta.outDims || [];
@@ -678,26 +813,44 @@ const QR = (() => {
       else if (q.domUnitDim && meta.kind === 'calc' && !outDims.includes('any')) m *= 0.88;
     }
 
-    // 2. Uncertainty ± options or explicit uncertainty ask → strongly favor uncertainty calculators
+    // 2. Live-DOM IDF-weighted Asymmetric Tversky Input-Output Dimension Set-Cover
+    if (!isUncertQ && meta.kind !== 'diag' && !outDims.includes('any') && q.qDims.size >= 2 && cardDims.all.size > 0) {
+      let wInter = 0, wQOnly = 0, wReqOnly = 0;
+      for (const d of q.qDims) {
+        const w = dimIdf.get(d) || 0.8;
+        if (cardDims.all.has(d)) wInter += w; else wQOnly += w;
+      }
+      for (const d of cardDims.req) {
+        const w = dimIdf.get(d) || 0.8;
+        if (w >= 1.5 && !q.qDims.has(d)) wReqOnly += w; // only penalize missing niche required dims
+      }
+      const denom = wInter + 0.70 * wQOnly + 0.25 * wReqOnly;
+      if (denom > 0) {
+        const tv = wInter / denom; // [0, 1]
+        m *= (1 + 0.30 * (tv - 0.5)); // bounded [0.85, 1.15]
+      }
+    }
+
+    // 3. Uncertainty ± options or explicit uncertainty ask → strongly favor uncertainty calculators
     if (isUncertQ) {
       if (key === 'errOut') m *= 1.55;
       else if (key === 'statOut' || key === 'cmpOut' || key === 'multiInstOut') m *= 1.25;
       else m *= 0.85;
     }
 
-    // 3. Direction / orientation ask or options → favor direction-capable solvers
+    // 4. Direction / orientation ask or options → favor direction-capable solvers
     if (q.optFeats.has('opt_dir') || q.askDims.has('dir')) {
       if (meta.dir) m *= 1.24;
     }
 
-    // 4. Quantitative vs qualitative/diagram smooth tilt
+    // 5. Quantitative vs qualitative/diagram smooth tilt
     const mode = Math.tanh(q.modeScore / 1.8); // (-1, +1)
     const diagGain = q.isShortVisual ? 0.34 : 0.28;
     if (meta.kind === 'diag') m *= (1 + diagGain * mode);
     else if (meta.kind === 'calc') m *= (1 - 0.18 * mode);
 
-    // 5. Domain-level contrastive physics disambiguation (small bounded tilts)
-    // 5a. Energy vs Force on rough/inclined surfaces
+    // 6. Domain-level contrastive physics disambiguation (small bounded tilts)
+    // 6a. Energy vs Force on rough/inclined surfaces
     if (q.phrases.has('ph_friction') || q.phrases.has('ph_incline')) {
       const energyAsk = q.askDims.has('energy') || q.domUnitDim === 'energy' || q.phrases.has('ph_energy');
       const forceAsk = q.askDims.has('force') || q.askDims.has('accel') || q.domUnitDim === 'force' || q.domUnitDim === 'accel';
@@ -710,11 +863,11 @@ const QR = (() => {
       }
     }
 
-    // 5b. Ideal-gas sub-calculator triangle (igOut vs cgOut vs ktOut/tgOut)
+    // 6b. Ideal-gas sub-calculator triangle (igOut vs cgOut vs ktOut/tgOut)
     if (q.phrases.has('ph_idealgas') || q.phrases.has('ph_kinetic')) {
       const twoState = q.eqs.has('eq_two_state') || /\b(?:initial|final|before|after|later|heated|cooled|expanded|compressed|state\s*2)\b/.test(q.normBody);
       const micro = q.phrases.has('ph_kinetic') || q.eqs.has('eq_kt');
-      if (micro) {
+      if (micro && !q.phrases.has('ph_process')) {
         if (key === 'ktOut' || key === 'tgOut') m *= 1.22;
         if (key === 'igOut' || key === 'cgOut') m *= 0.82;
       } else if (twoState && !q.phrases.has('ph_process')) {
@@ -723,7 +876,7 @@ const QR = (() => {
       }
     }
 
-    // 5c. Thermo-2 quad (cycOut vs tpOut vs pvbOut vs entOut vs engOut/ocOut)
+    // 6c. Thermo-2 quad (cycOut vs tpOut vs pvbOut vs entOut vs engOut/ocOut)
     if ((q.askDims.has('entropy') || q.domUnitDim === 'entropy') && !q.phrases.has('ph_cycle')) {
       if (key === 'entOut') m *= 1.35;
       if (key === 'tpOut' || key === 'igOut') m *= 0.80;
@@ -736,22 +889,28 @@ const QR = (() => {
       if (key === 'cycOut' || key === 'igOut') m *= 0.82;
     }
 
-    // 5d. Rotational collision / angular momentum vs pure MOI
+    // 6d. Rotational collision / angular momentum vs pure MOI
     if (q.phrases.has('ph_angmom') || (q.phrases.has('ph_rigid') && /\b(?:falls? onto|dropped onto|common angular|rotates? with|omega_?2|omega_?f)\b/.test(q.normBody))) {
       if (key === 'angConsOut' || key === 'rcOut') m *= 1.28;
       if (key === 'moiOut' || key === 'stkOut') m *= 0.80;
     }
 
-    // 5e. Crossed E & B fields (velocity selector) vs pure electrostatics
+    // 6e. Crossed E & B fields (velocity selector) vs pure electrostatics
     if (q.phrases.has('ph_bfield') && (q.askDims.has('bfield') || q.domUnitDim === 'bfield') && (q.phrases.has('ph_plane') || q.phrases.has('ph_efield'))) {
       if (key === 'vsOut') m *= 1.32;
       if (key === 'edOut' || key === 'efOut') m *= 0.78;
     }
 
-    // 5e. Induction split (farOut numeric vs dgIndOut graph vs lenzOut direction)
+    // 6f. Pure electrostatics vs magnetic RHR (suppress magnetic RHR/B-traj when no magnetic cues exist)
+    if ((q.phrases.has('ph_charges') || q.phrases.has('ph_efield')) && domEv.MAG === 0) {
+      if (key === 'rhrOut' || key === 'dgBtOut' || key === 'dgIndOut') m *= 0.72;
+    }
+
+    // 6g. Induction split (farOut numeric/symbolic dB/dt vs dgIndOut graph vs lenzOut direction vs ilOut inhomogeneous B(y))
     if (q.phrases.has('ph_induction')) {
-      if (q.domUnitDim === 'efield' || q.domUnitDim === 'current' || q.askDims.has('current')) {
-        if (key === 'farOut') m *= 1.24;
+      if (q.domUnitDim === 'efield' || q.domUnitDim === 'current' || q.askDims.has('current') || (q.eqs.has('eq_dbdt') && q.askDims.has('efield') && !q.phrases.has('ph_inhom_b'))) {
+        if (key === 'farOut') m *= 1.28;
+        if (key === 'ilOut' && !q.phrases.has('ph_inhom_b')) m *= 0.80;
       } else if (q.phrases.has('ph_graph')) {
         if (key === 'dgIndOut') m *= 1.24;
       } else if (q.optFeats.has('opt_dir') || q.phrases.has('ph_cw_ccw')) {
@@ -759,48 +918,96 @@ const QR = (() => {
       }
     }
 
-    return Math.max(0.60, Math.min(1.85, m));
+    return Math.max(0.55, Math.min(1.90, m));
+  }
+
+  // Min distance between two sorted position arrays
+  function minPosDist(a, b) {
+    if (!a || !b) return Infinity;
+    let i = 0, j = 0, best = Infinity;
+    while (i < a.length && j < b.length) {
+      const d = Math.abs(a[i] - b[j]);
+      if (d > 0 && d < best) best = d;
+      if (a[i] < b[j]) i++; else j++;
+    }
+    return best;
   }
 
   function makeFieldRouter(cards, cfg = {}) {
     const k1 = cfg.k1 ?? 1.2, k3 = cfg.k3 ?? 1.5;
     const N = cards.length;
     const df = new Map();
+    const dimDf = new Map();
     const fieldLens = { title: 0, profile: 0, meta: 0, ui: 0 };
 
     const indexed = cards.map(c => {
-      const fTFs = {};
-      const fDLs = {};
+      const fTFs = {}, fDLs = {}, fPos = {};
       const coreTerms = new Set();
       for (const [fname] of FIELD_CFG) {
         let raw = c[fname] || '';
         if (fname === 'ui') raw = raw.replace(UI_NOISE, ' ');
+        // Do NOT run raw PHRASES regexes on curated 'profile' (prevents cross-domain leakage like vandret->ph_heat) or 'ui'
         const toks = docTokens(raw, {
           keepSynthetic: fname === 'profile',
           bigrams: fname !== 'ui',
-          extractFeatures: fname !== 'ui',
+          extractFeatures: fname !== 'ui' && fname !== 'profile',
         });
         const tf = new Map();
-        for (const t of toks) tf.set(t, (tf.get(t) || 0) + 1);
+        const pos = fname !== 'ui' ? new Map() : null;
+        let natPos = 0;
+        for (const t of toks) {
+          tf.set(t, (tf.get(t) || 0) + 1);
+          if (pos && !isSynthetic(t) && !t.includes('_')) {
+            if (!pos.has(t)) pos.set(t, []);
+            pos.get(t).push(natPos++);
+          }
+        }
         fTFs[fname] = tf;
         fDLs[fname] = Math.max(1, toks.length);
+        if (pos) fPos[fname] = pos;
         fieldLens[fname] += fDLs[fname];
         if (fname !== 'ui') for (const t of tf.keys()) coreTerms.add(t);
       }
       for (const t of coreTerms) df.set(t, (df.get(t) || 0) + 1);
+
       const meta = QR_META[c.key] || { kind: c.pane ? 'diag' : 'calc', outDims: [] };
-      return { key: c.key, fTFs, fDLs, meta };
+
+      // Auto-derive domain(s) from mod/pane + curated profile bridge tokens
+      const cardDoms = new Set();
+      if (c.key === 'dgThOut') cardDoms.add('THERMO');
+      else {
+        const primary = MOD_DOMAIN[c.pane] || MOD_DOMAIN[c.mod];
+        if (primary) cardDoms.add(primary);
+      }
+      if (!cardDoms.has('META')) {
+        for (const t of fTFs.profile.keys()) {
+          const d = SIGNAL_TO_DOM.get(t);
+          if (d) cardDoms.add(d);
+        }
+      }
+
+      // Live-DOM input/output dimension sets for Tversky Set-Cover
+      const fd = extractCardFieldDims(c.fields);
+      const allDims = new Set([...fd.req, ...fd.opt, ...(meta.outDims || []).filter(d => d !== 'any')]);
+      for (const d of allDims) dimDf.set(d, (dimDf.get(d) || 0) + 1);
+
+      return { key: c.key, fTFs, fDLs, fPos, meta, cardDoms, cardDims: { req: fd.req, all: allDims } };
     });
 
     const avgdl = {};
     for (const [fname] of FIELD_CFG) avgdl[fname] = Math.max(1, fieldLens[fname] / Math.max(1, N));
+    // Terms appearing only in UI buttons/dropdowns get a low fallback IDF (0.25) instead of max IDF
     const idf = t => {
-      const n = df.get(t) || 1;
-      return Math.log(1 + (N - n + 0.5) / (n + 0.5));
+      const n = df.get(t);
+      return n ? Math.log(1 + (N - n + 0.5) / (n + 0.5)) : 0.25;
     };
+    const dimIdf = new Map();
+    for (const [d, cnt] of dimDf) dimIdf.set(d, Math.log(1 + N / cnt));
 
     return function rank(question) {
       const q = analyzeQuery(question);
+      const domEv = queryDomainEvidence(q);
+      const maxDomEv = Math.max(domEv.MAG, domEv.ELEC, domEv.THERMO, domEv.GRAV, domEv.MECH);
       const scored = [];
       let maxS = 1e-9;
 
@@ -819,8 +1026,27 @@ const QR = (() => {
           s += termWeight(t) * idf(t) * ((tfPrime * (k1 + 1)) / (k1 + tfPrime)) * qWeight;
           hits.push(t);
         }
+
+        // Query-side Sequential Dependence Model (Metzler & Croft 2005): unordered proximity window W = 5
+        if (s > 0 && q.sdmPairs.length) {
+          let sdmBonus = 0;
+          for (const [a, b] of q.sdmPairs) {
+            const minI = Math.min(idf(a), idf(b));
+            if (minI < 1.2) continue;
+            const dTitle = minPosDist(d.fPos.title?.get(a), d.fPos.title?.get(b));
+            const dMeta = minPosDist(d.fPos.meta?.get(a), d.fPos.meta?.get(b));
+            const dProf = minPosDist(d.fPos.profile?.get(a), d.fPos.profile?.get(b));
+            let prox = 0;
+            if (dTitle >= 2 && dTitle <= 5) prox = Math.max(prox, 1.5 / dTitle);
+            if (dMeta >= 2 && dMeta <= 5) prox = Math.max(prox, 1.5 / dMeta);
+            if (dProf >= 2 && dProf <= 5) prox = Math.max(prox, 1.0 / dProf);
+            if (prox > 0) sdmBonus += 0.25 * minI * prox;
+          }
+          s += sdmBonus;
+        }
+
         if (s > 0) {
-          s *= disambigMultiplier(d.key, d.meta, q);
+          s *= disambigMultiplier(d.key, d.meta, d.cardDoms, d.cardDims, dimIdf, q, domEv, maxDomEv);
           if (s > maxS) maxS = s;
         }
         scored.push({ key: d.key, raw: s, hits, modeScore: q.modeScore });
@@ -921,7 +1147,7 @@ const QR_META = {
   engOut: { kind: 'calc', outDims: ['eff', 'energy', 'heat', 'power', 'temp'] },
   ocOut: { kind: 'calc', outDims: ['eff', 'temp', 'energy', 'ratio'] },
   casOut: { kind: 'calc', outDims: ['eff', 'energy', 'heat'] },
-  entOut: { kind: 'calc', outDims: ['entropy', 'heat', 'temp'] },
+  entOut: { kind: 'calc', outDims: ['entropy', 'heat', 'energy', 'temp'] },
   grOut: { kind: 'calc', outDims: ['vel', 'pos', 'time', 'accel', 'force'] },
   ellOut: { kind: 'calc', outDims: ['vel', 'pos', 'time'] },
   oiOut: { kind: 'calc', outDims: ['pos', 'vel', 'time', 'mass', 'accel'] },
@@ -1009,7 +1235,7 @@ const QR_PROFILES = {
   blkOut: 'ph_collision bullet passes through block penetrates perforates double block two blocks bullet speed after leaving first block embeds second block skud',
   ljOut: 'lennard jones potential intermolecular force equilibrium distance',
   plOut: 'ph_pendulum ph_energy pendulum string tension horizontal vertical bob initial horizontal speed loop snorkraft snoren vandret',
-  srOut: 'ph_spring ph_rest ph_kinetic blocks pushed apart spring released compressed between explosion recoil decay alpha particle nucleus fusion momentum zero mev u_energy',
+  srOut: 'ph_spring ph_rest ph_recoil blocks pushed apart spring released compressed between explosion recoil decay alpha particle nucleus fusion deuterium tritium momentum zero mev u_energy',
   bpOut: 'ph_ballistic ph_collision ph_pendulum ph_stick ballistic pendulum bullet embeds wooden block hanging string swings maximum height angle',
   impOut: 'ph_impulse ph_collision 2d impulse momentum vector baseball bat rebounds average force contact time delta p',
   wpOut: 'ph_energy mechanical power work done force velocity angle cosine watt fv cos',
@@ -1140,16 +1366,21 @@ const QRUI = (() => {
         const key = s.out.id;
         if (!(key in QR_PROFILES)) continue;
         const title = s.head || cardTitle;
-        const labels = [], uiParts = [];
+        const labels = [], uiParts = [], fields = [];
         if (s.head) uiParts.push(cardTitle);
         else if (cardSub) labels.push(cardSub);
         s.els.forEach(e => {
           e.querySelectorAll('label').forEach(el => labels.push(txt(el)));
           e.querySelectorAll('option, button').forEach(el => uiParts.push(txt(el)));
+          e.querySelectorAll('.field').forEach(fl => {
+            const units = [...fl.querySelectorAll('.unit'), ...fl.querySelectorAll('.input-unit-row select option')].map(txt);
+            const ph = [...fl.querySelectorAll('input[placeholder]')].map(x => x.getAttribute('placeholder') || '').join(' ');
+            fields.push({ label: txt(fl.querySelector('label')), units, ph });
+          });
         });
         targets.push({
           key, cardKey: secs[0].out.id, card, els: s.els, sub: !!s.head, title, cardTitle,
-          profile: QR_PROFILES[key], meta: labels.join(' '), ui: uiParts.join(' '),
+          profile: QR_PROFILES[key], meta: labels.join(' '), ui: uiParts.join(' '), fields,
           mod: mod ? mod.id : null, pane: pane ? pane.id : null, modName: pane ? 'Visual Diagram Studio' : txt(navBtn),
         });
       }
