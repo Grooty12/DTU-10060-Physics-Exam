@@ -764,3 +764,103 @@ test.describe('prefill regressions', () => {
     assert.equal(fillMap(pX).get('emM').unitSelectVal, '1');
   });
 });
+
+// ------------------------------------------------------------------------------------------------
+// 5. New solver modes: prefill plan -> card solver (run in a vm with stub inputs) -> python3-verified numbers
+// ------------------------------------------------------------------------------------------------
+test.describe('new solver modes (prefill + solver)', () => {
+  const vm = require('node:vm');
+  const path = require('node:path');
+  // Load core helpers + module files with a stub DOM of plain {value} inputs; returns the output box text.
+  function runCard(files, values, call, outId) {
+    const els = {};
+    const get = id => {
+      if (!els[id]) {
+        if (id !== 'globalG' && id !== outId && !(id in values)) return null;
+        const v = id === 'globalG' ? '9.82' : (values[id] ?? '');
+        els[id] = { id, value: String(v), checked: v === true, style: {}, className: '', innerHTML: '', placeholder: '', classList: { add() {}, remove() {} }, dispatchEvent() {} };
+      }
+      return els[id];
+    };
+    const ctx = vm.createContext({ document: { getElementById: get, querySelector: () => null, querySelectorAll: () => [] }, console });
+    for (const f of ['src/js/core/01-constants-helpers.js', ...files]) {
+      vm.runInContext(fs.readFileSync(path.join(L.ROOT, f), 'utf8'), ctx, { filename: f });
+    }
+    vm.runInContext(call, ctx);
+    const out = els[outId];
+    return { cls: out.className, text: out.innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ') };
+  }
+  // Inputs the card would hold after applyPrefill: defaults, then selects, clears, fills (+ unit selects)
+  function afterPlan(plan, defaults) {
+    const v = { ...defaults };
+    for (const s of plan.selects) v[s.id] = s.value;
+    for (const id of plan.clearIds) v[id] = '';
+    for (const f of plan.fills) { v[f.id] = f.value; if (f.unitSelectId && f.unitSelectVal !== null) v[f.unitSelectId] = f.unitSelectVal; }
+    return v;
+  }
+  const num = (text, label) => {
+    const i = text.indexOf(label);
+    assert.ok(i >= 0, `missing "${label}" in: ${text}`);
+    return Number(text.slice(i + label.length).match(/-?\d+(?:\.\d+)?(?:e[-+]?\d+)?/)[0]);
+  };
+  const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: got ${a}, want ${b} ± ${tol}`);
+
+  const EQ_DEFAULTS = { eqMode: 'beam', eqL: '4', eqMb: '20', eqXa: '0', eqXb: '4', eqLoadUnit: 'N', eqLoads: '500, 1.0', eqTh: '60', eqMp: '0', eqDp: '2', eqMuw: '0', eqMuf: '',
+    eqHd: '', eqHth: '35', eqHm: '40', eqHx: '2.2', eqHb: '' };
+  const solveEq = v => runCard(['src/js/modules/06-rotation.js'], v, 'calcStaticEq()', 'eqOut');
+
+  test('hinged beam (EN): cable to the free end at 35° to the beam -> T = 707.65 N, H = (579.68, 222.59) N', () => {
+    // python3: T = 9.82*(24*1.5 + 40*2.2)/(3*sin 35°) = 707.653; Hx = T cos35 = 579.676; Hy = 64*9.82 - T sin35 = 222.587; |H| = 620.94 at 21.006°
+    const q = String.raw`A uniform horizontal beam of mass $M = 24\ \mathrm{kg}$ and length $L = 3.0\ \mathrm{m}$ is attached to a vertical wall by a frictionless hinge at its left end. The beam is held horizontal by a light cable attached to its right (free) end; the cable runs up to a point on the wall and makes an angle of $35^\circ$ with the beam. A load of mass $m = 40\ \mathrm{kg}$ hangs from the beam at a distance $2.2\ \mathrm{m}$ from the hinge. The system is in static equilibrium. What is the tension in the cable?`;
+    const plan = QRP.planPrefill(q, BY_KEY.get('eqOut'));
+    const fm = fillMap(plan);
+    assert.equal(selMap(plan).get('eqMode'), 'hinge');
+    assert.deepEqual(['eqL', 'eqMb', 'eqHd', 'eqHth', 'eqHm', 'eqHx'].map(id => fm.get(id)?.numValue), [3, 24, 3, 35, 40, 2.2]);
+    assert.equal(fm.get('eqHd').note, 'free end = L');
+    const out = solveEq(afterPlan(plan, EQ_DEFAULTS));
+    assert.equal(out.cls, 'out-box ok');
+    near(num(out.text, '}$ '), 707.65, 0.01, 'T');
+    near(num(out.text, '(+ = away from wall) '), 579.68, 0.01, 'Hx');
+    near(num(out.text, '(+ = up) '), 222.59, 0.01, 'Hy');
+    near(num(out.text, '/ direction '), 620.94, 0.01, '|H|');
+    near(num(out.text, 'N at '), 21.01, 0.01, 'H angle');
+  });
+
+  test('hinged beam (DA): wire 3,0 m fra hængslet, last i yderste ende -> T = 1324.0 N, H_y = -65.47 N', () => {
+    // python3: T = 9.82*(30*2 + 50*4)/(3*sin 40°) = 1324.025; Hx = 1014.262; Hy = 80*9.82 - T sin40 = -65.467
+    const q = 'En homogen bjælke med længden 4,0 m og massen 30 kg er fastgjort til en væg med et hængsel. En wire er fastgjort til bjælken 3,0 m fra hængslet og danner en vinkel på 40° med bjælken. En last på 50 kg hænger i bjælkens yderste ende. Bestem snorkraften.';
+    const ranked = QR.makeFieldRouter(L.makeDocs(CARDS, QR.PROFILES))(q);
+    assert.equal(ranked[0].key, 'eqOut');
+    const plan = QRP.planPrefill(q, BY_KEY.get('eqOut'));
+    const fm = fillMap(plan);
+    assert.equal(selMap(plan).get('eqMode'), 'hinge');
+    assert.deepEqual(['eqL', 'eqMb', 'eqHd', 'eqHth', 'eqHm', 'eqHx'].map(id => fm.get(id)?.numValue), [4, 30, 3, 40, 50, 4]);
+    const out = solveEq(afterPlan(plan, EQ_DEFAULTS));
+    near(num(out.text, '}$ '), 1324.02, 0.05, 'T');
+    near(num(out.text, '(+ = away from wall) '), 1014.26, 0.05, 'Hx');
+    near(num(out.text, '(+ = up) '), -65.467, 0.01, 'Hy');
+    assert.match(out.text, /hinge pulls the beam down/);
+  });
+
+  test('hinged beam tilted 20° with the cable angle to the boom -> T = 361.38 N; guards for θ and d', () => {
+    // python3 (geometric check via law of sines): T = 361.380, Hx = 312.965, Hy = 310.310
+    const q = 'A 4.0 m long uniform boom of mass 30 kg is hinged at a wall and makes an angle of 20° above the horizontal. A cable attached 4.0 m from the hinge makes an angle of 50° with the boom. A 20 kg crate hangs 3.0 m from the hinge.';
+    const plan = QRP.planPrefill(q, BY_KEY.get('eqOut'));
+    const fm = fillMap(plan);
+    assert.deepEqual(['eqL', 'eqMb', 'eqHd', 'eqHth', 'eqHm', 'eqHx', 'eqHb'].map(id => fm.get(id)?.numValue), [4, 30, 4, 50, 20, 3, 20]);
+    const out = solveEq(afterPlan(plan, EQ_DEFAULTS));
+    near(num(out.text, '}$ '), 361.38, 0.01, 'T');
+    near(num(out.text, '(+ = away from wall) '), 312.96, 0.01, 'Hx');
+    near(num(out.text, '(+ = up) '), 310.31, 0.01, 'Hy');
+
+    const base = { ...EQ_DEFAULTS, eqMode: 'hinge', eqL: '3', eqMb: '24' };
+    assert.equal(solveEq({ ...base, eqHth: '0' }).cls, 'out-box err');
+    assert.equal(solveEq({ ...base, eqHd: '3.5' }).cls, 'out-box err');
+    assert.equal(solveEq({ ...base, eqHx: '-1' }).cls, 'out-box err');
+    assert.equal(solveEq({ ...base, eqMb: '0', eqHm: '0' }).cls, 'out-box err');
+    // Ladder questions keep the ladder mode and never fill hinge inputs
+    const pl = QRP.planPrefill('A uniform ladder of length 5 m and mass 20 kg leans against a frictionless wall at 60° with the floor.', BY_KEY.get('eqOut'));
+    assert.equal(selMap(pl).get('eqMode'), 'ladder');
+    assert.equal(pl.fills.some(f => f.id.startsWith('eqH')), false);
+  });
+});

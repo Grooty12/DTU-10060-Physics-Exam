@@ -887,6 +887,86 @@ const QRPrefill = (() => {
   ]);
   const KEEP_DEFAULT_IDS = new Set(['suvX0', 'enY2', 'enX1', 'enX2', 'enI', 'enW1', 'enW2', 'enWother', 'tpN', 'tpP1']);
 
+  // ---- Hinged beam + angled cable (eqOut hinge mode) ----
+  const EQ_HINGE_IDS = ['eqHd', 'eqHth', 'eqHm', 'eqHx', 'eqHb'];
+  const EQ_BEAM_LADDER_IDS = ['eqXa', 'eqXb', 'eqLoadUnit', 'eqLoads', 'eqTh', 'eqMp', 'eqDp', 'eqMuw', 'eqMuf'];
+  const HB_CABLE = String.raw`\b(?:cables?|wires?|ropes?|strings?|cords?|kabel(?:et)?|kablet|wiren|snor(?:en)?|tov(?:et)?|reb(?:et)?)\b`;
+  const HB_LOAD = String.raw`\b(?:loads?|signs?|lamps?|box(?:es)?|crates?|blocks?|weights?|bucket|person|man|woman|child|worker|painter|last(?:en)?|lod(?:det)?|skilt(?:et)?|lampen?|kassen?|klods(?:en)?|byrden?|spand(?:en)?|hangs?|hanging|suspended|hænger|ophængt)\b`;
+  const HB_BEAM = String.raw`\b(?:beam|rod|bar|boom|plank|strut|bjælke\w*|bom(?:men)?|stang(?:en)?|planken?)\b`;
+
+  function isHingeBeamText(low) {
+    return /\b(?:hinged?|hinges|hængsel\w*|hængslet)\b/.test(low) && new RegExp(HB_CABLE).test(low) && !/\b(?:ladder|stige)\b/.test(low);
+  }
+
+  // Assign each quantity to the object its sentence talks about: beam (L, m_beam), cable (d, θ) or load (m, x).
+  function planHingeBeam(rawQuestion, quantities) {
+    const s = prepStem(rawQuestion), low = s.toLowerCase();
+    const bounds = [0];
+    for (const m of low.matchAll(/[.!?](?=\s+[a-zæøå0-9(]|\s*$)|;/g)) {
+      // Decimal points never end a sentence ("3.0 m"); a period only does when a space follows
+      if (m[0] === '.' && /\d/.test(low[m.index + 1] || '')) continue;
+      bounds.push(m.index + 1);
+    }
+    bounds.push(low.length);
+    const sentOf = pos => { for (let i = 0; i < bounds.length - 1; i++) if (pos >= bounds[i] && pos < bounds[i + 1]) return [bounds[i], bounds[i + 1]]; return [0, low.length]; };
+    const SETS = { beam: HB_BEAM, cable: HB_CABLE, load: HB_LOAD };
+    const nearest = (start, end, names) => {
+      const [a, b] = sentOf(start);
+      let best = null, bestD = Infinity;
+      for (const n of names) {
+        for (const m of low.slice(a, b).matchAll(new RegExp(SETS[n], 'g'))) {
+          const ms = a + m.index, me = ms + m[0].length;
+          const dist = me <= start ? start - me : (ms >= end && ms - end <= 30 ? ms - end + 3 : Infinity);
+          if (dist < bestD) { bestD = dist; best = n; }
+        }
+      }
+      return best;
+    };
+    const out = {};
+    const take = (key, q, val, note = '') => { if (!(key in out)) out[key] = { val, rawText: q ? q.rawText : note, note }; };
+    const masses = [], poss = [];
+    for (const q of quantities) {
+      if (q.implicit) continue;
+      const end = q.pos + q.rawText.length;
+      const before = low.slice(Math.max(0, q.pos - 26), q.pos), after = low.slice(end, end + 40);
+      if (q.dim === 'mass') {
+        const kw = nearest(q.pos, end, ['beam', 'load']);
+        if (kw === 'beam') take('mb', q, q.siVal); else if (kw === 'load') take('m', q, q.siVal); else masses.push(q);
+      } else if (q.dim === 'pos') {
+        const isLen = q.rawSymbol === 'L' || /\b(?:length|længde\w*)\b[^.]{0,8}$/.test(before) ||
+          /^\s*(?:long|lang)\b/.test(after) || new RegExp(String.raw`^\s*(?:-\s*)?(?:(?:long|lang|uniform|homogen|horizontal|vandret)\s+)*` + HB_BEAM.slice(2)).test(after);
+        if (isLen && !('L' in out)) { take('L', q, q.siVal); continue; }
+        const kw = nearest(q.pos, end, ['cable', 'load']);
+        if (kw === 'cable') take('d', q, q.siVal); else if (kw === 'load') take('x', q, q.siVal); else poss.push(q);
+      } else if (q.dim === 'angle') {
+        const kw = nearest(q.pos, end, ['beam', 'cable']);
+        const ref = /^[^.;]{0,30}?\b(?:horizontal|vandret\w*)/.test(after) ? 'h' : /^[^.;]{0,30}?\b(?:wall|vertical|væg\w*|lodret\w*)/.test(after) ? 'v' : 'beam';
+        if (kw === 'beam' && ref === 'h' && !('beta' in out)) take('beta', q, q.siVal);
+        else if (!('th' in out)) out.th = { val: q.siVal, rawText: q.rawText, note: '', ref };
+      }
+    }
+    // Unlabelled leftovers in reading order: beam mass before load mass, load position before cable distance
+    for (const q of masses) { if (!('mb' in out)) take('mb', q, q.siVal); else take('m', q, q.siVal); }
+    for (const q of poss) { if (!('L' in out)) take('L', q, q.siVal); else if (!('x' in out)) take('x', q, q.siVal); else take('d', q, q.siVal); }
+    if (!('mb' in out) && new RegExp(String.raw`\b(?:light|massless|weightless|masseløs|vægtløs|let)\s+(?:\w+\s+)?` + HB_BEAM.slice(2)).test(low)) take('mb', null, 0, 'light beam (0)');
+    // "attached to its right (free) end" / "i den frie ende" / "yderste ende": the owner's distance is L
+    if ('L' in out) {
+      const END_RE = /\b(?:(?:free|far|outer|right|other|opposite)\s+(?:\(\s*free\s*\)\s+)?end|(?:its|the)\s+end|end\s+of\s+the\s+\w+|frie\s+ende|yderste\s+ende|enden|endepunkt\w*)\b/g;
+      for (const m of low.matchAll(END_RE)) {
+        const kw = nearest(m.index, m.index + m[0].length, ['cable', 'load']);
+        if (kw === 'cable') take('d', null, out.L.val, 'free end = L');
+        else if (kw === 'load') take('x', null, out.L.val, 'end = L');
+      }
+    }
+    // Cable angle measured from the horizontal or the wall -> angle to the beam
+    if (out.th) {
+      const beta = out.beta ? out.beta.val : 0;
+      if (out.th.ref === 'h') { out.th.val = out.th.val + beta; out.th.note = 'θ_h + β'; }
+      else if (out.th.ref === 'v') { out.th.val = 90 - out.th.val + beta; out.th.note = '90° − φ_wall + β'; }
+    }
+    return out;
+  }
+
   // Plan <select> switches from question keywords (gas atomicity, thermo process, pulley, drag, incline, Faraday, EM, units)
   function planSelects(rawQuestion, classifiedFields, quantities) {
     const low = prepStem(rawQuestion).toLowerCase();
@@ -979,8 +1059,16 @@ const QRPrefill = (() => {
         else if (/\b(?:reservoir|isothermal\s+reservoir)\b/.test(low) && optVals.has('iso')) selects.push({ id: 'entMode', value: 'iso', label: 'Isothermal Reservoir' });
         else if (quantities.some(q => q.dim === 'specheat') && optVals.has('heat')) selects.push({ id: 'entMode', value: 'heat', label: 'Solid/Liquid Heating' });
       }
-      if (f.id === 'eqMode' && /\b(?:ladder|stige)\b/.test(low) && optVals.has('ladder')) {
-        selects.push({ id: 'eqMode', value: 'ladder', label: 'Leaning Ladder' });
+      if (f.id === 'eqMode') {
+        if (optVals.has('hinge') && isHingeBeamText(low)) {
+          selects.push({ id: 'eqMode', value: 'hinge', label: 'Hinged Beam + Angled Cable' });
+          EQ_BEAM_LADDER_IDS.forEach(id => hiddenIds.add(id));
+        } else {
+          EQ_HINGE_IDS.forEach(id => hiddenIds.add(id));
+          if (/\b(?:ladder|stige)\b/.test(low) && optVals.has('ladder')) {
+            selects.push({ id: 'eqMode', value: 'ladder', label: 'Leaning Ladder' });
+          }
+        }
       }
 
       // Speed unit selector on enOut (enVu)
@@ -1595,6 +1683,20 @@ const QRPrefill = (() => {
       });
     }
 
+    // Hinged beam: replace the generic pairing with the sentence-by-object assignment
+    if (card.key === 'eqOut' && selects.some(sl => sl.id === 'eqMode' && sl.value === 'hinge')) {
+      const hb = planHingeBeam(rawQuestion, quantities);
+      const MAP = [['L', 'eqL', 'Length L', 'm', 'pos'], ['mb', 'eqMb', 'Beam mass', 'kg', 'mass'], ['d', 'eqHd', 'Cable at d', 'm', 'pos'],
+        ['th', 'eqHth', 'Cable angle θ', '°', 'angle'], ['m', 'eqHm', 'Load mass', 'kg', 'mass'], ['x', 'eqHx', 'Load at x', 'm', 'pos'], ['beta', 'eqHb', 'Beam angle β', '°', 'angle']];
+      const ids = new Set(MAP.map(r => r[1]));
+      for (let i = fills.length - 1; i >= 0; i--) if (ids.has(fills[i].id)) fills.splice(i, 1);
+      for (const [key, id, label, unit, dim] of MAP) {
+        if (!hb[key]) continue;
+        const valStr = cleanNum(hb[key].val);
+        fills.push({ id, label, value: valStr, numValue: Number(valStr), unit, unitSelectId: null, unitSelectVal: null, dim, rawText: hb[key].rawText, implicit: !!hb[key].note && !hb[key].rawText, note: hb[key].note, isOptExtra: id === 'eqHd' || id === 'eqHb' });
+      }
+    }
+
     // Calorimetry smart defaults: heater (not freezer/fridge/COP) -> COP = 1; boil -> T_final = 100 °C; freeze -> T_final = 0 °C
     if (card.key === 'calOut' && fills.length > 0) {
       const filledIdSet = new Set(fills.map(x => x.id));
@@ -1705,6 +1807,10 @@ const QRPrefill = (() => {
       : [];
     if (card.key === 'incOut' && filledIds.has('incTargetA') && !filledIds.has('incF')) clearIds.push('incF');
     if (card.key === 'wrOut' && filledIds.has('wrRtarget') && !filledIds.has('wrDT')) clearIds.push('wrDT');
+    // Hinged beam: demo cable angle and load must not stand in for values the question never gave
+    if (card.key === 'eqOut' && selects.some(sl => sl.id === 'eqMode' && sl.value === 'hinge')) {
+      for (const id of ['eqHth', 'eqHm', 'eqHx']) if (!filledIds.has(id) && !clearIds.includes(id)) clearIds.push(id);
+    }
     // Ratio-only adiabatic: demo n and p1 would print a work and pressure for a gas the question never gave
     if (card.key === 'tpOut' && selects.some(sl => sl.id === 'tpType' && sl.value === 'adiab_ratio')) {
       for (const id of ['tpN', 'tpP1']) if (!filledIds.has(id) && !clearIds.includes(id)) clearIds.push(id);
