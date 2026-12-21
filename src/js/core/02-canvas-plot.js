@@ -2,14 +2,14 @@
 function getCanvasColors() {
   const cs = getComputedStyle(document.documentElement);
   return {
-    bg: cs.getPropertyValue('--canvas-bg').trim() || '#ffffff',
-    grid: cs.getPropertyValue('--canvas-grid').trim() || '#e2e8f0',
-    axis: cs.getPropertyValue('--canvas-axis').trim() || '#475569',
-    ink: cs.getPropertyValue('--ink').trim() || '#0f172a',
-    accent: cs.getPropertyValue('--accent').trim() || '#1d4ed8',
-    ok: cs.getPropertyValue('--ok').trim() || '#047857',
-    warn: cs.getPropertyValue('--warn').trim() || '#b45309',
-    err: cs.getPropertyValue('--err').trim() || '#b91c1c'
+    bg: cs.getPropertyValue('--canvas-bg').trim() || '#eff1f5',
+    grid: cs.getPropertyValue('--canvas-grid').trim() || '#ccd0da',
+    axis: cs.getPropertyValue('--canvas-axis').trim() || '#6c6f85',
+    ink: cs.getPropertyValue('--ink').trim() || '#4c4f69',
+    accent: cs.getPropertyValue('--accent').trim() || '#1e66f5',
+    ok: cs.getPropertyValue('--ok').trim() || '#40a02b',
+    warn: cs.getPropertyValue('--warn').trim() || '#df8e1d',
+    err: cs.getPropertyValue('--err').trim() || '#d20f39'
   };
 }
 
@@ -149,4 +149,3 @@ function drawPlot(canvasId, series, opts = {}) {
     }
   }
 }
-
