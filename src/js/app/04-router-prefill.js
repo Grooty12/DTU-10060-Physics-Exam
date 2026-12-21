@@ -264,6 +264,7 @@ const QRPrefill = (() => {
     [String.raw`ns\b(?!\s*\/)`, 'time', v => v * 1e-9, 'ns', ''],
     [String.raw`(?:min(?:utes?|utter)?)\b`, 'time', v => v * 60, 'min', 'i'],
     [String.raw`(?:hours?|timer)\b`, 'time', v => v * 3600, 'h', 'i'],
+    [String.raw`h\b(?!\s*[\/^])`, 'time', v => v * 3600, 'h', ''],
     [String.raw`(?:days?|døgn|doegn)\b`, 'time', v => v * 86400, 'day', 'i'],
     [String.raw`(?:years?|yr|år)\b`, 'time', v => v * 31557600, 'yr', 'i'],
     [String.raw`(?:s|sec(?:onds?)?|sek(?:under)?)\b(?!\s*[\/^])`, 'time', v => v, 's', ''],
