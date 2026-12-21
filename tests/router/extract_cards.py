@@ -228,12 +228,47 @@ def build(root: El) -> list[dict]:
                 ui_parts += [txt(x) for x in q_all(e, lambda d: d.tag in ("option", "button"))]
                 for fl in q_all(e, has_class("field")):
                     units = [txt(x) for x in q_all(fl, has_class("unit"))]
-                    units += [txt(o) for row in q_all(fl, has_class("input-unit-row"))
-                              for sel in q_all(row, lambda d: d.tag == "select")
-                              for o in q_all(sel, lambda d: d.tag == "option")]
+                    unit_sel_id = None
+                    unit_opts = []
+                    for row in q_all(fl, has_class("input-unit-row")):
+                        for sel in q_all(row, lambda d: d.tag == "select"):
+                            if unit_sel_id is None:
+                                unit_sel_id = sel.attrs.get("id")
+                            for o in q_all(sel, lambda d: d.tag == "option"):
+                                t_opt = txt(o)
+                                units.append(t_opt)
+                                unit_opts.append({"value": o.attrs.get("value", t_opt), "label": t_opt})
                     ph = " ".join(x.attrs.get("placeholder", "") for x in
                                   q_all(fl, lambda d: d.tag == "input" and "placeholder" in d.attrs))
-                    fields.append({"label": txt(q_one(fl, lambda d: d.tag == "label")), "units": units, "ph": ph})
+                    inp = q_one(fl, lambda d: d.tag == "input" and d.attrs.get("type", "text") != "checkbox")
+                    sel_only = None if inp is not None else q_one(fl, lambda d: d.tag == "select")
+                    ta = None if (inp is not None or sel_only is not None) else q_one(fl, lambda d: d.tag == "textarea")
+                    ctrl = inp or sel_only or ta
+                    ctrl_id = ctrl.attrs.get("id") if ctrl is not None else None
+                    ctrl_type = (
+                        inp.attrs.get("type", "text") if inp is not None
+                        else ("select" if sel_only is not None else ("textarea" if ta is not None else None))
+                    )
+                    sel_opts = (
+                        [{"value": o.attrs.get("value", txt(o)), "label": txt(o)}
+                         for o in q_all(sel_only, lambda d: d.tag == "option")]
+                        if sel_only is not None else []
+                    )
+                    st = fl.attrs.get("style", "")
+                    hidden = "display:none" in st.replace(" ", "").lower()
+                    default_val = inp.attrs.get("value") if (inp is not None and "value" in inp.attrs) else None
+                    fields.append({
+                        "id": ctrl_id,
+                        "type": ctrl_type,
+                        "label": txt(q_one(fl, lambda d: d.tag == "label")),
+                        "units": units,
+                        "unitSelectId": unit_sel_id,
+                        "unitOptions": unit_opts,
+                        "selectOptions": sel_opts,
+                        "ph": ph,
+                        "hidden": hidden,
+                        "defaultVal": default_val,
+                    })
             docs.append({
                 "key": s["out"].attrs["id"],
                 "cardKey": secs[0]["out"].attrs["id"],
