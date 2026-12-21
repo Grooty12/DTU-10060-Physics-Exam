@@ -1603,7 +1603,8 @@ const QRPrefill = (() => {
     const checks = [];
     if (card.key === 'engOut') {
       const isCarnot = /\b(?:carnot|reversible|reversibel|ideal\s+(?:heat\s+engine|refrigerator|heat\s+pump)|max(?:imum)?\s+(?:possible\s+)?efficiency)\b/i.test(rawQuestion);
-      checks.push({ id: 'engCarnot', checked: isCarnot, label: 'Carnot' });
+      // Only ever tick the box: an unticked plan would undo a box the user set
+      if (isCarnot) checks.push({ id: 'engCarnot', checked: true, label: 'Carnot' });
     }
 
     // Count denominator Y ("Fills X of Y vars"):
@@ -1658,7 +1659,10 @@ const QRPrefill = (() => {
     }
     for (const chk of (plan.checks || [])) {
       const el = document.getElementById(chk.id);
-      if (el && el.type === 'checkbox') el.checked = !!chk.checked;
+      if (el && el.type === 'checkbox') {
+        el.checked = !!chk.checked;
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }
     }
 
     // 2. Clear stale demo/optional defaults
