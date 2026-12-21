@@ -53,7 +53,8 @@ const QRPrefill = (() => {
     s = s.replace(/\^\s*\{?\s*\\circ\s*\}?/g, '°').replace(/\\circ\b/g, '°').replace(/\\(?:degree|textdegree)\b/g, '°');
     s = s.replace(/\\pm\b|\\mp\b/g, ' ± ');
     s = s.replace(/\\(?:text|mathrm|mathbf|boldsymbol|vec|hat|operatorname)\s*\{([^}]*)\}/g, ' $1 ');
-    s = s.replace(/\\(?:times|cdot)\b/g, ' * ');
+    // No \b after the command: "\times10^{24}" has no word boundary between "s" and "1"
+    s = s.replace(/\\(?:times|cdot)(?![A-Za-z])/g, ' * ');
     s = s.replace(/\\(?:quad|qquad|left|right|,|;|!)/g, ' ');
     s = s.replace(/\\mu\b/g, 'μ').replace(/\\Omega\b/g, 'Ω').replace(/\\theta\b/g, 'θ')
          .replace(/\\phi\b/g, 'φ').replace(/\\omega\b/g, 'ω').replace(/\\alpha\b/g, 'α')
