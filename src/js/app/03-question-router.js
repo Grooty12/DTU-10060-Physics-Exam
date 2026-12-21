@@ -1,11 +1,260 @@
 // ---------- QUESTION ROUTER: paste a whole exam question → most useful solver(s) ----------
 // 100% offline, 100% deterministic & algorithmic (zero ML). Pure scoring core (QR) + DOM glue (QRUI).
-// The core has no DOM access so it can be evaluated in Node (module.exports guard at the bottom).
+// The core has no DOM access, so Node can load it (module.exports guard right after QR).
+
+// ---- Solver structural metadata: kind ('calc'|'diag'|'both'), output dimensions, direction capability ----
+const QR_META = {
+  ucOut: { kind: 'calc', outDims: ['any'] },
+  suvOut: { kind: 'calc', outDims: ['vel', 'accel', 'pos', 'time', 'force'] },
+  graphOut: { kind: 'both', outDims: ['pos', 'vel', 'accel'] },
+  meetOut: { kind: 'calc', outDims: ['time', 'pos', 'vel'] },
+  projOut: { kind: 'calc', outDims: ['pos', 'vel', 'time', 'angle'] },
+  projFamOut: { kind: 'both', outDims: ['pos', 'vel', 'angle'] },
+  ipOut: { kind: 'calc', outDims: ['vel', 'angle', 'pos', 'time'] },
+  circOut: { kind: 'calc', outDims: ['pos', 'vel', 'accel', 'time'] },
+  relOut: { kind: 'calc', outDims: ['vel', 'angle', 'time'] },
+  rvOut: { kind: 'calc', outDims: ['vel', 'angle', 'time', 'ratio'] },
+  v3Out: { kind: 'calc', outDims: ['angle', 'torque', 'any'] },
+  errOut: { kind: 'calc', outDims: ['uncert', 'ratio'] },
+  multiInstOut: { kind: 'both', outDims: ['uncert'] },
+  fitOut: { kind: 'calc', outDims: ['uncert', 'ratio', 'any'] },
+  statOut: { kind: 'calc', outDims: ['uncert'] },
+  cmpOut: { kind: 'both', outDims: ['uncert'] },
+  dimCheckOut: { kind: 'both', outDims: ['any'] },
+  dimScaleOut: { kind: 'both', outDims: ['any'] },
+  incOut: { kind: 'calc', outDims: ['force', 'accel', 'ratio'] },
+  pulOut: { kind: 'calc', outDims: ['force', 'accel', 'time'] },
+  stkOut: { kind: 'both', outDims: ['force', 'accel'] },
+  mpOut: { kind: 'calc', outDims: ['force', 'accel', 'ratio'] },
+  drgOut: { kind: 'calc', outDims: ['vel', 'force', 'accel'] },
+  conOut: { kind: 'calc', outDims: ['vel', 'angle', 'force', 'time'] },
+  bnkOut: { kind: 'calc', outDims: ['vel', 'angle', 'pos', 'ratio'] },
+  sprOut: { kind: 'calc', outDims: ['force', 'pos', 'energy'] },
+  odeOut: { kind: 'both', outDims: ['pos', 'vel', 'time'] },
+  oscOut: { kind: 'calc', outDims: ['time', 'vel', 'accel'] },
+  ppOut: { kind: 'calc', outDims: ['time', 'moi', 'pos'] },
+  dpOut: { kind: 'calc', outDims: ['pos', 'vel', 'time'] },
+  enOut: { kind: 'calc', outDims: ['energy', 'vel', 'pos', 'temp'] },
+  colOut: { kind: 'calc', outDims: ['vel', 'energy', 'ratio'] },
+  blkOut: { kind: 'calc', outDims: ['vel', 'energy'] },
+  ljOut: { kind: 'both', outDims: ['energy', 'pos', 'force'] },
+  plOut: { kind: 'calc', outDims: ['force', 'vel', 'pos', 'angle'] },
+  srOut: { kind: 'calc', outDims: ['vel', 'energy', 'ratio'] },
+  bpOut: { kind: 'calc', outDims: ['vel', 'pos', 'angle', 'energy'] },
+  impOut: { kind: 'calc', outDims: ['force', 'vel', 'time'] },
+  wpOut: { kind: 'calc', outDims: ['energy', 'power', 'force', 'vel'] },
+  pwOut: { kind: 'both', outDims: ['energy', 'force', 'pos'] },
+  moiOut: { kind: 'calc', outDims: ['moi'] },
+  rollOut: { kind: 'both', outDims: ['accel', 'vel', 'energy'] },
+  angConsOut: { kind: 'calc', outDims: ['vel', 'moi', 'ratio', 'energy'] },
+  angPartsOut: { kind: 'both', outDims: ['moi', 'vel'] },
+  fwOut: { kind: 'calc', outDims: ['energy', 'vel', 'stress', 'pos'] },
+  hrOut: { kind: 'calc', outDims: ['accel', 'vel', 'force'] },
+  wsOut: { kind: 'calc', outDims: ['stress', 'pos', 'force', 'vel'] },
+  rsOut: { kind: 'calc', outDims: ['vel', 'accel', 'torque', 'energy', 'power', 'time'] },
+  comOut: { kind: 'calc', outDims: ['pos'] },
+  rcOut: { kind: 'calc', outDims: ['vel', 'moi', 'pos', 'angle', 'energy'] },
+  eqOut: { kind: 'calc', outDims: ['force', 'torque', 'angle', 'ratio'] },
+  spOut: { kind: 'calc', outDims: ['accel', 'force', 'angle'] },
+  igOut: { kind: 'calc', outDims: ['press', 'vol', 'temp', 'mol'] },
+  cgOut: { kind: 'calc', outDims: ['press', 'vol', 'temp'] },
+  ktOut: { kind: 'both', outDims: ['vel', 'energy', 'temp'] },
+  tgOut: { kind: 'both', outDims: ['vel', 'press', 'energy', 'ratio'] },
+  vdwOut: { kind: 'calc', outDims: ['press', 'temp'] },
+  calOut: { kind: 'calc', outDims: ['heat', 'energy', 'temp', 'time', 'power'] },
+  gcOut: { kind: 'calc', outDims: ['heat', 'energy', 'temp', 'mass'] },
+  mixOut: { kind: 'calc', outDims: ['temp', 'heat', 'entropy'] },
+  mfpOut: { kind: 'calc', outDims: ['pos', 'time', 'vel'] },
+  expOut: { kind: 'calc', outDims: ['pos', 'vol', 'temp'] },
+  htOut: { kind: 'calc', outDims: ['power', 'heat', 'pos', 'temp'] },
+  pvbOut: { kind: 'both', outDims: ['energy', 'heat', 'press', 'vol', 'temp', 'entropy'] },
+  tpOut: { kind: 'calc', outDims: ['energy', 'heat', 'temp', 'press', 'vol', 'entropy'] },
+  cycOut: { kind: 'both', outDims: ['energy', 'heat', 'temp', 'entropy', 'eff'] },
+  engOut: { kind: 'calc', outDims: ['eff', 'energy', 'heat', 'power', 'temp'] },
+  ocOut: { kind: 'calc', outDims: ['eff', 'temp', 'energy', 'ratio'] },
+  casOut: { kind: 'calc', outDims: ['eff', 'energy', 'heat'] },
+  entOut: { kind: 'calc', outDims: ['entropy', 'heat', 'energy', 'temp'] },
+  grOut: { kind: 'calc', outDims: ['vel', 'pos', 'time', 'accel', 'force'] },
+  ellOut: { kind: 'calc', outDims: ['vel', 'pos', 'time'] },
+  oiOut: { kind: 'calc', outDims: ['pos', 'vel', 'time', 'mass', 'accel'] },
+  geOut: { kind: 'calc', outDims: ['pos', 'vel', 'energy'] },
+  chgOut: { kind: 'calc', outDims: ['force', 'efield', 'energy'], dir: true },
+  edOut: { kind: 'calc', outDims: ['efield', 'pos'] },
+  efOut: { kind: 'calc', outDims: ['pos', 'vel', 'time', 'accel', 'efield'] },
+  emOut: { kind: 'calc', outDims: ['pos', 'vel', 'time', 'accel', 'efield'] },
+  cpOut: { kind: 'calc', outDims: ['force', 'vel', 'angle'] },
+  dpDipOut: { kind: 'calc', outDims: ['torque', 'energy', 'efield'] },
+  rrOut: { kind: 'calc', outDims: ['resist', 'ratio'] },
+  wrOut: { kind: 'calc', outDims: ['resist', 'temp', 'vel', 'current'] },
+  ohmOut: { kind: 'calc', outDims: ['efield', 'current', 'resist', 'power'] },
+  pceOut: { kind: 'calc', outDims: ['efield', 'current', 'energy', 'power'] },
+  resNetOut: { kind: 'calc', outDims: ['resist', 'current', 'power'] },
+  hvOut: { kind: 'calc', outDims: ['power', 'current', 'resist', 'ratio'] },
+  mnOut: { kind: 'calc', outDims: ['ratio', 'any'] },
+  ew1Out: { kind: 'calc', outDims: ['pos', 'charge', 'energy'] },
+  rhrOut: { kind: 'both', outDims: ['force', 'bfield'], dir: true },
+  vsOut: { kind: 'calc', outDims: ['bfield', 'vel', 'pos', 'time', 'efield'] },
+  bfOut: { kind: 'calc', outDims: ['bfield', 'current', 'force', 'pos'] },
+  lenzOut: { kind: 'both', outDims: ['efield', 'current'], dir: true },
+  farOut: { kind: 'calc', outDims: ['efield', 'current', 'power', 'force'] },
+  sqWOut: { kind: 'both', outDims: ['bfield', 'current'], dir: true },
+  lwOut: { kind: 'calc', outDims: ['force', 'bfield'] },
+  mbOut: { kind: 'calc', outDims: ['current', 'bfield', 'force', 'mass'] },
+  ilOut: { kind: 'both', outDims: ['force', 'accel', 'efield'], dir: true },
+  mfOut: { kind: 'calc', outDims: ['force', 'torque', 'energy', 'bfield', 'current'] },
+  hsOut: { kind: 'calc', outDims: ['efield', 'bfield', 'current', 'ratio'] },
+  mwOut: { kind: 'both', outDims: ['bfield'], dir: true },
+  ew3Out: { kind: 'calc', outDims: ['energy', 'vel', 'pos', 'bfield'] },
+  ew5Out: { kind: 'calc', outDims: ['bfield', 'energy', 'efield'] },
+  ew6Out: { kind: 'calc', outDims: ['efield', 'bfield'] },
+  dgElecOut: { kind: 'diag', outDims: ['efield', 'force'], dir: true },
+  dgWireOut: { kind: 'diag', outDims: ['bfield'], dir: true },
+  dgBtOut: { kind: 'diag', outDims: ['bfield'], dir: true },
+  dgBoxOut: { kind: 'both', outDims: ['pos', 'bfield'], dir: true },
+  dgAngOut: { kind: 'diag', outDims: ['moi'] },
+  dgTqOut: { kind: 'diag', outDims: ['torque', 'accel'], dir: true },
+  dgMoiOut: { kind: 'both', outDims: ['moi', 'time'] },
+  dgFbdOut: { kind: 'diag', outDims: ['force'], dir: true },
+  dgKinOut: { kind: 'diag', outDims: ['vel', 'accel', 'pos'], dir: true },
+  dgPulOut: { kind: 'diag', outDims: ['accel', 'force'] },
+  dgOrbOut: { kind: 'diag', outDims: ['vel', 'pos'] },
+  dgIndOut: { kind: 'diag', outDims: ['current', 'efield'], dir: true },
+  dgEfOut: { kind: 'diag', outDims: ['efield'], dir: true },
+  dgThOut: { kind: 'diag', outDims: ['eff', 'heat', 'energy'] },
+};
+
+// ---- Concept profiles: how exam questions that need each solver are typically worded ----
+// Literal ph_* / u_* / eq_* tokens are concept/unit/equation features; words are EN + DA.
+const QR_PROFILES = {
+  ucOut: 'convert unit conversion omregn enhed si prefix scale km/h m/s',
+  suvOut: 'ph_constacc ph_decel ph_rest ph_vertical u_velocity u_accel u_force u_mass u_length u_time distance how far stopping distance travel runway takeoff braking brake constant acceleration pushed force newton second law reaches speed hvor langt',
+  graphOut: 'ph_graph ph_vt ph_at eq_kin_fn area under curve graph velocity time acceleration time position at time distance travelled piecewise grafen arealet under kurven',
+  meetOut: 'ph_meet ph_vertical two objects meet catch up same time same height ball thrown up another dropped where do they meet moedes indhenter',
+  projOut: 'ph_projectile launch angle range maximum height point of impact thrown horizontally cliff fires shell kast skraat kast vinkel nedslag u_velocity',
+  projFamOut: 'ph_projectile multi trajectory family overlay trajectories curves match target impact dot launch angles speeds',
+  ipOut: 'ph_projectile inverse projectile target finder required launch speed angle hit target wall height range',
+  circOut: 'ph_circular centripetal acceleration rpm revolutions period radius rotor centrifuge angular speed uniform circular motion',
+  relOut: 'ph_relative relative velocity crossing wind airplane heading ground speed rain falls car window relative to observer',
+  rvOut: 'ph_relative river boat swimmer still water current downstream upstream heading angle round trip cross river flod baad medstroems modstroems',
+  v3Out: '3d vector dot product cross product angle between vectors magnitude components prikprodukt krydsprodukt',
+  errOut: 'ph_uncert eq_errprop opt_uncert uncertainty error propagation independent dependent relative percent plus minus usikkerhed fejlophobning dtu rounding',
+  multiInstOut: 'ph_instrument ph_stats instrument reference systematic random compare readings voltmeter same mass sample proeve',
+  fitOut: 'ph_fit eq_fit power law fit data points exponent log regression residual curvature np.array curve_fit svingningstid parameter k',
+  statOut: 'ph_stats mean standard deviation sdom coverage interval sample size measurement series repeated measurements middelvaerdi standardafvigelse',
+  cmpOut: 'ph_instrument eq_stdscore compare two measurements standard score std_score agree consistent discrepancy reference value significant difference sammenlign',
+  dimCheckOut: 'ph_dimension dimensional analysis check units consistent which expression has correct dimensions dimensionless units of dimensionsanalyse enhedsanalyse',
+  dimScaleOut: 'ph_dimension natural scale combine constants form a time length mass magnetic field exponents naturlige skalaer gravitational constant speed of light planck mu0',
+  incOut: 'ph_incline ph_friction ph_constvel incline slope angle horizontal force applied friction coefficient slides down up ramp hill skier static kinetic skraaplan',
+  pulOut: 'ph_elevator ph_pulley tension cable elevator cab person atwood two loads masses connected string runs over pulley released accelerate table hanging mass string tension snorkraft u_mass u_accel',
+  stkOut: 'ph_stacked ph_friction blocks on top of each other stacked three blocks top middle bottom block static kinetic friction between blocks smooth surface pull center of mass massemidtpunkt klodser ovenpaa hinanden',
+  mpOut: 'ph_pulley ph_friction ph_constvel two boxes tables movable pulley hanging mass rope symmetric friction coefficient',
+  drgOut: 'ph_drag air resistance drag terminal velocity stokes viscosity fluid luftmodstand viskositet',
+  conOut: 'ph_conical ph_circular conical pendulum rotor wall string cone angle horizontal circle rotating cylinder wall friction',
+  bnkOut: 'ph_conical ph_circular banked curve road turn highway ideal design speed zero friction banking angle radius doseret sving',
+  sprOut: 'ph_spring spring constant hooke stretched compressed vertical equilibrium two people pull spring ends series parallel springs extension elongation u_springk fjeder fjederkonstant',
+  odeOut: 'ph_ode eq_ode differential equation numerical solve_ivp euler rk4 oscillation damped equation of motion bevaegelsesligning',
+  oscOut: 'ph_oscillation spring mass damped driven harmonic oscillator frequency resonance q-factor amplitude svingning',
+  ppOut: 'ph_oscillation ph_pendulum ph_rod physical pendulum small angle small oscillations rod hangs from pivot moment of inertia mgd period svingningstid',
+  dpOut: 'ph_drag ph_projectile projectile with air drag wind trajectory landing height rk4',
+  enOut: 'ph_energy ph_incline ph_friction work energy conservation kinetic potential rotational thermal energy friction drag warming work done height speed at bottom skier ski jump wind cyclist hill raindrop warms up u_energy',
+  colOut: 'ph_collision ph_stick ph_elastic momentum conservation collision crash rear-end head-on stick together lock together docking inelastic elastic restitution impuls stoed kollision',
+  blkOut: 'ph_collision bullet passes through block penetrates perforates double block two blocks bullet speed after leaving first block embeds second block skud',
+  ljOut: 'lennard jones potential intermolecular force equilibrium distance',
+  plOut: 'ph_pendulum ph_energy pendulum string tension horizontal vertical bob initial horizontal speed loop snorkraft snoren vandret',
+  srOut: 'ph_spring ph_rest ph_recoil blocks pushed apart spring released compressed between explosion recoil decay alpha particle nucleus fusion deuterium tritium momentum zero mev u_energy',
+  bpOut: 'ph_ballistic ph_collision ph_pendulum ph_stick ballistic pendulum bullet embeds wooden block hanging string swings maximum height angle',
+  impOut: 'ph_impulse ph_collision 2d impulse momentum vector baseball bat rebounds average force contact time delta p',
+  wpOut: 'ph_energy mechanical power work done force velocity angle cosine watt fv cos',
+  pwOut: 'ph_energy potential energy curve u(x) force derivative negative gradient work integral variable force f(x) equilibrium stability',
+  moiOut: 'ph_rod ph_rigid moment of inertia composite parallel axis hole disk thin rod bar stick homogeneous about axis inertimoment',
+  rollOut: 'ph_rolling ph_incline rolling without slipping race sphere cylinder hoop ring incline which reaches bottom first rolls ruller',
+  angConsOut: 'ph_angmom ph_rigid ph_rod angular momentum conservation disc dropped onto rotating disc common angular velocity spins skater omega',
+  angPartsOut: 'ph_angmom angular momentum particles about origin r x p',
+  fwOut: 'ph_rigid ph_stress flywheel energy storage volumetric energy density maximum rotation speed rpm material stress svinghjul',
+  hrOut: 'ph_pulley ph_rigid ph_rolling hanging mass falls string wound massive pulley mass M angular velocity omega cylinder rolling incline rope axle block falls distance',
+  wsOut: 'ph_stress ph_circular eq_stress whirling ball rotates horizontal plane rod fiber carbon maximum stress diameter break tension',
+  rsOut: 'ph_torque ph_angacc ph_rigid rotational kinematics suvat angular velocity acceleration torque work power tau i alpha u_torque u_moi',
+  comOut: 'center of mass 3d coordinates point masses weighted average massemidtpunkt tyngdepunkt',
+  rcOut: 'ph_angmom ph_collision ph_rigid ph_rod rotational collision bullet shot into cylinder rod disk embeds bearing axis pivot swing up height',
+  eqOut: 'ph_equilibrium ph_torque static equilibrium ladder leans frictionless wall beam two supports normal force minimum static friction tipping stige ligevaegt',
+  spOut: 'ph_spool ph_rolling ph_torque yo-yo spool inner axle outer radius pulled angle critical angle reverse rolling direction',
+  igOut: 'ph_idealgas eq_pvnrt ideal gas pressure volume temperature moles number of molecules container pv nrt how many moles u_pressure u_volume u_mol u_temp',
+  cgOut: 'ph_idealgas eq_two_state combined gas law p1 v1 t1 p2 v2 t2 sealed rigid tank heated pressure rises increases constant volume bag expands snack bag balloon tyre state 1 state 2 final pressure u_temp u_pressure',
+  ktOut: 'ph_kinetic eq_kt kinetic theory rms speed root mean square molecules molecular speed average translational kinetic energy maxwell boltzmann molar mass degrees of freedom heat capacity cv cp gamma',
+  tgOut: 'ph_kinetic eq_kt compare two gases identical containers same temperature hydrogen oxygen nitrogen helium ratio vrms pressure internal energy',
+  vdwOut: 'ph_vdw eq_vdw van der waals real gas equation of state co2 h2o constants a b deviation from ideal pressure',
+  calOut: 'ph_heat specific heat calorimetry melting boiling ice water heating time power freezer phase change latent heat warms up u_temp u_power kog vand',
+  gcOut: 'ph_heat generic calorimetry specific heat latent heat mass temperature change q mc delta t m l',
+  mixOut: 'ph_heat thermal mixing equilibrium temperature ice dropped into water steam condenses calorimeter two bodies',
+  mfpOut: 'ph_mfp ph_kinetic mean free path molecular diameter collision time average time between collisions middelfri vejlaengde',
+  expOut: 'ph_expansion thermal expansion linear expansion coefficient alpha beta length increases rail bridge rod heated volume expansion area expansion udvidelse',
+  htOut: 'ph_conduction u_thermcond heat conduction heat flow through wall layers series thickness thermal conductivity diameter saucepan pot radiation stefan boltzmann emissivity heat loss window insulation rate of heat transfer ledningsevne u_power',
+  pvbOut: 'ph_cycle ph_process eq_thermo_proc pv diagram graph process curved path isothermal adiabatic open branch work area',
+  tpOut: 'ph_process eq_thermo_proc isothermal isobaric isochoric adiabatic compression expansion gamma ratio volume decreases percent piston final temperature u_temp',
+  cycOut: 'ph_cycle eq_cycle_wq pv diagram cycle closed loop vertex temperature work heat sign w q positive negative a b c d kredsproces',
+  engOut: 'ph_engine eq_engine_vars heat engine refrigerator freezer heat pump carnot efficiency cop reservoir hot cold q_h q_c work',
+  ocOut: 'ph_otto ph_engine otto cycle diesel cycle stirling cycle gasoline compression ratio cutoff ratio gamma thermal efficiency',
+  casOut: 'ph_engine eq_engine_vars cascaded two engines combined two stage engine exhaust heat of first drives second overall efficiency engines in series',
+  entOut: 'ph_entropy eq_entropy ph_process entropy change isothermal reversible irreversible free expansion melting ice universe second law delta s j/k u_entropy',
+  grOut: 'ph_orbit planet star mass orbital period circular orbit escape velocity gravitational black hole surface gravity u_mass',
+  ellOut: 'ph_orbit ph_ellipse elliptical orbit kepler perihelion aphelion vis viva period radius',
+  oiOut: 'ph_orbit circular orbit inverter kepler third law orbital period days star planet distance mass speed gravity',
+  geOut: 'ph_grav_energy ph_orbit two radius gravitational energy launch vertically earth surface maximum distance height drop fall orbit transfer',
+  chgOut: 'ph_charges point charges coulomb force superposition electric field potential energy configuration square corners triangle u_charge force between two charges distance',
+  edOut: 'ph_efield ph_plane ph_potential u_sigma infinite plane line charge parallel plates potential difference surface charge density',
+  efOut: 'ph_efield ph_plane charged ball particle falling in uniform electric field gravity charged particle room floor charge density',
+  emOut: 'ph_efield ph_plane uniform electric field 1d 2d motion deflection polar launch apex height range sheet sigma floor ceiling',
+  cpOut: 'ph_efield ph_pendulum charged pendulum pith ball block string tension uniform electric field released perpendicular parallel equilibrium angle',
+  dpDipOut: 'ph_dipole ph_efield electric dipole moment torque potential energy uniform electric field p e sin cos',
+  rrOut: 'ph_circuit eq_res_ratio resistance ratio two wires same material length diameter ratio resistivity r_a r_b which wire larger resistance',
+  wrOut: 'ph_circuit resistivity temperature coefficient resistance at higher temperature drift velocity electrons current density wire cross section copper wire u_resist u_temp',
+  ohmOut: 'ph_circuit ohm law current voltage power resistor dissipated u_voltage u_current u_resist u_power',
+  pceOut: 'ph_circuit ph_potential potential difference delta v e d current charge per second electron count energy dissipated p delta t',
+  resNetOut: 'ph_circuit series parallel resistors equivalent resistance combination network resistors connected',
+  hvOut: 'ph_circuit hvdc high voltage direct current power line transmission loss cable resistance power transmitted kv km',
+  mnOut: 'conduction electrons per atom electron density metal mass density molar mass silver copper aluminium free electrons per cubic metre',
+  ew1Out: 'ph_charges equilibrium where is net force zero third charge placed between two charges on a line closest approach fired toward repelled stops',
+  rhrOut: 'ph_bfield ph_wire eq_lorentz right hand rule direction of force cross product lorentz force electron moving parallel wire direction inverse rhr u_bfield',
+  vsOut: 'ph_bfield ph_trajectory eq_lorentz velocity selector cyclotron radius of circular motion ion mass spectrometer charged particle in magnetic field accelerated potential drop crossed electric magnetic u_bfield u_velocity u_charge',
+  bfOut: 'ph_bfield ph_wire magnetic field from current wire solenoid finite solenoid coaxial solenoids loop toroid core u_current u_bfield',
+  lenzOut: 'ph_induction ph_cw_ccw eq_dbdt lenz direction of induced current magnet moves toward away loop ring clockwise counterclockwise opposes change decreases increases',
+  farOut: 'ph_induction eq_dbdt faraday emf magnitude dB/dt linear sinusoidal b(t) changing flux rate of change motional emf rail rod moving generator rotating coil peak emf n turns area induced current u_voltage u_current',
+  sqWOut: 'ph_wire ph_bfield four wires square centre field zero',
+  lwOut: 'ph_wire ph_bfield square loop near long straight wire force on loop current i current I distance h',
+  mbOut: 'ph_bfield ph_wire ph_pulley current loop magnetic balance hanging mass movable pulley strands equilibrium current i mg bl',
+  ilOut: 'ph_inhom_b ph_bfield ph_induction rectangular current loop falling inhomogeneous magnetic field b(y) net force acceleration induced emf',
+  mfOut: 'ph_bfield ph_wire ph_torque magnetic force on wire ilb sin theta magnetic dipole moment torque potential energy nia',
+  hsOut: 'ph_hall eq_hall ph_bfield hall probe strip thickness hall voltage charge carrier density mass spectrometer inverter',
+  mwOut: 'ph_wire ph_bfield two long parallel wires multi wire 2d magnetic field superposition point p out of page into page',
+  ew3Out: 'ph_bfield ph_trajectory synchrotron kinetic energy ev electron volt proton circular path radius accelerated through potential difference electric field over distance',
+  ew5Out: 'ph_bfield ph_wire ph_hall solenoid magnetic dipole moment flip energy hall strip hall voltage semiconductor carrier density field measurement',
+  ew6Out: 'ph_induction mutual induction concentric loops inner loop outer loop dynamo bicycle magnet flux emf',
+  dgElecOut: 'ph_charges ph_efield ph_potential point charges triangle square direction of electric field potential at point draw sketch u_charge',
+  dgWireOut: 'ph_wire ph_bfield wires square straight wires magnetic field direction currents into out of plane',
+  dgBtOut: 'ph_trajectory ph_bfield eq_b_regions particle curves spiral left right regions B1 B2 trajectory direction sign of charge into plane out of plane',
+  dgBoxOut: 'ph_bfield ph_trajectory rectangular box field region exit side radius ion enters leaves width height chlorine',
+  dgAngOut: 'ph_angmom eq_ang_cmp angular momentum particles compare L_A L_B ranking',
+  dgTqOut: 'ph_torque ph_angacc torque forces on disc net torque compare lever arm rotation direction finger supports equilibrium disks angular acceleration',
+  dgMoiOut: 'ph_rod ph_rigid ph_oscillation moment of inertia frame point masses rods cross physical pendulum period pivot small oscillations bearing stick axis',
+  dgFbdOut: 'ph_fbd ph_friction free body diagram which forces act how many forces normal force friction direction box block pulled contact ground person runs walks static friction forward',
+  dgKinOut: 'ph_graph eq_kin_fn direction of average acceleration change of velocity delta v turns car turns velocity acceleration vectors graphs x(t) v(t) a(t) bird vertical acceleration',
+  dgPulOut: 'ph_pulley ph_graph ph_friction eq_ramp_force acceleration graph rough table pulled by hanging mass friction reverses breakaway force',
+  dgOrbOut: 'ph_orbit ph_ellipse elliptical orbit velocity vectors where is speed largest focus',
+  dgIndOut: 'ph_induction ph_graph eq_dbdt induced current graph B(t) I(t) loop ring current as function of time',
+  dgEfOut: 'ph_efield eq_efield_cmp field lines density points strength of electric field largest A B C D',
+  dgThOut: 'ph_engine eq_engine_vars thermodynamic device schematic t_h t_c q_h w which statements possible second law',
+};
+
 const QR = (() => {
   // ---- Normalisation -------------------------------------------------------------------------
   // Handles LaTeX source, Typst, plaintext ("20 deg C", "m/s^2", "1.6e-19 C", "mu_k") and text copied
   // from rendered math (KaTeX/MathJax/PDF), where symbols arrive as look-alike Unicode split over lines.
-  function normalizeLight(text) {
+  // æøå → ae/oe/aa, then strip every other diacritic (ä, ö, ü, é, Ångström's Å …) via NFD.
+  const foldDa = s => s.replace(/æ/g, 'ae').replace(/ø/g, 'oe').replace(/å/g, 'aa');
+  const stripMarks = s => s.normalize('NFD').replace(/a\u030a/g, 'å').replace(/[\u0300-\u036f]/g, '');
+
+  // keepDa keeps æøå (for the Danish stemmer, which needs them); every other diacritic is still stripped.
+  function normalizeLight(text, keepDa = false) {
     let s = String(text || '');
     s = s.replace(/[∘˚º]/g, '°');                        // ring operator / ring above / ordinal → degree (before NFKC eats them)
     s = s.normalize('NFKC');                             // µ→μ, ℃→°C, Ω-sign→Ω, ²→2, ⁻→−, full-width → ASCII
@@ -30,7 +279,8 @@ const QR = (() => {
     s = s.replace(/ω/g, ' omega ').replace(/α/g, ' alpha ').replace(/θ/g, ' theta ').replace(/μ/g, ' mu ')
          .replace(/ρ/g, ' rho ').replace(/σ/g, ' sigma ').replace(/τ/g, ' tau ').replace(/ε/g, ' epsilon ')
          .replace(/λ/g, ' lambda ').replace(/γ/g, ' gamma ').replace(/Δ|δ/g, ' delta ').replace(/Ω/g, ' ohm ');
-    s = s.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'oe').replace(/å/g, 'aa').replace(/é/g, 'e');
+    s = s.toLowerCase();
+    s = keepDa ? stripMarks(s) : stripMarks(foldDa(s));
     s = s.replace(/(\d)\s*e\s*([-+]?\d+)\b/g, '$1 x 10^$2');                       // 1.6e-19 → 1.6 x 10^-19
     s = s.replace(/(\d\s*)mu\s+(?=[a-z]{1,3}\b)/g, '$1mu');                         // "5 μ C" → "5 muc" (micro prefix)
     s = s.replace(/(\d\s*)([kmg])\s+ohm\b/g, '$1$2ohm');                            // "4.7 k Ω" → 4.7 kohm
@@ -38,12 +288,15 @@ const QR = (() => {
          .replace(/°\s*k\b/g, ' k ').replace(/°/g, ' deg ');
     return s.replace(/\s+/g, ' ').trim();
   }
-  function normalize(text) {
-    return normalizeLight(text).replace(/±/g, ' ± plus minus ').replace(/\s+/g, ' ').trim();
+  function normalize(text, keepDa = false) {
+    return normalizeLight(text, keepDa).replace(/±/g, ' ± plus minus ').replace(/\s+/g, ' ').trim();
   }
 
   // ---- Units → dimension features (number in front + (?!\s*\)) so MCQ letters "0 G)" don't fire) ----
-  const NUM = String.raw`(?:\d[\d.,]*|\d*\.\d+)(?:\s*(?:\*|x)?\s*10\s*\^?\s*-?\s*\d+)?\s*`;
+  // NUM matches a whole number ("3", "1,5", ".5", "1.6 x 10^-19") atomically: the lookahead captures the
+  // greedy match once and \1 consumes it, so a failing unit never backtracks into the digits. Starting only
+  // where no digit/separator precedes keeps a long digit run to one attempt, so each pattern is linear.
+  const NUM = String.raw`(?<![\d.,])(?=((?:\d[\d.,]*|\d*\.\d+)(?:\s*(?:\*|x)?\s*10\s*\^?\s*-?\s*\d+)?\s*))\1`;
   const NOT_OPT = String.raw`(?!\s*\))`;
   const UNIT_FEATS = [
     // Compound units first (more specific than single-letter units)
@@ -80,6 +333,18 @@ const QR = (() => {
     [String.raw`(?:m|mu|u|n)?s\b(?!\s*\/)` + NOT_OPT + String.raw`|min(?:utter)?\b|hours?\b|timer?\b|days?\b|doegn\b|years?\b|yr\b`, 'u_time'],
     [String.raw`(?:m|g)pa\b|n\s*\/\s*m\s*\^?\s*2`, 'u_stress'],
   ].map(([u, f]) => [new RegExp(NUM + '(?:' + u + ')', 'g'), f]);
+
+  // Unit feature → number of "<number> <unit>" matches in normalizeLight text.
+  function unitCounts(nl) {
+    const out = new Map();
+    if (!/\d/.test(nl)) return out;
+    for (const [re, f] of UNIT_FEATS) {
+      re.lastIndex = 0;
+      const m = nl.match(re);
+      if (m) out.set(f, m.length);
+    }
+    return out;
+  }
 
   // ---- Equation / mathematical notation signatures (on normalizeLight text) ----
   const EQ_FEATS = [
@@ -136,12 +401,14 @@ const QR = (() => {
   }
 
   // ---- Phrases (on normalised text) → strong concept features ----
+  // An ordered "a .* b .* c" chain backtracks polynomially when it fails on long input, so chains of
+  // two or more gaps are written as (?=(.*?b))\1: the lazy lookahead finds the first b, \1 commits to it.
   const PHRASES = [
     [/stick(?:s)? together|lock(?:s|ed)? together|move(?:s)? (?:off )?as one|slide off as one|haenger sammen|klistrer sammen|sidder fast|fuldstaendig uelastisk|perfectly inelastic|completely inelastic|totally inelastic/, 'ph_stick'],
     [/head[- ]on|rear[- ]end|collid|collision|kollid|kollision|stoed(?![a-z0-9_])|crash|impact(?:s)? (?:with|into) (?!the (?:ground|floor|earth|planet))|bump|towards? each other|mod hinanden|(?:strikes|hits) (?:a|the|another) (?!ground|floor|earth|brakes?|bremse)|struck|hit (?:by|at)|rammer (?:en|den)|shot into|skydes ind|embeds?(?: itself)? into|sidder fast i/, 'ph_collision'],
     [/elastic(?:ally)? collision|elastisk (?:stoed|kollision)/, 'ph_elastic'],
     [/impulse|kraftens impuls|contact time|kontakttid|average force (?:on|exerted|during)/, 'ph_impulse'],
-    [/ballistic pendulum|ballistisk pendul|bullet .* embeds? .* (?:wooden )?block .* (?:string|hang|swing)/, 'ph_ballistic'],
+    [/ballistic pendulum|ballistisk pendul|bullet (?=(.*? embeds? ))\1(?=(.*? block ))\2(?=(.*? (?:string|hang|swing)))/, 'ph_ballistic'],
     [/fusion|deuterium|tritium|radioactive|alpha particle|nuclear decay|decays? into/, 'ph_recoil'],
     [/constant (?:speed|velocity)|konstant (?:fart|hastighed)|uniform velocity/, 'ph_constvel'],
     [/constant (?:force|acceleration)|konstant (?:kraft|acceleration)/, 'ph_constacc'],
@@ -208,94 +475,181 @@ const QR = (() => {
     [/magnetic field|magnetfelt|magnetisk(?:e)? felt|b\s*-?\s*field|tesla|right[- ]hand(?:ed)? (?:rule|regel|koordinat)|hoejrehaandsregel|lorentz|qv ?x ?b|v ?x ?b/, 'ph_bfield'],
     [/wire|ledning|ledere?(?![a-z0-9_])|current-carrying|stroemfoerende|solenoid|spole|coil|biot|ampere|(?<!vertical\s)(?<!closed\s)loop(?!\s+(?:track|coaster))|sloejfe|current ring|conducting ring|rectangle|rektangel/, 'ph_wire'],
     [/hall (?:probe|voltage|effect|strip)|carrier density|ladningsbaerer/, 'ph_hall'],
-    [/inhomogeneous magnetic|inhomogent magnetfelt|falling .* loop .* magnetic|b\(y\)/, 'ph_inhom_b'],
+    [/inhomogeneous magnetic|inhomogent magnetfelt|falling (?=(.*? loop ))\1(?=(.*? magnetic))|b\(y\)/, 'ph_inhom_b'],
     [/moves? into|shoot(?:s)? (?:up|into)|enters|(?<!banked\s)(?<!heating\s)(?<!cooling\s)(?<!energy\s)curves?(?![a-z0-9_])|bane(?![a-z0-9_])|trajectory|radius of (?:the |its )?(?:circular )?(?:motion|path|orbit)|cyclotron|mass spectrom|chlor|klor|velocity selector|deflect|afboejes/, 'ph_trajectory'],
     [/induc|lenz|faraday|flux|(?:induced|motional)\s+emf|generator|(?:electric |elektro)motor|time-?varying|tidsligt varierende|changing magnetic|db\/dt/, 'ph_induction'],
     [/clockwise|counterclockwise|anti[- ]?clockwise|med uret|mod uret|i urets/, 'ph_cw_ccw'],
   ].map(([re, f]) => [new RegExp('(?<![a-z0-9_])(?:' + re.source + ')'), f]);
 
-  // ---- Danish → English word map (normalised æøå → ae/oe/aa) ----
+  // ---- Danish → English word map (keys in Danish spelling; looked up æøå-folded) ----
   const DA = {
-    kraft: 'force', kraefter: 'force', kraeft: 'force', kraftens: 'force', snorkraft: 'tension', snorkraften: 'tension',
-    snorspaending: 'tension', normalkraft: 'normal', normalkraften: 'normal', tyngdekraft: 'gravity', tyngdekraften: 'gravity',
+    kraft: 'force', kræfter: 'force', kræft: 'force', kraftens: 'force', snorkraft: 'tension', snorkraften: 'tension',
+    snorspænding: 'tension', normalkraft: 'normal', normalkraften: 'normal', tyngdekraft: 'gravity', tyngdekraften: 'gravity',
     tyngdeacceleration: 'gravity acceleration', tyngdeaccelerationen: 'gravity acceleration',
     masse: 'mass', massen: 'mass', massemidtpunkt: 'center mass', massemidtpunktet: 'center mass', tyngdepunkt: 'center mass',
     hastighed: 'velocity', hastigheden: 'velocity', hastighedsvektor: 'velocity vector', fart: 'speed', farten: 'speed',
     startfart: 'initial velocity', startvinkel: 'launch angle', nedslagspunkt: 'impact point',
     acceleration: 'acceleration', accelerationen: 'acceleration', tid: 'time', tiden: 'time',
-    afstand: 'distance', straekning: 'distance', forskydning: 'displacement', hoejde: 'height', hoejden: 'height',
+    afstand: 'distance', strækning: 'distance', forskydning: 'displacement', højde: 'height', højden: 'height',
     vinkel: 'angle', vinklen: 'angle', bold: 'ball', bolden: 'ball', kugle: 'ball', kuglen: 'ball',
     klods: 'block', klodsen: 'block', klodser: 'block', klodsers: 'block', blokke: 'block', kasse: 'box', kassen: 'box',
     bil: 'car', bilen: 'car', fly: 'aircraft', snor: 'string', snoren: 'string', reb: 'rope', tov: 'rope',
     fjeder: 'spring', fjederen: 'spring', trisse: 'pulley', trissen: 'pulley', trisser: 'pulley',
     skive: 'disc', skiven: 'disc', cylinder: 'cylinder', cylinderen: 'cylinder', hjul: 'wheel',
-    arbejde: 'work', arbejdet: 'work', arbejdssaetningen: 'work energy', energi: 'energy', energien: 'energy',
-    varmeenergi: 'thermal energy', effekt: 'power', impuls: 'momentum', impulsen: 'momentum', bevaegelsesmaengde: 'momentum',
-    impulsmoment: 'angular momentum', impulsmomentet: 'angular momentum', angulaert: 'angular',
+    arbejde: 'work', arbejdet: 'work', arbejdssætningen: 'work energy', energi: 'energy', energien: 'energy',
+    varmeenergi: 'thermal energy', effekt: 'power', impuls: 'momentum', impulsen: 'momentum', bevægelsesmængde: 'momentum',
+    impulsmoment: 'angular momentum', impulsmomentet: 'angular momentum', angulært: 'angular',
     kraftmoment: 'torque', kraftmomentet: 'torque', momentarm: 'lever arm',
     inertimoment: 'inertia', inertimomentet: 'inertia', vinkelhastighed: 'angular velocity', vinkelhastigheden: 'angular velocity',
     vinkelacceleration: 'angular acceleration', vinkelaccelerationen: 'angular acceleration',
-    cirkelbevaegelse: 'circular motion', planetbevaegelse: 'orbit planet', undvigelsesfart: 'escape velocity',
+    cirkelbevægelse: 'circular motion', planetbevægelse: 'orbit planet', undvigelsesfart: 'escape velocity',
     parallelakseteoremet: 'parallel axis', steiner: 'parallel axis', prikprodukt: 'dot product', skalarprodukt: 'dot product',
-    krydsprodukt: 'cross product', ligevaegt: 'equilibrium', stift: 'rigid', legeme: 'body', rulning: 'rolling',
+    krydsprodukt: 'cross product', ligevægt: 'equilibrium', stift: 'rigid', legeme: 'body', rulning: 'rolling',
     usikkerhed: 'uncertainty', usikkerheden: 'uncertainty', usikkerheder: 'uncertainty',
-    maaling: 'measurement', maalinger: 'measurement', maalt: 'measured',
+    måling: 'measurement', målinger: 'measurement', målt: 'measured',
     temperatur: 'temperature', temperaturen: 'temperature', sluttemperaturen: 'final temperature',
     varme: 'heat', varmen: 'heat', varmekapacitet: 'specific heat', varmeledning: 'thermal conduction', ledningsevne: 'thermal conductivity',
     tryk: 'pressure', trykket: 'pressure', rumfang: 'volume', volumen: 'volume', volumenet: 'volume',
-    gas: 'gas', gassen: 'gas', idealgas: 'ideal gas', monoatomisk: 'monatomic', diatomaer: 'diatomic',
+    gas: 'gas', gassen: 'gas', idealgas: 'ideal gas', monoatomisk: 'monatomic', diatomær: 'diatomic',
     stempel: 'piston', stemplet: 'piston', entropi: 'entropy', entropien: 'entropy', is: 'ice', vand: 'water', vandet: 'water',
     koge: 'boil', gryde: 'pot', kogeplade: 'hob', tykkelse: 'thickness', fordampning: 'vaporization',
-    middelfri: 'mean free', vejlaengde: 'path', ligefordelingsloven: 'equipartition',
+    middelfri: 'mean free', vejlængde: 'path', ligefordelingsloven: 'equipartition',
     ladning: 'charge', ladningen: 'charge', ladninger: 'charge', punktladninger: 'point charge',
-    ladningstaethed: 'charge density', ladningskonfiguration: 'charge configuration',
+    ladningstæthed: 'charge density', ladningskonfiguration: 'charge configuration',
     felt: 'field', feltet: 'field', feltlinjer: 'field lines', elektrisk: 'electric', elektriske: 'electric', elektrostatisk: 'electrostatic',
     magnetisk: 'magnetic', magnetiske: 'magnetic', magnetfelt: 'magnetic field', magnetfeltet: 'magnetic field',
-    stroem: 'current', stroemmen: 'current', stroemstyrken: 'current', stroemkreds: 'circuit', stroemfoerende: 'current wire',
-    spaendingsforskel: 'voltage', potentiale: 'potential', modstand: 'resistance', modstanden: 'resistance',
-    ledning: 'wire', ledningen: 'wire', ledningssloejfe: 'loop wire', sloejfe: 'loop', spole: 'solenoid',
+    strøm: 'current', strømmen: 'current', strømstyrken: 'current', strømkreds: 'circuit', strømførende: 'current wire',
+    spændingsforskel: 'voltage', potentiale: 'potential', modstand: 'resistance', modstanden: 'resistance',
+    ledning: 'wire', ledningen: 'wire', ledningssløjfe: 'loop wire', sløjfe: 'loop', spole: 'solenoid',
     partikel: 'particle', partiklen: 'particle', elementarpartikel: 'particle',
-    planet: 'planet', planeten: 'planet', stjerne: 'star', stjernen: 'star', bane: 'orbit', banen: 'orbit', omloebstid: 'period',
+    planet: 'planet', planeten: 'planet', stjerne: 'star', stjernen: 'star', bane: 'orbit', banen: 'orbit', omløbstid: 'period',
     gnidning: 'friction', friktion: 'friction', friktionskraft: 'friction force', friktionskoefficient: 'friction coefficient',
     glidefriktion: 'kinetic friction', kinematisk: 'kinetic', statisk: 'static', luftmodstand: 'drag',
-    skraaplan: 'incline', vandret: 'horizontal', lodret: 'vertical', glat: 'smooth', ru: 'rough',
-    masseloes: 'massless', friktionsfri: 'frictionless', overflade: 'surface', underlag: 'surface', underlaget: 'surface',
-    falder: 'falls', falde: 'fall', kastes: 'thrown', skubbes: 'pushed', traekker: 'pulls', trukket: 'pulled',
-    roterer: 'rotates', ruller: 'rolls', glider: 'slides', afboejes: 'deflected',
-    stoed: 'collision', kollision: 'collision', sammenstoed: 'collision', elastisk: 'elastic', uelastisk: 'inelastic',
+    skråplan: 'incline', vandret: 'horizontal', lodret: 'vertical', glat: 'smooth', ru: 'rough',
+    masseløs: 'massless', friktionsfri: 'frictionless', overflade: 'surface', underlag: 'surface', underlaget: 'surface',
+    falder: 'falls', falde: 'fall', kastes: 'thrown', skubbes: 'pushed', trækker: 'pulls', trukket: 'pulled',
+    roterer: 'rotates', ruller: 'rolls', glider: 'slides', afbøjes: 'deflected',
+    stød: 'collision', kollision: 'collision', sammenstød: 'collision', elastisk: 'elastic', uelastisk: 'inelastic',
     hvile: 'rest', konstant: 'constant', gennemsnitlig: 'average', resulterende: 'net', komposant: 'component',
-    retning: 'direction', retningen: 'direction', hoejre: 'right', venstre: 'left', op: 'up', ned: 'down', vinkelret: 'perpendicular',
+    retning: 'direction', retningen: 'direction', højre: 'right', venstre: 'left', op: 'up', ned: 'down', vinkelret: 'perpendicular',
     diagram: 'diagram', kraftdiagram: 'free body diagram', graf: 'graph', grafen: 'graph', figuren: 'figure',
-    proeve: 'sample', serie: 'series', svingningstid: 'period', svingning: 'oscillation', daempning: 'damping',
+    prøve: 'sample', serie: 'series', svingningstid: 'period', svingning: 'oscillation', dæmpning: 'damping',
     pendul: 'pendulum', loddet: 'bob', lod: 'weight', centrifuge: 'centrifuge', radius: 'radius', diameter: 'diameter',
-    maskine: 'engine', varmemaskine: 'heat engine', varmepumpe: 'heat pump', koelemaskine: 'refrigerator',
+    maskine: 'engine', varmemaskine: 'heat engine', varmepumpe: 'heat pump', kølemaskine: 'refrigerator',
     virkningsgrad: 'efficiency', kredsproces: 'cycle', proces: 'process', processen: 'process',
     isobar: 'isobaric', isokor: 'isochoric', isocor: 'isochoric', isoterm: 'isothermal', adiabat: 'adiabatic', isentrop: 'isentropic',
     stang: 'rod', stangen: 'rod', pind: 'rod', pinden: 'rod', leje: 'bearing', lejet: 'bearing', akse: 'axis', aksen: 'axis', stige: 'ladder',
     gynge: 'swing', gyngen: 'swing', skud: 'bullet', projektil: 'projectile', projektilet: 'projectile',
     perle: 'bead', beholder: 'container', jorden: 'ground', bord: 'table', bordet: 'table', gulv: 'floor', loft: 'ceiling',
-    last: 'load', lodder: 'weight', moenter: 'coin', flod: 'river', baad: 'boat',
-    periode: 'period', perioden: 'period', svingningstiden: 'period', doegn: 'days', sekund: 'second', sekunder: 'second',
+    last: 'load', lodder: 'weight', mønter: 'coin', flod: 'river', båd: 'boat',
+    periode: 'period', perioden: 'period', svingningstiden: 'period', døgn: 'days', sekund: 'second', sekunder: 'second',
     minut: 'minute', minutter: 'minute', fjederkonstant: 'spring constant', fjederkonstanten: 'spring constant',
     sammenpresset: 'compressed', komprimeret: 'compressed', udstrakt: 'stretched', udvidet: 'expanded',
-    loeber: 'runs', svoemmer: 'swims', viskositet: 'viscosity', toejning: 'strain',
+    løber: 'runs', svømmer: 'swims', viskositet: 'viscosity', tøjning: 'strain',
     kvadrat: 'square', rektangel: 'rectangle', inhomogent: 'inhomogeneous', homogent: 'uniform',
     tidsligt: 'time varying', varierende: 'varying', induktion: 'induction', inducerede: 'induced',
-    aftager: 'decreases', vokser: 'increases', uaendret: 'unchanged', klor: 'chlorine',
+    aftager: 'decreases', vokser: 'increases', uændret: 'unchanged', klor: 'chlorine',
+    enatomig: 'monatomic', toatomig: 'diatomic', spænding: 'voltage', hældning: 'slope', bevarelse: 'conservation',
+    forskel: 'difference', tæthed: 'density', tilstand: 'state', cyklisk: 'cyclic', kinetisk: 'kinetic',
+    potentiel: 'potential', kapacitet: 'capacity', inerti: 'inertia', middel: 'mean', fri: 'free', tyngde: 'gravity',
+    bevægelse: 'motion', rotation: 'rotation', regn: 'rain', dråbe: 'drop', cirkel: 'circular', moment: 'moment',
+    afledning: 'derivative', udtryk: 'expression', plan: 'plane', planen: 'plane', friktionsløs: 'frictionless',
+    medstrøms: 'downstream', modstrøms: 'upstream', centripetal: 'centripetal', feltstyrke: 'field strength',
+    stiger: 'increases',
+  };
+  // Compound parts that are not looked up as words on their own ("start" is also English).
+  const DA_PART = {
+    start: 'initial', slut: 'final', styrke: 'strength', punkt: 'point', smelte: 'melting', stråling: 'radiation',
+    isoleret: 'insulated', koefficient: 'coefficient', transport: 'transport', pil: 'arrow', bue: 'arc',
+    stykke: 'segment',
+  };
+  // English words that the Danish stemmer would map onto a DA word (planets → plan, ruler → rul, result → resulterende …).
+  const EN_KEEP = new Set(['planets', 'rule', 'rules', 'ruler', 'rulers', 'impulse', 'impulses', 'result', 'results']);
+  // Words whose sense depends on the rest of the question (first matching context wins, else DA).
+  const DA_SENSE = {
+    spaending: [[/\b(?:snor|reb|tov|string|rope|cable|cord)/, 'tension'], [/\bmekanisk/, 'stress']],
   };
 
-  // Deterministic Danish compound-noun roots (splits unseen Danish compounds like "overfladeladningstaethed")
-  const DA_COMPOUND_ROOTS = [
-    ['acceleration', 'acceleration'], ['friktion', 'friction'], ['ladning', 'charge'], ['magnetfelt', 'magnetic field'],
-    ['stroem', 'current'], ['varme', 'heat'], ['temperatur', 'temperature'], ['energi', 'energy'],
-    ['hastighed', 'velocity'], ['kraft', 'force'], ['impuls', 'momentum'], ['moment', 'torque'],
-    ['modstand', 'resistance'], ['ledning', 'wire'], ['sloejfe', 'loop'], ['spole', 'solenoid'],
-    ['felt', 'field'], ['tryk', 'pressure'], ['volumen', 'volume'], ['entropi', 'entropy'],
-    ['induktion', 'induction'], ['pendul', 'pendulum'], ['fjeder', 'spring'], ['trisse', 'pulley'],
-    ['svingning', 'oscillation'], ['kollision', 'collision'], ['cirkel', 'circular'], ['vinkel', 'angle'],
-  ];
+  // Snowball Danish stemmer (snowballstem.org/algorithms/danish), on unfolded words: æ, ø, å are vowels.
+  const DA_V = /[aeiouyæåø]/;
+  const DA_S_END = 'abcdfghjklmnoprtvyzå';
+  const DA_STEP1 = ('hed ethed ered e erede ende erende ene erne ere en heden eren er heder erer heds es endes ' +
+    'erendes enes ernes eres ens hedens erens ers ets erets et eret').split(' ').sort((a, b) => b.length - a.length);
+  function stemDa(w) {
+    let i = 0;
+    while (i < w.length && !DA_V.test(w[i])) i++;
+    while (i < w.length && DA_V.test(w[i])) i++;
+    const p = Math.max(3, Math.min(i + 1, w.length));                    // start of R1
+    const consPair = x => (/(?:gd|dt|gt|kt)$/.test(x) && x.length - 2 >= p ? x.slice(0, -1) : x);
+    let done = false;                                                     // step 1: main suffixes
+    for (const suf of DA_STEP1) if (w.endsWith(suf) && w.length - suf.length >= p) { w = w.slice(0, -suf.length); done = true; break; }
+    if (!done && w.endsWith('s') && w.length - 1 >= p && DA_S_END.includes(w[w.length - 2])) w = w.slice(0, -1);
+    w = consPair(w);                                                      // step 2
+    if (w.endsWith('igst')) w = w.slice(0, -2);                           // step 3
+    for (const suf of ['elig', 'løst', 'lig', 'els', 'ig']) {
+      if (w.endsWith(suf) && w.length - suf.length >= p) { w = suf === 'løst' ? w.slice(0, -1) : consPair(w.slice(0, -suf.length)); break; }
+    }
+    if (/(?:bb|dd|ff|gg|kk|ll|mm|nn|pp|rr|ss|tt)$/.test(w) && w.length - 1 >= p) w = w.slice(0, -1);   // step 4
+    return w;
+  }
 
-  const EN_SYN = {
+  // Folded word → folded DA key, for exact words and for Snowball stems of DA words.
+  const DA_EXACT = new Map(), DA_STEM = new Map(), DA_PARTS = new Map();
+  const DA_EN = new Map([...Object.entries(DA), ...Object.entries(DA_PART)].map(([k, v]) => [foldDa(k), v]));
+  for (const k of Object.keys(DA)) DA_EXACT.set(foldDa(k), foldDa(k));
+  for (const k of Object.keys(DA)) { const st = foldDa(stemDa(k)); if (!DA_STEM.has(st)) DA_STEM.set(st, foldDa(k)); }
+  for (const k of Object.keys(DA_PART)) { DA_PARTS.set(foldDa(k), foldDa(k)); DA_PARTS.set(foldDa(stemDa(k)), foldDa(k)); }
+  const stemKey = st => DA_EXACT.get(st) || DA_STEM.get(st);
+  const daSense = (key, ctx) => {
+    for (const [re, en] of DA_SENSE[key] || []) if (re.test(ctx)) return en;
+    return DA_EN.get(key);
+  };
+
+  // Full-coverage compound split by dynamic programming: parts of >= 3 letters, joined directly or by a
+  // linking s/e, must cover the whole word; every part but the last is an exact DA word or DA stem, the
+  // last may be inflected. Fewest parts wins. w0 is unfolded; positions are tracked on the folded word.
+  function splitCompound(w0) {
+    const w = foldDa(w0), n = w.length;
+    const at = [0];                                                        // folded index → unfolded index
+    for (const ch of w0) { const len = /[æøå]/.test(ch) ? 2 : 1; at.push(at[at.length - 1] + len); }
+    const toUnf = new Map(at.map((f, u) => [f, u]));
+    const best = new Array(n + 1).fill(null);
+    best[0] = [];
+    for (let i = 0; i < n; i++) {
+      if (!best[i]) continue;
+      for (const link of i > 0 ? ['', 's', 'e'] : ['']) {
+        if (link && w[i] !== link) continue;
+        const s0 = i + link.length;
+        for (let j = s0 + 3; j <= n; j++) {
+          const part = w.slice(s0, j);
+          let key = stemKey(part) || DA_PARTS.get(part);
+          if (!key && j === n && toUnf.has(s0)) {
+            const st = foldDa(stemDa(w0.slice(toUnf.get(s0))));
+            key = stemKey(st) || DA_PARTS.get(st);
+          }
+          if (!key) continue;
+          if (!best[j] || best[i].length + 1 < best[j].length) best[j] = [...best[i], key];
+        }
+      }
+    }
+    return best[n] && best[n].length >= 2 ? best[n] : null;
+  }
+
+  // Danish word (lowercase, unfolded) → DA keys: exact word, else its Snowball stem, else the word minus a
+  // definite ending (short words like "flyet" sit below the stemmer's R1), else a compound split.
+  function daKeys(w0) {
+    const w = foldDa(w0);
+    if (DA_EXACT.has(w)) return [w];
+    if (EN_SYN[w] || STEM_PROTECT.has(w) || EN_KEEP.has(w)) return null;
+    const key = stemKey(foldDa(stemDa(w0)));
+    if (key) return [key];
+    const base = w.replace(/(?:erne|ene|ens|ets|et|en)$/, '');
+    if (base !== w && base.length >= 3 && DA_EXACT.has(base)) return [base];
+    return w.length >= 6 && w.length <= 40 ? splitCompound(w0) : null;
+  }
+
+  // No prototype: it is indexed by raw input words, and "__proto__" or "constructor" must not hit Object's keys.
+  const EN_SYN = Object.assign(Object.create(null), {
     lift: 'elevator', cab: 'elevator', speed: 'velocity', speeds: 'velocity', velocities: 'velocity',
     gases: 'gas', energies: 'energy', centre: 'center', centres: 'center',
     disk: 'disc', disks: 'disc', puck: 'block', crate: 'box', sled: 'box', truck: 'car',
@@ -303,7 +657,7 @@ const QR = (() => {
     travel: 'distance', travels: 'distance', height: 'height', high: 'height', tall: 'height',
     decelerates: 'decelerate', decelerating: 'decelerate',
     monoatomic: 'monatomic', anticklockwise: 'counterclockwise', anticlockwise: 'counterclockwise',
-  };
+  });
 
   const STOP = new Set(('a an the of and or to in on at by for with from as is are was were be been being this that these those it its into onto over under than then there their they them ' +
     'which what who whom whose how when where why will would shall should can could may might must do does did done has have had having not no yes all any each every some such ' +
@@ -312,6 +666,7 @@ const QR = (() => {
     'en et den det de der som og eller af til i paa med fra for er var blive bliver har have ikke kan skal vil hvad hvilken hvilke hvor hvordan naar ved om ' +
     'saa sig sin sit sine hans hendes vi du jeg man denne dette disse to tre fire fem seks syv otte ni ti nedenfor ovenfor vist viser svar korrekt korrekte udsagn ' +
     'spoergsmaal question dansk english engelsk version ved ikke single multiple continuation fortsaettelse ' +
+    'regne regnes regner beregnes tidligere senere forskellig forskellige kraftig kraftigt kraftige ' +
     // Diagram chrome words that add noise if pasted from Markdown [Diagram: ...] blocks
     'ticks gridlines arrowheads hatched shaded dashed dotted color blue orange red gray grey purple solid').split(/\s+/));
 
@@ -322,12 +677,18 @@ const QR = (() => {
     'cylinder', 'lever', 'slider', 'freezer', 'boiler', 'burner', 'stokes', 'kepler', 'faraday', 'ampere', 'coulomb',
     'lorentz', 'maxwell', 'boltzmann', 'carnot', 'stirling', 'diesel', 'otto', 'waals', 'series', 'axis', 'radius']);
 
+  // Light English stemmer. -ate/-ates/-ated/-ating/-ation(s)/-ational share one stem (accelerate,
+  // acceleration → acceler); -ies/-ied → -y; -es only after s/x/z/ch/sh (masses → mass, forces → force).
   function stem(w) {
-    if (w.length <= 4 || w.startsWith('ph_') || w.startsWith('u_') || w.startsWith('eq_') || w.startsWith('ask_') || w.startsWith('opt_') || STEM_PROTECT.has(w)) return w;
-    // English morphological suffixes only (Danish inflections are handled via DA + DA_COMPOUND_ROOTS)
-    for (const suf of ['ations', 'ation', 'ings', 'ing', 'edly', 'ness', 'ies', 'ied', 'es', 'ed', 'ly', 's']) {
+    if (w.length <= 3 || isSynthetic(w) || STEM_PROTECT.has(w)) return w;
+    const ate = /^(.{3,}?)at(?:e[sd]?|ing|ions?|ional)$/.exec(w);
+    if (ate) return ate[1];
+    if (/(?:ies|ied)$/.test(w) && w.length >= 6) return w.slice(0, -3) + 'y';
+    if (/(?:[sxz]|ch|sh)es$/.test(w) && w.length >= 6) return w.slice(0, -2);
+    for (const suf of ['ings', 'ing', 'edly', 'ness', 'ed', 'ly']) {
       if (w.endsWith(suf) && w.length - suf.length >= 4) return w.slice(0, -suf.length);
     }
+    if (w.length >= 5 && w.endsWith('s') && !/(?:ss|us|is)$/.test(w)) return w.slice(0, -1);
     return w;
   }
 
@@ -335,54 +696,51 @@ const QR = (() => {
     return t.startsWith('ph_') || t.startsWith('u_') || t.startsWith('eq_') || t.startsWith('ask_') || t.startsWith('opt_');
   }
 
-  function wordTokens(norm, keepSynthetic = false) {
+  // Words of normalize(text, true) (æøå kept) → tokens. ctx is the folded question, for DA_SENSE.
+  function wordTokens(norm, keepSynthetic = false, ctx = foldDa(norm)) {
     const out = [];
-    for (let w of norm.split(/[^a-z0-9_]+/)) {
-      if (!w || /^\d/.test(w) || w.length < 2) continue;
+    for (const w0 of norm.split(/[^a-z0-9_æøå]+/)) {
+      if (!w0 || /^\d/.test(w0) || w0.length < 2) continue;
+      const w = foldDa(w0);
       if (isSynthetic(w)) { if (keepSynthetic) out.push(w); continue; }
       if (STOP.has(w)) continue;
-      if (DA[w]) { DA[w].split(' ').forEach(x => out.push(stem(EN_SYN[x] || x))); continue; }
-      // Strip Danish definite suffixes for lookup before compound splitting
-      const daBase = w.replace(/(?:erne|ene|ens|ets|et|en)$/, '');
-      if (daBase.length >= 3 && daBase !== w && DA[daBase]) {
-        DA[daBase].split(' ').forEach(x => out.push(stem(EN_SYN[x] || x)));
-        continue;
-      }
-      // Deterministic compound-noun splitting for long unmapped Danish physics words
-      if (w.length >= 9 && !EN_SYN[w]) {
-        let matched = false;
-        for (const [root, en] of DA_COMPOUND_ROOTS) {
-          if (w.includes(root) && w !== root) {
-            en.split(' ').forEach(x => out.push(stem(x)));
-            matched = true;
-          }
-        }
-        if (matched) continue;
-      }
-      w = EN_SYN[w] || w;
-      out.push(stem(w));
+      const keys = daKeys(w0);
+      if (keys) { for (const k of keys) for (const x of daSense(k, ctx).split(' ')) out.push(stem(EN_SYN[x] || x)); continue; }
+      out.push(stem(EN_SYN[w] || w));
     }
     return out;
   }
 
   // ---- Zone splitting: [SETUP] + [ASK CLAUSE] + [OPTIONS A) B) ...] --------------------------
+  // Option markers "A)", "**B)**", "- C)" at a line start or after whitespace, on separate lines or all on
+  // one line (an <input type=text> turns pasted newlines into spaces). Options are a run of consecutive
+  // letters starting at A, at least three long, which keeps "(a)", "point C)" and "Part A) … Part B)" in prose out. Each body runs to the next
+  // marker of the run or the end of its first non-empty line. Pasted parent + continuation (two A) runs): the last run wins.
+  const OPT_MARK = /(?:^|(?<=[\s;]))[-*]?[ \t]*(?:\*\*)?([A-M])\)(?:\*\*)?(?=\s)/g;
+  function findOptions(raw) {
+    const marks = [];
+    OPT_MARK.lastIndex = 0;
+    for (let m; (m = OPT_MARK.exec(raw)) !== null;) marks.push({ letter: m[1], idx: m.index, end: m.index + m[0].length });
+    let best = [];
+    for (let i = 0; i < marks.length; i++) {
+      if (marks[i].letter !== 'A') continue;
+      const run = [marks[i]];
+      for (let j = i + 1; j < marks.length; j++) {
+        if (marks[j].letter.charCodeAt(0) === run[run.length - 1].letter.charCodeAt(0) + 1) run.push(marks[j]);
+        else if (marks[j].letter === 'A') break;
+      }
+      if (run.length >= 3) best = run;
+    }
+    return best.map((o, k) => {
+      const stop = k + 1 < best.length ? best[k + 1].idx : raw.length;
+      return { letter: o.letter, idx: o.idx, body: raw.slice(o.end, stop).trim().split('\n')[0].trim() };
+    });
+  }
+
   function splitZones(rawText) {
     const raw = String(rawText || '');
-    const optRe = /(?:^|[\n;]|(?<=\s))[-*]?\s*(?:\*\*)?([A-M])\)(?:\*\*)?\s+([^\n]+)/g;
-    const allOpts = [];
-    let m;
-    while ((m = optRe.exec(raw)) !== null) {
-      allOpts.push({ letter: m[1], body: m[2].trim(), idx: m.index });
-    }
-    // If user pasted parent + continuation (multiple A) blocks), use the LAST A) block for options!
-    let opts = [], splitIdx = raw.length;
-    if (allOpts.length >= 2) {
-      let lastA = 0;
-      for (let i = 0; i < allOpts.length; i++) if (allOpts[i].letter === 'A') lastA = i;
-      opts = allOpts.slice(lastA);
-      if (opts.length < 2) opts = allOpts;
-      splitIdx = opts[0].idx;
-    }
+    const opts = findOptions(raw);
+    const splitIdx = opts.length ? opts[0].idx : raw.length;
     const hasOpts = opts.length >= 2;
     const stemRaw = hasOpts ? raw.slice(0, splitIdx).trim() : raw;
     const optBodies = hasOpts ? opts.map(o => o.body) : [];
@@ -458,7 +816,7 @@ const QR = (() => {
 
     const n = valid.length;
     let uncertCnt = 0, dirCnt = 0, letterCnt = 0, cmpCnt = 0, countCnt = 0, symCnt = 0, qualCnt = 0, numUnitCnt = 0;
-    const unitCounts = new Map();
+    const dimCounts = new Map();
 
     const dirRe = /\b(?:clockwise|counterclockwise|anti[- ]?clockwise|med uret|mod uret|into (?:the )?(?:plane|page|screen)|out of (?:the )?(?:plane|page|screen)|ind i planen|ud af planen|to the (?:left|right)|upward|downward|positive [xyz]|negative [xyz]|deflected)\b/;
     const letterRe = /^(?:(?:graph|figure|fig\.?|curve|vector|arrow)\s+)?(?:[a-h]|[a-f]{2})\.?$/i;
@@ -478,12 +836,9 @@ const QR = (() => {
       if (wc >= 4 && qualRe.test(nl)) qualCnt++;
 
       let hitUnit = false;
-      for (const [re, f] of UNIT_FEATS) {
-        re.lastIndex = 0;
-        if (re.test(nl)) {
-          const dim = OPT_UNIT_TO_DIM[f];
-          if (dim) { unitCounts.set(dim, (unitCounts.get(dim) || 0) + 1); hitUnit = true; }
-        }
+      for (const f of unitCounts(nl).keys()) {
+        const dim = OPT_UNIT_TO_DIM[f];
+        if (dim) { dimCounts.set(dim, (dimCounts.get(dim) || 0) + 1); hitUnit = true; }
       }
       if (hitUnit) numUnitCnt++;
     }
@@ -497,7 +852,7 @@ const QR = (() => {
     if (qualCnt >= Math.max(2, Math.ceil(n * 0.35))) feats.add('opt_qual_stmt');
 
     let bestDim = null, bestCnt = 0;
-    for (const [dim, c] of unitCounts) {
+    for (const [dim, c] of dimCounts) {
       if (c > bestCnt) { bestCnt = c; bestDim = dim; }
     }
     if (bestDim && bestCnt >= Math.max(2, Math.ceil(n * 0.4))) {
@@ -511,7 +866,7 @@ const QR = (() => {
   function docTokens(text, opts = {}) {
     const nl = normalizeLight(text);
     const norm = normalize(text);
-    const words = wordTokens(norm, opts.keepSynthetic);
+    const words = wordTokens(normalize(text, true), opts.keepSynthetic, norm);
     const toks = words.slice();
     // Bigrams ONLY on natural (non-synthetic) words so profile tokens don't form junk bigrams
     if (opts.bigrams !== false) {
@@ -519,20 +874,19 @@ const QR = (() => {
       for (let i = 0; i + 1 < nat.length; i++) toks.push(nat[i] + '_' + nat[i + 1]);
     }
     if (opts.extractFeatures !== false) {
-      for (const [re, f] of UNIT_FEATS) { re.lastIndex = 0; if (re.test(nl)) toks.push(f); }
+      for (const f of unitCounts(nl).keys()) toks.push(f);
       for (const [re, f] of PHRASES) if (re.test(norm)) toks.push(f);
       for (const [re, f] of EQ_FEATS) if (re.test(nl)) toks.push(f);
     }
     return toks;
   }
 
-  // Backward-compatible flat tokens()
-  function tokens(text, opts = {}) {
-    return docTokens(text, { ...opts, keepSynthetic: true });
-  }
+  // Only the first MAX_CHARS characters of a query are analysed (an exam question is far shorter).
+  const MAX_CHARS = 4000;
 
   // Rich query analysis: zone weights, ask_*, opt_*, eq_*, quantitative vs qualitative modeScore
   function analyzeQuery(question) {
+    question = String(question || '').slice(0, MAX_CHARS);
     const { setup, ask, opts, hasOpts } = splitZones(question);
     const fullBody = [setup, ask].filter(Boolean).join(' ');
     const nlFull = normalizeLight(question);
@@ -544,18 +898,19 @@ const QR = (() => {
     const bump = (t, w) => qtf.set(t, (qtf.get(t) || 0) + w);
 
     // Setup words (weight 1.0) + bigrams
-    const setupWords = wordTokens(normalize(setup));
+    const ctx = normalize(question);
+    const setupWords = wordTokens(normalize(setup, true), false, ctx);
     for (const w of setupWords) bump(w, 1.0);
     for (let i = 0; i + 1 < setupWords.length; i++) bump(setupWords[i] + '_' + setupWords[i + 1], 1.0);
 
     // Ask-clause words (weight 2.0 — what is being asked is the strongest disambiguator!)
-    const askWords = wordTokens(normAsk);
+    const askWords = wordTokens(normalize(ask, true), false, ctx);
     for (const w of askWords) bump(w, 2.0);
     for (let i = 0; i + 1 < askWords.length; i++) bump(askWords[i] + '_' + askWords[i + 1], 1.5);
 
     // Option words (weight 0.5 — useful for terminology in qualitative statements, low enough not to drown setup)
     if (hasOpts) {
-      const optWords = wordTokens(normalize(opts.join(' ')));
+      const optWords = wordTokens(normalize(opts.join(' '), true), false, ctx);
       const optSeen = new Set();
       for (const w of optWords) {
         if (!optSeen.has(w)) { optSeen.add(w); bump(w, 0.5); }
@@ -565,14 +920,10 @@ const QR = (() => {
     // Unit features on body (count distinct numeric-with-unit givens for modeScore)
     const bodyUnits = new Set();
     let numericGivenCount = 0;
-    for (const [re, f] of UNIT_FEATS) {
-      re.lastIndex = 0;
-      const matches = nlBody.match(re);
-      if (matches) {
-        bodyUnits.add(f);
-        bump(f, 1.0);
-        numericGivenCount += matches.length;
-      }
+    for (const [f, n] of unitCounts(nlBody)) {
+      bodyUnits.add(f);
+      bump(f, 1.0);
+      numericGivenCount += n;
     }
 
     // Concept phrases on negation-stripped body + options
@@ -664,8 +1015,8 @@ const QR = (() => {
     };
   }
 
-  // ---- Legacy flat BM25 index (kept for backward compatibility) ------------------------------
-  let PHRASE_W = 2.0, UNIT_W = 0.6, BIGRAM_W = 0.8, EQ_W = 1.6, ASK_W = 1.2, OPT_W = 1.2;
+  // ---- Term-class weights ---------------------------------------------------------------------
+  const PHRASE_W = 2.0, UNIT_W = 0.6, BIGRAM_W = 0.8, EQ_W = 1.6, ASK_W = 1.2, OPT_W = 1.2;
   function termWeight(t) {
     if (t.startsWith('ph_')) return PHRASE_W;
     if (t.startsWith('eq_')) return EQ_W;
@@ -674,55 +1025,6 @@ const QR = (() => {
     if (t.startsWith('u_')) return UNIT_W;
     if (t.includes('_')) return BIGRAM_W;
     return 1.0;
-  }
-
-  function buildIndex(docs, k1 = 1.2, b = 0.75) {
-    const N = docs.length, df = new Map();
-    const tfs = docs.map(d => {
-      const tf = new Map();
-      for (const t of d.tokens) tf.set(t, (tf.get(t) || 0) + 1);
-      for (const t of tf.keys()) df.set(t, (df.get(t) || 0) + 1);
-      return tf;
-    });
-    const avgdl = docs.reduce((s, d) => s + d.tokens.length, 0) / Math.max(1, N);
-    const idf = t => { const n = df.get(t) || 0; return Math.log(1 + (N - n + 0.5) / (n + 0.5)); };
-    function score(qTokens, i) {
-      const tf = tfs[i], dl = docs[i].tokens.length; let s = 0; const hits = [];
-      const seen = new Set();
-      for (const t of qTokens) {
-        if (seen.has(t)) continue; seen.add(t);
-        const f = tf.get(t); if (!f) continue;
-        s += termWeight(t) * idf(t) * (f * (k1 + 1)) / (f + k1 * (1 - b + b * dl / avgdl));
-        hits.push(t);
-      }
-      return { s, hits };
-    }
-    return { docs, score, N };
-  }
-
-  function makeRouter(cards, examples, cfg = {}) {
-    const alpha = cfg.alpha ?? 1.0;
-    const cardIdx = buildIndex(cards.map(c => ({ key: c.key, tokens: tokens(c.text) })));
-    const exIdx = buildIndex(examples.map(e => ({ key: e.key, id: e.id, tokens: tokens(e.text) })));
-    return function rank(question, opts = {}) {
-      const q = tokens(question);
-      const exclude = opts.exclude || (() => false);
-      const agg = new Map();
-      const add = (key, s, hits, src) => {
-        const a = agg.get(key) || { key, card: 0, ex: 0, hits: new Set(), exId: null };
-        if (src === 'card') { a.card = s; } else if (s > a.ex) { a.ex = s; a.exId = src; }
-        hits.forEach(h => a.hits.add(h)); agg.set(key, a);
-      };
-      let maxC = 1e-9, maxE = 1e-9;
-      const cs = cards.map((c, i) => { const r = cardIdx.score(q, i); maxC = Math.max(maxC, r.s); return [c.key, r]; });
-      const es = examples.map((e, i) => exclude(e) ? null : [e, exIdx.score(q, i)]).filter(Boolean);
-      es.forEach(([, r]) => { maxE = Math.max(maxE, r.s); });
-      cs.forEach(([k, r]) => add(k, r.s / maxC, r.hits, 'card'));
-      es.forEach(([e, r]) => add(e.key, r.s / maxE, r.hits, e.id));
-      return [...agg.values()]
-        .map(a => ({ key: a.key, score: a.card + alpha * a.ex, card: a.card, ex: a.ex, exId: a.exId, hits: [...a.hits] }))
-        .sort((x, y) => y.score - x.score);
-    };
   }
 
   // ---- 4-Field BM25F + k3 Query-TF + Output/Mode/Physics Disambiguation ----------------------
@@ -778,13 +1080,10 @@ const QR = (() => {
       const uText = (fl.units || []).join(' ');
       if (!uText) continue;
       const nl = normalizeLight('1 ' + uText.replace(/[,;/|]+/g, ' 1 '));
-      for (const [re, f] of UNIT_FEATS) {
-        re.lastIndex = 0;
-        if (re.test(nl)) {
-          const dim = OPT_UNIT_TO_DIM[f];
-          if (!dim) continue;
-          if (isOpt) opt.add(dim); else req.add(dim);
-        }
+      for (const f of unitCounts(nl).keys()) {
+        const dim = OPT_UNIT_TO_DIM[f];
+        if (!dim) continue;
+        if (isOpt) opt.add(dim); else req.add(dim);
       }
     }
     for (const d of req) opt.delete(d);
@@ -1059,274 +1358,40 @@ const QR = (() => {
 
   // token → the word the user actually typed (for readable "matched keyword" chips)
   function surface(text) {
-    const m = new Map();
-    for (const w of normalize(text).split(/[^a-z0-9_]+/)) {
+    const t = String(text || '').slice(0, MAX_CHARS), m = new Map(), ctx = normalize(t);
+    for (const w0 of normalize(t, true).split(/[^a-z0-9_æøå]+/)) {
+      const w = foldDa(w0);
       if (!w || /\d/.test(w) || w.length < 3 || STOP.has(w)) continue;
-      const toks = DA[w] ? DA[w].split(' ').map(x => stem(EN_SYN[x] || x)) : [stem(EN_SYN[w] || w)];
-      toks.forEach(t => { if (!m.has(t)) m.set(t, w); });
+      const keys = daKeys(w0);
+      const toks = keys ? keys.flatMap(k => daSense(k, ctx).split(' ')).map(x => stem(EN_SYN[x] || x)) : [stem(EN_SYN[w] || w)];
+      toks.forEach(t => { if (!m.has(t)) m.set(t, w0); });
     }
     return m;
   }
 
+  // Short input (a few words) is still a physics problem when it gives a number with a unit, or when
+  // three or more words name two different concepts ("block incline friction").
+  function looksLikeProblem(text) {
+    const t = String(text || '').slice(0, MAX_CHARS);
+    if (unitCounts(normalizeLight(t)).size) return true;
+    if (t.trim().split(/\s+/).length < 3) return false;
+    const norm = stripNegatedPhysics(normalize(t));
+    let n = 0;
+    for (const [re] of PHRASES) if (re.test(norm) && ++n >= 2) return true;
+    return false;
+  }
+
   return {
-    normalize, normalizeLight, tokens, surface, splitZones, analyzeQuery,
-    buildIndex, makeRouter, makeFieldRouter,
-    setWeights(p, u, b) { PHRASE_W = p; UNIT_W = u; BIGRAM_W = b; },
+    normalize, surface, splitZones, analyzeQuery, makeFieldRouter, looksLikeProblem, MAX_CHARS,
+    PROFILES: QR_PROFILES, META: QR_META,
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = QR;
 
-// ---- Solver structural metadata: kind ('calc'|'diag'|'both'), output dimensions, direction capability ----
-const QR_META = {
-  ucOut: { kind: 'calc', outDims: ['any'] },
-  suvOut: { kind: 'calc', outDims: ['vel', 'accel', 'pos', 'time', 'force'] },
-  graphOut: { kind: 'both', outDims: ['pos', 'vel', 'accel'] },
-  meetOut: { kind: 'calc', outDims: ['time', 'pos', 'vel'] },
-  projOut: { kind: 'calc', outDims: ['pos', 'vel', 'time', 'angle'] },
-  projFamOut: { kind: 'both', outDims: ['pos', 'vel', 'angle'] },
-  ipOut: { kind: 'calc', outDims: ['vel', 'angle', 'pos', 'time'] },
-  circOut: { kind: 'calc', outDims: ['pos', 'vel', 'accel', 'time'] },
-  relOut: { kind: 'calc', outDims: ['vel', 'angle', 'time'] },
-  rvOut: { kind: 'calc', outDims: ['vel', 'angle', 'time', 'ratio'] },
-  v3Out: { kind: 'calc', outDims: ['angle', 'torque', 'any'] },
-  errOut: { kind: 'calc', outDims: ['uncert', 'ratio'] },
-  multiInstOut: { kind: 'both', outDims: ['uncert'] },
-  fitOut: { kind: 'calc', outDims: ['uncert', 'ratio', 'any'] },
-  statOut: { kind: 'calc', outDims: ['uncert'] },
-  cmpOut: { kind: 'both', outDims: ['uncert'] },
-  dimCheckOut: { kind: 'both', outDims: ['any'] },
-  dimScaleOut: { kind: 'both', outDims: ['any'] },
-  incOut: { kind: 'calc', outDims: ['force', 'accel', 'ratio'] },
-  pulOut: { kind: 'calc', outDims: ['force', 'accel', 'time'] },
-  stkOut: { kind: 'both', outDims: ['force', 'accel'] },
-  mpOut: { kind: 'calc', outDims: ['force', 'accel', 'ratio'] },
-  drgOut: { kind: 'calc', outDims: ['vel', 'force', 'accel'] },
-  conOut: { kind: 'calc', outDims: ['vel', 'angle', 'force', 'time'] },
-  bnkOut: { kind: 'calc', outDims: ['vel', 'angle', 'pos', 'ratio'] },
-  sprOut: { kind: 'calc', outDims: ['force', 'pos', 'energy'] },
-  odeOut: { kind: 'both', outDims: ['pos', 'vel', 'time'] },
-  oscOut: { kind: 'calc', outDims: ['time', 'vel', 'accel'] },
-  ppOut: { kind: 'calc', outDims: ['time', 'moi', 'pos'] },
-  dpOut: { kind: 'calc', outDims: ['pos', 'vel', 'time'] },
-  enOut: { kind: 'calc', outDims: ['energy', 'vel', 'pos', 'temp'] },
-  colOut: { kind: 'calc', outDims: ['vel', 'energy', 'ratio'] },
-  blkOut: { kind: 'calc', outDims: ['vel', 'energy'] },
-  ljOut: { kind: 'both', outDims: ['energy', 'pos', 'force'] },
-  plOut: { kind: 'calc', outDims: ['force', 'vel', 'pos', 'angle'] },
-  srOut: { kind: 'calc', outDims: ['vel', 'energy', 'ratio'] },
-  bpOut: { kind: 'calc', outDims: ['vel', 'pos', 'angle', 'energy'] },
-  impOut: { kind: 'calc', outDims: ['force', 'vel', 'time'] },
-  wpOut: { kind: 'calc', outDims: ['energy', 'power', 'force', 'vel'] },
-  pwOut: { kind: 'both', outDims: ['energy', 'force', 'pos'] },
-  moiOut: { kind: 'calc', outDims: ['moi'] },
-  rollOut: { kind: 'both', outDims: ['accel', 'vel', 'energy'] },
-  angConsOut: { kind: 'calc', outDims: ['vel', 'moi', 'ratio', 'energy'] },
-  angPartsOut: { kind: 'both', outDims: ['moi', 'vel'] },
-  fwOut: { kind: 'calc', outDims: ['energy', 'vel', 'stress', 'pos'] },
-  hrOut: { kind: 'calc', outDims: ['accel', 'vel', 'force'] },
-  wsOut: { kind: 'calc', outDims: ['stress', 'pos', 'force', 'vel'] },
-  rsOut: { kind: 'calc', outDims: ['vel', 'accel', 'torque', 'energy', 'power', 'time'] },
-  comOut: { kind: 'calc', outDims: ['pos'] },
-  rcOut: { kind: 'calc', outDims: ['vel', 'moi', 'pos', 'angle', 'energy'] },
-  eqOut: { kind: 'calc', outDims: ['force', 'torque', 'angle', 'ratio'] },
-  spOut: { kind: 'calc', outDims: ['accel', 'force', 'angle'] },
-  igOut: { kind: 'calc', outDims: ['press', 'vol', 'temp', 'mol'] },
-  cgOut: { kind: 'calc', outDims: ['press', 'vol', 'temp'] },
-  ktOut: { kind: 'both', outDims: ['vel', 'energy', 'temp'] },
-  tgOut: { kind: 'both', outDims: ['vel', 'press', 'energy', 'ratio'] },
-  vdwOut: { kind: 'calc', outDims: ['press', 'temp'] },
-  calOut: { kind: 'calc', outDims: ['heat', 'energy', 'temp', 'time', 'power'] },
-  gcOut: { kind: 'calc', outDims: ['heat', 'energy', 'temp', 'mass'] },
-  mixOut: { kind: 'calc', outDims: ['temp', 'heat', 'entropy'] },
-  mfpOut: { kind: 'calc', outDims: ['pos', 'time', 'vel'] },
-  expOut: { kind: 'calc', outDims: ['pos', 'vol', 'temp'] },
-  htOut: { kind: 'calc', outDims: ['power', 'heat', 'pos', 'temp'] },
-  pvbOut: { kind: 'both', outDims: ['energy', 'heat', 'press', 'vol', 'temp', 'entropy'] },
-  tpOut: { kind: 'calc', outDims: ['energy', 'heat', 'temp', 'press', 'vol', 'entropy'] },
-  cycOut: { kind: 'both', outDims: ['energy', 'heat', 'temp', 'entropy', 'eff'] },
-  engOut: { kind: 'calc', outDims: ['eff', 'energy', 'heat', 'power', 'temp'] },
-  ocOut: { kind: 'calc', outDims: ['eff', 'temp', 'energy', 'ratio'] },
-  casOut: { kind: 'calc', outDims: ['eff', 'energy', 'heat'] },
-  entOut: { kind: 'calc', outDims: ['entropy', 'heat', 'energy', 'temp'] },
-  grOut: { kind: 'calc', outDims: ['vel', 'pos', 'time', 'accel', 'force'] },
-  ellOut: { kind: 'calc', outDims: ['vel', 'pos', 'time'] },
-  oiOut: { kind: 'calc', outDims: ['pos', 'vel', 'time', 'mass', 'accel'] },
-  geOut: { kind: 'calc', outDims: ['pos', 'vel', 'energy'] },
-  chgOut: { kind: 'calc', outDims: ['force', 'efield', 'energy'], dir: true },
-  edOut: { kind: 'calc', outDims: ['efield', 'pos'] },
-  efOut: { kind: 'calc', outDims: ['pos', 'vel', 'time', 'accel', 'efield'] },
-  emOut: { kind: 'calc', outDims: ['pos', 'vel', 'time', 'accel', 'efield'] },
-  cpOut: { kind: 'calc', outDims: ['force', 'vel', 'angle'] },
-  dpDipOut: { kind: 'calc', outDims: ['torque', 'energy', 'efield'] },
-  rrOut: { kind: 'calc', outDims: ['resist', 'ratio'] },
-  wrOut: { kind: 'calc', outDims: ['resist', 'temp', 'vel', 'current'] },
-  ohmOut: { kind: 'calc', outDims: ['efield', 'current', 'resist', 'power'] },
-  pceOut: { kind: 'calc', outDims: ['efield', 'current', 'energy', 'power'] },
-  resNetOut: { kind: 'calc', outDims: ['resist', 'current', 'power'] },
-  hvOut: { kind: 'calc', outDims: ['power', 'current', 'resist', 'ratio'] },
-  mnOut: { kind: 'calc', outDims: ['ratio', 'any'] },
-  ew1Out: { kind: 'calc', outDims: ['pos', 'charge', 'energy'] },
-  rhrOut: { kind: 'both', outDims: ['force', 'bfield'], dir: true },
-  vsOut: { kind: 'calc', outDims: ['bfield', 'vel', 'pos', 'time', 'efield'] },
-  bfOut: { kind: 'calc', outDims: ['bfield', 'current', 'force', 'pos'] },
-  lenzOut: { kind: 'both', outDims: ['efield', 'current'], dir: true },
-  farOut: { kind: 'calc', outDims: ['efield', 'current', 'power', 'force'] },
-  sqWOut: { kind: 'both', outDims: ['bfield', 'current'], dir: true },
-  lwOut: { kind: 'calc', outDims: ['force', 'bfield'] },
-  mbOut: { kind: 'calc', outDims: ['current', 'bfield', 'force', 'mass'] },
-  ilOut: { kind: 'both', outDims: ['force', 'accel', 'efield'], dir: true },
-  mfOut: { kind: 'calc', outDims: ['force', 'torque', 'energy', 'bfield', 'current'] },
-  hsOut: { kind: 'calc', outDims: ['efield', 'bfield', 'current', 'ratio'] },
-  mwOut: { kind: 'both', outDims: ['bfield'], dir: true },
-  ew3Out: { kind: 'calc', outDims: ['energy', 'vel', 'pos', 'bfield'] },
-  ew5Out: { kind: 'calc', outDims: ['bfield', 'energy', 'efield'] },
-  ew6Out: { kind: 'calc', outDims: ['efield', 'bfield'] },
-  dgElecOut: { kind: 'diag', outDims: ['efield', 'force'], dir: true },
-  dgWireOut: { kind: 'diag', outDims: ['bfield'], dir: true },
-  dgBtOut: { kind: 'diag', outDims: ['bfield'], dir: true },
-  dgBoxOut: { kind: 'both', outDims: ['pos', 'bfield'], dir: true },
-  dgAngOut: { kind: 'diag', outDims: ['moi'] },
-  dgTqOut: { kind: 'diag', outDims: ['torque', 'accel'], dir: true },
-  dgMoiOut: { kind: 'both', outDims: ['moi', 'time'] },
-  dgFbdOut: { kind: 'diag', outDims: ['force'], dir: true },
-  dgKinOut: { kind: 'diag', outDims: ['vel', 'accel', 'pos'], dir: true },
-  dgPulOut: { kind: 'diag', outDims: ['accel', 'force'] },
-  dgOrbOut: { kind: 'diag', outDims: ['vel', 'pos'] },
-  dgIndOut: { kind: 'diag', outDims: ['current', 'efield'], dir: true },
-  dgEfOut: { kind: 'diag', outDims: ['efield'], dir: true },
-  dgThOut: { kind: 'diag', outDims: ['eff', 'heat', 'energy'] },
-};
-
-// ---- Concept profiles: how exam questions that need each solver are typically worded ----
-// Literal ph_* / u_* / eq_* tokens are concept/unit/equation features; words are EN + DA.
-const QR_PROFILES = {
-  ucOut: 'convert unit conversion omregn enhed si prefix scale km/h m/s',
-  suvOut: 'ph_constacc ph_decel ph_rest ph_vertical u_velocity u_accel u_force u_mass u_length u_time distance how far stopping distance travel runway takeoff braking brake constant acceleration pushed force newton second law reaches speed hvor langt',
-  graphOut: 'ph_graph ph_vt ph_at eq_kin_fn area under curve graph velocity time acceleration time position at time distance travelled piecewise grafen arealet under kurven',
-  meetOut: 'ph_meet ph_vertical two objects meet catch up same time same height ball thrown up another dropped where do they meet moedes indhenter',
-  projOut: 'ph_projectile launch angle range maximum height point of impact thrown horizontally cliff fires shell kast skraat kast vinkel nedslag u_velocity',
-  projFamOut: 'ph_projectile multi trajectory family overlay trajectories curves match target impact dot launch angles speeds',
-  ipOut: 'ph_projectile inverse projectile target finder required launch speed angle hit target wall height range',
-  circOut: 'ph_circular centripetal acceleration rpm revolutions period radius rotor centrifuge angular speed uniform circular motion',
-  relOut: 'ph_relative relative velocity crossing wind airplane heading ground speed rain falls car window relative to observer',
-  rvOut: 'ph_relative river boat swimmer still water current downstream upstream heading angle round trip cross river flod baad medstroems modstroems',
-  v3Out: '3d vector dot product cross product angle between vectors magnitude components prikprodukt krydsprodukt',
-  errOut: 'ph_uncert eq_errprop opt_uncert uncertainty error propagation independent dependent relative percent plus minus usikkerhed fejlophobning dtu rounding',
-  multiInstOut: 'ph_instrument ph_stats instrument reference systematic random compare readings voltmeter same mass sample proeve',
-  fitOut: 'ph_fit eq_fit power law fit data points exponent log regression residual curvature np.array curve_fit svingningstid parameter k',
-  statOut: 'ph_stats mean standard deviation sdom coverage interval sample size measurement series repeated measurements middelvaerdi standardafvigelse',
-  cmpOut: 'ph_instrument eq_stdscore compare two measurements standard score std_score agree consistent discrepancy reference value significant difference sammenlign',
-  dimCheckOut: 'ph_dimension dimensional analysis check units consistent which expression has correct dimensions dimensionless units of dimensionsanalyse enhedsanalyse',
-  dimScaleOut: 'ph_dimension natural scale combine constants form a time length mass magnetic field exponents naturlige skalaer gravitational constant speed of light planck mu0',
-  incOut: 'ph_incline ph_friction ph_constvel incline slope angle horizontal force applied friction coefficient slides down up ramp hill skier static kinetic skraaplan',
-  pulOut: 'ph_elevator ph_pulley tension cable elevator cab person atwood two loads masses connected string runs over pulley released accelerate table hanging mass string tension snorkraft u_mass u_accel',
-  stkOut: 'ph_stacked ph_friction blocks on top of each other stacked three blocks top middle bottom block static kinetic friction between blocks smooth surface pull center of mass massemidtpunkt klodser ovenpaa hinanden',
-  mpOut: 'ph_pulley ph_friction ph_constvel two boxes tables movable pulley hanging mass rope symmetric friction coefficient',
-  drgOut: 'ph_drag air resistance drag terminal velocity stokes viscosity fluid luftmodstand viskositet',
-  conOut: 'ph_conical ph_circular conical pendulum rotor wall string cone angle horizontal circle rotating cylinder wall friction',
-  bnkOut: 'ph_conical ph_circular banked curve road turn highway ideal design speed zero friction banking angle radius doseret sving',
-  sprOut: 'ph_spring spring constant hooke stretched compressed vertical equilibrium two people pull spring ends series parallel springs extension elongation u_springk fjeder fjederkonstant',
-  odeOut: 'ph_ode eq_ode differential equation numerical solve_ivp euler rk4 oscillation damped equation of motion bevaegelsesligning',
-  oscOut: 'ph_oscillation spring mass damped driven harmonic oscillator frequency resonance q-factor amplitude svingning',
-  ppOut: 'ph_oscillation ph_pendulum ph_rod physical pendulum small angle small oscillations rod hangs from pivot moment of inertia mgd period svingningstid',
-  dpOut: 'ph_drag ph_projectile projectile with air drag wind trajectory landing height rk4',
-  enOut: 'ph_energy ph_incline ph_friction work energy conservation kinetic potential rotational thermal energy friction drag warming work done height speed at bottom skier ski jump wind cyclist hill raindrop warms up u_energy',
-  colOut: 'ph_collision ph_stick ph_elastic momentum conservation collision crash rear-end head-on stick together lock together docking inelastic elastic restitution impuls stoed kollision',
-  blkOut: 'ph_collision bullet passes through block penetrates perforates double block two blocks bullet speed after leaving first block embeds second block skud',
-  ljOut: 'lennard jones potential intermolecular force equilibrium distance',
-  plOut: 'ph_pendulum ph_energy pendulum string tension horizontal vertical bob initial horizontal speed loop snorkraft snoren vandret',
-  srOut: 'ph_spring ph_rest ph_recoil blocks pushed apart spring released compressed between explosion recoil decay alpha particle nucleus fusion deuterium tritium momentum zero mev u_energy',
-  bpOut: 'ph_ballistic ph_collision ph_pendulum ph_stick ballistic pendulum bullet embeds wooden block hanging string swings maximum height angle',
-  impOut: 'ph_impulse ph_collision 2d impulse momentum vector baseball bat rebounds average force contact time delta p',
-  wpOut: 'ph_energy mechanical power work done force velocity angle cosine watt fv cos',
-  pwOut: 'ph_energy potential energy curve u(x) force derivative negative gradient work integral variable force f(x) equilibrium stability',
-  moiOut: 'ph_rod ph_rigid moment of inertia composite parallel axis hole disk thin rod bar stick homogeneous about axis inertimoment',
-  rollOut: 'ph_rolling ph_incline rolling without slipping race sphere cylinder hoop ring incline which reaches bottom first rolls ruller',
-  angConsOut: 'ph_angmom ph_rigid ph_rod angular momentum conservation disc dropped onto rotating disc common angular velocity spins skater omega',
-  angPartsOut: 'ph_angmom angular momentum particles about origin r x p',
-  fwOut: 'ph_rigid ph_stress flywheel energy storage volumetric energy density maximum rotation speed rpm material stress svinghjul',
-  hrOut: 'ph_pulley ph_rigid ph_rolling hanging mass falls string wound massive pulley mass M angular velocity omega cylinder rolling incline rope axle block falls distance',
-  wsOut: 'ph_stress ph_circular eq_stress whirling ball rotates horizontal plane rod fiber carbon maximum stress diameter break tension',
-  rsOut: 'ph_torque ph_angacc ph_rigid rotational kinematics suvat angular velocity acceleration torque work power tau i alpha u_torque u_moi',
-  comOut: 'center of mass 3d coordinates point masses weighted average massemidtpunkt tyngdepunkt',
-  rcOut: 'ph_angmom ph_collision ph_rigid ph_rod rotational collision bullet shot into cylinder rod disk embeds bearing axis pivot swing up height',
-  eqOut: 'ph_equilibrium ph_torque static equilibrium ladder leans frictionless wall beam two supports normal force minimum static friction tipping stige ligevaegt',
-  spOut: 'ph_spool ph_rolling ph_torque yo-yo spool inner axle outer radius pulled angle critical angle reverse rolling direction',
-  igOut: 'ph_idealgas eq_pvnrt ideal gas pressure volume temperature moles number of molecules container pv nrt how many moles u_pressure u_volume u_mol u_temp',
-  cgOut: 'ph_idealgas eq_two_state combined gas law p1 v1 t1 p2 v2 t2 sealed rigid tank heated pressure rises increases constant volume bag expands snack bag balloon tyre state 1 state 2 final pressure u_temp u_pressure',
-  ktOut: 'ph_kinetic eq_kt kinetic theory rms speed root mean square molecules molecular speed average translational kinetic energy maxwell boltzmann molar mass degrees of freedom heat capacity cv cp gamma',
-  tgOut: 'ph_kinetic eq_kt compare two gases identical containers same temperature hydrogen oxygen nitrogen helium ratio vrms pressure internal energy',
-  vdwOut: 'ph_vdw eq_vdw van der waals real gas equation of state co2 h2o constants a b deviation from ideal pressure',
-  calOut: 'ph_heat specific heat calorimetry melting boiling ice water heating time power freezer phase change latent heat warms up u_temp u_power kog vand',
-  gcOut: 'ph_heat generic calorimetry specific heat latent heat mass temperature change q mc delta t m l',
-  mixOut: 'ph_heat thermal mixing equilibrium temperature ice dropped into water steam condenses calorimeter two bodies',
-  mfpOut: 'ph_mfp ph_kinetic mean free path molecular diameter collision time average time between collisions middelfri vejlaengde',
-  expOut: 'ph_expansion thermal expansion linear expansion coefficient alpha beta length increases rail bridge rod heated volume expansion area expansion udvidelse',
-  htOut: 'ph_conduction u_thermcond heat conduction heat flow through wall layers series thickness thermal conductivity diameter saucepan pot radiation stefan boltzmann emissivity heat loss window insulation rate of heat transfer ledningsevne u_power',
-  pvbOut: 'ph_cycle ph_process eq_thermo_proc pv diagram graph process curved path isothermal adiabatic open branch work area',
-  tpOut: 'ph_process eq_thermo_proc isothermal isobaric isochoric adiabatic compression expansion gamma ratio volume decreases percent piston final temperature u_temp',
-  cycOut: 'ph_cycle eq_cycle_wq pv diagram cycle closed loop vertex temperature work heat sign w q positive negative a b c d kredsproces',
-  engOut: 'ph_engine eq_engine_vars heat engine refrigerator freezer heat pump carnot efficiency cop reservoir hot cold q_h q_c work',
-  ocOut: 'ph_otto ph_engine otto cycle diesel cycle stirling cycle gasoline compression ratio cutoff ratio gamma thermal efficiency',
-  casOut: 'ph_engine eq_engine_vars cascaded two engines combined two stage engine exhaust heat of first drives second overall efficiency engines in series',
-  entOut: 'ph_entropy eq_entropy ph_process entropy change isothermal reversible irreversible free expansion melting ice universe second law delta s j/k u_entropy',
-  grOut: 'ph_orbit planet star mass orbital period circular orbit escape velocity gravitational black hole surface gravity u_mass',
-  ellOut: 'ph_orbit ph_ellipse elliptical orbit kepler perihelion aphelion vis viva period radius',
-  oiOut: 'ph_orbit circular orbit inverter kepler third law orbital period days star planet distance mass speed gravity',
-  geOut: 'ph_grav_energy ph_orbit two radius gravitational energy launch vertically earth surface maximum distance height drop fall orbit transfer',
-  chgOut: 'ph_charges point charges coulomb force superposition electric field potential energy configuration square corners triangle u_charge force between two charges distance',
-  edOut: 'ph_efield ph_plane ph_potential u_sigma infinite plane line charge parallel plates potential difference surface charge density',
-  efOut: 'ph_efield ph_plane charged ball particle falling in uniform electric field gravity charged particle room floor charge density',
-  emOut: 'ph_efield ph_plane uniform electric field 1d 2d motion deflection polar launch apex height range sheet sigma floor ceiling',
-  cpOut: 'ph_efield ph_pendulum charged pendulum pith ball block string tension uniform electric field released perpendicular parallel equilibrium angle',
-  dpDipOut: 'ph_dipole ph_efield electric dipole moment torque potential energy uniform electric field p e sin cos',
-  rrOut: 'ph_circuit eq_res_ratio resistance ratio two wires same material length diameter ratio resistivity r_a r_b which wire larger resistance',
-  wrOut: 'ph_circuit resistivity temperature coefficient resistance at higher temperature drift velocity electrons current density wire cross section copper wire u_resist u_temp',
-  ohmOut: 'ph_circuit ohm law current voltage power resistor dissipated u_voltage u_current u_resist u_power',
-  pceOut: 'ph_circuit ph_potential potential difference delta v e d current charge per second electron count energy dissipated p delta t',
-  resNetOut: 'ph_circuit series parallel resistors equivalent resistance combination network resistors connected',
-  hvOut: 'ph_circuit hvdc high voltage direct current power line transmission loss cable resistance power transmitted kv km',
-  mnOut: 'conduction electrons per atom electron density metal mass density molar mass silver copper aluminium free electrons per cubic metre',
-  ew1Out: 'ph_charges equilibrium where is net force zero third charge placed between two charges on a line closest approach fired toward repelled stops',
-  rhrOut: 'ph_bfield ph_wire eq_lorentz right hand rule direction of force cross product lorentz force electron moving parallel wire direction inverse rhr u_bfield',
-  vsOut: 'ph_bfield ph_trajectory eq_lorentz velocity selector cyclotron radius of circular motion ion mass spectrometer charged particle in magnetic field accelerated potential drop crossed electric magnetic u_bfield u_velocity u_charge',
-  bfOut: 'ph_bfield ph_wire magnetic field from current wire solenoid finite solenoid coaxial solenoids loop toroid core u_current u_bfield',
-  lenzOut: 'ph_induction ph_cw_ccw eq_dbdt lenz direction of induced current magnet moves toward away loop ring clockwise counterclockwise opposes change decreases increases',
-  farOut: 'ph_induction eq_dbdt faraday emf magnitude dB/dt linear sinusoidal b(t) changing flux rate of change motional emf rail rod moving generator rotating coil peak emf n turns area induced current u_voltage u_current',
-  sqWOut: 'ph_wire ph_bfield four wires square centre field zero',
-  lwOut: 'ph_wire ph_bfield square loop near long straight wire force on loop current i current I distance h',
-  mbOut: 'ph_bfield ph_wire ph_pulley current loop magnetic balance hanging mass movable pulley strands equilibrium current i mg bl',
-  ilOut: 'ph_inhom_b ph_bfield ph_induction rectangular current loop falling inhomogeneous magnetic field b(y) net force acceleration induced emf',
-  mfOut: 'ph_bfield ph_wire ph_torque magnetic force on wire ilb sin theta magnetic dipole moment torque potential energy nia',
-  hsOut: 'ph_hall eq_hall ph_bfield hall probe strip thickness hall voltage charge carrier density mass spectrometer inverter',
-  mwOut: 'ph_wire ph_bfield two long parallel wires multi wire 2d magnetic field superposition point p out of page into page',
-  ew3Out: 'ph_bfield ph_trajectory synchrotron kinetic energy ev electron volt proton circular path radius accelerated through potential difference electric field over distance',
-  ew5Out: 'ph_bfield ph_wire ph_hall solenoid magnetic dipole moment flip energy hall strip hall voltage semiconductor carrier density field measurement',
-  ew6Out: 'ph_induction mutual induction concentric loops inner loop outer loop dynamo bicycle magnet flux emf',
-  dgElecOut: 'ph_charges ph_efield ph_potential point charges triangle square direction of electric field potential at point draw sketch u_charge',
-  dgWireOut: 'ph_wire ph_bfield wires square straight wires magnetic field direction currents into out of plane',
-  dgBtOut: 'ph_trajectory ph_bfield eq_b_regions particle curves spiral left right regions B1 B2 trajectory direction sign of charge into plane out of plane',
-  dgBoxOut: 'ph_bfield ph_trajectory rectangular box field region exit side radius ion enters leaves width height chlorine',
-  dgAngOut: 'ph_angmom eq_ang_cmp angular momentum particles compare L_A L_B ranking',
-  dgTqOut: 'ph_torque ph_angacc torque forces on disc net torque compare lever arm rotation direction finger supports equilibrium disks angular acceleration',
-  dgMoiOut: 'ph_rod ph_rigid ph_oscillation moment of inertia frame point masses rods cross physical pendulum period pivot small oscillations bearing stick axis',
-  dgFbdOut: 'ph_fbd ph_friction free body diagram which forces act how many forces normal force friction direction box block pulled contact ground person runs walks static friction forward',
-  dgKinOut: 'ph_graph eq_kin_fn direction of average acceleration change of velocity delta v turns car turns velocity acceleration vectors graphs x(t) v(t) a(t) bird vertical acceleration',
-  dgPulOut: 'ph_pulley ph_graph ph_friction eq_ramp_force acceleration graph rough table pulled by hanging mass friction reverses breakaway force',
-  dgOrbOut: 'ph_orbit ph_ellipse elliptical orbit velocity vectors where is speed largest focus',
-  dgIndOut: 'ph_induction ph_graph eq_dbdt induced current graph B(t) I(t) loop ring current as function of time',
-  dgEfOut: 'ph_efield eq_efield_cmp field lines density points strength of electric field largest A B C D',
-  dgThOut: 'ph_engine eq_engine_vars thermodynamic device schematic t_h t_c q_h w which statements possible second law',
-};
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports.PROFILES = QR_PROFILES;
-  module.exports.META = QR_META;
-}
-
 // ---------- QRUI: DOM glue — builds 4-field card documents from the live page and renders suggestions ----------
 const QRUI = (() => {
-  const MIN_WORDS = 7;          // shorter input → ordinary keyword search
-  let router = null, targets = null;
+  const MIN_WORDS = 7;          // shorter input goes to keyword search unless it looks like a physics problem
+  let router = null, targets = null, warned = false;
   const txt = el => (el ? el.textContent : '').replace(/\s+/g, ' ').trim();
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -1355,6 +1420,7 @@ const QRUI = (() => {
   // Build 4-field BM25F documents from the live DOM (no sibling cardTitle leakage into sub-section title)
   function build() {
     targets = [];
+    const unprofiled = [];
     document.querySelectorAll('.module .card, .diag-pane .card').forEach(card => {
       const cardTitle = txt(card.querySelector('.card-title'));
       const cardSub = txt(card.querySelector('.card-head .card-sub'));
@@ -1364,7 +1430,7 @@ const QRUI = (() => {
       const navBtn = mod && document.querySelector(`.nav-btn[data-mod="${mod.id}"] span`);
       for (const s of secs) {
         const key = s.out.id;
-        if (!(key in QR_PROFILES)) continue;
+        if (!(key in QR_PROFILES)) { unprofiled.push(key); continue; }
         const title = s.head || cardTitle;
         const labels = [], uiParts = [], fields = [];
         if (s.head) uiParts.push(cardTitle);
@@ -1385,6 +1451,10 @@ const QRUI = (() => {
         });
       }
     });
+    if (unprofiled.length && !warned) {
+      warned = true;
+      console.warn(`Question router: add QR_PROFILES and QR_META entries for ${unprofiled.join(', ')} so the router can suggest them.`);
+    }
     router = QR.makeFieldRouter(targets);
   }
 
@@ -1405,7 +1475,10 @@ const QRUI = (() => {
     return out.slice(0, 7).join('');
   }
 
-  const isQuestion = q => q.trim().split(/\s+/).length >= MIN_WORDS;
+  function isQuestion(q) {
+    const words = q.trim().split(/\s+/).filter(Boolean).length;
+    return words >= MIN_WORDS || (words >= 2 && QR.looksLikeProblem(q));
+  }
   const CONT = /continuation|continued from|previous question|forrige (?:spoergsmaal|opgave)|fortsaettelse|same (?:situation|setup|system) as|samme (?:situation|system)/;
 
   function go(t) {
@@ -1422,11 +1495,12 @@ const QRUI = (() => {
 
   function render(q, box) {
     if (!router) build();
+    q = q.slice(0, QR.MAX_CHARS);
     const res = router(q).filter(r => r.score > 0).slice(0, 5);
     const norm = QR.normalize(q), surf = QR.surface(q);
     let html = `<div class="qr-head">Question router — most useful solvers for this question <span class="qr-sub">(offline BM25F match, best first)</span></div>`;
     if (CONT.test(norm)) html += `<div class="qr-hint">This looks like a follow-up question — paste the original setup too for a better match.</div>`;
-    if (!res.length) html += `<div class="sr-item"><div class="sr-title" style="color:var(--ink-muted)">No solver matched — try including the physical setup (objects, quantities, units).</div></div>`;
+    if (!res.length) html += `<div class="sr-item"><div class="sr-title" style="color:var(--ink-muted)">Paste the whole question, or describe the setup with its quantities and units.</div></div>`;
     const top = res.length ? res[0].score : 1;
     const byKey = new Map(targets.map(t => [t.key, t]));
     html += res.map((r, i) => {

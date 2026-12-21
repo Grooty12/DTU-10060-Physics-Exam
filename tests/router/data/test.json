@@ -1,0 +1,991 @@
+{
+ "_note": "Frozen test set: 96 questions written blind from card titles and input labels only, labels checked against the card UIs and solver code. Run only for final reporting; never tune on it. Retire any item that informs a change by moving it to dev.json.",
+ "items": [
+  {
+   "id": "exam-01",
+   "lang": "en",
+   "style": "exam",
+   "text": "A car travelling at 72 km/h brakes with constant deceleration and stops after 40 m. What is the magnitude of the deceleration?\nA) 2.5 m/s²\nB) 5.0 m/s²\nC) 6.5 m/s²\nD) 10 m/s²",
+   "targets": [
+    "suvOut"
+   ],
+   "note": "Constant-acceleration braking: v0, v, dx known, solve a."
+  },
+  {
+   "id": "exam-02",
+   "lang": "da",
+   "style": "exam",
+   "text": "En vogn starter fra hvile. Accelerationen er 2,0 m/s² i de første 3,0 s, derefter 0 i 2,0 s og til sidst −1,0 m/s² i 4,0 s. Hvor langt har vognen bevæget sig efter 9,0 s?\nA) 25 m\nB) 31 m\nC) 37 m\nD) 43 m",
+   "targets": [
+    "graphOut"
+   ],
+   "note": "Piecewise a(t) integrated to distance."
+  },
+  {
+   "id": "exam-03",
+   "lang": "en",
+   "style": "exam",
+   "text": "A cyclist rides at a constant 8.0 m/s and passes a motorcycle at rest. At that instant the motorcycle starts with constant acceleration 2.0 m/s² in the same direction. How far from the start does the motorcycle catch up with the cyclist?\nA) 32 m\nB) 48 m\nC) 64 m\nD) 80 m",
+   "targets": [
+    "meetOut"
+   ],
+   "note": "Two-object catch-up x1(t)=x2(t)."
+  },
+  {
+   "id": "exam-04",
+   "lang": "da",
+   "style": "exam",
+   "text": "En bold sparkes fra jorden med farten 18 m/s i en vinkel på 35° over vandret og lander på et fladt tag 3,0 m over jorden (på vej ned). Hvor langt væk, målt vandret, lander bolden?\nA) 18,4 m\nB) 22,1 m\nC) 25,9 m\nD) 31,0 m",
+   "targets": [
+    "projOut",
+    "dpOut"
+   ],
+   "note": "Projectile with landing height different from launch height. [verify: dpOut reports the vacuum range to landing height y_f (and D=0 gives the same).]"
+  },
+  {
+   "id": "exam-05",
+   "lang": "en",
+   "style": "exam",
+   "text": "A laboratory centrifuge spins at 6000 rpm. A sample sits 9.0 cm from the rotation axis. What is the centripetal acceleration of the sample expressed in multiples of g?\nA) 1.2×10³ g\nB) 3.6×10³ g\nC) 7.2×10³ g\nD) 3.6×10⁴ g",
+   "targets": [
+    "circOut"
+   ],
+   "note": "Centripetal acceleration from rpm and radius."
+  },
+  {
+   "id": "exam-06",
+   "lang": "en",
+   "style": "exam",
+   "text": "A student determines g from a simple pendulum using g = 4π²L/T². She measures L = 0.800 ± 0.004 m and T = 1.795 ± 0.010 s, with independent uncertainties. What is the uncertainty on g?\nA) 0.05 m/s²\nB) 0.08 m/s²\nC) 0.12 m/s²\nD) 0.16 m/s²",
+   "targets": [
+    "errOut"
+   ],
+   "note": "Quadrature error propagation through a formula."
+  },
+  {
+   "id": "exam-07",
+   "lang": "da",
+   "style": "exam",
+   "text": "Fem målinger af faldtiden for en kugle giver 1,32 s, 1,29 s, 1,35 s, 1,31 s og 1,33 s. Hvad er usikkerheden på middelværdien (standardafvigelsen på middelværdien)?\nA) 0,005 s\nB) 0,010 s\nC) 0,022 s\nD) 0,030 s",
+   "targets": [
+    "statOut"
+   ],
+   "note": "Mean, sample std and SDOM of a data series."
+  },
+  {
+   "id": "exam-08",
+   "lang": "en",
+   "style": "exam",
+   "text": "Three thermometers are each used four times to measure the temperature of boiling water at 1 atm (true value 100.0 °C).\nThermometer A: 99.8, 100.1, 100.0, 99.9 °C\nThermometer B: 101.2, 101.3, 101.2, 101.3 °C\nThermometer C: 98.5, 101.0, 100.4, 99.9 °C\nWhich statement is correct?\nA) B is precise but has a systematic error\nB) C is the most precise instrument\nC) A has the largest systematic error\nD) All three are equally accurate",
+   "targets": [
+    "multiInstOut"
+   ],
+   "note": "Compare random vs systematic error across instruments."
+  },
+  {
+   "id": "exam-09",
+   "lang": "en",
+   "style": "exam",
+   "text": "A 4.0 kg block is released from rest on a 30° incline. The coefficients of friction are μs = 0.40 and μk = 0.30. What is the acceleration of the block?\nA) 0 (it stays at rest)\nB) 1.6 m/s²\nC) 2.4 m/s²\nD) 4.9 m/s²",
+   "targets": [
+    "incOut"
+   ],
+   "note": "Incline with static check then kinetic friction."
+  },
+  {
+   "id": "exam-10",
+   "lang": "da",
+   "style": "exam",
+   "text": "En klods på 3,0 kg ligger på et vandret bord med kinetisk friktionskoefficient 0,20. Den er forbundet med en masseløs snor over en friktionsløs trisse til et lod på 2,0 kg, der hænger frit. Hvad er snorspændingen, mens systemet bevæger sig?\nA) 9,8 N\nB) 12,0 N\nC) 14,1 N\nD) 19,6 N",
+   "targets": [
+    "pulOut"
+   ],
+   "note": "Table-pulley system with kinetic friction, solve tension."
+  },
+  {
+   "id": "exam-11",
+   "lang": "en",
+   "style": "exam",
+   "text": "A 1.0 kg block rests on top of a 3.0 kg block, which sits on a frictionless floor. The coefficient of static friction between the blocks is 0.50. A horizontal force F is applied to the lower block. What is the largest F for which the blocks move together without slipping?\nA) 4.9 N\nB) 14.7 N\nC) 19.6 N\nD) 24.5 N",
+   "targets": [
+    "stkOut"
+   ],
+   "note": "Stacked blocks slip threshold."
+  },
+  {
+   "id": "exam-12",
+   "lang": "da",
+   "style": "exam",
+   "text": "En vejkurve med radius 120 m er doseret, så en bil kan køre igennem med 70 km/h uden at være afhængig af friktion. Hvad er doseringsvinklen?\nA) 9,2°\nB) 13,5°\nC) 17,8°\nD) 22,4°",
+   "targets": [
+    "bnkOut"
+   ],
+   "note": "Ideal banking angle tan(theta)=v^2/(Rg)."
+  },
+  {
+   "id": "exam-13",
+   "lang": "en",
+   "style": "exam",
+   "text": "A thin uniform rod of length 1.20 m is pivoted at one end and swings with small amplitude in a vertical plane. What is the period of oscillation?\nA) 1.27 s\nB) 1.55 s\nC) 1.79 s\nD) 2.20 s",
+   "targets": [
+    "ppOut",
+    "dgMoiOut"
+   ],
+   "note": "Physical pendulum T=2pi sqrt(I/mgd); dgMoiOut builds rod I and period directly."
+  },
+  {
+   "id": "exam-14",
+   "lang": "da",
+   "style": "exam",
+   "text": "En masse på 0,50 kg hænger i en fjeder med fjederkonstanten 200 N/m. Svingningen dæmpes af en kraft −bv med b = 2,0 kg/s. Hvad er vinkelfrekvensen for den dæmpede svingning?\nA) 18,0 rad/s\nB) 19,9 rad/s\nC) 20,0 rad/s\nD) 21,1 rad/s",
+   "targets": [
+    "oscOut"
+   ],
+   "note": "Damped harmonic oscillator omega_d."
+  },
+  {
+   "id": "exam-15",
+   "lang": "en",
+   "style": "exam",
+   "text": "A 2.0 kg block is pressed against a horizontal spring (k = 800 N/m), compressing it 0.15 m. When released, the block slides across a frictionless floor and up a frictionless ramp. How high above the floor does it rise?\nA) 0.23 m\nB) 0.46 m\nC) 0.92 m\nD) 1.15 m",
+   "targets": [
+    "enOut"
+   ],
+   "note": "Spring PE to gravitational PE."
+  },
+  {
+   "id": "exam-16",
+   "lang": "da",
+   "style": "exam",
+   "text": "En vogn på 1,5 kg med farten 4,0 m/s kører ind i en stillestående vogn på 2,5 kg, og de to vogne hænger sammen efter stødet. Hvor stor en brøkdel af den kinetiske energi går tabt?\nA) 37,5 %\nB) 50 %\nC) 62,5 %\nD) 75 %",
+   "targets": [
+    "colOut"
+   ],
+   "note": "Perfectly inelastic 1D collision, KE loss."
+  },
+  {
+   "id": "exam-17",
+   "lang": "en",
+   "style": "exam",
+   "text": "A 10 g bullet is fired horizontally into a 2.0 kg wooden block hanging from light strings and becomes embedded. The block swings up so that its centre rises 12 cm. What was the speed of the bullet?\nA) 154 m/s\nB) 218 m/s\nC) 308 m/s\nD) 436 m/s",
+   "targets": [
+    "bpOut"
+   ],
+   "note": "Ballistic pendulum: momentum then energy."
+  },
+  {
+   "id": "exam-18",
+   "lang": "da",
+   "style": "exam",
+   "text": "En lille kugle med massen 0,20 kg sidder i enden af en 0,80 m lang snor og bevæger sig i en lodret cirkel. I bunden er farten 5,0 m/s. Hvad er snorkraften i det øjeblik snoren er vandret?\nA) 0,0 N\nB) 2,3 N\nC) 4,3 N\nD) 6,3 N",
+   "targets": [
+    "plOut"
+   ],
+   "note": "Vertical circle: speed and tension at angle from bottom."
+  },
+  {
+   "id": "exam-19",
+   "lang": "en",
+   "style": "exam",
+   "text": "A solid sphere, a thin-walled hollow cylinder and a solid cylinder are released together from rest at the top of the same incline and roll without slipping. In which order do they reach the bottom (first to last)?\nA) sphere, solid cylinder, hollow cylinder\nB) solid cylinder, sphere, hollow cylinder\nC) hollow cylinder, solid cylinder, sphere\nD) all arrive at the same time",
+   "targets": [
+    "rollOut"
+   ],
+   "note": "Rolling race ranked by c=I/MR^2."
+  },
+  {
+   "id": "exam-20",
+   "lang": "da",
+   "style": "exam",
+   "text": "En studerende sidder på en friktionsfri drejestol og roterer med 1,2 omdrejninger pr. sekund med armene strakt ud; systemets inertimoment er da 6,0 kg·m². Hun trækker armene ind, så inertimomentet bliver 2,0 kg·m². Hvad er den nye rotationsfrekvens?\nA) 0,4 omdr./s\nB) 1,2 omdr./s\nC) 2,1 omdr./s\nD) 3,6 omdr./s",
+   "targets": [
+    "angConsOut"
+   ],
+   "note": "Conservation of angular momentum I1w1=I2w2."
+  },
+  {
+   "id": "exam-21",
+   "lang": "en",
+   "style": "exam",
+   "text": "A 2.0 kg mass hangs from a light string wound around a uniform solid disk of mass 4.0 kg and radius 0.10 m that can turn freely about a horizontal axle. What is the acceleration of the hanging mass?\nA) 3.3 m/s²\nB) 4.9 m/s²\nC) 6.5 m/s²\nD) 9.8 m/s²",
+   "targets": [
+    "hrOut"
+   ],
+   "note": "Hanging mass driving a massive pulley."
+  },
+  {
+   "id": "exam-22",
+   "lang": "da",
+   "style": "exam",
+   "text": "En homogen cirkulær skive har massen 3,0 kg (før boring) og radius 0,20 m. Der bores et cirkulært hul med radius 0,05 m, hvis centrum ligger 0,10 m fra skivens centrum. Hvad er inertimomentet af den resterende skive om aksen gennem skivens centrum, vinkelret på skiven?\nA) 0,0479 kg·m²\nB) 0,0560 kg·m²\nC) 0,0579 kg·m²\nD) 0,0600 kg·m²",
+   "targets": [
+    "moiOut"
+   ],
+   "note": "Composite I with hole subtraction and parallel-axis theorem."
+  },
+  {
+   "id": "exam-23",
+   "lang": "en",
+   "style": "exam",
+   "text": "A uniform 4.0 m beam of mass 20 kg rests horizontally on two supports, one at each end. A 60 kg person stands 1.0 m from the left end. What force does the right-hand support exert on the beam?\nA) 245 N\nB) 392 N\nC) 539 N\nD) 785 N",
+   "targets": [
+    "eqOut"
+   ],
+   "note": "Static equilibrium of beam on two supports."
+  },
+  {
+   "id": "exam-24",
+   "lang": "en",
+   "style": "exam",
+   "text": "A 25 L steel cylinder contains nitrogen gas (M = 28 g/mol) at 20 °C and an absolute pressure of 3.0 atm. What is the mass of the gas?\nA) 31 g\nB) 62 g\nC) 87 g\nD) 120 g",
+   "targets": [
+    "igOut"
+   ],
+   "note": "Ideal gas law with mass and molar mass."
+  },
+  {
+   "id": "exam-25",
+   "lang": "da",
+   "style": "exam",
+   "text": "En pose chips forsegles ved havoverfladen ved 101 kPa og 22 °C og har da et gasvolumen på 1,2 L. Posen tages med i et fly, hvor kabinetrykket er 78 kPa og temperaturen 18 °C. Hvad er gasvolumenet i posen nu?\nA) 0,93 L\nB) 1,27 L\nC) 1,53 L\nD) 1,82 L",
+   "targets": [
+    "cgOut"
+   ],
+   "note": "Combined gas law p1V1/T1=p2V2/T2."
+  },
+  {
+   "id": "exam-26",
+   "lang": "en",
+   "style": "exam",
+   "text": "0.50 kg of water at 20 °C is placed in a freezer with a coefficient of performance of 3.0 that draws 100 W of electrical power. How long does it take to turn all the water into ice at 0 °C?\nA) 2.3 min\nB) 7.0 min\nC) 11.6 min\nD) 34.8 min",
+   "targets": [
+    "calOut"
+   ],
+   "note": "Cooling plus freezing, time = Q/(P*COP)."
+  },
+  {
+   "id": "exam-27",
+   "lang": "da",
+   "style": "exam",
+   "text": "0,30 kg vand ved 80 °C hældes i et isoleret bæger med 0,050 kg is ved 0 °C. Hvad bliver sluttemperaturen, når al isen er smeltet? (c_vand = 4186 J/(kg·K), L_smelt = 334 kJ/kg)\nA) 45,0 °C\nB) 52,1 °C\nC) 57,2 °C\nD) 68,6 °C",
+   "targets": [
+    "mixOut"
+   ],
+   "note": "Two-body mixing with ice melting."
+  },
+  {
+   "id": "exam-28",
+   "lang": "en",
+   "style": "exam",
+   "text": "A single-pane window measures 1.2 m × 0.80 m and the glass is 4.0 mm thick with thermal conductivity 0.80 W/(m·K). The inner surface is at 20 °C and the outer surface at −5 °C. At what rate is heat conducted through the glass?\nA) 480 W\nB) 1.2 kW\nC) 4.8 kW\nD) 9.6 kW",
+   "targets": [
+    "htOut"
+   ],
+   "note": "Conduction P = kA dT/d."
+  },
+  {
+   "id": "exam-29",
+   "lang": "da",
+   "style": "exam",
+   "text": "To beholdere med samme volumen og samme temperatur indeholder henholdsvis 1,0 mol H₂ og 1,0 mol O₂. Hvad er forholdet mellem molekylernes rms-fart, v_rms(H₂)/v_rms(O₂)?\nA) 1\nB) 2\nC) 4\nD) 16",
+   "targets": [
+    "tgOut",
+    "ktOut"
+   ],
+   "note": "Kinetic theory v_rms ratio between two gases."
+  },
+  {
+   "id": "exam-30",
+   "lang": "en",
+   "style": "exam",
+   "text": "2.0 mol of a diatomic ideal gas initially at 300 K is compressed adiabatically and reversibly to one fifth of its original volume. What is the final temperature?\nA) 410 K\nB) 520 K\nC) 571 K\nD) 1500 K",
+   "targets": [
+    "tpOut",
+    "pvbOut"
+   ],
+   "note": "Single adiabatic process TV^(gamma-1)=const."
+  },
+  {
+   "id": "exam-31",
+   "lang": "da",
+   "style": "exam",
+   "text": "En varmepumpe skal holde et hus på 21 °C, mens udetemperaturen er −4 °C. Hvad er den største teoretisk mulige effektfaktor (COP) for varmepumpen?\nA) 5,3\nB) 7,9\nC) 11,8\nD) 12,8",
+   "targets": [
+    "engOut"
+   ],
+   "note": "Carnot heat-pump COP from two temperatures."
+  },
+  {
+   "id": "exam-32",
+   "lang": "en",
+   "style": "exam",
+   "text": "An ideal gas is taken around a rectangular cycle in the pV diagram: A (1.0 L, 300 kPa) → B (3.0 L, 300 kPa) → C (3.0 L, 100 kPa) → D (1.0 L, 100 kPa) → A. What is the net work done by the gas per cycle?\nA) 200 J\nB) 400 J\nC) 600 J\nD) 900 J",
+   "targets": [
+    "cycOut",
+    "pvbOut"
+   ],
+   "note": "Closed polygon pV cycle net work."
+  },
+  {
+   "id": "exam-33",
+   "lang": "en",
+   "style": "exam",
+   "text": "A satellite moves in a circular orbit 800 km above the Earth's surface. What is its orbital period?\nA) 84 min\nB) 101 min\nC) 128 min\nD) 24 h",
+   "targets": [
+    "grOut",
+    "oiOut"
+   ],
+   "note": "Circular orbit period from altitude."
+  },
+  {
+   "id": "exam-34",
+   "lang": "da",
+   "style": "exam",
+   "text": "En sonde skydes lodret op fra Månens overflade med farten 1,5 km/s. Hvor højt over overfladen kommer den, når der ses bort fra Jordens tiltrækning? (M_Måne = 7,35×10²² kg, R_Måne = 1737 km)\nA) 690 km\nB) 870 km\nC) 1150 km\nD) Den undslipper Månen",
+   "targets": [
+    "geOut"
+   ],
+   "note": "Gravitational energy conservation between two radii."
+  },
+  {
+   "id": "exam-35",
+   "lang": "en",
+   "style": "exam",
+   "text": "A point charge of +3.0 µC is at the origin and a charge of −5.0 µC is at (0.40 m, 0). What is the electric potential at the point (0.20 m, 0.30 m)?\nA) −5.0×10⁴ V\nB) −2.5×10⁴ V\nC) +5.0×10⁴ V\nD) +2.0×10⁵ V",
+   "targets": [
+    "chgOut"
+   ],
+   "note": "Superposition of point-charge potentials."
+  },
+  {
+   "id": "exam-36",
+   "lang": "da",
+   "style": "exam",
+   "text": "To store parallelle metalplader har overfladeladningstæthederne +4,0 µC/m² og −4,0 µC/m². Hvad er størrelsen af det elektriske felt mellem pladerne?\nA) 2,3×10⁵ V/m\nB) 4,5×10⁵ V/m\nC) 9,0×10⁵ V/m\nD) 3,6×10⁴ V/m",
+   "targets": [
+    "edOut",
+    "emOut",
+    "vsOut"
+   ],
+   "note": "Parallel plates E = sigma/eps0. [verify: emOut (plates ±σ mode) and vsOut (±σ input) both print E = σ/ε₀.]"
+  },
+  {
+   "id": "exam-37",
+   "lang": "en",
+   "style": "exam",
+   "text": "A 2.0 g ball carrying a charge of +40 µC hangs from an insulating thread in a uniform horizontal electric field of 300 V/m. At what angle from the vertical does the thread hang in equilibrium?\nA) 17°\nB) 23°\nC) 31°\nD) 45°",
+   "targets": [
+    "cpOut"
+   ],
+   "note": "Charged pendulum in uniform E, tan(theta)=qE/mg. [verify: edOut only computes line/plane/plate fields and ΔV speed; no pendulum inputs or θ_eq.]"
+  },
+  {
+   "id": "exam-38",
+   "lang": "da",
+   "style": "exam",
+   "text": "En lille kugle med massen 5,0 g og ladningen −2,0 mC slippes fra hvile i et lodret, homogent elektrisk felt. Den falder 80 cm på 0,50 s. Hvad er feltets størrelse og retning?\nA) 8,5 V/m, nedad\nB) 8,5 V/m, opad\nC) 16 V/m, nedad\nD) 41 V/m, opad",
+   "targets": [
+    "efOut"
+   ],
+   "note": "Charged ball falling in E plus gravity: a from kinematics, then E."
+  },
+  {
+   "id": "exam-39",
+   "lang": "en",
+   "style": "exam",
+   "text": "Wire A is made of the same metal as wire B, but it is twice as long and has half the diameter. What is the ratio of resistances R_A/R_B?\nA) 1\nB) 2\nC) 4\nD) 8",
+   "targets": [
+    "rrOut"
+   ],
+   "note": "R = rho L/A ratio."
+  },
+  {
+   "id": "exam-40",
+   "lang": "da",
+   "style": "exam",
+   "text": "Tre modstande på 6 Ω, 3 Ω og 2 Ω er forbundet parallelt over et ideelt 12 V batteri. Hvor stor er den samlede strøm fra batteriet?\nA) 1,1 A\nB) 4,0 A\nC) 6,0 A\nD) 12 A",
+   "targets": [
+    "resNetOut",
+    "ohmOut"
+   ],
+   "note": "Parallel R_eq then Ohm's law."
+  },
+  {
+   "id": "exam-41",
+   "lang": "en",
+   "style": "exam",
+   "text": "A proton moves at 2.0×10⁶ m/s perpendicular to a uniform magnetic field of 0.40 T. What is the radius of its circular path?\nA) 1.3 cm\nB) 2.6 cm\nC) 5.2 cm\nD) 10.4 cm",
+   "targets": [
+    "mfOut",
+    "dgBoxOut"
+   ],
+   "note": "Lorentz force radius r = mv/(qB). [verify: dgBoxOut takes mass in u, v and B and prints r = mv/(eB) directly.]"
+  },
+  {
+   "id": "exam-42",
+   "lang": "da",
+   "style": "exam",
+   "text": "En lang spole har 800 vindinger fordelt over en længde på 40 cm og fører strømmen 2,5 A. Hvor stort er magnetfeltet inde i spolen?\nA) 1,6 mT\nB) 3,1 mT\nC) 6,3 mT\nD) 12,6 mT",
+   "targets": [
+    "bfOut",
+    "ew5Out"
+   ],
+   "note": "Solenoid B = mu0 n I. [verify: ew5Out takes n = N/L and I and prints solenoid B = μ₀nI.]"
+  },
+  {
+   "id": "exam-43",
+   "lang": "en",
+   "style": "exam",
+   "text": "A circular coil with 50 turns and radius 4.0 cm lies with its plane perpendicular to a uniform magnetic field. The field decreases uniformly from 0.60 T to zero in 0.20 s. What is the magnitude of the induced emf?\nA) 0.15 V\nB) 0.38 V\nC) 0.75 V\nD) 1.5 V",
+   "targets": [
+    "farOut"
+   ],
+   "note": "Faraday's law with uniform dB/dt."
+  },
+  {
+   "id": "exam-44",
+   "lang": "da",
+   "style": "exam",
+   "text": "En rektangulær strømsløjfe hænger under den ene arm af en vægt, så kun den nederste vandrette side (længde 5,0 cm) befinder sig i et vandret magnetfelt på 0,30 T, vinkelret på strømmen. Hvor stor strøm skal sendes gennem sløjfen for at balancere et ekstra lod på 4,0 g?\nA) 0,26 A\nB) 1,3 A\nC) 2,6 A\nD) 5,2 A",
+   "targets": [
+    "mbOut",
+    "mfOut"
+   ],
+   "note": "Magnetic balance m g = I l B."
+  },
+  {
+   "id": "exam-45",
+   "lang": "en",
+   "style": "exam",
+   "text": "A copper strip 0.10 mm thick carries a current of 5.0 A in a perpendicular magnetic field of 1.2 T. The density of conduction electrons is 8.5×10²⁸ m⁻³. What is the Hall voltage across the strip?\nA) 0.44 µV\nB) 4.4 µV\nC) 44 µV\nD) 0.44 mV",
+   "targets": [
+    "hsOut",
+    "ew5Out",
+    "farOut"
+   ],
+   "note": "Hall voltage V_H = IB/(n e t). [verify: farOut Hall mode gives V_H = IBl/(neA); with A = l·t it is IB/(net).]"
+  },
+  {
+   "id": "exam-46",
+   "lang": "da",
+   "style": "exam",
+   "text": "En kvadratisk strømsløjfe med sidelængden 10 cm og strømmen 2,0 A ligger i samme plan som en lang lige leder med strømmen 20 A. Sløjfens nærmeste side er parallel med lederen og 5,0 cm fra den. Hvor stor er nettokraften på sløjfen?\nA) 5,3×10⁻⁶ N\nB) 1,1×10⁻⁵ N\nC) 1,6×10⁻⁵ N\nD) 3,2×10⁻⁵ N",
+   "targets": [
+    "lwOut"
+   ],
+   "note": "Square loop next to long straight wire, net force."
+  },
+  {
+   "id": "exam-47",
+   "lang": "en",
+   "style": "exam",
+   "text": "A box is given a quick push so that it slides UP a rough inclined plane; after the push no other external force acts apart from gravity, the normal force and friction. While the box is still moving up the incline, which direction does the net force on the box point?\nA) Up along the incline\nB) Down along the incline\nC) Perpendicular to the incline, away from the surface\nD) Vertically downward\nE) The net force is zero",
+   "targets": [
+    "dgFbdOut"
+   ],
+   "note": "Qualitative free-body direction on incline with friction."
+  },
+  {
+   "id": "exam-48",
+   "lang": "da",
+   "style": "exam",
+   "text": "En figur viser en satellit i en elliptisk bane med hastighedspile tegnet på forskellige steder i banen. Pilene er længst i ellipsens venstre ende og kortest i højre ende. Hvor befinder planeten sig?\nA) I det venstre brændpunkt\nB) I det højre brændpunkt\nC) I ellipsens centrum\nD) Det kan ikke afgøres ud fra figuren",
+   "targets": [
+    "dgOrbOut"
+   ],
+   "note": "Kepler: fastest at perigee, planet at nearer focus. [verify: ellOut computes v_p, v_a, T from r_p, r_a; it does not locate the occupied focus from a figure.]"
+  },
+  {
+   "id": "exam-49",
+   "lang": "en",
+   "style": "exam",
+   "text": "A conducting loop lies in the plane of the page in a uniform magnetic field pointing into the page. The field increases linearly from t = 0 to t = 2 s, stays constant from 2 s to 4 s, and decreases linearly from 4 s to 6 s. Which sequence describes the induced current in the loop, as seen from the reader?\nA) counter-clockwise, zero, clockwise\nB) clockwise, zero, counter-clockwise\nC) counter-clockwise, counter-clockwise, clockwise\nD) clockwise, clockwise, counter-clockwise",
+   "targets": [
+    "dgIndOut",
+    "lenzOut"
+   ],
+   "note": "Lenz's law B(t) to induced current direction."
+  },
+  {
+   "id": "exam-50",
+   "lang": "da",
+   "style": "exam",
+   "text": "Tre punktladninger er placeret i xy-planen: +q i (−1, 0), +q i (1, 0) og −2q i (0, 1) (alle længder i m). Rangér det elektriske potential i punkterne P₁ = (0, 0), P₂ = (0, −1) og P₃ = (2, 0).\nA) V₁ > V₂ > V₃\nB) V₂ > V₁ > V₃\nC) V₃ > V₂ > V₁\nD) V₂ > V₃ > V₁",
+   "targets": [
+    "dgElecOut",
+    "chgOut"
+   ],
+   "note": "Potential ranking at probe points from several charges."
+  },
+  {
+   "id": "exam-51",
+   "lang": "en",
+   "style": "exam",
+   "text": "Four particles of equal mass m move in the xy plane. P is at (1, 0) with velocity (0, 2); Q is at (0, 2) with velocity (1, 0); R is at (2, 2) with velocity (−1, 1); S is at (−1, 1) with velocity (1, 1) (SI units). Rank the magnitudes of their angular momenta about the origin.\nA) L_R > L_P = L_Q = L_S\nB) L_P > L_Q > L_R > L_S\nC) L_R > L_S > L_P = L_Q\nD) All four are equal",
+   "targets": [
+    "dgAngOut",
+    "angPartsOut"
+   ],
+   "note": "Rank |L| = |r x mv| for several particles."
+  },
+  {
+   "id": "exam-52",
+   "lang": "da",
+   "style": "exam",
+   "text": "En elektron bevæger sig mod højre ind i et område med homogent magnetfelt og afbøjes i en cirkelbue mod toppen af papiret. Hvilken retning har magnetfeltet?\nA) Ind i papiret\nB) Ud af papiret\nC) Mod toppen af papiret\nD) Mod bunden af papiret",
+   "targets": [
+    "dgBtOut",
+    "rhrOut"
+   ],
+   "note": "Inverse right-hand rule for a negative charge's curved path."
+  },
+  {
+   "id": "exam-53",
+   "lang": "en",
+   "style": "exam",
+   "text": "A disk of radius R can rotate about a fixed axis through its centre. Four forces act on it: F at the top of the rim pointing right, 2F at the right-hand edge of the rim pointing up, F at the centre pointing down, and F at the bottom of the rim pointing right. What is the net torque about the centre?\nA) Zero\nB) R·F clockwise\nC) 2R·F counter-clockwise\nD) 4R·F counter-clockwise\nE) 2R·F clockwise",
+   "targets": [
+    "dgTqOut"
+   ],
+   "note": "Sum torques from several forces on a disk."
+  },
+  {
+   "id": "exam-54",
+   "lang": "da",
+   "style": "exam",
+   "text": "En opfinder påstår, at hans varmemaskine arbejder mellem reservoirer på 500 K og 300 K. Pr. cyklus optager den 10 kJ fra det varme reservoir og leverer 5,0 kJ arbejde. Hvilket udsagn er korrekt?\nA) Maskinen er mulig og overholder begge hovedsætninger\nB) Maskinen bryder kun 1. hovedsætning\nC) Maskinen bryder kun 2. hovedsætning\nD) Maskinen bryder begge hovedsætninger",
+   "targets": [
+    "dgThOut",
+    "engOut"
+   ],
+   "note": "Check claimed engine against 1st/2nd law and Carnot limit."
+  },
+  {
+   "id": "pdf-01",
+   "lang": "en",
+   "style": "pdf",
+   "text": "A ball is launched from level ground and lands 40 m away.\nIts maximum height above the ground is 10 m. What was the\nlaunch speed v\n0\n?\nA)\n14.0 m/s\nB)\n19.8 m/s\nC)\n28.0 m/s\nD)\n39.6 m/s",
+   "targets": [
+    "ipOut"
+   ],
+   "note": "Inverse projectile: v0, theta0 from range and peak height."
+  },
+  {
+   "id": "pdf-02",
+   "lang": "da",
+   "style": "pdf",
+   "text": "Et svinghjul accelererer jævnt fra hvile til 1200 omdr./min\npå 8,0 s. Hvor mange omdrejninger\nnår det at foretage i dette tidsrum?\nA) 40\nB) 80\nC) 160\nD) 1200",
+   "targets": [
+    "rsOut"
+   ],
+   "note": "Rotational SUVAT, angle from omega and t."
+  },
+  {
+   "id": "pdf-03",
+   "lang": "en",
+   "style": "pdf",
+   "text": "A steel rail is 25 m long at −10\n°\nC. The coefficient of linear\nexpansion of steel is 1.2 × 10⁻⁵ K⁻¹. By how much does the rail\nlengthen when the temperature rises to 35\n°\nC?\nA) 1.4 mm\nB) 4.5 mm\nC) 13.5 mm\nD) 27 mm",
+   "targets": [
+    "expOut"
+   ],
+   "note": "Linear thermal expansion dL = alpha L0 dT."
+  },
+  {
+   "id": "pdf-04",
+   "lang": "da",
+   "style": "pdf",
+   "text": "0,50 kg is ved 0\n°\nC smelter reversibelt til vand ved 0\n°\nC. Smeltevarmen\ner 334 kJ/kg. Hvad er isens entropiændring?\nA)\n0 J/K\nB)\n306 J/K\nC)\n611 J/K\nD)\n1222 J/K",
+   "targets": [
+    "entOut"
+   ],
+   "note": "Entropy change of a phase change dS = mL/T."
+  },
+  {
+   "id": "pdf-05",
+   "lang": "en",
+   "style": "pdf",
+   "text": "An electron enters the region between two parallel plates with a\nhorizontal speed of 3.0 × 10\n6\n m/s. The uniform field between the\nplates is 2.0 × 10³ V/m, directed vertically, and the plates are 5.0 cm long.\nHow far is the electron deflected vertically when it leaves the plates?\nA) 1.2 cm\nB) 2.4 cm\nC) 4.9 cm\nD) 9.8 cm",
+   "targets": [
+    "emOut"
+   ],
+   "note": "2D deflection of a charge in uniform E-field."
+  },
+  {
+   "id": "pdf-06",
+   "lang": "en",
+   "style": "pdf",
+   "text": "A copper wire of diameter 1.0 mm carries a current of 3.0 A. The\ndensity of free electrons in copper is 8.5 × 10²⁸ m⁻³ and\ne = 1.60 × 10⁻¹⁹ C. What is the drift\nspeed of the electrons?\nA) 0.028 mm/s\nB) 0.28 mm/s\nC) 2.8 mm/s\nD) 28 mm/s",
+   "targets": [
+    "wrOut",
+    "farOut"
+   ],
+   "note": "Drift velocity v_d = I/(nqA). [verify: farOut Hall mode also prints drift velocity v_d = I/(neA) (A = πd²/4).]"
+  },
+  {
+   "id": "pdf-07",
+   "lang": "da",
+   "style": "pdf",
+   "text": "I en hastighedsvælger er det elektriske felt 4,0 × 10\n4\n V/m og\nmagnetfeltet 0,080 T, vinkelret på hinanden og på partiklernes\nbevægelsesretning. Hvilken fart skal en ion have for at passere\nuafbøjet?\nA) 3,2 × 10³ m/s\nB) 5,0 × 10⁴ m/s\nC) 5,0 × 10⁵ m/s\nD) 2,0 × 10⁶ m/s",
+   "targets": [
+    "hsOut"
+   ],
+   "note": "Velocity selector v = E/B. [verify: vsOut derives v from ΔV and outputs B = E/v; it cannot take E and B to give v. hsOut mass-spec mode prints selected speed v = E/B_sel.]"
+  },
+  {
+   "id": "pdf-08",
+   "lang": "en",
+   "style": "pdf",
+   "text": "An idealised Otto engine has a compression ratio\nr = V\nmax\n/V\nmin\n = 9.0 and uses air with γ = 1.4.\nWhat is its theoretical efficiency?\nA) 41 %\nB) 52 %\nC) 58 %\nD) 67 %",
+   "targets": [
+    "ocOut"
+   ],
+   "note": "Otto efficiency 1 - r^(1-gamma)."
+  },
+  {
+   "id": "pdf-09",
+   "lang": "da",
+   "style": "pdf",
+   "text": "En faldskærmsudspringer med massen 85 kg falder i spredt\nposition med frontareal 0,70 m\n2\n og formfaktor (C\nD\n) 1,0. Luftens densitet er 1,2 kg/m³.\nHvad er hendes terminalhastighed?\nA) 22 m/s\nB) 32 m/s\nC) 45 m/s\nD) 63 m/s",
+   "targets": [
+    "drgOut"
+   ],
+   "note": "Quadratic drag terminal velocity."
+  },
+  {
+   "id": "pdf-10",
+   "lang": "en",
+   "style": "pdf",
+   "text": "Two carts with masses 1.0 kg and 3.0 kg are held together at\nrest with a compressed spring between them. The spring stores\n24 J. When released, all of this energy becomes kinetic energy of\nthe carts. What is the speed of the 1.0 kg cart?\nA) 3.0 m/s\nB) 4.2 m/s\nC) 6.0 m/s\nD) 8.5 m/s",
+   "targets": [
+    "srOut"
+   ],
+   "note": "Two-body spring release with p_total=0, KE split."
+  },
+  {
+   "id": "pdf-11",
+   "lang": "da",
+   "style": "pdf",
+   "text": "Bestem middelfri vejlængde for nitrogenmolekyler ved\n300 K og et tryk på 1,0 × 10\n5\n Pa. Molekylernes radius\ner 0,19 nm.\nA) 16 nm\nB) 32 nm\nC) 65 nm\nD) 130 nm",
+   "targets": [
+    "mfpOut"
+   ],
+   "note": "Mean free path from T, p, r."
+  },
+  {
+   "id": "pdf-12",
+   "lang": "en",
+   "style": "pdf",
+   "text": "An electric dipole consists of charges ±2.0 nC separated by\n3.0 mm. It is placed in a uniform field of 5.0 × 10\n4\n N/C with the\ndipole moment at 30° to the field. What is the magnitude of the torque\non the dipole?\nA) 7.5 × 10⁻⁸ N·m\nB) 1.5 × 10⁻⁷ N·m\nC) 2.6 × 10⁻⁷ N·m\nD) 3.0 × 10⁻⁷ N·m",
+   "targets": [
+    "dpDipOut"
+   ],
+   "note": "Dipole torque tau = pE sin(theta)."
+  },
+  {
+   "id": "pdf-13",
+   "lang": "da",
+   "style": "pdf",
+   "text": "Et kraftværk sender 500 MW gennem en jævnstrøms-\nforbindelse (HVDC) ved 400 kV. Ledningens samlede modstand\ner 5,0 Ω. Hvor stort er effekttabet i ledningen?\nA) 1,6 MW\nB) 3,9 MW\nC) 7,8 MW\nD) 15,6 MW",
+   "targets": [
+    "hvOut"
+   ],
+   "note": "Transmission loss I = P/V, P_loss = I^2 R."
+  },
+  {
+   "id": "pdf-14",
+   "lang": "en",
+   "style": "pdf",
+   "text": "A 50 g lump of clay moving at 6.0 m/s strikes and sticks to the free\nend of a uniform rod of mass 0.80 kg and length 1.2 m. The rod hangs\nat rest from a frictionless pivot at its other end, and the clay moves\nperpendicular to the rod. What is the angular speed of the rod just after\nthe collision?\nA) 0.39 rad/s\nB) 0.79 rad/s\nC) 1.6 rad/s\nD) 5.0 rad/s",
+   "targets": [
+    "rcOut"
+   ],
+   "note": "Particle sticking to pivoted rigid body, L conservation."
+  },
+  {
+   "id": "pdf-15",
+   "lang": "da",
+   "style": "pdf",
+   "text": "En metalklods på 0,25 kg ved 95\n°\nC lægges i 0,40 kg vand ved\n18\n°\nC i et isoleret kar. Sluttemperaturen bliver 22\n°\nC. Hvad er metallets\nspecifikke varmekapacitet?\n(c\nvand\n = 4186 J/(kg·K))\nA) 240 J/(kg·K)\nB) 367 J/(kg·K)\nC) 450 J/(kg·K)\nD) 900 J/(kg·K)",
+   "targets": [
+    "gcOut",
+    "mixOut"
+   ],
+   "note": "Calorimetry solved for unknown specific heat. [verify: mixOut simple mode solves the two-body balance for an unknown c₁ in one step.]"
+  },
+  {
+   "id": "oneline-01",
+   "lang": "en",
+   "style": "oneline",
+   "text": "A motorboat takes three times as long to travel 2.0 km upstream as to travel the same distance downstream. The boat's speed relative to the water is 4.0 m/s. What is the speed of the river current? A) 1.0 m/s B) 1.3 m/s C) 2.0 m/s D) 2.7 m/s",
+   "targets": [
+    "rvOut"
+   ],
+   "note": "River round-trip time ratio gives current speed."
+  },
+  {
+   "id": "oneline-02",
+   "lang": "en",
+   "style": "oneline",
+   "text": "An aircraft has an airspeed of 250 km/h and points due north, while the wind blows from west to east at 60 km/h. What is the aircraft's speed relative to the ground? A) 190 km/h B) 250 km/h C) 257 km/h D) 310 km/h",
+   "targets": [
+    "relOut"
+   ],
+   "note": "Relative velocity vector addition."
+  },
+  {
+   "id": "oneline-03",
+   "lang": "da",
+   "style": "oneline",
+   "text": "En bold på 0,40 kg rammer en væg vinkelret med farten 15 m/s og springer tilbage med 12 m/s. Kontakttiden er 8,0 ms. Hvad er den gennemsnitlige kraft fra væggen på bolden? A) 150 N B) 375 N C) 1350 N D) 1500 N",
+   "targets": [
+    "impOut"
+   ],
+   "note": "Impulse-momentum average force."
+  },
+  {
+   "id": "oneline-04",
+   "lang": "en",
+   "style": "oneline",
+   "text": "A crate is dragged 12 m across a floor in 8.0 s by a rope that pulls with 150 N at 25° above the horizontal. What is the average power delivered by the rope? A) 102 W B) 204 W C) 225 W D) 1630 W",
+   "targets": [
+    "wpOut"
+   ],
+   "note": "Work W=Fs cos(phi) and average power."
+  },
+  {
+   "id": "oneline-05",
+   "lang": "da",
+   "style": "oneline",
+   "text": "Et konisk pendul består af en 1,5 m lang snor, der danner vinklen 30° med lodret, mens loddet bevæger sig i en vandret cirkel. Hvad er omløbstiden? A) 1,14 s B) 2,29 s C) 2,46 s D) 3,20 s",
+   "targets": [
+    "conOut"
+   ],
+   "note": "Conical pendulum period."
+  },
+  {
+   "id": "oneline-06",
+   "lang": "en",
+   "style": "oneline",
+   "text": "A charge of +4.0 nC is fixed at x = 0 and a charge of +9.0 nC is fixed at x = 0.50 m. At what position between them does a third charge feel zero net electric force? A) x = 0.10 m B) x = 0.20 m C) x = 0.25 m D) x = 0.30 m",
+   "targets": [
+    "ew1Out"
+   ],
+   "note": "1D Coulomb force balance between two charges."
+  },
+  {
+   "id": "oneline-07",
+   "lang": "en",
+   "style": "oneline",
+   "text": "A square current loop of width 0.20 m carries 2.0 A counter-clockwise in a magnetic field pointing out of the page whose strength varies with height: 0.50 T at the top side and 0.30 T at the bottom side. Ignoring gravity, what is the magnitude of the net magnetic force on the loop? A) 0.04 N B) 0.08 N C) 0.16 N D) 0.32 N",
+   "targets": [
+    "ilOut"
+   ],
+   "note": "Loop in inhomogeneous B(y): F = I w (B_top - B_bot)."
+  },
+  {
+   "id": "oneline-08",
+   "lang": "da",
+   "style": "oneline",
+   "text": "1,0 mol CO₂ er indesluttet i 0,50 L ved 300 K. Brug van der Waals' tilstandsligning med a = 0,364 Pa·m⁶/mol² og b = 4,27×10⁻⁵ m³/mol til at bestemme trykket. A) 3,0 MPa B) 4,0 MPa C) 5,0 MPa D) 5,5 MPa",
+   "targets": [
+    "vdwOut"
+   ],
+   "note": "Van der Waals pressure."
+  },
+  {
+   "id": "oneline-09",
+   "lang": "en",
+   "style": "oneline",
+   "text": "Two heat engines run in series: the first absorbs 1000 J from a hot reservoir and rejects 600 J, which is entirely absorbed by the second engine; the second engine rejects 350 J to the cold reservoir. What is the overall efficiency of the combination? A) 25 % B) 40 % C) 41.7 % D) 65 %",
+   "targets": [
+    "casOut",
+    "engOut"
+   ],
+   "note": "Cascaded two-stage heat engine efficiency. [verify: engOut with |Q_H| = 1000 J and |Q_C| = 350 J gives the overall e = 65% directly.]"
+  },
+  {
+   "id": "oneline-10",
+   "lang": "da",
+   "style": "oneline",
+   "text": "Fire lange lige ledere løber langs siderne af et kvadrat i papirets plan. Den venstre fører 3,0 A opad, den højre 3,0 A opad og den øverste 2,0 A mod højre. Hvilken strøm skal den nederste leder føre, for at magnetfeltet i kvadratets centrum er nul? A) 2,0 A mod højre B) 2,0 A mod venstre C) 4,0 A mod højre D) 0 A",
+   "targets": [
+    "sqWOut",
+    "dgWireOut"
+   ],
+   "note": "Four-wire square, solve 4th current for B_center=0."
+  },
+  {
+   "id": "short-01",
+   "lang": "da",
+   "style": "short",
+   "text": "omregn 65 km/h til m/s",
+   "targets": [
+    "ucOut"
+   ],
+   "note": "Plain unit conversion."
+  },
+  {
+   "id": "short-02",
+   "lang": "en",
+   "style": "short",
+   "text": "power law exponent log-log fit data",
+   "targets": [
+    "fitOut"
+   ],
+   "note": "Log-log regression for scaling exponent."
+  },
+  {
+   "id": "short-03",
+   "lang": "da",
+   "style": "short",
+   "text": "enheder af m*g/(B*l) dimension tjek",
+   "targets": [
+    "dimCheckOut"
+   ],
+   "note": "Check dimensions of an expression."
+  },
+  {
+   "id": "short-04",
+   "lang": "en",
+   "style": "short",
+   "text": "natural length scale from v and g",
+   "targets": [
+    "dimScaleOut"
+   ],
+   "note": "Build a scale from base variables by dimensional analysis."
+  },
+  {
+   "id": "short-05",
+   "lang": "da",
+   "style": "short",
+   "text": "fjeder k 250 N/m hængende 2 kg forlængelse",
+   "targets": [
+    "sprOut"
+   ],
+   "note": "Hooke's law vertical equilibrium stretch."
+  },
+  {
+   "id": "short-06",
+   "lang": "en",
+   "style": "short",
+   "text": "exact pendulum period 70° amplitude",
+   "targets": [
+    "odeOut",
+    "ppOut"
+   ],
+   "note": "Large-angle period needs ODE or large-angle pendulum option."
+  },
+  {
+   "id": "short-07",
+   "lang": "en",
+   "style": "short",
+   "text": "projectile air drag range D=0.003 kg/m",
+   "targets": [
+    "dpOut"
+   ],
+   "note": "Projectile with drag, RK4."
+  },
+  {
+   "id": "short-08",
+   "lang": "en",
+   "style": "short",
+   "text": "lennard jones force at 0.4 nm",
+   "targets": [
+    "ljOut"
+   ],
+   "note": "LJ potential force F=-dU/dx."
+  },
+  {
+   "id": "short-09",
+   "lang": "da",
+   "style": "short",
+   "text": "U(x)=x^4-4x^2 ligevægt stabil",
+   "targets": [
+    "pwOut"
+   ],
+   "note": "Equilibria and stability of a 1D potential."
+  },
+  {
+   "id": "short-10",
+   "lang": "da",
+   "style": "short",
+   "text": "svinghjul energitæthed stål maks spænding",
+   "targets": [
+    "fwOut"
+   ],
+   "note": "Flywheel energy density from max stress."
+  },
+  {
+   "id": "short-11",
+   "lang": "en",
+   "style": "short",
+   "text": "yoyo pulled at angle which way rolls",
+   "targets": [
+    "spOut"
+   ],
+   "note": "Spool pulled at angle, roll direction."
+  },
+  {
+   "id": "short-12",
+   "lang": "da",
+   "style": "short",
+   "text": "B felt fra 3 ledere i punkt P",
+   "targets": [
+    "mwOut",
+    "dgWireOut"
+   ],
+   "note": "Superposition of B from several long wires at a point."
+  },
+  {
+   "id": "short-13",
+   "lang": "en",
+   "style": "short",
+   "text": "proton 5 MeV radius in 1.2 T",
+   "targets": [
+    "vsOut"
+   ],
+   "note": "Radius from kinetic energy in eV and B. [verify: ew3Out takes K and r and returns B; radius for a given B is not an output. vsOut takes ΔV = 5 MV and B and prints r.]"
+  },
+  {
+   "id": "short-14",
+   "lang": "da",
+   "style": "short",
+   "text": "elektrontæthed kobber ledningselektroner valens",
+   "targets": [
+    "mnOut"
+   ],
+   "note": "Conduction electron density from density, M, valence."
+  },
+  {
+   "id": "short-15",
+   "lang": "en",
+   "style": "short",
+   "text": "center of mass 3 point masses xy",
+   "targets": [
+    "comOut"
+   ],
+   "note": "Discrete centre of mass."
+  },
+  {
+   "id": "short-16",
+   "lang": "en",
+   "style": "short",
+   "text": "which launch angle hits target x=30 y=5",
+   "targets": [
+    "projFamOut",
+    "ipOut"
+   ],
+   "note": "Target matching / inverse projectile."
+  },
+  {
+   "id": "short-17",
+   "lang": "da",
+   "style": "short",
+   "text": "kugle gennem to klodser fælles slutfart",
+   "targets": [
+    "blkOut"
+   ],
+   "note": "Bullet through two blocks, shared final speed."
+  }
+ ]
+}

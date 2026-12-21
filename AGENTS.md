@@ -73,6 +73,10 @@ After editing files in `src/`:
    ```bash
    python3 build.py --check
    ```
+   When you touch the question router (`src/js/app/03-question-router.js`) or add, remove or rename a card or `.out-box`, run the router tests too (see `tests/router/README.md`). Every `.out-box[id]` inside a card needs a `QR_PROFILES` and a `QR_META` entry, or the router never offers it:
+   ```bash
+   python3 build.py --test
+   ```
 2. **Physics Spot-Check**: Verify modified formulas/solvers with an independent `python3` calculation on at least one realistic DTU exam test case (including edge cases).
 3. **Runtime Smoke Check**: Open `dist/DTU_10060_Physics_Exam_Toolkit.html` in a browser (via `file://`) and verify modified UI/canvas elements render cleanly in both light and dark themes with zero console errors.
 

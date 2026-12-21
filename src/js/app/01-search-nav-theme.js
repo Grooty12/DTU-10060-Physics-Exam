@@ -70,34 +70,46 @@ function redrawVisibleCanvases(modId) {
   else if (modId === 'mod-diagrams') { drawActiveDiagram(); }
 }
 
+// Typing re-runs the search 150 ms after the last keystroke, so a long paste is analysed once.
+let searchTimer = 0;
+function scheduleSearch() {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(runSearch, 150);
+}
+
+// Closing the results (Escape, click outside) also drops a search still waiting to run, so it cannot reopen them.
+function closeSearch() {
+  clearTimeout(searchTimer);
+  $('searchResults').classList.remove('open');
+}
+
 function runSearch() {
-  const q = $('globalSearch').value.trim().toLowerCase();
+  const raw = $('globalSearch').value;
+  const q = raw.trim().toLowerCase();
   const box = $('searchResults');
   if (!q) { box.classList.remove('open'); return; }
-  // A pasted whole question (≥ 7 words) goes to the offline question router (03-question-router.js)
-  if (QRUI.isQuestion(q)) { QRUI.render($('globalSearch').value, box); return; }
+  // A pasted question, or a short physics problem ("rms speed O2 300K"), goes to the question router
+  // (03-question-router.js); so does any input the keyword search has no entry for.
+  if (QRUI.isQuestion(q)) { QRUI.render(raw, box); return; }
   const terms = q.split(/\s+/);
   const hits = SEARCH_INDEX.filter(it => {
     const hay = (it.title + ' ' + it.tags + ' ' + it.cat).toLowerCase();
     return terms.every(t => hay.includes(t));
   }).slice(0, 10);
-  if (!hits.length) {
-    box.innerHTML = '<div class="sr-item"><div class="sr-title" style="color:var(--ink-muted)">No matches found</div></div>';
-  } else {
-    box.innerHTML = hits.map((h, i) => `
-      <div class="sr-item" data-idx="${i}">
-        <div><div class="sr-title">${h.title}</div><div class="sr-meta">${h.tags.slice(0, 72)}</div></div>
-        <span class="sr-tag">${h.cat}</span>
-      </div>`).join('');
-    box.querySelectorAll('.sr-item').forEach((el, idx) => {
-      el.addEventListener('click', () => {
-        const hit = hits[idx];
-        box.classList.remove('open');
-        $('globalSearch').value = '';
-        if (hit.action) hit.action(); else switchMod(hit.mod);
-      });
+  if (!hits.length) { QRUI.render(raw, box); return; }
+  box.innerHTML = hits.map((h, i) => `
+    <div class="sr-item" data-idx="${i}">
+      <div><div class="sr-title">${h.title}</div><div class="sr-meta">${h.tags.slice(0, 72)}</div></div>
+      <span class="sr-tag">${h.cat}</span>
+    </div>`).join('');
+  box.querySelectorAll('.sr-item').forEach((el, idx) => {
+    el.addEventListener('click', () => {
+      const hit = hits[idx];
+      box.classList.remove('open');
+      $('globalSearch').value = '';
+      if (hit.action) hit.action(); else switchMod(hit.mod);
     });
-  }
+  });
   box.classList.add('open');
 }
 
