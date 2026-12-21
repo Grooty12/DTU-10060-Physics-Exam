@@ -9,11 +9,13 @@ Usage:
     python3 build.py            # Build once
     python3 build.py --watch    # Rebuild automatically on changes in src/
     python3 build.py --check    # Build + run offline guard & JS syntax checks
+    python3 build.py --test     # --check + question-router tests (tests/router/)
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import shutil
 import subprocess
@@ -135,6 +137,27 @@ def run_checks(html: str) -> bool:
     return ok
 
 
+def run_tests(html_path: Path) -> bool:
+    # The tests extract card docs from the freshly built page themselves (extract_cards.py).
+    node_bin = shutil.which("node")
+    if not node_bin:
+        print("[FAIL] Node.js not found — cannot run tests/router/.", file=sys.stderr)
+        return False
+    sys.stdout.flush()
+    env = {**os.environ, "ROUTER_HTML": str(html_path.resolve())}
+    # Pass the test files explicitly: Node 22 treats `--test <dir>` as a module path, not a directory.
+    test_files = [str(p) for p in sorted((ROOT / "tests" / "router").rglob("*.test.js"))]
+    if not test_files:
+        print("[FAIL] No *.test.js files found in tests/router/.", file=sys.stderr)
+        return False
+    proc = subprocess.run([node_bin, "--test", *test_files], cwd=ROOT, env=env)
+    if proc.returncode != 0:
+        print("[FAIL] Router tests failed (node --test tests/router/).", file=sys.stderr)
+        return False
+    print("[OK]   Router tests passed (node --test tests/router/).")
+    return True
+
+
 def snapshot_mtimes() -> dict[Path, int]:
     return {
         p: p.stat().st_mtime_ns
@@ -160,6 +183,11 @@ def main() -> int:
         help="Run offline guard and JS syntax checks after building.",
     )
     parser.add_argument(
+        "--test",
+        action="store_true",
+        help="Run --check, then the question-router tests in tests/router/.",
+    )
+    parser.add_argument(
         "--watch",
         action="store_true",
         help="Watch src/ and rebuild automatically when files change.",
@@ -177,8 +205,11 @@ def main() -> int:
         except ValueError:
             pass
         print(f"[BUILD] {rel_out} ({size_kb:.1f} KiB from {n_files} source files in {dt_ms:.0f} ms)")
-        if args.check:
-            return run_checks(html)
+        if args.check or args.test:
+            if not run_checks(html):
+                return False
+        if args.test:
+            return run_tests(args.output)
         return True
 
     if not do_build():
