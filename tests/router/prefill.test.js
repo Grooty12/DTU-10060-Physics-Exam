@@ -878,4 +878,52 @@ test.describe('new solver modes (prefill + solver)', () => {
     assert.equal(selMap(pl).get('eqMode'), 'ladder');
     assert.equal(pl.fills.some(f => f.id.startsWith('eqH')), false);
   });
+
+  const EM_DEFAULTS = { emSrc: 'sheet', emField: '5', emM: '50', emMu: '1e-3', emQ: '1', emQu: '1e-6', emGrav: '1', emH: '2.5', emY0: '1.25', emLaunchMode: 'cart', emVx: '0', emVy: '0', emL: '' };
+  const solveEm = v => runCard(['src/js/modules/10-elec.js'], v, 'calcEFieldMotion()', 'emOut');
+
+  test('emOut deflection at L (EN): plates of length 5.0 cm, 50 V over 1.0 cm -> |dy| = 2.748 mm, exit angle 6.273°', () => {
+    // python3: a = e*5000/m_e = 8.7941e14 m/s^2, t = 0.05/2e7 = 2.5e-9 s, dy = a t^2/2 = 2.7482e-3 m, vy = 2.1985e6 m/s, atan(vy/vx) = 6.2731°
+    const q = 'An electron enters midway between two parallel plates of length 5.0 cm separated by 1.0 cm with speed 2.0e7 m/s. The potential difference is 50 V (upper plate positive). Neglect gravity. Find the deflection when it leaves the plates.';
+    assert.equal(QR.makeFieldRouter(L.makeDocs(CARDS, QR.PROFILES))(q)[0].key, 'emOut');
+    const plan = QRP.planPrefill(q, BY_KEY.get('emOut'));
+    const fm = fillMap(plan);
+    assert.equal(fm.get('emL').numValue, 0.05);
+    assert.equal(fm.get('emH').numValue, 0.01);
+    assert.equal(fm.get('emY0').numValue, 0.005);
+    assert.equal(fm.get('emField').numValue, -5000);
+    const out = solveEm(afterPlan(plan, EM_DEFAULTS));
+    assert.equal(out.cls, 'out-box ok');
+    near(num(out.text, '$t = L/v_{0x}$ '), 2.5e-9, 1e-13, 't_L');
+    near(num(out.text, '|Δy| = '), 2.7482e-3, 1e-6, '|dy|');
+    near(num(out.text, 'v_y = '), 2.1985e6, 100, 'vy(L)');
+    near(Number(out.text.match(/([\d.]+)° above \+x/)[1]), 6.2731, 1e-3, 'exit angle');
+    assert.match(out.text, /YES: stays between/);
+  });
+
+  test('emOut deflection at L: 100 V hits the plate at x = 4.769 cm before L; Danish "pladerne er 5 cm lange"', () => {
+    // python3: a = 1.75882e15, y reaches H after t = sqrt(2*0.005/a) = 2.38446e-9 s -> x = 0.047689 m < L
+    const q = 'An electron enters midway between two parallel plates of length 5.0 cm separated by 1.0 cm with speed 2.0e7 m/s. The potential difference is 100 V (upper plate positive). Neglect gravity.';
+    const out = solveEm(afterPlan(QRP.planPrefill(q, BY_KEY.get('emOut')), EM_DEFAULTS));
+    assert.match(out.text, /NO: hits CEILING at x = 0\.04769 m/);
+    assert.match(out.text, /if nothing were in the way/);
+
+    // python3: E = 200/0.02 = 1e4 V/m, a = -1.75882e15, t = 1.66667e-9 s, dy = -2.4428e-3 m, vy = -2.93137e6 m/s, 5.5808° below +x
+    const da = 'En elektron skydes vandret ind midt imellem to plader med farten 3,0·10^7 m/s. Pladerne er 5 cm lange, og afstanden mellem pladerne er 2,0 cm. Spændingen er 200 V. Se bort fra tyngdekraften. Hvor meget afbøjes elektronen?';
+    const pDa = QRP.planPrefill(da, BY_KEY.get('emOut'));
+    const fm = fillMap(pDa);
+    assert.equal(fm.get('emL').numValue, 0.05);
+    assert.equal(fm.get('emH').numValue, 0.02);
+    assert.equal(fm.get('emVx').numValue, 3e7);
+    const oDa = solveEm(afterPlan(pDa, EM_DEFAULTS));
+    near(num(oDa.text, '|Δy| = '), 2.4428e-3, 1e-6, '|dy|');
+    near(num(oDa.text, 'v_y = '), -2.93137e6, 100, 'vy(L)');
+    assert.match(oDa.text, /5\.581° below \+x/);
+
+    // Guards: L <= 0 and v0x = 0 explain themselves instead of printing NaN
+    const base = afterPlan(pDa, EM_DEFAULTS);
+    assert.match(solveEm({ ...base, emL: '-1' }).text, /L must be > 0 m/);
+    assert.match(solveEm({ ...base, emVx: '0' }).text, /Needs v₀x > 0/);
+    assert.doesNotMatch(solveEm({ ...base, emVx: '0' }).text, /NaN/);
+  });
 });

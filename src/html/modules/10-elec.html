@@ -256,7 +256,7 @@
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">Uniform E-Field Motion &amp; Deflection (1D/2D + Sheet σ + Gravity)</h2>
-            <span class="card-sub">Predicts floor vs ceiling impact, time t, 2D deflection x(t) &amp; impact K (June 2025 Q20 &amp; E08!)</span>
+            <span class="card-sub">Predicts floor vs ceiling impact, time t, 2D deflection x(t), deflection $\Delta y$ after a horizontal distance $L$ &amp; impact K (June 2025 Q20 &amp; E08!)</span>
           </div>
           <div class="form-grid">
             <div class="field"><label>Field Source (+ = Up)</label>
@@ -288,6 +288,7 @@
             <div class="field"><label id="emVelLbl">v₀x / v₀y <span class="unit">m/s (2D opt)</span></label>
               <div class="input-unit-row"><input id="emVx" type="number" step="any" value="0" placeholder="v₀x" /><input id="emVy" type="number" step="any" value="0" placeholder="v₀y" /></div>
             </div>
+            <div class="field"><label>Horizontal distance $L$ <span class="unit">m (opt, e.g. plate length)</span></label><input id="emL" type="number" step="any" placeholder="optional" /></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="calcEFieldMotion()">Solve Trajectory &amp; Impact K</button>

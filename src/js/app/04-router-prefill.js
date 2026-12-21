@@ -1565,6 +1565,19 @@ const QRPrefill = (() => {
     const hasHotField = fillableFields.some(f => f.dim === 'temp' && f.roles.has('hot'));
     const hasColdField = fillableFields.some(f => f.dim === 'temp' && f.roles.has('cold'));
     const workQs = quantities.map(q => ({ ...q, roles: new Set(q.roles) }));
+    // E-field plates: tell the plate gap (-> H) from the plate length / horizontal distance (-> L)
+    if (card.key === 'emOut') {
+      const st = prepStem(rawQuestion).toLowerCase();
+      for (const q of workQs) {
+        if (q.dim !== 'pos' || q.implicit) continue;
+        const end = q.pos + q.rawText.length;
+        const before = st.slice(Math.max(0, q.pos - 40), q.pos), after = st.slice(end, end + 24);
+        const gap = /\b(?:separat\w*|gap|spacing|between\s+(?:the\s+)?plates|afstand(?:en)?\s+mellem|mellem\s+pladerne|pladeafstand\w*)\b/.test(before) || /^\s*(?:apart|fra\s+hinanden)\b/.test(after);
+        const len = /\b(?:long|length|horizontal(?:ly)?\s+(?:distance|afstand)|vandret\s+afstand|længde\w*|travels?|after\s+(?:travelling|traveling|moving))\b[^.]{0,12}$/.test(before) || /^\s*(?:long|lange?)\b/.test(after);
+        if (gap && !len) q.roles = new Set(['height']);
+        else if (len && !gap) q.roles = new Set(['length']);
+      }
+    }
     if (hasHotField && hasColdField) {
       const temps = workQs.filter(q => q.dim === 'temp' && !q.roles.has('hot') && !q.roles.has('cold') && !q.roles.has('delta'));
       if (temps.length >= 2) {
