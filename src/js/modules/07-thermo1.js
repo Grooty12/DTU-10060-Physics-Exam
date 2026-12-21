@@ -678,11 +678,11 @@ function calcTwoGas() {
   const cmp = (a, b) => Math.abs(a - b) / Math.max(a, b) < 1e-6 ? 'A = B' : a > b ? 'A > B' : 'A < B';
 
   setOut('tgOut', resGrid([
-    ['v_rms: A / B (Ratio A/B)', `${fmt(A.vrms, 4)} / ${fmt(B.vrms, 4)} m/s  (${fmt(A.vrms / B.vrms, 4)}×, ${cmp(A.vrms, B.vrms)})`, true],
-    ['v_av: A / B', `${fmt(A.vav, 4)} / ${fmt(B.vav, 4)} m/s  (${fmt(A.vav / B.vav, 4)}×)`],
-    ['v_mp: A / B', `${fmt(A.vmp, 4)} / ${fmt(B.vmp, 4)} m/s  (${fmt(A.vmp / B.vmp, 4)}×)`],
+    ['v<sub>rms</sub>: A / B (Ratio A/B)', `${fmt(A.vrms, 4)} / ${fmt(B.vrms, 4)} m/s  (${fmt(A.vrms / B.vrms, 4)}×, ${cmp(A.vrms, B.vrms)})`, true],
+    ['v<sub>av</sub>: A / B', `${fmt(A.vav, 4)} / ${fmt(B.vav, 4)} m/s  (${fmt(A.vav / B.vav, 4)}×)`],
+    ['v<sub>mp</sub>: A / B', `${fmt(A.vmp, 4)} / ${fmt(B.vmp, 4)} m/s  (${fmt(A.vmp / B.vmp, 4)}×)`],
     ['Pressure p: A / B (Ratio A/B)', `${fmt(A.p, 4)} / ${fmt(B.p, 4)} Pa  (${fmt(A.p / B.p, 4)}×, ${cmp(A.p, B.p)})`, true],
-    ['Internal Energy E_int = (d/2)nRT', `${fmt(A.E / 1e3, 4)} / ${fmt(B.E / 1e3, 4)} kJ  (${fmt(A.E / B.E, 4)}×, ${cmp(A.E, B.E)})`, true]
+    ['Internal Energy E<sub>int</sub> = (d/2) nRT', `${fmt(A.E / 1e3, 4)} / ${fmt(B.E / 1e3, 4)} kJ  (${fmt(A.E / B.E, 4)}×, ${cmp(A.E, B.E)})`, true]
   ]), 'ok');
 }
 function presetTwoGasQ12() {

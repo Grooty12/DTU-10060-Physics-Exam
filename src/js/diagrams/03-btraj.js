@@ -104,11 +104,11 @@ function drawDgBtraj() {
   const cmpB = rad === 'r2_lt_r1' ? '|B₁| < |B₂|  (tighter radius = stronger B!)' : rad === 'r2_gt_r1' ? '|B₁| > |B₂|' : '|B₁| = |B₂|';
   const items = [
     ['Deduced Charge Sign q', qSign > 0 ? 'POSITIVE (q > 0)' : 'NEGATIVE (q < 0 / e⁻)', true],
-    ['Region 1 Field B₁', b1Sign > 0 ? 'OUT of plane (⊙, +z)' : 'INTO plane (⊗, −z)', true],
+    ['Region 1 Field B₁', b1Sign > 0 ? 'OUT of page (⊙, +z)' : 'INTO page (⊗, −z)', true],
     ['Path on the Page', pathTxt]
   ];
   if (hasR2) {
-    items.push(['Region 2 Field B₂', b2Sign > 0 ? 'OUT of plane (⊙, +z)' : 'INTO plane (⊗, −z)', true]);
+    items.push(['Region 2 Field B₂', b2Sign > 0 ? 'OUT of page (⊙, +z)' : 'INTO page (⊗, −z)', true]);
     items.push(['Field Strength Comparison', cmpB, true]);
   }
   if (c1.startsWith('spiral_in')) items.push(['Time-Varying |B(t)|', 'INCREASING with time (r = mv/(qB) shrinks!)', true]);
