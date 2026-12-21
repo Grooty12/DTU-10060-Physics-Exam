@@ -739,4 +739,9 @@ test.describe('prefill regressions', () => {
     }
     assert.deepEqual(dups, []);
   });
+
+  test('Danish decimal comma before a power of ten: 2,0·10^7 m/s and 1,6 × 10⁻¹⁹ C', () => {
+    const qs = QRP.extractQuantities('Elektronens fart er v = 2,0·10⁷ m/s og ladningen er q = 1,6 × 10⁻¹⁹ C; trykket er 2,5e5 Pa.');
+    assert.deepEqual(qs.map(q => [q.dim, q.siVal]), [['vel', 2e7], ['charge', 1.6e-19], ['press', 2.5e5]]);
+  });
 });
